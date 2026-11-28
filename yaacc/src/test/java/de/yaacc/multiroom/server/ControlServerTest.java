@@ -210,6 +210,35 @@ public class ControlServerTest {
     }
 
     @Test(timeout = 60000)
+    public void aLineOfDeeplyNestedBracketsIsRefusedWithoutHarmingTheConnection() throws Exception {
+        start(a -> true, 4);
+        try (Socket raw = new Socket(InetAddress.getLoopbackAddress(), control.port())) {
+            raw.setSoTimeout(10000);
+            StringBuilder deep = new StringBuilder();
+            for (int i = 0; i < 30_000; i++) {
+                deep.append('[');
+            }
+            raw.getOutputStream().write((deep + "\n").getBytes(StandardCharsets.UTF_8));
+            raw.getOutputStream().write("{\"jsonrpc\":\"2.0\",\"id\":3,\"method\":\"Server.GetRPCVersion\"}\n".getBytes(StandardCharsets.UTF_8));
+            raw.getOutputStream().flush();
+            java.io.BufferedReader reader = new java.io.BufferedReader(new java.io.InputStreamReader(raw.getInputStream(), StandardCharsets.UTF_8));
+            String first = reader.readLine();
+            assertTrue(first, first.contains("-32600") || first.contains("-32700"));
+            String second = reader.readLine();
+            assertTrue("the connection goes on and answers: " + second, second.contains("\"id\":3"));
+        }
+    }
+
+    @Test
+    public void theNestingScanCountsBracketsOutsideStringsOnly() {
+        assertFalse(ControlSession.nestsDeeperThan("{\"a\":[1,[2,[3]]]}", 4));
+        assertTrue(ControlSession.nestsDeeperThan("[[[[[1]]]]]", 4));
+        assertFalse("brackets in a string are not nesting", ControlSession.nestsDeeperThan("{\"a\":\"[[[[[[[[[[\"}", 3));
+        assertFalse("an escaped quote does not end the string", ControlSession.nestsDeeperThan("{\"a\":\"x\\\"[[[[[[[\"}", 3));
+        assertFalse(ControlSession.nestsDeeperThan("", 1));
+    }
+
+    @Test(timeout = 60000)
     public void aBatchIsAnsweredWithABatch() throws Exception {
         start(a -> true, 4);
         try (Socket raw = new Socket(InetAddress.getLoopbackAddress(), control.port())) {

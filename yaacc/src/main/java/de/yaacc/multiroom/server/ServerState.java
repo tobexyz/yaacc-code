@@ -260,7 +260,7 @@ public final class ServerState {
         ClientEntry c = clients.get(id);
         boolean created = false;
         if (c == null) {
-            if (clients.size() >= MAX_CLIENTS) {
+            if (clients.size() >= MAX_CLIENTS && !forgetOldestGoneClient()) {
                 throw new StateException(-32603, "too many clients");
             }
             c = new ClientEntry(id);
@@ -294,6 +294,25 @@ public final class ServerState {
             out.add(update());
         }
         return out;
+    }
+
+    /**
+     * Makes room in a full table: the client that is gone and was seen longest ago is forgotten (with its group if it is the last one in
+     * it), so that a stranger that says Hello with many ids can not fill the table and lock the real clients out.
+     */
+    private boolean forgetOldestGoneClient() {
+        ClientEntry oldest = null;
+        for (ClientEntry c : clients.values()) {
+            if (!c.connected && (oldest == null || c.lastSeenMillis < oldest.lastSeenMillis)) {
+                oldest = c;
+            }
+        }
+        if (oldest == null) {
+            return false;
+        }
+        removeFromGroup(oldest);
+        clients.remove(oldest.id);
+        return true;
     }
 
     public synchronized List<JSONObject> clientDisconnected(String id) {

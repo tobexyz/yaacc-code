@@ -54,10 +54,12 @@ public final class ControlSession implements Runnable, Closeable {
 
     public static final int MAX_LINE_BYTES = 64 * 1024;
     public static final int MAX_BATCH = 16;
+    public static final int MAX_NESTING = 32;
     public static final int MAX_QUEUE_LINES = 256;
     public static final long MAX_QUEUE_BYTES = 1024L * 1024L;
     public static final long IDLE_LIMIT_MILLIS = 10L * 60L * 1000L;
     private static final long LINE_DEADLINE_MILLIS = 10_000L;
+    private static final long WRITE_STALL_MILLIS = 10_000L;
 
     private final InputStream in;
     private final OutputStream out;
@@ -67,6 +69,7 @@ public final class ControlSession implements Runnable, Closeable {
     private final LinkedBlockingQueue<byte[]> queue = new LinkedBlockingQueue<>();
     private long queuedBytes;
     private volatile boolean closed;
+    private volatile long writingSinceMillis;
 
     public ControlSession(InputStream in, OutputStream out, Closeable closer, RpcDispatcher dispatcher, Hub hub) {
         this.in = in;
@@ -78,6 +81,12 @@ public final class ControlSession implements Runnable, Closeable {
 
     public boolean isClosed() {
         return closed;
+    }
+
+    /** True if a write has lasted longer than the limit: the connection does not read. */
+    boolean writeStalled(long nowMillis) {
+        long since = writingSinceMillis;
+        return since != 0 && nowMillis - since > WRITE_STALL_MILLIS;
     }
 
     /** Queues one JSON line for this connection (any thread); a connection that is too far behind is dropped. */
@@ -109,6 +118,9 @@ public final class ControlSession implements Runnable, Closeable {
             SnapcastLineReader reader = new SnapcastLineReader(in, MAX_LINE_BYTES, LINE_DEADLINE_MILLIS, MonotonicClock.SYSTEM);
             long lastRx = System.nanoTime();
             while (!closed) {
+                if (writeStalled(System.nanoTime() / 1_000_000L)) {
+                    break; // the peer does not read: the write has not ended in time
+                }
                 byte[] line;
                 try {
                     line = reader.readLine();
@@ -127,7 +139,7 @@ public final class ControlSession implements Runnable, Closeable {
                 }
                 handle(new String(line, StandardCharsets.UTF_8));
             }
-        } catch (IOException | SnapcastException e) {
+        } catch (IOException | SnapcastException | RuntimeException e) {
             YaaccLogger.d(getClass().getName(), "a control connection ended: " + e.getClass().getSimpleName());
         } finally {
             close();
@@ -135,7 +147,45 @@ public final class ControlSession implements Runnable, Closeable {
         }
     }
 
+    /** True if the brackets of the text nest deeper than {@code max} (strings are skipped): the parser would recurse that deep. */
+    static boolean nestsDeeperThan(String text, int max) {
+        int depth = 0;
+        boolean inString = false;
+        for (int i = 0; i < text.length(); i++) {
+            char ch = text.charAt(i);
+            if (inString) {
+                if (ch == '\\') {
+                    i++;
+                } else if (ch == '"') {
+                    inString = false;
+                }
+            } else if (ch == '"') {
+                inString = true;
+            } else if (ch == '[' || ch == '{') {
+                if (++depth > max) {
+                    return true;
+                }
+            } else if ((ch == ']' || ch == '}') && depth > 0) {
+                depth--;
+            }
+        }
+        return false;
+    }
+
     private void handle(String text) {
+        try {
+            handleLine(text);
+        } catch (RuntimeException unexpected) {
+            // a request must never end the thread (an uncaught error in a thread of the app would end the app)
+            send(errorResponse(-32603, "Internal error", "the request could not be handled"));
+        }
+    }
+
+    private void handleLine(String text) {
+        if (nestsDeeperThan(text, MAX_NESTING)) {
+            send(errorResponse(-32600, "Invalid request", "nested too deeply"));
+            return;
+        }
         Object parsed;
         try {
             String trimmed = text.trim();
@@ -226,10 +276,12 @@ public final class ControlSession implements Runnable, Closeable {
                 synchronized (queue) {
                     queuedBytes -= next.length;
                 }
+                writingSinceMillis = System.nanoTime() / 1_000_000L;
                 out.write(next);
                 out.flush();
+                writingSinceMillis = 0;
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException | InterruptedException | RuntimeException e) {
             // the connection is gone; the reader ends the session
         } finally {
             close();

@@ -311,6 +311,20 @@ public class ServerStateTest {
     }
 
     @Test
+    public void aFullTableMakesRoomByForgettingTheOldestClientThatIsGone() throws Exception {
+        for (int i = 0; i < 64; i++) {
+            state.clientConnected(hello("c" + i), "10.0.0." + (i % 250));
+        }
+        state.clientDisconnected("c5");
+        state.clientDisconnected("c9");
+        state.clientConnected(hello("new"), "10.0.1.1");
+        assertTrue(state.knowsClient("new"));
+        assertFalse("the one that left first is forgotten", state.knowsClient("c5"));
+        assertTrue("the one that left later is kept", state.knowsClient("c9"));
+        assertEquals(64, SnapcastServerStatus.fromResult(state.status()).getGroups().size());
+    }
+
+    @Test
     public void atMostSixtyFourClients() {
         for (int i = 0; i < 64; i++) {
             state.clientConnected(hello("c" + i), "10.0.0." + (i % 250));

@@ -30,8 +30,8 @@ Status 2026-11-28: spec approved by the owner ("go ahead"). Built and tested on 
 - [x] 5.2 (the app's own client takes the FLAC header and frames in `SnapcastServerTest` and `FlacChunkEncoderTest`; a real `snapclient` is the owner's check) Test: the app's own client plays a FLAC stream from the server (JVM, with the platform decoder replaced by the pass-through used in the tests of #319); the Docker rig with a real snapclient is the owner's check.
 
 ## Group 6: documentation and review
-- [ ] 6.1 README, `docs/index.md`, `docs/settings.md`, CHANGELOG, THIRD_PARTY (no new library expected).
-- [ ] 6.2 General review, then security review (S1 to S7), fixes tests first.
+- [x] 6.1 (docs and changelog done with groups 4 and 5; README line not needed, no new library) README, `docs/index.md`, `docs/settings.md`, CHANGELOG, THIRD_PARTY (no new library expected).
+- [x] 6.2 (`review.md`, 2026-11-28: three findings fixed, tests first) General review, then security review (S1 to S7), fixes tests first.
 
 ## Checks only the owner can do
 - A real `snapclient` and the Docker rig against the phone: PCM, then FLAC; sync of two clients; Snapdroid or Snapweb as a bonus.

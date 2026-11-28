@@ -139,7 +139,7 @@ public final class TcpStreamSource implements Closeable {
                     }
                 }
             }
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {
             YaaccLogger.d(getClass().getName(), "a producer ended: " + e.getClass().getSimpleName());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();

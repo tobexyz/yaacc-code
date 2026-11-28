@@ -228,7 +228,7 @@ public final class StreamClientSession implements Runnable, Closeable {
             writer.setDaemon(true);
             writer.start();
             readLoop(reader);
-        } catch (IOException | SnapcastProtocolException e) {
+        } catch (IOException | SnapcastProtocolException | RuntimeException e) {
             YaaccLogger.d(getClass().getName(), "a stream client ended: " + e.getClass().getSimpleName());
         } finally {
             close();
@@ -251,6 +251,9 @@ public final class StreamClientSession implements Runnable, Closeable {
         int unexpected = 0;
         long lastRx = clock.nowMicros();
         while (!closed) {
+            if (writeStalled(System.nanoTime() / 1_000_000L)) {
+                throw new IOException("the client does not read");
+            }
             Frame frame;
             try {
                 frame = reader.read();
@@ -306,7 +309,7 @@ public final class StreamClientSession implements Runnable, Closeable {
                 out.flush();
                 writingSinceMillis = 0;
             }
-        } catch (IOException | InterruptedException e) {
+        } catch (IOException | InterruptedException | RuntimeException e) {
             // the connection is gone; the reader ends the session
         } finally {
             close();
