@@ -131,7 +131,8 @@ public class PlayerSessionTest {
     private void connect(boolean unpairedAccess) throws Exception {
         link = new FakePlayer().open();
         List<de.yaacc.sendspin.session.PlayerMessages.Offer> formats = Arrays.asList(new de.yaacc.sendspin.session.PlayerMessages.Offer("pcm", 48000, 2, 16),
-                new de.yaacc.sendspin.session.PlayerMessages.Offer("pcm", 44100, 2, 16), new de.yaacc.sendspin.session.PlayerMessages.Offer("flac", 48000, 2, 16));
+                new de.yaacc.sendspin.session.PlayerMessages.Offer("pcm", 44100, 2, 16), new de.yaacc.sendspin.session.PlayerMessages.Offer("flac", 48000, 2, 16),
+                new de.yaacc.sendspin.session.PlayerMessages.Offer("opus", 48000, 2, 16));
         session = new PlayerSession(link.hubLink(), clientIdentity, unpairedAccess, null, HubClock.SYSTEM, new SecureRandom(), "Phone", formats,
                 1_000_000L, 500, 800, audio, controls, null);
         session.setBurstIntervalMillis(100);
@@ -301,7 +302,7 @@ public class PlayerSessionTest {
         Envelope hello = next();
         assertEquals("client/hello", hello.type());
         assertTrue(hello.payload().getJSONArray("supported_roles").toString().contains("player@v1"));
-        assertEquals(3, hello.payload().getJSONObject("player@v1_support").getJSONArray("supported_formats").length());
+        assertEquals(4, hello.payload().getJSONObject("player@v1_support").getJSONArray("supported_formats").length());
         server.sendJson("{\"type\":\"server/activate\",\"payload\":{\"activities\":[\"playback\"],\"active_roles\":[\"player@v1\"]}}");
         Envelope state = next();
         assertEquals("client/state", state.type());
@@ -366,6 +367,30 @@ public class PlayerSessionTest {
         assertEquals("start flac 48000/2/16 header42", audio.events.get(0));
         server.sendJson("{\"type\":\"stream/start\",\"payload\":{\"server_transmitted\":2,\"player\":{\"codec\":\"flac\",\"sample_rate\":48000,"
                 + "\"channels\":2,\"bit_depth\":16}}}");
+        awaitPhase(PlayerSession.Phase.ENDED);
+        assertEquals(PlayerSession.EndReason.PROTOCOL_ERROR, session.endReason());
+    }
+
+    @Test
+    public void anOpusStreamNeedsNoHeaderAndItsBitDepthIsIgnored() throws Exception {
+        activatePlayer();
+        // the specification: bit_depth is "ignored for opus", and the stream has no codec header
+        server.sendJson("{\"type\":\"stream/start\",\"payload\":{\"server_transmitted\":1,\"player\":{\"codec\":\"opus\",\"sample_rate\":48000,"
+                + "\"channels\":2,\"bit_depth\":24}}}");
+        awaitEvents(1);
+        assertTrue(audio.events.get(0), audio.events.get(0).startsWith("start opus 48000/2/"));
+        server.sendJson("{\"type\":\"stream/end\",\"payload\":{}}");
+        server.sendJson("{\"type\":\"stream/start\",\"payload\":{\"server_transmitted\":2,\"player\":{\"codec\":\"opus\",\"sample_rate\":48000,"
+                + "\"channels\":2}}}");
+        awaitEvents(3);
+        assertTrue(audio.events.get(2), audio.events.get(2).startsWith("start opus 48000/2/"));
+    }
+
+    @Test
+    public void anOpusStreamAtARateThatWasNotOfferedEndsTheSession() throws Exception {
+        activatePlayer();
+        server.sendJson("{\"type\":\"stream/start\",\"payload\":{\"server_transmitted\":1,\"player\":{\"codec\":\"opus\",\"sample_rate\":24000,"
+                + "\"channels\":2}}}");
         awaitPhase(PlayerSession.Phase.ENDED);
         assertEquals(PlayerSession.EndReason.PROTOCOL_ERROR, session.endReason());
     }

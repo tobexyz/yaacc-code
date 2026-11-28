@@ -673,8 +673,9 @@ public final class PlayerSession {
         }
         boolean offered = false;
         for (PlayerMessages.Offer f : formats) {
+            // the bit depth is "ignored for opus" (specification)
             offered |= f.codec.equals(start.codec) && f.sampleRate == start.sampleRate && f.channels == start.channels
-                    && f.bitDepth == start.bitDepth;
+                    && ("opus".equals(f.codec) || f.bitDepth == start.bitDepth);
         }
         if (!offered) {
             throw new ProtocolException("a format that was not offered");

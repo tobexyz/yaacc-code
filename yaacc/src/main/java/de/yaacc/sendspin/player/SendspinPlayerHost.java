@@ -51,11 +51,18 @@ public final class SendspinPlayerHost {
     static final List<PlayerMessages.Offer> FLAC = java.util.Collections.unmodifiableList(Arrays.asList(
             new PlayerMessages.Offer("flac", 48000, 2, 16), new PlayerMessages.Offer("flac", 44100, 2, 16)));
 
-    /** PCM first, FLAC after it; with FLAC preferred, FLAC first (the server takes the first format it can send). */
+    /** Opus at 48000 Hz (the platform decoder's rate): the lossy format, offered last (the bit depth is ignored for opus; 16 is sent). */
+    static final List<PlayerMessages.Offer> OPUS = java.util.Collections.singletonList(new PlayerMessages.Offer("opus", 48000, 2, 16));
+
+    /**
+     * PCM first, FLAC after it; with FLAC preferred, FLAC first (the server takes the first format it can send). Opus comes last: a
+     * server that can send PCM or FLAC never needs it, one that can send nothing else gets it.
+     */
     static List<PlayerMessages.Offer> offers(boolean preferFlac) {
         List<PlayerMessages.Offer> all = new ArrayList<>();
         all.addAll(preferFlac ? FLAC : PCM);
         all.addAll(preferFlac ? PCM : FLAC);
+        all.addAll(OPUS);
         return all;
     }
     static final long BUFFER_CAPACITY = 2_000_000L;

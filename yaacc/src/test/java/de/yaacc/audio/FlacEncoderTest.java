@@ -16,7 +16,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.player;
+package de.yaacc.audio;
 
 import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
@@ -26,7 +26,7 @@ import org.junit.Test;
 
 import java.util.Random;
 
-import de.yaacc.sendspin.hub.FlacEncoder;
+
 
 /**
  * The FLAC encoder of the hub (task 11.3), checked by decoding what it writes with a small decoder of the FLAC specification (RFC 9639)

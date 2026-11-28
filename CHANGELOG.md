@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Opus for Sendspin**: the phone as a Sendspin player offers Opus (48000 Hz stereo, listed last, decoded by the platform) and the hub sends Opus to a player that lists it before PCM and FLAC, on Android 10 (API 29) and newer with the encoder of the platform. JVM-tested; not yet heard on a player.
 - Sendspin: this phone as a player can also be a display (three switches, off by default): metadata (title, artist, album, progress), artwork (the album cover) and color roles, shown full screen with *Open the display* in the gear of the phone's card
 - Sendspin: with only the colour role, the display screen is a light: the server's colour as it is, full screen, at full brightness
 - Sendspin: groups follow the protocol's rules: every group has its own id (the same for players and controllers), players are told when their group or its playback state changes, and a player that leaves or becomes unavailable is alone again and does not rejoin by itself
