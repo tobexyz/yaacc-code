@@ -139,6 +139,30 @@ public class RpcDispatcherTest {
     }
 
     @Test
+    public void anOpusStreamIsRefusedWhereTheDeviceHasNoOpusEncoder() throws Exception {
+        RpcDispatcher.Outcome o = call("Stream.AddStream", "{\"streamUri\":\"tcp://0.0.0.0:4953?name=o&codec=opus\"}");
+
+        assertEquals(-32602, o.response.getJSONObject("error").getInt("code"));
+        assertTrue(o.response.getJSONObject("error").getString("data").contains("opus"));
+        assertFalse(state.hasStream("o"));
+        assertEquals(0, opened.size());
+    }
+
+    @Test
+    public void anOpusStreamNeedsTheFormatOfTheEncoder() throws Exception {
+        server.setOpusEncoderFactory(() -> new FakeOpusEncoder());
+
+        assertEquals("o", call("Stream.AddStream", "{\"streamUri\":\"tcp://0.0.0.0:4953?name=o&codec=opus\"}")
+                .response.getJSONObject("result").getString("stream_id"));
+        for (String format : new String[]{"44100:16:2", "48000:24:2", "48000:16:1"}) {
+            RpcDispatcher.Outcome no = call("Stream.AddStream", "{\"streamUri\":\"tcp://0.0.0.0:4954?name=p&codec=opus&sampleformat="
+                    + format + "\"}");
+            assertEquals(format, -32602, no.response.getJSONObject("error").getInt("code"));
+        }
+        assertFalse(state.hasStream("p"));
+    }
+
+    @Test
     public void aStreamThatIsNotTcpIsRefusedAndNothingIsOpened() throws Exception {
         RpcDispatcher.Outcome o = call("Stream.AddStream", "{\"streamUri\":\"process:///bin/sh?name=x\"}");
         assertEquals(-32602, o.response.getJSONObject("error").getInt("code"));

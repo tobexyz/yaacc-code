@@ -26,8 +26,12 @@ public interface ChunkEncoder {
     /** The CodecHeader that a client gets first. */
     CodecHeaderMessage header();
 
-    /** The payload of the chunk for these PCM bytes (a whole chunk). Called by the thread of the stream only. */
+    /** The payload of the chunk for these PCM bytes (a whole chunk), or null when there is none (the chunk is left out). Called by the thread of the stream only. */
     byte[] encode(byte[] pcm);
+
+    /** Frees what the encoder holds (a platform encoder); called when its stream ends. Safe to call twice. */
+    default void close() {
+    }
 
     /** The codec that passes the PCM as it is: the CodecHeader is a RIFF WAVE header. */
     final class Pcm implements ChunkEncoder {

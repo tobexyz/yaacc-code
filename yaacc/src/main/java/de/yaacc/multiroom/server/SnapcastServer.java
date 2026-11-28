@@ -54,6 +54,7 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
     private final Map<String, StreamPipeline> pipelines = new LinkedHashMap<>();
     private final Map<String, java.io.Closeable> sources = new LinkedHashMap<>();
     private volatile SourceFactory sourceFactory;
+    private volatile OpusEncoderFactory opusFactory;
     private final Object lock = new Object();
 
     private volatile ServerSocket serverSocket;
@@ -84,6 +85,11 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
 
     public void setSourceFactory(SourceFactory factory) {
         this.sourceFactory = factory;
+    }
+
+    /** Makes the Opus encoder of a stream; null (the default) where the device has none: a stream with the codec opus is then refused. */
+    public void setOpusEncoderFactory(OpusEncoderFactory factory) {
+        this.opusFactory = factory;
     }
 
     public ServerState state() {
@@ -179,8 +185,15 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
             throw new ServerState.StateException(-32602, "codec flac needs 16 bit stereo");
         }
         ChunkEncoder encoder = flac ? new FlacChunkEncoder(spec.sampleRate())
+                : spec.codec().equals("opus") ? opusEncoder(spec)
                 : new ChunkEncoder.Pcm(spec.sampleRate(), spec.channels(), spec.bitsPerSample());
-        List<JSONObject> notifications = state.addStream(spec.name(), spec.raw());
+        List<JSONObject> notifications;
+        try {
+            notifications = state.addStream(spec.name(), spec.raw());
+        } catch (ServerState.StateException refused) {
+            encoder.close();
+            throw refused;
+        }
         StreamPipeline pipeline = new StreamPipeline(spec.name(), spec.sampleRate(), spec.channels() * spec.bitsPerSample() / 8, encoder, this);
         try {
             SourceFactory factory = sourceFactory;
@@ -191,10 +204,26 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
             }
         } catch (IOException e) {
             state.removeStream(spec.name());
+            encoder.close();
             throw new ServerState.StateException(-32603, "the stream source could not be opened");
         }
         applyChange();
         return notifications;
+    }
+
+    private ChunkEncoder opusEncoder(StreamSpec spec) {
+        if (spec.sampleRate() != 48000 || spec.bitsPerSample() != 16 || spec.channels() != 2) {
+            throw new ServerState.StateException(-32602, "codec opus needs 48000 Hz 16 bit stereo");
+        }
+        OpusEncoderFactory factory = opusFactory;
+        if (factory == null) {
+            throw new ServerState.StateException(-32602, "codec opus is not available on this device");
+        }
+        try {
+            return new OpusChunkEncoder(factory.create());
+        } catch (IOException e) {
+            throw new ServerState.StateException(-32602, "codec opus is not available on this device");
+        }
     }
 
     private java.io.Closeable defaultSource(StreamPipeline pipeline, StreamSpec spec) throws IOException {
@@ -218,8 +247,12 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
 
     public void removeStream(String id) {
         List<JSONObject> notifications = state.removeStream(id);
+        StreamPipeline removed;
         synchronized (lock) {
-            pipelines.remove(id);
+            removed = pipelines.remove(id);
+        }
+        if (removed != null) {
+            removed.encoder().close();
         }
         applyChange();
         notifier.accept(notifications);
@@ -351,6 +384,13 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
         }
         for (java.io.Closeable source : open) {
             closeQuietly(source);
+        }
+        List<StreamPipeline> ended;
+        synchronized (lock) {
+            ended = new ArrayList<>(pipelines.values());
+        }
+        for (StreamPipeline pipeline : ended) {
+            pipeline.encoder().close();
         }
     }
 

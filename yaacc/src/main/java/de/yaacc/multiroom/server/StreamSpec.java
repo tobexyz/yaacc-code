@@ -155,7 +155,7 @@ public final class StreamSpec {
             throw invalid("sample format not supported");
         }
         String codec = query.containsKey("codec") ? query.get("codec") : "pcm";
-        if (!"pcm".equals(codec) && !"flac".equals(codec)) {
+        if (!"pcm".equals(codec) && !"flac".equals(codec) && !"opus".equals(codec)) {
             throw invalid("codec '" + codec + "' is not supported");
         }
         return new StreamSpec(uri, name, port, rate, bits, channels, codec);
