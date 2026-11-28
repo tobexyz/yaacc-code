@@ -36,12 +36,17 @@ public final class CodecHeaderMessage implements SnapcastBinaryMessage {
     private final byte[] payload;
     private final PcmFormat pcmFormat;
     private final FlacStreamInfo flacStreamInfo;
+    private final OpusHeader opusHeader;
+    private final VorbisHeaders vorbisHeaders;
 
-    private CodecHeaderMessage(Codec codec, byte[] payload, PcmFormat pcmFormat, FlacStreamInfo flacStreamInfo) {
+    private CodecHeaderMessage(Codec codec, byte[] payload, PcmFormat pcmFormat, FlacStreamInfo flacStreamInfo,
+                               OpusHeader opusHeader, VorbisHeaders vorbisHeaders) {
         this.codec = codec;
         this.payload = payload;
         this.pcmFormat = pcmFormat;
         this.flacStreamInfo = flacStreamInfo;
+        this.opusHeader = opusHeader;
+        this.vorbisHeaders = vorbisHeaders;
     }
 
     /**
@@ -60,10 +65,16 @@ public final class CodecHeaderMessage implements SnapcastBinaryMessage {
             throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TOO_LARGE, "codec header too large");
         }
         byte[] copy = header.clone();
-        if (codec == Codec.PCM) {
-            return new CodecHeaderMessage(codec, copy, PcmFormat.parse(copy), null);
+        switch (codec) {
+            case PCM:
+                return new CodecHeaderMessage(codec, copy, PcmFormat.parse(copy), null, null, null);
+            case FLAC:
+                return new CodecHeaderMessage(codec, copy, null, FlacStreamInfo.parse(copy), null, null);
+            case OPUS:
+                return new CodecHeaderMessage(codec, copy, null, null, OpusHeader.parse(copy), null);
+            default:
+                return new CodecHeaderMessage(codec, copy, null, null, null, VorbisHeaders.parse(copy));
         }
-        return new CodecHeaderMessage(codec, copy, null, FlacStreamInfo.parse(copy));
     }
 
     public Codec getCodec() {
@@ -85,16 +96,52 @@ public final class CodecHeaderMessage implements SnapcastBinaryMessage {
         return flacStreamInfo;
     }
 
+    /** The parsed Opus header; null for another codec. */
+    public OpusHeader getOpusHeader() {
+        return opusHeader;
+    }
+
+    /** The parsed Vorbis headers; null for another codec. */
+    public VorbisHeaders getVorbisHeaders() {
+        return vorbisHeaders;
+    }
+
     public int getSampleRate() {
-        return pcmFormat != null ? pcmFormat.getSampleRate() : flacStreamInfo.getSampleRate();
+        switch (codec) {
+            case PCM:
+                return pcmFormat.getSampleRate();
+            case FLAC:
+                return flacStreamInfo.getSampleRate();
+            case OPUS:
+                return opusHeader.getSampleRate();
+            default:
+                return vorbisHeaders.getSampleRate();
+        }
     }
 
     public int getChannels() {
-        return pcmFormat != null ? pcmFormat.getChannels() : flacStreamInfo.getChannels();
+        switch (codec) {
+            case PCM:
+                return pcmFormat.getChannels();
+            case FLAC:
+                return flacStreamInfo.getChannels();
+            case OPUS:
+                return opusHeader.getChannels();
+            default:
+                return vorbisHeaders.getChannels();
+        }
     }
 
+    /** The sample size of the PCM that comes out of the decoder (16 for the codecs opus and ogg). */
     public int getBitsPerSample() {
-        return pcmFormat != null ? pcmFormat.getBitsPerSample() : flacStreamInfo.getBitsPerSample();
+        switch (codec) {
+            case PCM:
+                return pcmFormat.getBitsPerSample();
+            case FLAC:
+                return flacStreamInfo.getBitsPerSample();
+            default:
+                return 16;
+        }
     }
 
     @Override

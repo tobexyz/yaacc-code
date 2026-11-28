@@ -1,0 +1,18 @@
+# Tasks: Opus and Vorbis for Snapcast (`feat/opus-vorbis`)
+
+Rules as in the other specs: spec first, tests first for the pure parts, texts in 7 locales when a string is added, docs and CHANGELOG with the change, a review at the end.
+
+## Group 1: protocol (pure)
+- [ ] 1.1 `Codec` gets `OPUS`, `OGG`; `OpusHeader` (parse and build), `OggPacketReader`, `VorbisHeaders`; `CodecHeaderMessage` carries them; tests first (including a real Ogg Vorbis file).
+## Group 2: client
+- [ ] 2.1 `OggFrameDecoder` (pure, packet decoder seam), `MediaCodecDecoder` (generalised from the FLAC one), `AndroidDecoderFactory`, `DefaultDecoderFactory`; engine: FLAC positions for FLAC only.
+- [ ] 2.2 End to end on the JVM: the app's own server (pass-through packet encoder) and client with the codecs `opus` and `ogg`.
+## Group 3: server (API 29+)
+- [ ] 3.1 `OpusChunkEncoder` with the `OpusPacketEncoder` seam, `MediaCodecOpusEncoder`, capability check, `StreamSpec codec=opus`, settings.
+## Group 4: docs and review
+- [ ] 4.1 `docs/index.md`, `docs/tech.md`, CHANGELOG, THIRD_PARTY (no library).
+- [ ] 4.2 Review (general and security: hostile Ogg and Opus input).
+## Later (after the owner tested `feat/issue325`)
+- [ ] 5.1 Sendspin: Opus decode in the player, Opus encode in the hub on API 29+.
+## Checks only the owner can do
+- A real snapserver with `codec=opus` and `codec=ogg`... (Snapcast's `ogg` is Vorbis) against the phone's client; the phone's server with `codec=opus` against a real snapclient; sound, sync, a phone below API 29.
