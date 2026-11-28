@@ -18,6 +18,8 @@
  */
 package de.yaacc.multiroom.server;
 
+import de.yaacc.audio.OpusEncoderFactory;
+
 import de.yaacc.multiroom.protocol.CodecHeaderMessage;
 import de.yaacc.multiroom.protocol.HelloMessage;
 import de.yaacc.multiroom.protocol.MicroClock;

@@ -157,7 +157,7 @@ public final class SnapcastServerService extends Service {
         SnapcastServer s = new SnapcastServer(state, MicroClock.monotonic(), SnapcastAddressFilter::isAcceptedForDiscovery,
                 MAX_STREAM_CLIENTS, n -> { });
         if (OpusChunkEncoder.platformHasEncoder(android.os.Build.VERSION.SDK_INT)) {
-            s.setOpusEncoderFactory(MediaCodecOpusEncoder.factory());
+            s.setOpusEncoderFactory(de.yaacc.audio.MediaCodecOpusEncoder.factory());
         }
         ControlServer c = new ControlServer(s, SnapcastAddressFilter::isAcceptedForDiscovery, MAX_CONTROL_CONNECTIONS);
         c.setOnChange(() -> store.changed(state));

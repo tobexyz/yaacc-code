@@ -16,13 +16,23 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.server;
+package de.yaacc.audio;
 
-import java.io.IOException;
+/** What the platform offers for Opus (no Android classes: testable on the JVM). */
+public final class OpusSupport {
 
-/** Makes the Opus encoder of a stream; absent where the device has none (see {@link OpusChunkEncoder#platformHasEncoder}). */
-public interface OpusEncoderFactory {
+    private static final int FIRST_API_WITH_ENCODER = 29;
+    /** The one format of the Opus streams of this app: 48000 Hz, 16 bit, stereo, chunks of 20 ms. */
+    public static final int RATE = 48000;
+    public static final int CHANNELS = 2;
+    public static final int CHUNK_FRAMES = 960;
+    public static final int CHUNK_BYTES = CHUNK_FRAMES * CHANNELS * 2;
 
-    /** @throws IOException when the platform has no usable Opus encoder or it could not be started */
-    OpusPacketEncoder create() throws IOException;
+    private OpusSupport() {
+    }
+
+    /** True when the platform of this API level has an Opus encoder (the device may still lack it: the factory says). */
+    public static boolean platformHasEncoder(int sdkInt) {
+        return sdkInt >= FIRST_API_WITH_ENCODER;
+    }
 }

@@ -37,7 +37,7 @@ public class OpusChunkEncoderTest {
 
     @Test
     public void theHeaderIsTheOpusHeaderOfTheSnapcastServer() {
-        CodecHeaderMessage header = new OpusChunkEncoder(new FakeOpusEncoder()).header();
+        CodecHeaderMessage header = new OpusChunkEncoder(new de.yaacc.audio.FakeOpusEncoder()).header();
 
         assertEquals(Codec.OPUS, header.getCodec());
         assertArrayEquals(new byte[]{0x53, 0x55, 0x50, 0x4f, (byte) 0x80, (byte) 0xbb, 0, 0, 16, 0, 2, 0}, header.getPayload());
@@ -45,7 +45,7 @@ public class OpusChunkEncoderTest {
 
     @Test
     public void aChunkOfTwentyMillisecondsIsOnePacket() {
-        FakeOpusEncoder platform = new FakeOpusEncoder();
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
         OpusChunkEncoder encoder = new OpusChunkEncoder(platform);
         byte[] pcm = new byte[CHUNK_BYTES];
         pcm[5] = 9;
@@ -59,7 +59,7 @@ public class OpusChunkEncoderTest {
 
     @Test
     public void aChunkOfAnotherSizeIsRefused() {
-        OpusChunkEncoder encoder = new OpusChunkEncoder(new FakeOpusEncoder());
+        OpusChunkEncoder encoder = new OpusChunkEncoder(new de.yaacc.audio.FakeOpusEncoder());
 
         try {
             encoder.encode(new byte[CHUNK_BYTES - 4]);
@@ -71,7 +71,7 @@ public class OpusChunkEncoderTest {
 
     @Test
     public void whenThePlatformGivesNoPacketThereIsNoChunk() {
-        FakeOpusEncoder platform = new FakeOpusEncoder();
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
         platform.silent = true;
 
         assertNull(new OpusChunkEncoder(platform).encode(new byte[CHUNK_BYTES]));
@@ -79,7 +79,7 @@ public class OpusChunkEncoderTest {
 
     @Test
     public void closeFreesThePlatformEncoder() {
-        FakeOpusEncoder platform = new FakeOpusEncoder();
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
         OpusChunkEncoder encoder = new OpusChunkEncoder(platform);
 
         encoder.close();

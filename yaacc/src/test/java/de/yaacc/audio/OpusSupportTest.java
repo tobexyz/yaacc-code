@@ -16,17 +16,27 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.server;
+package de.yaacc.audio;
 
-/** The Opus encoder of the platform behind {@link OpusChunkEncoder} (a fake in tests). One instance is for one stream and one thread. */
-public interface OpusPacketEncoder {
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
-    /**
-     * @param pcm one chunk: 960 frames of 16 bit stereo, little endian (20 ms at 48000 Hz)
-     * @return the Opus packet for it, or null when the encoder gave none (the chunk is then left out)
-     */
-    byte[] encode(byte[] pcm);
+import org.junit.Test;
 
-    /** Frees the encoder. Safe to call twice. */
-    void close();
+public class OpusSupportTest {
+
+    @Test
+    public void theEncoderOfThePlatformExistsFromApi29() {
+        assertFalse(OpusSupport.platformHasEncoder(27));
+        assertFalse(OpusSupport.platformHasEncoder(28));
+        assertTrue(OpusSupport.platformHasEncoder(29));
+        assertTrue(OpusSupport.platformHasEncoder(36));
+    }
+
+    @Test
+    public void aChunkIs20MillisecondsOf16BitStereoAt48000Hz() {
+        assertEquals(48000 * 20 / 1000, OpusSupport.CHUNK_FRAMES);
+        assertEquals(3840, OpusSupport.CHUNK_BYTES);
+    }
 }

@@ -150,7 +150,7 @@ public class RpcDispatcherTest {
 
     @Test
     public void anOpusStreamNeedsTheFormatOfTheEncoder() throws Exception {
-        server.setOpusEncoderFactory(() -> new FakeOpusEncoder());
+        server.setOpusEncoderFactory(() -> new de.yaacc.audio.FakeOpusEncoder());
 
         assertEquals("o", call("Stream.AddStream", "{\"streamUri\":\"tcp://0.0.0.0:4953?name=o&codec=opus\"}")
                 .response.getJSONObject("result").getString("stream_id"));

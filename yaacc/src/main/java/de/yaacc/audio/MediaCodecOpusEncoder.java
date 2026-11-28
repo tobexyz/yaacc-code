@@ -16,7 +16,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.server;
+package de.yaacc.audio;
 
 import android.media.MediaCodec;
 import android.media.MediaCodecList;
@@ -37,7 +37,7 @@ import java.nio.ByteBuffer;
  * one input buffer of 20 ms gives one packet of 20 ms, and that 128 kbit/s stereo is what the encoder accepts.
  */
 @RequiresApi(29)
-final class MediaCodecOpusEncoder implements OpusPacketEncoder {
+public final class MediaCodecOpusEncoder implements OpusPacketEncoder {
 
     private static final String MIME = "audio/opus";
     private static final int BIT_RATE = 128_000;
@@ -49,8 +49,8 @@ final class MediaCodecOpusEncoder implements OpusPacketEncoder {
     private MediaCodec codec;
     private long presentationUs;
 
-    /** The factory for {@link SnapcastServer#setOpusEncoderFactory}: it checks that the device has an Opus encoder. */
-    static OpusEncoderFactory factory() {
+    /** The factory for the Snapcast server and the Sendspin hub: it checks that the device has an Opus encoder. */
+    public static OpusEncoderFactory factory() {
         return MediaCodecOpusEncoder::open;
     }
 

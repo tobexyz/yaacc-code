@@ -186,7 +186,7 @@ public class SnapcastServerTest {
     public void anOpusStreamReachesTheClientAsAnOpusHeaderAndOnePacketPerChunk() throws Exception {
         start(a -> true, 16);
         server.setSourceFactory((pipeline, spec) -> () -> { });
-        FakeOpusEncoder platform = new FakeOpusEncoder();
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
         server.setOpusEncoderFactory(() -> platform);
         server.addTcpStream(StreamSpec.parse("tcp://0.0.0.0:4953?name=opus&codec=opus"));
         StreamPipeline pipeline = server.pipeline("opus");
@@ -213,7 +213,7 @@ public class SnapcastServerTest {
     public void aChunkThatTheEncoderGivesNoPacketForIsLeftOut() throws Exception {
         start(a -> true, 16);
         server.setSourceFactory((pipeline, spec) -> () -> { });
-        FakeOpusEncoder platform = new FakeOpusEncoder();
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
         platform.silent = true;
         server.setOpusEncoderFactory(() -> platform);
         server.addTcpStream(StreamSpec.parse("tcp://0.0.0.0:4953?name=opus&codec=opus"));

@@ -16,29 +16,17 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.server;
+package de.yaacc.audio;
 
-/** An Opus encoder that makes no Opus: a packet is a marker byte and the PCM it was given (for the tests of the stream). */
-final class FakeOpusEncoder implements OpusPacketEncoder {
+/** The Opus encoder of the platform behind the stream codecs of the Snapcast server and the Sendspin hub (a fake in tests). One instance is for one stream and one thread. */
+public interface OpusPacketEncoder {
 
-    int encoded;
-    boolean closed;
-    boolean silent;
+    /**
+     * @param pcm one chunk: 960 frames of 16 bit stereo, little endian (20 ms at 48000 Hz)
+     * @return the Opus packet for it, or null when the encoder gave none (the chunk is then left out)
+     */
+    byte[] encode(byte[] pcm);
 
-    @Override
-    public byte[] encode(byte[] pcm) {
-        encoded++;
-        if (silent) {
-            return null;
-        }
-        byte[] packet = new byte[pcm.length + 1];
-        packet[0] = (byte) 0xfc;
-        System.arraycopy(pcm, 0, packet, 1, pcm.length);
-        return packet;
-    }
-
-    @Override
-    public void close() {
-        closed = true;
-    }
+    /** Frees the encoder. Safe to call twice. */
+    void close();
 }

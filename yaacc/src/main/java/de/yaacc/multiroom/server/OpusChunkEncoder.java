@@ -18,6 +18,8 @@
  */
 package de.yaacc.multiroom.server;
 
+import de.yaacc.audio.OpusPacketEncoder;
+import de.yaacc.audio.OpusSupport;
 import de.yaacc.multiroom.protocol.Codec;
 import de.yaacc.multiroom.protocol.CodecHeaderMessage;
 import de.yaacc.multiroom.protocol.OpusHeader;
@@ -30,7 +32,6 @@ public final class OpusChunkEncoder implements ChunkEncoder {
 
     /** 20 ms at 48000 Hz, 16 bit stereo: the chunk of {@link Chunker}. */
     private static final int CHUNK_BYTES = 960 * 4;
-    private static final int FIRST_API_WITH_ENCODER = 29;
 
     private final CodecHeaderMessage header = CodecHeaderMessage.of(Codec.OPUS, OpusHeader.build(48000, 16, 2));
     private final OpusPacketEncoder platform;
@@ -41,7 +42,7 @@ public final class OpusChunkEncoder implements ChunkEncoder {
 
     /** True when the platform of this API level has an Opus encoder (the device may still lack it: the factory says). */
     public static boolean platformHasEncoder(int sdkInt) {
-        return sdkInt >= FIRST_API_WITH_ENCODER;
+        return OpusSupport.platformHasEncoder(sdkInt);
     }
 
     @Override
