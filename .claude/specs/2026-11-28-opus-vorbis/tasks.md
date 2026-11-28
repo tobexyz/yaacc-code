@@ -11,7 +11,7 @@ Rules as in the other specs: spec first, tests first for the pure parts, texts i
 - [x] 3.1 `OpusChunkEncoder` with the `OpusPacketEncoder` seam, `MediaCodecOpusEncoder`, capability check, `StreamSpec codec=opus`, settings.
 ## Group 4: docs and review
 - [x] 4.1 `docs/index.md`, `docs/tech.md`, CHANGELOG, THIRD_PARTY (no library).
-- [ ] 4.2 Review (general and security: hostile Ogg and Opus input).
+- [x] 4.2 (2026-11-28, own read of the diff: hostile Ogg input is fuzzed in `OggPacketReaderTest` (checksum, lacing, serial, sequence, 64 KB packet cap, bounded buffer), the headers are strict (`OpusHeader`, `VorbisHeaders`: unsigned numbers, ranges, order), the decoders are bounded by the chunk limit (`OggFrameDecoder`, `CodecDrain`), the encoder is freed with its stream and when the server closes, a refused or failed stream frees it too; no finding left. A second reviewer has not looked at it.) Review (general and security: hostile Ogg and Opus input).
 ## Later (after the owner tested `feat/issue325`)
 - [ ] 5.1 Sendspin: Opus decode in the player, Opus encode in the hub on API 29+.
 ## Checks only the owner can do
