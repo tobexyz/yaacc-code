@@ -24,7 +24,11 @@ package de.yaacc.multiroom.protocol;
  */
 public enum Codec {
     PCM("pcm"),
-    FLAC("flac");
+    FLAC("flac"),
+    /** Opus packets, one per chunk (the platform decoder, issue: Opus and Vorbis). */
+    OPUS("opus"),
+    /** Vorbis in Ogg pages (Snapcast calls the codec {@code ogg}). */
+    OGG("ogg");
 
     private final String wireName;
 

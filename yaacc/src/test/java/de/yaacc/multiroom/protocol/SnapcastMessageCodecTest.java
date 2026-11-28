@@ -391,11 +391,42 @@ public class SnapcastMessageCodecTest {
     // ---- content
 
     @Test
-    public void onlyPcmAndFlacAreAcceptedAsCodecs() {
-        for (String name : new String[]{"opus", "ogg", "", "FLAC", "pcm ", "flac\0", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}) {
+    public void onlyPcmFlacOpusAndOggAreAcceptedAsCodecs() {
+        for (String name : new String[]{"mp3", "vorbis", "", "FLAC", "pcm ", "flac\0", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}) {
             byte[] frame = Bytes.frame(1, Bytes.concat(Bytes.lengthPrefixed(Bytes.utf8(name)),
                     Bytes.lengthPrefixed(Bytes.WAVE_48000_STEREO_16)));
             assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_CODEC, frame);
+        }
+    }
+
+    @Test
+    public void opusAndOggHeadersRoundTrip() throws Exception {
+        byte[] file = OggPages.resource("vorbis-sample.ogg");
+        byte[] vorbisHeader = java.util.Arrays.copyOf(file, OggPages.offsets(file)[2]);
+        for (CodecHeaderMessage original : new CodecHeaderMessage[]{CodecHeaderMessage.of(Codec.OPUS, OpusHeader.build(48000, 16, 2)),
+                CodecHeaderMessage.of(Codec.OGG, vorbisHeader)}) {
+            byte[] bytes = SnapcastMessageCodec.encode(original, 1, 0, 0, 0, 0, 0);
+
+            CodecHeaderMessage decoded = (CodecHeaderMessage) decodeMessage(bytes);
+
+            assertEquals(original, decoded);
+            assertEquals(48000, decoded.getSampleRate());
+            assertEquals(2, decoded.getChannels());
+            assertEquals(16, decoded.getBitsPerSample());
+        }
+    }
+
+    @Test
+    public void anOpusOrOggHeaderThatIsNotOneIsRefusedAtTheMessage() {
+        for (String name : new String[]{"opus", "ogg"}) {
+            byte[] frame = Bytes.frame(1, Bytes.concat(Bytes.lengthPrefixed(Bytes.utf8(name)),
+                    Bytes.lengthPrefixed(Bytes.WAVE_48000_STEREO_16)));
+            try {
+                SnapcastMessageCodec.decode(frame);
+                fail();
+            } catch (SnapcastProtocolException e) {
+                assertTrue(e.getKind() != SnapcastProtocolException.Kind.UNSUPPORTED_CODEC);
+            }
         }
     }
 

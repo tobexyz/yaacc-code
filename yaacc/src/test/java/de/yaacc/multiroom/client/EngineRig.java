@@ -42,6 +42,8 @@ final class EngineRig {
     final int channels;
     final int bits;
     boolean flac;
+    /** When set, the header of the stream (a codec the rig has no other switch for). */
+    CodecHeaderMessage fixedHeader;
     private final java.util.ArrayDeque<Object[]> held = new java.util.ArrayDeque<>();
     long serverStart;
     final int chunkFrames;
@@ -96,6 +98,15 @@ final class EngineRig {
         EngineRig rig = new EngineRig(SimulatedSink::typical, new ClientEngineConfig(),
                 (h, m) -> new SnapcastClientEngineTest.PassThroughDecoder(), 48000, 2, 16);
         rig.flac = true;
+        return rig;
+    }
+
+    /** An Opus stream (48000 Hz, 16 bit, stereo): the decoder of the test passes the PCM of the chunks through. */
+    static EngineRig opus48() {
+        EngineRig rig = new EngineRig(SimulatedSink::typical, new ClientEngineConfig(),
+                (h, m) -> new SnapcastClientEngineTest.PassThroughDecoder(), 48000, 2, 16);
+        rig.fixedHeader = CodecHeaderMessage.of(de.yaacc.multiroom.protocol.Codec.OPUS,
+                de.yaacc.multiroom.protocol.OpusHeader.build(48000, 16, 2));
         return rig;
     }
 
@@ -181,6 +192,9 @@ final class EngineRig {
     }
 
     CodecHeaderMessage header() {
+        if (fixedHeader != null) {
+            return fixedHeader;
+        }
         return flac ? ClientFixtures.flacHeaderMessage(rate, channels, bits) : ClientFixtures.pcmHeader(rate, channels, bits);
     }
 }
