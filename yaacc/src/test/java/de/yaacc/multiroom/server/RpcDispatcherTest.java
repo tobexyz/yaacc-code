@@ -130,6 +130,15 @@ public class RpcDispatcherTest {
     }
 
     @Test
+    public void aFlacStreamIsAcceptedForSixteenBitStereoOnly() throws Exception {
+        RpcDispatcher.Outcome ok = call("Stream.AddStream", "{\"streamUri\":\"tcp://0.0.0.0:4953?name=f&codec=flac\"}");
+        assertEquals("f", ok.response.getJSONObject("result").getString("stream_id"));
+        RpcDispatcher.Outcome no = call("Stream.AddStream", "{\"streamUri\":\"tcp://0.0.0.0:4954?name=g&codec=flac&sampleformat=48000:24:2\"}");
+        assertEquals(-32602, no.response.getJSONObject("error").getInt("code"));
+        assertFalse(state.hasStream("g"));
+    }
+
+    @Test
     public void aStreamThatIsNotTcpIsRefusedAndNothingIsOpened() throws Exception {
         RpcDispatcher.Outcome o = call("Stream.AddStream", "{\"streamUri\":\"process:///bin/sh?name=x\"}");
         assertEquals(-32602, o.response.getJSONObject("error").getInt("code"));

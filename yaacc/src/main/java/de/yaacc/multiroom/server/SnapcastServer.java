@@ -174,12 +174,14 @@ public final class SnapcastServer implements StreamClientSession.Host, StreamPip
      * @return the notifications of the change, for the caller to send
      */
     public List<JSONObject> addTcpStream(StreamSpec spec) {
-        if (spec.codec().equals("flac")) {
-            throw new ServerState.StateException(-32602, "codec flac is not available yet");
+        boolean flac = spec.codec().equals("flac");
+        if (flac && (spec.bitsPerSample() != 16 || spec.channels() != 2)) {
+            throw new ServerState.StateException(-32602, "codec flac needs 16 bit stereo");
         }
+        ChunkEncoder encoder = flac ? new FlacChunkEncoder(spec.sampleRate())
+                : new ChunkEncoder.Pcm(spec.sampleRate(), spec.channels(), spec.bitsPerSample());
         List<JSONObject> notifications = state.addStream(spec.name(), spec.raw());
-        StreamPipeline pipeline = new StreamPipeline(spec.name(), spec.sampleRate(), spec.channels() * spec.bitsPerSample() / 8,
-                new ChunkEncoder.Pcm(spec.sampleRate(), spec.channels(), spec.bitsPerSample()), this);
+        StreamPipeline pipeline = new StreamPipeline(spec.name(), spec.sampleRate(), spec.channels() * spec.bitsPerSample() / 8, encoder, this);
         try {
             SourceFactory factory = sourceFactory;
             java.io.Closeable source = factory != null ? factory.open(pipeline, spec) : defaultSource(pipeline, spec);

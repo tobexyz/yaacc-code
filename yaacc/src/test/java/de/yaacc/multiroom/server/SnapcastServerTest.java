@@ -157,6 +157,31 @@ public class SnapcastServerTest {
     }
 
     @Test(timeout = 60000)
+    public void aFlacStreamReachesTheClientAsAFlacHeaderAndFlacFrames() throws Exception {
+        start(a -> true, 16);
+        server.setSourceFactory((pipeline, spec) -> () -> { });
+        server.addTcpStream(StreamSpec.parse("tcp://0.0.0.0:4953?name=flac&codec=flac"));
+        StreamPipeline pipeline = server.pipeline("flac");
+        Recorder r = join("c1");
+        CodecHeaderMessage header = r.headers.poll(10, TimeUnit.SECONDS);
+        assertNotNull(header);
+        assertEquals(de.yaacc.multiroom.protocol.Codec.FLAC, header.getCodec());
+        byte[] pcm = new byte[pipeline.chunkBytes()];
+        for (int i = 0; i < 960; i++) {
+            short v = (short) (8000 * Math.sin(2 * Math.PI * 440 * i / 48000.0));
+            pcm[4 * i] = (byte) v;
+            pcm[4 * i + 1] = (byte) (v >> 8);
+            pcm[4 * i + 2] = pcm[4 * i];
+            pcm[4 * i + 3] = pcm[4 * i + 1];
+        }
+        pipeline.write(pcm, 0, pcm.length, clock.nowMicros());
+        WireChunkMessage chunk = r.chunks.poll(10, TimeUnit.SECONDS);
+        assertNotNull(chunk);
+        assertTrue("smaller than the PCM it carries: " + chunk.getPayloadLength(), chunk.getPayloadLength() < pcm.length / 2);
+        assertTrue(de.yaacc.multiroom.protocol.FlacFrameHeader.parse(chunk.getPayload(), 0, chunk.getPayloadLength()).isValid());
+    }
+
+    @Test(timeout = 60000)
     public void theClientIsInTheStateWhileItIsConnectedAndDisconnectedAfterwards() throws Exception {
         start(a -> true, 16);
         stream("main");

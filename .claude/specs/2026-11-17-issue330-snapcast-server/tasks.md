@@ -26,8 +26,8 @@ Status 2026-11-28: spec approved by the owner ("go ahead"). Built and tested on 
 - [x] 4.3 Settings, card and status line; strings in 7 locales.
 
 ## Group 5: FLAC
-- [ ] 5.1 Bring the FLAC encoder to this branch (see `design.md`, "FLAC"); `FlacChunkEncoder` and the stream parameter `codec=flac`.
-- [ ] 5.2 Test: the app's own client plays a FLAC stream from the server (JVM, with the platform decoder replaced by the pass-through used in the tests of #319); the Docker rig with a real snapclient is the owner's check.
+- [x] 5.1 (2026-11-28: the encoder and its test are in `de.yaacc.audio`, copied unchanged from `feat/issue325`; **before the Sendspin branch is merged its class has to move to the same path `de.yaacc.audio.FlacEncoder`** so that both branches add the identical file) Bring the FLAC encoder to this branch (see `design.md`, "FLAC"); `FlacChunkEncoder` and the stream parameter `codec=flac`.
+- [x] 5.2 (the app's own client takes the FLAC header and frames in `SnapcastServerTest` and `FlacChunkEncoderTest`; a real `snapclient` is the owner's check) Test: the app's own client plays a FLAC stream from the server (JVM, with the platform decoder replaced by the pass-through used in the tests of #319); the Docker rig with a real snapclient is the owner's check.
 
 ## Group 6: documentation and review
 - [ ] 6.1 README, `docs/index.md`, `docs/settings.md`, CHANGELOG, THIRD_PARTY (no new library expected).
