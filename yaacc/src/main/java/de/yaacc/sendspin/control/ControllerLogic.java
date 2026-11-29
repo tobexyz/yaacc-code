@@ -266,9 +266,23 @@ public final class ControllerLogic {
 
     /** Only the colours of the group of this attachment now (cheap: the colour role is asked about several times a second), or null. */
     public ColorAnalyzer.Frame colorOf(Attachment attachment) {
-        PlaybackBridge.Group g = resolve(attachment, bridge.groups());
+        PlaybackBridge.Group g = resolve(attachment, groupsForColors());
         return g == null ? null : g.color();
     }
+
+    /** The groups for the colour role, which asks about ten times a second: built at most once a second (their colours are read live). */
+    private synchronized List<PlaybackBridge.Group> groupsForColors() {
+        long now = System.nanoTime() / 1_000_000L;
+        if (colorGroups == null || now - colorGroupsAtMillis >= COLOR_GROUPS_MILLIS) {
+            colorGroups = bridge.groups();
+            colorGroupsAtMillis = now;
+        }
+        return colorGroups;
+    }
+
+    private List<PlaybackBridge.Group> colorGroups;
+    private long colorGroupsAtMillis;
+    private static final long COLOR_GROUPS_MILLIS = 1000L;
 
     // ------------------------------------------------------------------ commands
 

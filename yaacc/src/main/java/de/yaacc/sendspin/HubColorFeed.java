@@ -20,6 +20,7 @@ package de.yaacc.sendspin;
 
 import de.yaacc.sendspin.control.ColorAnalyzer;
 
+import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
@@ -28,33 +29,43 @@ import java.util.function.LongSupplier;
 /**
  * The colours of the music, per group (the colour role of the server). The streamer of a group hands every chunk of its stream to
  * {@link #offer}; the chunks are analysed ({@link ColorAnalyzer}) only while {@code wanted} says that a client with the colour role is
- * connected, so that nothing is spent otherwise. {@link #latest} gives the newest colours of a group while its music goes on, and
- * nothing once it has been silent for more than {@value #STALE_MILLIS} ms (paused, stopped, ended).
+ * connected, so that nothing is spent otherwise.
+ * <p>
+ * The chunks are heard about a second after they are made (the lead of the players), and a colour takes effect when its chunk is heard.
+ * {@link #latest} hands a colour out only shortly before that time (the look-ahead of {@value #LOOKAHEAD_MICROS} microseconds), so that
+ * a client that keeps just one scheduled colour does not lose the ones that wait behind it; it gives the newest colour that is that
+ * near, and nothing once the music has stopped (no chunk for more than {@value #STALE_MILLIS} ms: paused, stopped, ended).
  */
 public final class HubColorFeed {
 
     static final long STALE_MILLIS = 1500L;
+    static final long LOOKAHEAD_MICROS = 250_000L;
+    /** About ten seconds of frames: more than a lead, and a bound for a buggy caller. */
+    private static final int MAX_FRAMES = 80;
     /** A hub never has many groups; a hostile or buggy caller can not grow the table beyond this. */
     private static final int MAX_GROUPS = 32;
 
     private static final class Entry {
         ColorAnalyzer analyzer;
         int rate;
-        ColorAnalyzer.Frame latest;
-        long latestAtMillis;
+        final ArrayDeque<ColorAnalyzer.Frame> frames = new ArrayDeque<>();
+        long lastFrameAtMillis;
     }
 
     private final BooleanSupplier wanted;
     private final LongSupplier nowMillis;
+    private final LongSupplier serverMicros;
     private final Map<String, Entry> entries = new HashMap<>();
 
     /**
-     * @param wanted    whether a client wants colours now
-     * @param nowMillis a monotonic clock in milliseconds
+     * @param wanted       whether a client wants colours now
+     * @param nowMillis    a monotonic clock in milliseconds
+     * @param serverMicros the clock of the stream: the time the chunks are stamped with
      */
-    public HubColorFeed(BooleanSupplier wanted, LongSupplier nowMillis) {
+    public HubColorFeed(BooleanSupplier wanted, LongSupplier nowMillis, LongSupplier serverMicros) {
         this.wanted = wanted;
         this.nowMillis = nowMillis;
+        this.serverMicros = serverMicros;
     }
 
     /** One chunk of the stream of a group: 16 bit stereo PCM at {@code rate}, heard at {@code timestampMicros} (server clock). */
@@ -76,6 +87,7 @@ public final class HubColorFeed {
             if (entry.analyzer == null || entry.rate != rate) {
                 entry.analyzer = new ColorAnalyzer(rate);
                 entry.rate = rate;
+                entry.frames.clear();
             }
             analyzer = entry.analyzer;
         }
@@ -83,19 +95,34 @@ public final class HubColorFeed {
         ColorAnalyzer.Frame frame = analyzer.feed(timestampMicros, pcm, offset, length);
         if (frame != null) {
             synchronized (this) {
-                entry.latest = frame;
-                entry.latestAtMillis = nowMillis.getAsLong();
+                entry.frames.addLast(frame);
+                while (entry.frames.size() > MAX_FRAMES) {
+                    entry.frames.pollFirst();
+                }
+                entry.lastFrameAtMillis = nowMillis.getAsLong();
             }
         }
     }
 
-    /** The newest colours of the group while its music goes on, else null. */
+    /** The newest colours of the group that are about to take effect (or have), while its music goes on; else null. */
     public synchronized ColorAnalyzer.Frame latest(String groupId) {
         Entry entry = groupId == null ? null : entries.get(groupId);
-        if (entry == null || entry.latest == null || nowMillis.getAsLong() - entry.latestAtMillis > STALE_MILLIS) {
+        if (entry == null || entry.frames.isEmpty() || nowMillis.getAsLong() - entry.lastFrameAtMillis > STALE_MILLIS) {
             return null;
         }
-        return entry.latest;
+        long horizon = serverMicros.getAsLong() + LOOKAHEAD_MICROS;
+        ColorAnalyzer.Frame chosen = null;
+        for (ColorAnalyzer.Frame f : entry.frames) {
+            if (f.timestampMicros <= horizon) {
+                chosen = f;
+            } else {
+                break;
+            }
+        }
+        while (chosen != null && entry.frames.size() > 1 && entry.frames.peekFirst() != chosen) {
+            entry.frames.pollFirst(); // what is older than the chosen one is never handed out again
+        }
+        return chosen;
     }
 
     /** The group has ended: its colours and its analysis are dropped. */

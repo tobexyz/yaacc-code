@@ -51,13 +51,16 @@ public class HubColorFeedTest {
 
     private final AtomicBoolean wanted = new AtomicBoolean(true);
     private final AtomicLong nowMillis = new AtomicLong(1_000L);
-    private final HubColorFeed feed = new HubColorFeed(wanted::get, nowMillis::get);
+    /** The server clock: the chunks of the tests are stamped from 10 s on, as if heard that much later. */
+    private final AtomicLong serverMicros = new AtomicLong(10_000_000L);
+    private final HubColorFeed feed = new HubColorFeed(wanted::get, nowMillis::get, serverMicros::get);
 
     private void play(String group, double hz, int chunks) {
         for (int i = 0; i < chunks; i++) {
             byte[] pcm = tone(hz, 1, i);
             feed.offer(group, RATE, 10_000_000L + i * 20_000L, pcm, 0, pcm.length);
         }
+        serverMicros.set(10_000_000L + chunks * 20_000L);
     }
 
     @Test
@@ -67,6 +70,25 @@ public class HubColorFeedTest {
         ColorAnalyzer.Frame frame = feed.latest("leader");
         assertNotNull(frame);
         assertTrue(frame.timestampMicros >= 10_000_000L);
+    }
+
+    @Test
+    public void aColourIsHandedOutOnlyShortBeforeItTakesEffect() {
+        // the chunks are heard 1.25 s after they are made: the colours made from them are told to a client only just before that time,
+        // so that a client that keeps one scheduled colour does not wipe out the ones that wait
+        serverMicros.set(0L);
+        for (int i = 0; i < 100; i++) {
+            byte[] pcm = tone(440, 1, i);
+            feed.offer("leader", RATE, 1_250_000L + i * 20_000L, pcm, 0, pcm.length);
+        }
+        assertNull("nothing is near its time yet", feed.latest("leader"));
+
+        serverMicros.set(1_250_000L + 500_000L);
+        ColorAnalyzer.Frame near = feed.latest("leader");
+
+        assertNotNull(near);
+        assertTrue("not further ahead than the look-ahead: " + near.timestampMicros, near.timestampMicros <= 1_750_000L + 250_000L);
+        assertTrue("the newest one that is near", near.timestampMicros > 1_750_000L - 300_000L);
     }
 
     @Test
@@ -115,6 +137,7 @@ public class HubColorFeedTest {
         for (int i = 0; i < 100; i++) {
             feed.offer("leader", 22050, 20_000_000L + i * 20_000L, pcm, 0, pcm.length);
         }
+        serverMicros.set(20_000_000L + 100 * 20_000L);
 
         assertNotNull(feed.latest("leader"));
         assertEquals(1, feed.groups());

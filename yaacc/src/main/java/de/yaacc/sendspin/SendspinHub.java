@@ -118,7 +118,11 @@ public final class SendspinHub implements SendspinReceiverSource {
     }
 
     /** The colours of the music per group: analysed only while a client with the colour role is connected. */
-    private final HubColorFeed colors = new HubColorFeed(this::colorsWanted, () -> System.nanoTime() / 1_000_000L);
+    private final HubColorFeed colors = new HubColorFeed(this::colorsWanted, () -> System.nanoTime() / 1_000_000L, this::serverMicros);
+
+    private long serverMicros() {
+        return clock.nowMicros();
+    }
 
     private boolean colorsWanted() {
         de.yaacc.sendspin.control.ControllerHost host;

@@ -50,7 +50,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
 
     /** The longest side of the decoded cover: the server delivers 512 pixels, a larger image is subsampled. */
     private static final int MAX_SIDE = 1024;
-    private static final long REFRESH_MILLIS = 500L;
+    private static final long REFRESH_MILLIS = 200L; // the colours follow the music: they are looked at several times a second
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout root;

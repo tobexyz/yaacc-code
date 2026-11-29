@@ -206,6 +206,23 @@ public class ControllerLogicTest {
         assertEquals(frame, logic.view(new ControllerLogic.Attachment(), 1L).color);
     }
 
+    @Test
+    public void askingForTheColoursSeveralTimesASecondDoesNotBuildTheGroupsEveryTime() {
+        final int[] built = {0};
+        FakeGroup g = new FakeGroup("a", "Kitchen", 3);
+        ControllerLogic counting = new ControllerLogic(() -> {
+            built[0]++;
+            return new ArrayList<PlaybackBridge.Group>(Arrays.asList(g));
+        }, "Phone", new SecureRandom());
+        ControllerLogic.Attachment attachment = new ControllerLogic.Attachment();
+
+        for (int i = 0; i < 20; i++) {
+            counting.colorOf(attachment);
+        }
+
+        assertEquals("the groups are built once for the burst", 1, built[0]);
+    }
+
     // ------------------------------------------------------------------ what is offered
 
     @Test

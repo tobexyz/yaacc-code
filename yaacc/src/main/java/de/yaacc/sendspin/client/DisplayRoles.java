@@ -43,7 +43,9 @@ public final class DisplayRoles {
     private final TrackPosition.Tracker metadata = new TrackPosition.Tracker();
     private final ArtworkStream artwork = new ArtworkStream();
     private ControllerMessages.Color color;
-    private ControllerMessages.Color pendingColor;
+    /** Colours that take effect later, oldest first: a server may schedule the colours of the next second or more, each for its own time. */
+    private final java.util.ArrayList<ControllerMessages.Color> pendingColors = new java.util.ArrayList<>();
+    private static final int MAX_PENDING_COLORS = 64;
 
     /** @return the display roles of the given choices, in the order the roles are listed in {@code client/hello} */
     public static List<String> roles(boolean showMetadata, boolean showArtwork, boolean showColor) {
@@ -67,10 +69,19 @@ public final class DisplayRoles {
         }
         if (state.color != null && colorActive) {
             if (state.color.timestamp > serverNowMicros) {
-                pendingColor = state.color;
+                int at = pendingColors.size();
+                while (at > 0 && pendingColors.get(at - 1).timestamp > state.color.timestamp) {
+                    at--; // kept in the order of their times
+                }
+                pendingColors.add(at, state.color);
+                while (pendingColors.size() > MAX_PENDING_COLORS) {
+                    pendingColors.remove(0);
+                }
             } else {
                 color = state.color;
-                pendingColor = null;
+                while (!pendingColors.isEmpty() && pendingColors.get(0).timestamp <= state.color.timestamp) {
+                    pendingColors.remove(0); // older than the one that is due now
+                }
             }
         }
     }
@@ -91,9 +102,8 @@ public final class DisplayRoles {
 
     /** The colours to show at this time: a scheduled update whose time has come is applied first; null if there are none. */
     public synchronized ControllerMessages.Color color(long serverNowMicros) {
-        if (pendingColor != null && pendingColor.timestamp <= serverNowMicros) {
-            color = pendingColor;
-            pendingColor = null;
+        while (!pendingColors.isEmpty() && pendingColors.get(0).timestamp <= serverNowMicros) {
+            color = pendingColors.remove(0); // the newest one that is due is the one shown
         }
         return color;
     }
@@ -134,7 +144,7 @@ public final class DisplayRoles {
         }
         if (!keepColor) {
             color = null;
-            pendingColor = null;
+            pendingColors.clear();
         }
     }
 }
