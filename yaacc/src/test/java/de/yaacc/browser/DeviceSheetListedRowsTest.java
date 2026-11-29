@@ -95,6 +95,24 @@ public class DeviceSheetListedRowsTest {
     }
 
     @Test
+    public void aPlayerThatIsAMemberOfAGroupIsNotOfferedBecauseItsLeaderStandsForTheGroup() {
+        de.yaacc.sendspin.hub.Endpoint playerEndpoint = de.yaacc.sendspin.hub.Endpoint.inbound("192.168.1.8");
+        de.yaacc.sendspin.SendspinReceiverDevice member = de.yaacc.sendspin.SendspinReceiverDevice.of(playerEndpoint, "Kitchen");
+        de.yaacc.sendspin.SendspinReceiverDevice self = de.yaacc.sendspin.SendspinReceiverDevice.ofSelf("YAACC Phone");
+
+        assertFalse(DeviceSheetAdapter.offersReceiver(member, PickContent.ofKind("audio"), id -> id.equals(member.getReceiverId())));
+        assertTrue("another player that is no member", DeviceSheetAdapter.offersReceiver(member, PickContent.ofKind("audio"), id -> false));
+        assertFalse("the card of this phone as a member too", DeviceSheetAdapter.offersReceiver(self, PickContent.ofKind("audio"),
+                id -> id.equals(self.getReceiverId())));
+        assertTrue("a leader (not a member) is offered", DeviceSheetAdapter.offersReceiver(self, PickContent.ofKind("audio"), id -> false));
+    }
+
+    @Test
+    public void theMemberRuleDoesNotTouchAnyOtherReceiver() {
+        assertTrue(DeviceSheetAdapter.offersReceiver(snapcastGroup(), PickContent.ofKind("audio"), id -> true));
+    }
+
+    @Test
     public void everyOtherReceiverIsOfferedForEveryContent() {
         org.fourthline.cling.model.meta.Device<?, ?, ?> other = org.mockito.Mockito.mock(org.fourthline.cling.model.meta.Device.class);
 

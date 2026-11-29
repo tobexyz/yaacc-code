@@ -347,7 +347,7 @@ final class SendspinRowBinder {
     }
 
     /** The names of the members of a group, for the line of its leader. */
-    private String memberNames(SendspinHub hub, String leaderId) {
+    static String memberNames(Context context, SendspinHub hub, String leaderId) {
         StringBuilder names = new StringBuilder();
         for (String member : hub.groups().membersOf(leaderId)) {
             SendspinReceiverDevice other = hub.findReceiver(member);
@@ -511,7 +511,7 @@ final class SendspinRowBinder {
             text += "\n" + context.getString(R.string.sendspin_row_group_member,
                     leader == null ? leaderId : SendspinRowText.clean(leader.getName()));
         } else if (hub.groups().isLeader(device.getReceiverId())) {
-            text += "\n" + context.getString(R.string.sendspin_row_group_leader, memberNames(hub, device.getReceiverId()));
+            text += "\n" + context.getString(R.string.sendspin_row_group_leader, memberNames(context, hub, device.getReceiverId()));
         }
         if (views.yxcText != null) {
             if (!text.contentEquals(views.yxcText.getText())) {
