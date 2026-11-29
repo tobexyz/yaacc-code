@@ -79,6 +79,15 @@ public final class ColorAnalyzer {
     /** The part of the logarithmic frequency axis that music really uses: below it is red, above it is the end of the hues. */
     private static final double CENTROID_FROM = 0.08;
     private static final double CENTROID_TO = 0.85;
+    /** The statistics of the centroid follow about the last seven seconds (a frame every 150 ms). */
+    private static final double STATS_RATE = 0.02;
+    /** A piece that hardly changes does not blow up small changes into large ones. */
+    private static final double MIN_DEVIATION = 0.03;
+    /** How many deviations from the average reach the ends of the hue range (the middle is 0.5). */
+    private static final double RELATIVE_GAIN = 0.35;
+    private static final double MAX_RELATIVE_WEIGHT = 0.7;
+    /** The relative part grows over about 22 seconds: the first moments are the plain mapping. */
+    private static final int RELATIVE_RAMP_FRAMES = 150;
     private static final double HUE_SMOOTHING = 0.35;
     private static final double LEVEL_ATTACK = 0.7;
     private static final double LEVEL_RELEASE = 0.25;
@@ -105,6 +114,9 @@ public final class ColorAnalyzer {
     private long sinceFrame;
 
     private boolean started;
+    private double centroidMean;
+    private double centroidVariance = MIN_DEVIATION * MIN_DEVIATION;
+    private long frames;
     private double hueCentroid;
     private double level;
     private final double[] re = new double[WINDOW];
@@ -124,6 +136,8 @@ public final class ColorAnalyzer {
         filled = 0;
         sinceFrame = 0;
         started = false;
+        frames = 0;
+        centroidVariance = MIN_DEVIATION * MIN_DEVIATION;
         java.util.Arrays.fill(ring, 0.0);
     }
 
@@ -182,14 +196,25 @@ public final class ColorAnalyzer {
         if (!started) {
             started = true;
             hueCentroid = centroid;
+            centroidMean = centroid;
             level = targetLevel;
         } else {
             hueCentroid += (centroid - hueCentroid) * HUE_SMOOTHING;
             level += (targetLevel - level) * (targetLevel > level ? LEVEL_ATTACK : LEVEL_RELEASE);
         }
-        // a steady piece of music has its weight in the middle of the axis; the range that music really uses is stretched over the
-        // hues, and the low half is bent towards red so that warm colours are not rare
-        double position = Math.max(0.0, Math.min(1.0, (hueCentroid - CENTROID_FROM) / (CENTROID_TO - CENTROID_FROM)));
+        // where the weight sits, on the frequency axis: the same sound has the same hue (bass red, treble blue) ...
+        double absolute = Math.max(0.0, Math.min(1.0, (hueCentroid - CENTROID_FROM) / (CENTROID_TO - CENTROID_FROM)));
+        // ... and, as the piece goes on, how far it is from what this piece sounds like on average: music keeps its weight in a narrow
+        // band, so the hue is spread over the whole range by the standard deviation of the last seconds (a piece that changes only a
+        // little still uses reds and blues, a steady one stays where it is)
+        double deviation = Math.max(Math.sqrt(centroidVariance), MIN_DEVIATION);
+        double relative = Math.max(0.0, Math.min(1.0, 0.5 + RELATIVE_GAIN * (hueCentroid - centroidMean) / deviation));
+        double d = hueCentroid - centroidMean;
+        centroidMean += STATS_RATE * d;
+        centroidVariance = (1 - STATS_RATE) * (centroidVariance + STATS_RATE * d * d);
+        frames++;
+        double blend = Math.min(MAX_RELATIVE_WEIGHT, frames / (double) RELATIVE_RAMP_FRAMES);
+        double position = (1 - blend) * absolute + blend * relative;
         return palette(timestampMicros, HUE_SPAN * Math.pow(position, HUE_CURVE), level);
     }
 

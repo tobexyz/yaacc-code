@@ -204,6 +204,47 @@ public class ColorAnalyzerTest {
         assertTrue("cool: " + hue, hue > 170 && hue < 290);
     }
 
+    /** The hues over a stretch of music that alternates between two sounds every 3 seconds. */
+    private static double[] hueRange(Mix a, Mix b, int seconds, int fromSecond) {
+        ColorAnalyzer analyzer = new ColorAnalyzer(RATE);
+        double min = 360;
+        double max = -1;
+        long t = 0;
+        for (int sec = 0; sec < seconds; sec++) {
+            Mix mix = (sec / 3) % 2 == 0 ? a : b;
+            for (int i = 0; i < 50; i++, t += 20_000L) {
+                byte[] pcm = mix.chunk();
+                ColorAnalyzer.Frame f = analyzer.feed(t, pcm, 0, pcm.length);
+                if (f != null && sec >= fromSecond) {
+                    double h = hueOf(f.primary);
+                    min = Math.min(min, h);
+                    max = Math.max(max, h);
+                }
+            }
+        }
+        return new double[]{min, max};
+    }
+
+    @Test
+    public void musicThatChangesOnlyALittleStillUsesAWideRangeOfHues() {
+        // two sounds that are close on the frequency axis: an absolute mapping gives yellow and yellow-green for both
+        Mix a = new Mix(new double[]{500, 0.3}, new double[]{1000, 0.2});
+        Mix b = new Mix(new double[]{300, 0.3}, new double[]{600, 0.2});
+
+        double[] range = hueRange(a, b, 120, 60);
+
+        assertTrue("the hues of the last minute: " + range[0] + " to " + range[1], range[1] - range[0] >= 110);
+    }
+
+    @Test
+    public void aLongSteadySoundDoesNotJitter() {
+        Mix steady = new Mix(new double[]{500, 0.3}, new double[]{1000, 0.2});
+
+        double[] range = hueRange(steady, steady, 120, 60);
+
+        assertTrue("the hues of a steady sound: " + range[0] + " to " + range[1], range[1] - range[0] <= 25);
+    }
+
     @Test
     public void aLouderSignalIsBrighterThanAQuietOne() {
         int[] loud = run(new ColorAnalyzer(RATE), new Tone(440, 0.8), 100, 0).primary;

@@ -141,3 +141,7 @@ Android reference pages: `KeyAgreement`/`KeyPairGenerator` algorithm `XDH` (X255
 - FLAC encoding on the hub was built on 2026-11-27 (task 11.3, first half): the hub follows the player's own priority among PCM and FLAC (16 bit, stereo); an own encoder in `de.yaacc.sendspin.hub.FlacEncoder` (no library), verified by a test decoder and by ffmpeg. The player's buffer is still counted with the PCM size (conservative).
 - The `source` role is dropped by the owner on 2026-11-27: it only sends streaming content into a server, which YAACC already does by sending its content to the server. No microphone capture.
 
+
+## 2026-11-29 - Hue of the colour display is spread by the music's own variation (owner)
+
+The owner saw mostly green, a little red and no blue. The mapping (bass red, treble blue) is the author's own; the Sendspin spec only defines the six colours. Real music keeps its weight in a narrow band of the frequency axis, so an absolute mapping uses only a small part of the hues. `ColorAnalyzer` now blends (up to 70 percent, ramping over about 22 s) the absolute position with a relative one: the distance of the smoothed centroid from its running mean (about 7 s), divided by the running deviation (floor 0.03). A steady sound stays within 25 degrees, a piece that changes only a little covers at least 110 degrees. Tests: `ColorAnalyzerTest`. Not tried on a display.
