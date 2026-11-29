@@ -147,6 +147,51 @@ public final class PcmStreamer implements PcmSink {
         }
     }
 
+    /** One call to an output, which may throw. */
+    private interface Call {
+        void run() throws IOException;
+    }
+
+    /** Where the calls to the output of one member run. They run one after the other, in the order they were posted. */
+    private interface Lane {
+        void post(Runnable task);
+
+        boolean background();
+    }
+
+    /** The calling thread: the audio thread writes to the member itself (the behaviour with one player, and in most tests). */
+    private static final Lane DIRECT = new Lane() {
+        @Override
+        public void post(Runnable task) {
+            task.run();
+        }
+
+        @Override
+        public boolean background() {
+            return false;
+        }
+    };
+
+    /** A thread of its own for one member; it ends after a few idle seconds. */
+    private static final class ThreadLane implements Lane {
+        private final java.util.concurrent.ThreadPoolExecutor executor = new java.util.concurrent.ThreadPoolExecutor(0, 1, 3,
+                java.util.concurrent.TimeUnit.SECONDS, new java.util.concurrent.LinkedBlockingQueue<Runnable>(), r -> {
+            Thread t = new Thread(r, "sendspin-writer");
+            t.setDaemon(true);
+            return t;
+        });
+
+        @Override
+        public void post(Runnable task) {
+            executor.execute(task);
+        }
+
+        @Override
+        public boolean background() {
+            return true;
+        }
+    }
+
     public static final int CHUNK_MILLIS = 20;
     private static final int FRAME_BYTES = 4;
     private static final int CHUNK_HEADER_BYTES = 13;
@@ -175,6 +220,12 @@ public final class PcmStreamer implements PcmSink {
         /** When the audio thread began the write to this member (nanoTime), 0 if it is in none. */
         private volatile long writingSinceNanos;
         private final MemberStats stats = new MemberStats();
+        /** The thread (or the caller) that writes to this member's output; set at the first use. */
+        private Lane lane;
+        /** Counts the clears, ends and removals: a chunk made before one of them is not written after it. */
+        private long epoch;
+        /** The chunks that are queued for the writer and not written yet. */
+        private int queued;
 
         private Member(Output out, Timing timing) {
             this.out = out;
@@ -200,6 +251,9 @@ public final class PcmStreamer implements PcmSink {
     private final Object lock = new Object();
     private final java.util.concurrent.CopyOnWriteArrayList<Member> members = new java.util.concurrent.CopyOnWriteArrayList<>();
     private volatile long stuckNanos = 1_000_000_000L;
+    private volatile boolean background;
+    /** A member with more audio than this waiting to be written leaves the group (its write is broken). */
+    private volatile long maxBacklogMicros = 5_000_000L;
     /** The players that left the group, kept for the report (the newest {@link #MAX_DEPARTED}). */
     private final ArrayDeque<MemberStats> departed = new ArrayDeque<>();
     private static final int MAX_DEPARTED = 16;
@@ -231,6 +285,79 @@ public final class PcmStreamer implements PcmSink {
         this.chunkBytes = chunkFrames * FRAME_BYTES;
         this.chunkMicros = CHUNK_MILLIS * 1000L;
         this.pending = new byte[chunkBytes];
+    }
+
+    /**
+     * Every member gets a thread of its own that writes to it (call this before the first member is added). A player whose socket does
+     * not take data then holds back only itself: the audio thread and the other players go on. A chunk that is past its playing time
+     * when the player's turn comes is not written, and what waits for a member is dropped by a clear or an end.
+     */
+    public void useBackgroundWrites() {
+        background = true;
+    }
+
+    /** For tests: how much audio may wait for one member before it leaves the group. */
+    void setMaxBacklogMillis(long millis) {
+        maxBacklogMicros = millis * 1000L;
+    }
+
+    private Lane laneOf(Member m) {
+        if (m.lane == null) {
+            m.lane = background ? new ThreadLane() : DIRECT;
+        }
+        return m.lane;
+    }
+
+    /** Runs a call to the member's output on its lane; an exception marks the member as failed (it leaves the group). The lock is held. */
+    private void post(final Member m, final Call call) {
+        laneOf(m).post(() -> {
+            m.writingSinceNanos = System.nanoTime();
+            try {
+                call.run();
+            } catch (IOException e) {
+                synchronized (lock) {
+                    m.failed = true;
+                }
+            } finally {
+                m.writingSinceNanos = 0;
+            }
+        });
+    }
+
+    /**
+     * Waits (at most {@code millis}) until what was posted to the members so far has been written. For a caller that sends something
+     * else to the same socket right after, such as the close frame after {@code stream/end}. Must not be called with the lock held.
+     */
+    public void awaitWrites(long millis) {
+        java.util.List<java.util.concurrent.CountDownLatch> done = new ArrayList<>();
+        synchronized (lock) {
+            for (Member m : members) {
+                if (m.lane != null && m.lane.background()) {
+                    done.add(flushMarker(m));
+                }
+            }
+        }
+        waitFor(done, millis);
+    }
+
+    private java.util.concurrent.CountDownLatch flushMarker(Member m) {
+        final java.util.concurrent.CountDownLatch latch = new java.util.concurrent.CountDownLatch(1);
+        m.lane.post(latch::countDown);
+        return latch;
+    }
+
+    private static void waitFor(java.util.List<java.util.concurrent.CountDownLatch> latches, long millis) {
+        long end = System.nanoTime() + millis * 1_000_000L;
+        try {
+            for (java.util.concurrent.CountDownLatch latch : latches) {
+                long left = end - System.nanoTime();
+                if (left <= 0 || !latch.await(left, java.util.concurrent.TimeUnit.NANOSECONDS)) {
+                    return;
+                }
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     public Statistics statistics() {
@@ -315,15 +442,16 @@ public final class PcmStreamer implements PcmSink {
      */
     public void removeMember(Member member) {
         abortIfStuck();
+        java.util.concurrent.CountDownLatch ended = null;
         synchronized (lock) {
             if (member.removed) {
                 return;
             }
             if (member.started && member.active()) {
-                try {
-                    member.out.streamEnd();
-                } catch (IOException e) {
-                    // it leaves anyway
+                member.epoch++;
+                post(member, member.out::streamEnd); // it leaves anyway if this fails
+                if (member.lane.background()) {
+                    ended = flushMarker(member);
                 }
             }
             member.removed = true;
@@ -342,6 +470,9 @@ public final class PcmStreamer implements PcmSink {
             if (activeCount() == 0) {
                 streaming = false;
             }
+        }
+        if (ended != null) {
+            waitFor(java.util.Collections.singletonList(ended), 1000); // the stream/end is out before the caller closes the socket
         }
     }
 
@@ -439,11 +570,8 @@ public final class PcmStreamer implements PcmSink {
                 long now = clock.nowMicros();
                 for (Member m : members) {
                     if (m.active() && m.started) {
-                        try {
-                            m.out.streamClear(now);
-                        } catch (IOException e) {
-                            m.failed = true;
-                        }
+                        m.epoch++; // what waits for this member is from before the clear
+                        post(m, () -> m.out.streamClear(now));
                         m.resetBuffer();
                     }
                 }
@@ -468,11 +596,8 @@ public final class PcmStreamer implements PcmSink {
             if (streaming && !failed) {
                 for (Member m : members) {
                     if (m.active() && m.started) {
-                        try {
-                            m.out.streamEnd();
-                        } catch (IOException e) {
-                            m.failed = true;
-                        }
+                        m.epoch++;
+                        post(m, m.out::streamEnd);
                     }
                 }
                 if (activeCount() == 0) {
@@ -529,17 +654,11 @@ public final class PcmStreamer implements PcmSink {
                 // a member that is not started yet (the first start of the stream, or a player that came in while it runs)
                 for (Member m : members) {
                     if (m.active() && !m.started) {
-                        m.writingSinceNanos = System.nanoTime();
-                        try {
-                            m.out.streamStart(now, sampleRate);
-                            m.started = true;
-                            m.resetBuffer();
-                            joined = joined || wasStreaming;
-                        } catch (IOException e) {
-                            m.failed = true;
-                        } finally {
-                            m.writingSinceNanos = 0;
-                        }
+                        final long startedAt = now;
+                        m.started = true;
+                        m.resetBuffer();
+                        joined = joined || wasStreaming;
+                        post(m, () -> m.out.streamStart(startedAt, sampleRate));
                     }
                 }
                 if (activeCount() == 0) {
@@ -599,28 +718,59 @@ public final class PcmStreamer implements PcmSink {
                             // the colours are an extra: the audio goes on
                         }
                     }
-                    for (Member m : members) {
+                    byte[] shared = null; // one copy of the chunk for the members that are written to by their own thread
+                    for (final Member m : members) {
                         if (!m.active()) {
                             continue;
                         }
-                        m.writingSinceNanos = System.nanoTime();
-                        long began = clock.nowMicros();
-                        try {
-                            m.out.audio(nextTimestamp, nextTimestamp - now, pending, 0, chunkBytes);
-                            m.inFlight.addLast(new long[]{nextTimestamp + chunkMicros - m.timing.outputDelayMicros(), size});
-                            m.inFlightBytes += size;
-                        } catch (IOException e) {
-                            m.failed = true; // it leaves the group; the others go on
-                        } finally {
-                            m.writingSinceNanos = 0;
-                            long took = Math.max(0L, clock.nowMicros() - began);
-                            m.stats.audioCalls++;
-                            m.stats.totalAudioMicros += took;
-                            m.stats.maxAudioMicros = Math.max(m.stats.maxAudioMicros, took);
-                            if (took > SLOW_WRITE_MICROS) {
-                                m.stats.slowAudioCalls++;
-                            }
+                        final Lane lane = laneOf(m);
+                        final long timestamp = nextTimestamp;
+                        final long sendAhead = nextTimestamp - now;
+                        if (lane.background() && (long) m.queued * chunkMicros > maxBacklogMicros) {
+                            m.failed = true; // too far behind: it leaves the group, and its blocked write is broken
+                            m.out.abort();
+                            continue;
                         }
+                        final byte[] data;
+                        if (lane.background()) {
+                            if (shared == null) {
+                                shared = java.util.Arrays.copyOf(pending, chunkBytes);
+                            }
+                            data = shared;
+                        } else {
+                            data = pending;
+                        }
+                        final long epoch = m.epoch;
+                        m.queued++;
+                        m.inFlight.addLast(new long[]{nextTimestamp + chunkMicros - m.timing.outputDelayMicros(), size});
+                        m.inFlightBytes += size;
+                        final boolean later = lane.background();
+                        post(m, () -> {
+                            long began = clock.nowMicros();
+                            boolean skip;
+                            synchronized (lock) {
+                                m.queued--;
+                                // a clear or an end came after this chunk was made, or (with a thread of its own) its playing time
+                                // has passed while the member's socket did not take data: the player would throw it away
+                                skip = m.epoch != epoch || !m.active() || (later && began > timestamp);
+                            }
+                            if (skip) {
+                                return;
+                            }
+                            try {
+                                m.out.audio(timestamp, sendAhead, data, 0, chunkBytes);
+                            } finally {
+                                long took = Math.max(0L, clock.nowMicros() - began);
+                                synchronized (lock) {
+                                    m.stats.audioCalls++;
+                                    m.stats.totalAudioMicros += took;
+                                    m.stats.maxAudioMicros = Math.max(m.stats.maxAudioMicros, took);
+                                    if (took > SLOW_WRITE_MICROS) {
+                                        m.stats.slowAudioCalls++;
+                                    }
+                                }
+                            }
+                        });
                     }
                     statistics.chunks++;
                     nextTimestamp += chunkMicros;

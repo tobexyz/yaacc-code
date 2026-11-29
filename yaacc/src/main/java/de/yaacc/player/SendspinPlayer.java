@@ -338,6 +338,7 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
             return null; // the audio is converted to this rate: a player that can not take it is not played to at another one
         }
         final PcmStreamer group = new PcmStreamer(leader.hubClock(), sampleRate);
+        group.useBackgroundWrites(); // every player of the group is written to by a thread of its own
         inGroup.put(deviceId, group.addMember(leader, leader));
         keeping = group;
         Thread keeper = new Thread(() -> {

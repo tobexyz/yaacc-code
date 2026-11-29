@@ -298,6 +298,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         if (current != null) {
             current.end();
+            current.awaitWrites(1000); // the stream/end goes out before the close frame
         }
         SecureChannel c = channel;
         if (c != null) {
@@ -418,6 +419,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         if (current != null) {
             current.end();
+            current.awaitWrites(1000); // the stream/end goes out before the messages that follow
         }
         if (c == null || phase == Phase.ENDED) {
             return;
@@ -576,7 +578,9 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                 return null;
             }
             if (streamer == null) {
-                streamer = new PcmStreamer(this, clock, this, format.sampleRate);
+                streamer = new PcmStreamer(clock, format.sampleRate);
+                streamer.useBackgroundWrites(); // the socket of this player is written to by a thread of its own
+                streamer.addMember(this, this);
             }
             return streamer;
         }
