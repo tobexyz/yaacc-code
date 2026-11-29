@@ -573,8 +573,8 @@
     <string name="sendspin_row_type">Sendspin</string>
     <string name="sendspin_state_not_connected">未连接</string>
     <string name="sendspin_state_connecting">正在连接</string>
-    <string name="sendspin_state_needs_approval">尚未批准：向其播放即可批准</string>
-    <string name="sendspin_state_pairing_required">需要配对：点按输入其令牌</string>
+    <string name="sendspin_state_needs_approval">未配对，尚未批准：向其播放即可批准</string>
+    <string name="sendspin_state_pairing_required">未配对，需要配对：点按输入其令牌</string>
     <string name="sendspin_state_re_pair_needed">已忘记此服务器：点按重新配对</string>
     <string name="sendspin_state_unusable">没有可用格式</string>
     <string name="sendspin_state_ready">就绪</string>

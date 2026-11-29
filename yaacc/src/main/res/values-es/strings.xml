@@ -581,8 +581,8 @@
     <string name="sendspin_row_type">Sendspin</string>
     <string name="sendspin_state_not_connected">no conectado</string>
     <string name="sendspin_state_connecting">conectando</string>
-    <string name="sendspin_state_needs_approval">aún no aprobado: reproduce en él para aprobarlo</string>
-    <string name="sendspin_state_pairing_required">requiere emparejamiento: toca para introducir su token</string>
+    <string name="sendspin_state_needs_approval">sin emparejar, aún no aprobado: reproduce en él para aprobarlo</string>
+    <string name="sendspin_state_pairing_required">sin emparejar, requiere emparejamiento: toca para introducir su token</string>
     <string name="sendspin_state_re_pair_needed">olvidó este servidor: toca para emparejar de nuevo</string>
     <string name="sendspin_state_unusable">sin formato utilizable</string>
     <string name="sendspin_state_ready">listo</string>

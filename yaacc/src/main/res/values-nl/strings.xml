@@ -577,8 +577,8 @@
     <string name="sendspin_row_type">Sendspin</string>
     <string name="sendspin_state_not_connected">niet verbonden</string>
     <string name="sendspin_state_connecting">verbinden</string>
-    <string name="sendspin_state_needs_approval">nog niet goedgekeurd: speel erop af om goed te keuren</string>
-    <string name="sendspin_state_pairing_required">vereist koppelen: tik om de token in te voeren</string>
+    <string name="sendspin_state_needs_approval">niet gekoppeld, nog niet goedgekeurd: speel erop af om goed te keuren</string>
+    <string name="sendspin_state_pairing_required">niet gekoppeld, vereist koppelen: tik om de token in te voeren</string>
     <string name="sendspin_state_re_pair_needed">kent deze server niet meer: tik om opnieuw te koppelen</string>
     <string name="sendspin_state_unusable">geen bruikbaar formaat</string>
     <string name="sendspin_state_ready">gereed</string>

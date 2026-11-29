@@ -582,8 +582,8 @@
     <string name="sendspin_row_type">Sendspin</string>
     <string name="sendspin_state_not_connected">not connected</string>
     <string name="sendspin_state_connecting">connecting</string>
-    <string name="sendspin_state_needs_approval">not approved yet: play to it to approve</string>
-    <string name="sendspin_state_pairing_required">needs pairing: tap to enter its token</string>
+    <string name="sendspin_state_needs_approval">not paired, not approved yet: play to it to approve</string>
+    <string name="sendspin_state_pairing_required">not paired, it requires pairing: tap to enter its token</string>
     <string name="sendspin_state_re_pair_needed">forgot this server: tap to pair again</string>
     <string name="sendspin_state_unusable">no usable format</string>
     <string name="sendspin_state_ready">ready</string>

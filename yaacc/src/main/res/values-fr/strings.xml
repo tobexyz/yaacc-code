@@ -581,8 +581,8 @@
     <string name="sendspin_row_type">Sendspin</string>
     <string name="sendspin_state_not_connected">non connecté</string>
     <string name="sendspin_state_connecting">connexion</string>
-    <string name="sendspin_state_needs_approval">pas encore approuvé : lancez la lecture dessus pour l\'approuver</string>
-    <string name="sendspin_state_pairing_required">nécessite un appairage : touchez pour saisir son jeton</string>
+    <string name="sendspin_state_needs_approval">non appairé, pas encore approuvé : lancez la lecture dessus pour l\'approuver</string>
+    <string name="sendspin_state_pairing_required">non appairé, nécessite un appairage : touchez pour saisir son jeton</string>
     <string name="sendspin_state_re_pair_needed">a oublié ce serveur : touchez pour appairer à nouveau</string>
     <string name="sendspin_state_unusable">aucun format utilisable</string>
     <string name="sendspin_state_ready">prêt</string>

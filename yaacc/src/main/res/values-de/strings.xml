@@ -577,8 +577,8 @@
     <string name="sendspin_row_type">Sendspin</string>
     <string name="sendspin_state_not_connected">nicht verbunden</string>
     <string name="sendspin_state_connecting">verbinde</string>
-    <string name="sendspin_state_needs_approval">noch nicht freigegeben: Wiedergabe darauf gibt es frei</string>
-    <string name="sendspin_state_pairing_required">erfordert Kopplung: tippen und Token eingeben</string>
+    <string name="sendspin_state_needs_approval">nicht gekoppelt, noch nicht freigegeben: Wiedergabe darauf gibt es frei</string>
+    <string name="sendspin_state_pairing_required">nicht gekoppelt, erfordert Kopplung: tippen und Token eingeben</string>
     <string name="sendspin_state_re_pair_needed">kennt diesen Server nicht mehr: tippen zum erneuten Koppeln</string>
     <string name="sendspin_state_unusable">kein nutzbares Format</string>
     <string name="sendspin_state_ready">bereit</string>
