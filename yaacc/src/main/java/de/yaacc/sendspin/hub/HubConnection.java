@@ -34,7 +34,9 @@ import de.yaacc.util.YaaccLogger;
 import java.io.IOException;
 import java.net.SocketTimeoutException;
 import java.security.SecureRandom;
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 
 /**
  * The server's side of one connection to one Sendspin player, from the connect to the end: handshake, {@code server/hello}, the
@@ -382,7 +384,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         try {
             if (!legacy) {
-                c.sendJson(SendspinMessages.serverActivate(Collections.singletonList("playback"), Collections.singletonList("player@v1")));
+                c.sendJson(SendspinMessages.serverActivate(Collections.singletonList("playback"), playerRoles()));
             }
             sendGroupUpdate(c, true);
         } catch (IOException e) {
@@ -422,7 +424,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         try {
             if (!legacy) {
-                c.sendJson(SendspinMessages.serverActivate(Collections.<String>emptyList(), Collections.singletonList("player@v1")));
+                c.sendJson(SendspinMessages.serverActivate(Collections.<String>emptyList(), playerRoles()));
                 sendGroupUpdate(c, false); // a stopped group
             }
         } catch (IOException e) {
@@ -1185,6 +1187,20 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         setPhase(Phase.PAIRING_FAILED);
     }
 
+    /** The roles that are active for a player: the player role and the display roles of its session (metadata, artwork, colour), if any. */
+    private List<String> playerRoles() {
+        List<String> roles = new ArrayList<>();
+        roles.add("player@v1");
+        de.yaacc.sendspin.control.ControllerHost.Session display;
+        synchronized (lock) {
+            display = controllerSession;
+        }
+        if (display != null) {
+            roles.addAll(display.activeRoles());
+        }
+        return roles;
+    }
+
     private void activateNothing() throws IOException {
         channel.sendJson(SendspinMessages.serverActivate(Collections.<String>emptyList(), Collections.<String>emptyList()));
     }
@@ -1205,15 +1221,28 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             playbackActive = withPlayback;
         }
         setPhase(Phase.ACTIVATING);
+        // a player that is a display too (metadata, artwork, colour): what its group plays is told on this connection
+        de.yaacc.sendspin.control.ControllerHost.Session display = null;
+        de.yaacc.sendspin.control.ControllerHost displayHost = controllerHost;
+        if (!legacy && displayHost != null && hello.supportsDisplay()) {
+            synchronized (lock) {
+                if (controllerSession == null) {
+                    display = displayHost.openDisplay(channel, hello, this::currentGroupId);
+                    controllerSession = display;
+                }
+            }
+        }
         if (legacy) {
             sendLegacyHello(Collections.singletonList("player@v1")); // there is no server/activate on this wire
         } else {
             channel.sendJson(SendspinMessages.serverActivate(
-                    withPlayback ? Collections.singletonList("playback") : Collections.<String>emptyList(),
-                    Collections.singletonList("player@v1")));
+                    withPlayback ? Collections.singletonList("playback") : Collections.<String>emptyList(), playerRoles()));
         }
         if (withPlayback || !legacy) {
             sendGroupUpdate(channel, withPlayback); // the specification: promptly after the first activation, whatever the activity
+        }
+        if (display != null) {
+            display.start(); // the full state of each display role, promptly after the activation
         }
         // the player's own state (the specification forbids role data before it) moves the phase on
         SendspinMessages.ClientState s = state;

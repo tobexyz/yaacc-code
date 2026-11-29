@@ -113,8 +113,35 @@ public final class ControllerServerMessages {
         }
     }
 
+    /** The {@code color} object of {@code server/state}: six colours {@code [R, G, B]} (0 to 255) and the server time they take effect. */
+    public static final class ColorView {
+        final long timestampMicros;
+        final int[] backgroundDark;
+        final int[] backgroundLight;
+        final int[] primary;
+        final int[] accent;
+        final int[] onDark;
+        final int[] onLight;
+
+        public ColorView(long timestampMicros, int[] backgroundDark, int[] backgroundLight, int[] primary, int[] accent, int[] onDark,
+                         int[] onLight) {
+            this.timestampMicros = timestampMicros;
+            this.backgroundDark = backgroundDark;
+            this.backgroundLight = backgroundLight;
+            this.primary = primary;
+            this.accent = accent;
+            this.onDark = onDark;
+            this.onLight = onLight;
+        }
+    }
+
     /** {@code server/state} with the given objects (a null object is omitted, which leaves that state unchanged on the client). */
     public static String serverState(ControllerView controller, MetadataView metadata) {
+        return serverState(controller, metadata, null);
+    }
+
+    /** As {@link #serverState(ControllerView, MetadataView)}, with the {@code color} object of the colour role. */
+    public static String serverState(ControllerView controller, MetadataView metadata, ColorView color) {
         try {
             JSONObject payload = new JSONObject();
             if (controller != null) {
@@ -153,10 +180,29 @@ public final class ControllerServerMessages {
                 }
                 payload.put("metadata", m);
             }
+            if (color != null) {
+                JSONObject c = new JSONObject();
+                c.put("timestamp", Math.max(0L, color.timestampMicros));
+                c.put("background_dark", rgb(color.backgroundDark));
+                c.put("background_light", rgb(color.backgroundLight));
+                c.put("primary", rgb(color.primary));
+                c.put("accent", rgb(color.accent));
+                c.put("on_dark", rgb(color.onDark));
+                c.put("on_light", rgb(color.onLight));
+                payload.put("color", c);
+            }
             return SendspinMessages.message("server/state", payload);
         } catch (JSONException e) {
             throw new IllegalStateException("a message of plain values is always valid");
         }
+    }
+
+    private static JSONArray rgb(int[] c) {
+        JSONArray a = new JSONArray();
+        for (int i = 0; i < 3; i++) {
+            a.put(Math.max(0, Math.min(255, c[i])));
+        }
+        return a;
     }
 
     private static void put(JSONObject o, String key, String value) throws JSONException {

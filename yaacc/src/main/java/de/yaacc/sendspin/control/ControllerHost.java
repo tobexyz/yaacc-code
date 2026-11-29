@@ -49,6 +49,17 @@ public final class ControllerHost implements AutoCloseable {
     private final HubClock clock;
     private final BooleanSupplier unpairedAllowed;
     private final int maxSessions;
+    /** How often the colours are looked at; the full state of every session is looked at every {@link #POLL_MILLIS}. */
+    private static final long COLOR_TICK_MILLIS = 100L;
+    /** A change of the colours below this (in every channel) is not told. */
+    private static final int COLOR_TOLERANCE = 3;
+    private static final long COLOR_REPEAT_MILLIS = 1000L;
+
+    private static ControllerServerMessages.ColorView colorView(ColorAnalyzer.Frame f) {
+        return f == null ? null : new ControllerServerMessages.ColorView(f.timestampMicros, f.backgroundDark, f.backgroundLight, f.primary,
+                f.accent, f.onDark, f.onLight);
+    }
+
     private final ArtworkEncoder encoder;
     private final List<Session> sessions = new CopyOnWriteArrayList<>();
     private Thread poller;
@@ -81,8 +92,31 @@ public final class ControllerHost implements AutoCloseable {
         if (closed || sessions.size() >= maxSessions) {
             return null;
         }
-        Session session = new Session(channel, hello.supportsController(), hello.supportsMetadata(),
-                hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null);
+        Session session = new Session(channel, hello.supportsController(), hello.supportsMetadata(), hello.supportsColor(),
+                hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null, null);
+        return added(session);
+    }
+
+    /**
+     * The display roles of a client that is a player too (metadata, artwork and colour, as far as it lists them): what its own group
+     * plays, told on the connection that the hub has with it. The player role and the group of the player are the connection's: this
+     * session sends no {@code group/update} and offers no commands.
+     *
+     * @param groupId the protocol id of the group of the player now (it changes when the player is linked or unlinked)
+     * @return the session, or null if there is no room, the host is closed or the client lists none of the roles
+     */
+    public synchronized Session openDisplay(SecureChannel channel, SendspinMessages.ClientHello hello, java.util.function.Supplier<String> groupId) {
+        if (closed || sessions.size() >= maxSessions || !hello.supportsDisplay()) {
+            return null;
+        }
+        ArtworkFeed feed = hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null;
+        if (!hello.supportsMetadata() && !hello.supportsColor() && feed == null) {
+            return null;
+        }
+        return added(new Session(channel, false, hello.supportsMetadata(), hello.supportsColor(), feed, groupId));
+    }
+
+    private Session added(Session session) {
         sessions.add(session);
         if (poller == null) {
             poller = new Thread(this::poll, "sendspin-controller-poll");
@@ -90,6 +124,16 @@ public final class ControllerHost implements AutoCloseable {
             poller.start();
         }
         return session;
+    }
+
+    /** True while a session with the colour role is open: the hub analyses the audio for the colours only then. */
+    public boolean hasColorSessions() {
+        for (Session s : sessions) {
+            if (s.colorRole) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The app's playback changed: every controller is told what differs. Safe to call from any thread (not blocking the caller). */
@@ -106,16 +150,26 @@ public final class ControllerHost implements AutoCloseable {
 
     private void poll() {
         try {
+            long sinceFull = 0;
             while (!closed) {
-                Thread.sleep(POLL_MILLIS);
+                Thread.sleep(COLOR_TICK_MILLIS);
+                sinceFull += COLOR_TICK_MILLIS;
                 synchronized (this) {
                     if (sessions.isEmpty()) {
                         poller = null;
                         return;
                     }
                 }
+                boolean full = sinceFull >= POLL_MILLIS;
+                if (full) {
+                    sinceFull = 0;
+                }
                 for (Session s : sessions) {
-                    s.refresh();
+                    if (full) {
+                        s.refresh();
+                    } else if (s.colorRole) {
+                        s.refreshColor(); // the colours follow the music: they are looked at several times a second
+                    }
                 }
             }
         } catch (InterruptedException e) {
@@ -138,6 +192,11 @@ public final class ControllerHost implements AutoCloseable {
         private final SecureChannel channel;
         private final boolean controllerRole;
         private final boolean metadataRole;
+        private final boolean colorRole;
+        /** A session of a player's display roles: no group/update (the connection sends it) and no controller state. */
+        private final boolean displayOnly;
+        private ColorAnalyzer.Frame toldColor;
+        private long toldColorAtMillis;
         private final ControllerLogic.Attachment attachment = new ControllerLogic.Attachment();
         private ControllerLogic.View toldGroup;
         private ControllerLogic.View toldController;
@@ -145,14 +204,20 @@ public final class ControllerHost implements AutoCloseable {
         private final ArtworkFeed artwork;
         private boolean open = true;
 
-        Session(SecureChannel channel, boolean controllerRole, boolean metadataRole, ArtworkFeed artwork) {
+        Session(SecureChannel channel, boolean controllerRole, boolean metadataRole, boolean colorRole, ArtworkFeed artwork,
+                java.util.function.Supplier<String> pinnedGroup) {
             this.channel = channel;
             this.controllerRole = controllerRole;
             this.metadataRole = metadataRole;
+            this.colorRole = colorRole;
             this.artwork = artwork;
+            this.displayOnly = pinnedGroup != null;
+            if (pinnedGroup != null) {
+                attachment.pinTo(pinnedGroup);
+            }
         }
 
-        /** The roles to activate: those of controller and metadata that the client listed. */
+        /** The roles to activate: those of controller, metadata, artwork and colour that the client listed (and the app serves). */
         public List<String> activeRoles() {
             List<String> roles = new ArrayList<>();
             if (controllerRole) {
@@ -164,14 +229,25 @@ public final class ControllerHost implements AutoCloseable {
             if (artwork != null) {
                 roles.add("artwork@v1");
             }
+            if (colorRole) {
+                roles.add("color@v1");
+            }
             return roles;
         }
 
         /** After the activation: the group and the full state of each active role (the protocol asks for it promptly). */
         public synchronized void start() throws IOException {
             ControllerLogic.View view = logic.view(attachment, clock.nowMicros());
-            channel.sendJson(SendspinMessages.groupUpdate(view.playing, view.groupId, view.groupName));
-            channel.sendJson(ControllerServerMessages.serverState(controllerRole ? view.controller : null, metadataRole ? view.metadata : null));
+            if (!displayOnly) {
+                channel.sendJson(SendspinMessages.groupUpdate(view.playing, view.groupId, view.groupName));
+            }
+            ColorAnalyzer.Frame color = colorRole ? view.color : null;
+            channel.sendJson(ControllerServerMessages.serverState(controllerRole ? view.controller : null, metadataRole ? view.metadata : null,
+                    colorView(color)));
+            if (color != null) {
+                toldColor = color;
+                toldColorAtMillis = System.nanoTime() / 1_000_000L;
+            }
             toldGroup = view;
             toldController = view;
             toldMetadata = view;
@@ -219,14 +295,20 @@ public final class ControllerHost implements AutoCloseable {
                 if (artwork != null) {
                     artwork.imageUrl(view.metadata.artworkUrl());
                 }
-                if (view.groupChangedSince(toldGroup)) {
+                if (!displayOnly && view.groupChangedSince(toldGroup)) {
                     channel.sendJson(SendspinMessages.groupUpdate(view.playing, view.groupId, view.groupName));
                     toldGroup = view;
                 }
                 boolean controller = controllerRole && view.controllerChangedSince(toldController);
                 boolean metadata = metadataRole && view.metadataChangedSince(toldMetadata);
-                if (controller || metadata) {
-                    channel.sendJson(ControllerServerMessages.serverState(controller ? view.controller : null, metadata ? view.metadata : null));
+                ColorAnalyzer.Frame color = colorRole && colorDue(view.color) ? view.color : null;
+                if (controller || metadata || color != null) {
+                    channel.sendJson(ControllerServerMessages.serverState(controller ? view.controller : null, metadata ? view.metadata : null,
+                            colorView(color)));
+                    if (color != null) {
+                        toldColor = color;
+                        toldColorAtMillis = System.nanoTime() / 1_000_000L;
+                    }
                     if (controller) {
                         toldController = view;
                     }
@@ -237,6 +319,37 @@ public final class ControllerHost implements AutoCloseable {
             } catch (IOException e) {
                 open = false; // the connection's own loop ends the session
             }
+        }
+
+        /**
+         * Tells the colours of the music if they changed enough since they were told (a new frame comes every 150 ms; a change of
+         * three steps of 255 is not seen, and a frame at least a second old is told again so that a late client has them).
+         */
+        public synchronized void refreshColor() {
+            if (!open || !colorRole) {
+                return;
+            }
+            try {
+                ColorAnalyzer.Frame color = logic.colorOf(attachment);
+                if (color != null && colorDue(color)) {
+                    channel.sendJson(ControllerServerMessages.serverState(null, null, colorView(color)));
+                    toldColor = color;
+                    toldColorAtMillis = System.nanoTime() / 1_000_000L;
+                }
+            } catch (IOException e) {
+                open = false; // the connection's own loop ends the session
+            }
+        }
+
+        private boolean colorDue(ColorAnalyzer.Frame color) {
+            if (color == null) {
+                return false;
+            }
+            if (toldColor == null || color.timestampMicros == toldColor.timestampMicros) {
+                return toldColor == null;
+            }
+            return color.differsFrom(toldColor, COLOR_TOLERANCE)
+                    || System.nanoTime() / 1_000_000L - toldColorAtMillis >= COLOR_REPEAT_MILLIS;
         }
 
         public synchronized void close() {

@@ -81,6 +81,11 @@ public interface PlaybackBridge {
         /** 0 if unknown. */
         int track();
 
+        /** The colours that follow the music of this group now (the colour role), or null if there are none (nothing plays). */
+        default ColorAnalyzer.Frame color() {
+            return null;
+        }
+
         void play();
 
         void pause();

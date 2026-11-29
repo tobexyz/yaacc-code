@@ -148,6 +148,11 @@ final class HubPlaybackBridge implements PlaybackBridge {
             return lastDurationMs;
         }
 
+        @Override
+        public de.yaacc.sendspin.control.ColorAnalyzer.Frame color() {
+            return hub.colors().latest(id);
+        }
+
         /**
          * ExoPlayer may only be asked on the main thread, and the controller role asks from its poll thread: the read goes through
          * {@link MainThreadRead} (the last value when the main thread does not answer within 300 ms).

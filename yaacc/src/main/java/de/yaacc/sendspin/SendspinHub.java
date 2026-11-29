@@ -83,6 +83,22 @@ public final class SendspinHub implements SendspinReceiverSource {
 
     private static SendspinHub shared;
 
+    /** The colours of the music per group: analysed only while a client with the colour role is connected. */
+    private final HubColorFeed colors = new HubColorFeed(this::colorsWanted, () -> System.nanoTime() / 1_000_000L);
+
+    private boolean colorsWanted() {
+        de.yaacc.sendspin.control.ControllerHost host;
+        synchronized (this) {
+            host = controllerHost;
+        }
+        return host != null && host.hasColorSessions();
+    }
+
+    /** The colours of the music of the groups (see {@link HubColorFeed}). */
+    public HubColorFeed colors() {
+        return colors;
+    }
+
     private final SharedPreferences preferences;
     private final StringSetStore store;
     private final SendspinPlayers players;
@@ -541,6 +557,7 @@ public final class SendspinHub implements SendspinReceiverSource {
                 () -> SendspinSettings.isLegacyAllowed(preferences::getBoolean));
         connections.put(endpoint, made);
         joinGroupRules(made, endpoint);
+        made.setControllerHost(controllerHost()); // a player that is a display too gets what plays (metadata, artwork, colour)
         made.start();
         return made;
     }

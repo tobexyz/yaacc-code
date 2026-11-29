@@ -252,6 +252,15 @@ public final class SendspinMessages {
         public boolean supportsArtwork() {
             return supportedRoles.contains("artwork@v1");
         }
+
+        public boolean supportsColor() {
+            return supportedRoles.contains("color@v1");
+        }
+
+        /** True if the client lists a role that shows what plays (metadata, artwork or colour) besides what it plays. */
+        public boolean supportsDisplay() {
+            return supportsMetadata() || supportsArtwork() || supportsColor();
+        }
     }
 
     private static final int MAX_ROLES = 64;

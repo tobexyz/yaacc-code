@@ -57,6 +57,7 @@ public class ControllerLogicTest {
         boolean shuffle;
         String title = "Song";
         boolean failing;
+        ColorAnalyzer.Frame color;
 
         FakeGroup(String id, String name, long serial) {
             this.id = id;
@@ -71,6 +72,7 @@ public class ControllerLogicTest {
             log.add(what);
         }
 
+        @Override public ColorAnalyzer.Frame color() { return color; }
         @Override public String id() { return id; }
         @Override public String name() { return name; }
         @Override public boolean isPlaying() { return playing; }
@@ -167,6 +169,41 @@ public class ControllerLogicTest {
         assertNotEquals(idA, logic.groupIdOf("b"));
         assertEquals(43, idA.length());
         assertTrue(idA.matches("[A-Za-z0-9_-]{43}"));
+    }
+
+    @Test
+    public void anAttachmentPinnedToAGroupFollowsThatGroupWhateverPlays() {
+        FakeGroup mine = new FakeGroup("a", "Kitchen", 3);
+        FakeGroup other = new FakeGroup("b", "Living room", 9);
+        other.playing = true;
+        groups.addAll(Arrays.asList(mine, other));
+        ControllerLogic.Attachment pinned = new ControllerLogic.Attachment().pinTo(() -> logic.groupIdOf("a"));
+
+        ControllerLogic.View view = logic.view(pinned, 1L);
+
+        assertEquals("Kitchen", view.groupName);
+        assertTrue(view.hasGroup);
+    }
+
+    @Test
+    public void anAttachmentPinnedToAGroupWithNoPlayerSeesNothing() {
+        groups.add(new FakeGroup("b", "Living room", 9));
+        ControllerLogic.Attachment pinned = new ControllerLogic.Attachment().pinTo(() -> logic.groupIdOf("not there"));
+
+        assertFalse(logic.view(pinned, 1L).hasGroup);
+        assertEquals(null, logic.colorOf(pinned));
+    }
+
+    @Test
+    public void theColoursOfAGroupAreTheOnesItsBridgeGives() {
+        FakeGroup g = new FakeGroup("a", "Kitchen", 3);
+        groups.add(g);
+        ColorAnalyzer.Frame frame = new ColorAnalyzer.Frame(5L, new int[]{1, 1, 1}, new int[]{2, 2, 2}, new int[]{3, 3, 3}, new int[]{4, 4, 4},
+                new int[]{5, 5, 5}, new int[]{6, 6, 6});
+        g.color = frame;
+
+        assertEquals(frame, logic.colorOf(new ControllerLogic.Attachment()));
+        assertEquals(frame, logic.view(new ControllerLogic.Attachment(), 1L).color);
     }
 
     // ------------------------------------------------------------------ what is offered

@@ -47,6 +47,18 @@ import java.util.ArrayList;
  */
 public final class PcmStreamer implements PcmSink {
 
+    /** Sees every chunk of the stream once, before it is sent (the analysis of the audio for the colour role). */
+    public interface Tap {
+        void chunk(long timestampMicros, byte[] pcm, int offset, int length);
+    }
+
+    private volatile Tap tap;
+
+    /** Sets or removes ({@code null}) the tap. It runs on the streaming thread and must be quick; its failure changes nothing. */
+    public void setTap(Tap tap) {
+        this.tap = tap;
+    }
+
     /** What the streamer sends; the connection implements it. */
     public interface Output {
         void streamStart(long serverTransmittedMicros, int sampleRate) throws IOException;
@@ -430,6 +442,14 @@ public final class PcmStreamer implements PcmSink {
                     }
                 }
                 if (wait <= 0) {
+                    Tap seen = tap;
+                    if (seen != null) {
+                        try {
+                            seen.chunk(nextTimestamp, pending, 0, chunkBytes);
+                        } catch (RuntimeException ignored) {
+                            // the colours are an extra: the audio goes on
+                        }
+                    }
                     for (Member m : members) {
                         if (!m.active()) {
                             continue;

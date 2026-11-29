@@ -195,6 +195,7 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
         startGeneration.incrementAndGet();
         keeping = null;
         stopMembers();
+        hub.colors().forget(deviceId);
         PcmStreamer current = streamer;
         streamer = null;
         if (current != null) {
@@ -292,6 +293,18 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
 
     /** The streamer to play to: the one of the connection for a lone player, a group's streamer (one timeline) when players are linked. */
     private PcmStreamer streamerFor(HubConnection leader) {
+        PcmStreamer made = streamerFor0(leader);
+        if (made != null) {
+            // the colours of the music of this group (the colour role): analysed only while a client wants them
+            final de.yaacc.sendspin.HubColorFeed colors = hub.colors();
+            final String group = deviceId;
+            final int rate = sampleRate;
+            made.setTap((timestamp, pcm, offset, length) -> colors.offer(group, rate, timestamp, pcm, offset, length));
+        }
+        return made;
+    }
+
+    private PcmStreamer streamerFor0(HubConnection leader) {
         keeping = null;
         stopMembers();
         List<String> memberIds = hub.groups().membersOf(deviceId);

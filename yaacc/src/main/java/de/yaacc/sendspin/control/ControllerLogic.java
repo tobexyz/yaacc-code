@@ -51,6 +51,16 @@ public final class ControllerLogic {
     public static final class Attachment {
         private String groupId;
         private boolean manual;
+        private java.util.function.Supplier<String> pinned;
+
+        /**
+         * Makes the attachment follow one group, named by its protocol id (a player with a display: it shows what its own group plays,
+         * and no controller can switch it away).
+         */
+        public Attachment pinTo(java.util.function.Supplier<String> protocolGroupId) {
+            this.pinned = protocolGroupId;
+            return this;
+        }
     }
 
     /** A moment of what a controller is told. */
@@ -61,6 +71,8 @@ public final class ControllerLogic {
         public final boolean playing;
         public final ControllerServerMessages.ControllerView controller;
         public final ControllerServerMessages.MetadataView metadata;
+        /** The colours of the music now, or null. */
+        public final ColorAnalyzer.Frame color;
         public final long metadataTimestampMicros;
         private final long positionMs;
         private final int speed;
@@ -68,7 +80,9 @@ public final class ControllerLogic {
         private final long durationMs;
 
         View(boolean hasGroup, String groupId, String groupName, boolean playing, ControllerServerMessages.ControllerView controller,
-             ControllerServerMessages.MetadataView metadata, long atMicros, long positionMs, int speed, long durationMs) {
+             ControllerServerMessages.MetadataView metadata, long atMicros, long positionMs, int speed, long durationMs,
+             ColorAnalyzer.Frame color) {
+            this.color = color;
             this.hasGroup = hasGroup;
             this.groupId = groupId;
             this.groupName = groupName;
@@ -161,6 +175,15 @@ public final class ControllerLogic {
     }
 
     private PlaybackBridge.Group resolve(Attachment attachment, List<PlaybackBridge.Group> groups) {
+        if (attachment.pinned != null) {
+            String wanted = attachment.pinned.get();
+            for (PlaybackBridge.Group g : groups) {
+                if (groupIdOf(g.id()).equals(wanted)) {
+                    return g;
+                }
+            }
+            return null; // the group of this player has no app player behind it: nothing plays there
+        }
         if (attachment.manual && attachment.groupId != null) {
             for (PlaybackBridge.Group g : groups) {
                 if (g.id().equals(attachment.groupId)) {
@@ -226,7 +249,7 @@ public final class ControllerLogic {
         if (g == null) {
             return new View(false, groupIdOf(IDLE), serverName, false,
                     new ControllerServerMessages.ControllerView(Collections.<String>emptyList(), 100, false, "off", false, null),
-                    new ControllerServerMessages.MetadataView(nowMicros, null, null, null, null, null, 0, 0, null), nowMicros, 0L, 0, 0L);
+                    new ControllerServerMessages.MetadataView(nowMicros, null, null, null, null, null, 0, 0, null), nowMicros, 0L, 0, 0L, null);
         }
         long duration = Math.max(0L, g.durationMs());
         long position = Math.max(0L, g.positionMs());
@@ -237,7 +260,14 @@ public final class ControllerLogic {
                 duration > 0 ? Long.valueOf(duration) : null);
         ControllerServerMessages.MetadataView metadata = new ControllerServerMessages.MetadataView(nowMicros, g.title(), g.artist(), null,
                 g.album(), g.artworkUrl(), g.year(), g.track(), new ControllerServerMessages.Progress(position, duration, speed));
-        return new View(true, groupIdOf(g.id()), g.name(), g.isPlaying(), controller, metadata, nowMicros, position, speed, duration);
+        return new View(true, groupIdOf(g.id()), g.name(), g.isPlaying(), controller, metadata, nowMicros, position, speed, duration,
+                g.color());
+    }
+
+    /** Only the colours of the group of this attachment now (cheap: the colour role is asked about several times a second), or null. */
+    public ColorAnalyzer.Frame colorOf(Attachment attachment) {
+        PlaybackBridge.Group g = resolve(attachment, bridge.groups());
+        return g == null ? null : g.color();
     }
 
     // ------------------------------------------------------------------ commands

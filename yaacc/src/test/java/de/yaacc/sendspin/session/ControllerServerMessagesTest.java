@@ -54,6 +54,37 @@ public class ControllerServerMessagesTest {
     }
 
     @Test
+    public void theColourIsReadBackByTheClientSide() throws Exception {
+        ControllerServerMessages.ColorView color = new ControllerServerMessages.ColorView(1_234_567L, new int[]{1, 2, 3},
+                new int[]{240, 241, 242}, new int[]{200, 10, 20}, new int[]{20, 200, 10}, new int[]{250, 250, 250}, new int[]{5, 5, 5});
+
+        String message = ControllerServerMessages.serverState(null, null, color);
+
+        ControllerMessages.ServerState state = ControllerMessages.parseServerState(payload(message));
+        assertNull(state.controller);
+        assertNull(state.metadata);
+        assertEquals(1_234_567L, state.color.timestamp);
+        assertEquals(1, state.color.backgroundDark[0]);
+        assertEquals(242, state.color.backgroundLight[2]);
+        assertEquals(200, state.color.primary[0]);
+        assertEquals(200, state.color.accent[1]);
+        assertEquals(250, state.color.onDark[1]);
+        assertEquals(5, state.color.onLight[2]);
+    }
+
+    @Test
+    public void aColourOutsideTheRangeIsClampedAndTheTwoObjectFormStillWorks() throws Exception {
+        ControllerServerMessages.ColorView color = new ControllerServerMessages.ColorView(0L, new int[]{-5, 300, 0},
+                new int[]{0, 0, 0}, new int[]{0, 0, 0}, new int[]{0, 0, 0}, new int[]{0, 0, 0}, new int[]{0, 0, 0});
+
+        ControllerMessages.ServerState state = ControllerMessages.parseServerState(payload(ControllerServerMessages.serverState(null, null, color)));
+
+        assertEquals(0, state.color.backgroundDark[0]);
+        assertEquals(255, state.color.backgroundDark[1]);
+        assertNull(ControllerMessages.parseServerState(payload(ControllerServerMessages.serverState(null, null))).color);
+    }
+
+    @Test
     public void seekMaxIsOmittedWhenTheRangeIsUnknown() throws Exception {
         String message = ControllerServerMessages.serverState(
                 new ControllerServerMessages.ControllerView(Collections.<String>emptyList(), 100, false, "off", false, null), null);
