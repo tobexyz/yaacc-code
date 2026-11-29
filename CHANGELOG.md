@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Play on this phone, and lead a group from it (Sendspin)**: the card of the phone as a Sendspin player is now a place to play to like any player (a self-test with one device) and can lead a group, so that this phone is server and player and another device plays in sync with it. Not tried on a device.
 - Sendspin: this phone as a player can also be a display (three switches, off by default): metadata (title, artist, album, progress), artwork (the album cover) and color roles, shown full screen with *Open the display* in the gear of the phone's card
 - Sendspin: with only the colour role, the display screen is a light: the server's colour as it is, full screen, at full brightness
 - Sendspin: groups follow the protocol's rules: every group has its own id (the same for players and controllers), players are told when their group or its playback state changes, and a player that leaves or becomes unavailable is alone again and does not rejoin by itself

@@ -85,12 +85,22 @@ public final class SendspinReceiverDevice extends Device {
         return make(endpoint, announcedName, true);
     }
 
-    /** The card of this phone as a Sendspin player: it shows who plays on the phone and controls its volume; nothing is played to it. */
+    /** As {@link #ofSelf(String, Endpoint)} for a player that does not run (a placeholder endpoint). */
     public static SendspinReceiverDevice ofSelf(String phoneName) {
+        return ofSelf(phoneName, null);
+    }
+
+    /**
+     * The card of this phone as a Sendspin player: it shows who plays on the phone, controls its volume, and is a place to play to like
+     * any player (the app's own hub dials the player over the loopback address) and the leader of a group.
+     *
+     * @param ownEndpoint where the player of this phone listens as the hub dials it, or null while it does not run
+     */
+    public static SendspinReceiverDevice ofSelf(String phoneName, Endpoint ownEndpoint) {
         String cleaned = SendspinRowText.clean(phoneName);
         try {
-            return new SendspinReceiverDevice(new Endpoint("localhost", Endpoint.DEFAULT_PORT, "/sendspin"), cleaned.isEmpty() ? "YAACC" : cleaned,
-                    false, true);
+            return new SendspinReceiverDevice(ownEndpoint != null ? ownEndpoint : new Endpoint("localhost", Endpoint.DEFAULT_PORT, "/sendspin"),
+                    cleaned.isEmpty() ? "YAACC" : cleaned, false, true);
         } catch (ValidationException e) {
             return null;
         }
@@ -131,6 +141,11 @@ public final class SendspinReceiverDevice extends Device {
     /** The name without the product note. */
     public String getName() {
         return name;
+    }
+
+    /** As {@link #showsSame(String)}; a card of this phone is also made again when its player listens elsewhere. */
+    boolean showsSame(String announcedName, Endpoint ownEndpoint) {
+        return showsSame(announcedName) && (ownEndpoint == null || ownEndpoint.equals(endpoint));
     }
 
     /** True if a snapshot made with this announced name would look the same as this one. */

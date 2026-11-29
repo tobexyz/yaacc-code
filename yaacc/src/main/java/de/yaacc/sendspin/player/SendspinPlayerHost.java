@@ -97,6 +97,8 @@ public final class SendspinPlayerHost {
 
     private final class Entry {
         PlayerSession session;
+        /** The connection came over the loopback address: the app's own hub. */
+        boolean local;
         boolean closed;
         /** Admitted: the first activation was arbitrated and won. */
         boolean admitted;
@@ -231,6 +233,7 @@ public final class SendspinPlayerHost {
      */
     public void accept(Connector.Link link, boolean local) {
         final Entry entry = new Entry();
+        entry.local = local;
         // the session is there before the entry is listed, so that the positions of sessionInfos() and disconnect() are the same
         entry.session = new PlayerSession(link, identity, local || unpairedAllowed.getAsBoolean(), credentials, clock, random, name, offers(preferFlac.getAsBoolean()),
                 BUFFER_CAPACITY, REQUIRED_LEAD_MS, MIN_BUFFER_MS, new Port(entry), controls, session -> onSessionChanged(entry),
@@ -410,11 +413,14 @@ public final class SendspinPlayerHost {
         public final String serverName;
         public final PlayerSession.Phase phase;
         public final boolean playing;
+        /** The app's own hub (a connection over the loopback address), not a server of the network. */
+        public final boolean local;
 
-        SessionInfo(String serverName, PlayerSession.Phase phase, boolean playing) {
+        SessionInfo(String serverName, PlayerSession.Phase phase, boolean playing, boolean local) {
             this.serverName = serverName;
             this.phase = phase;
             this.playing = playing;
+            this.local = local;
         }
     }
 
@@ -423,7 +429,7 @@ public final class SendspinPlayerHost {
         synchronized (lock) {
             for (Entry e : entries) {
                 if (e.session != null) {
-                    infos.add(new SessionInfo(e.session.serverName(), e.session.phase(), e == owner));
+                    infos.add(new SessionInfo(e.session.serverName(), e.session.phase(), e == owner, e.local));
                 }
             }
         }

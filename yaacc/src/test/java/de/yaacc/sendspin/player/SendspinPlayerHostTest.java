@@ -306,6 +306,13 @@ public class SendspinPlayerHostTest {
     }
 
     @Test
+    public void aSessionKnowsWhetherItCameOverTheLoopbackAddress() throws Exception {
+        Server a = newServer();
+        a.connect();
+        assertFalse("a server of the network", host.sessionInfos().get(0).local);
+    }
+
+    @Test
     public void aVolumeSetOnThePhoneIsAnnouncedToTheServersAndTheServersAreListed() throws Exception {
         Server a = newServer();
         a.connect();

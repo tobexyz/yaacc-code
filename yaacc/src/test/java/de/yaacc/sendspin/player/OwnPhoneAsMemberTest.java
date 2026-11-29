@@ -129,6 +129,7 @@ public class OwnPhoneAsMemberTest {
     @Test(timeout = 30000)
     public void aLocalConnectionNeedsNoPairingEvenWhenThePlayerAdmitsNoUnpairedServers() throws Exception {
         assertTrue(helloAdmitsUnpaired(true));
+        assertTrue("the app's own hub, not a server of the network", host.sessionInfos().get(0).local);
     }
 
     @Test(timeout = 30000)

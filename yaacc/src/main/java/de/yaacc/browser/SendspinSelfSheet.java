@@ -59,13 +59,20 @@ final class SendspinSelfSheet {
         final AlertDialog[] dialog = new AlertDialog[1];
         List<SendspinPlayerHost.SessionInfo> servers = host == null ? java.util.Collections.<SendspinPlayerHost.SessionInfo>emptyList()
                 : host.sessionInfos();
-        if (servers.isEmpty()) {
+        boolean anyServer = false;
+        for (SendspinPlayerHost.SessionInfo info : servers) {
+            anyServer |= !info.local; // the app's own hub (a loopback connection) is not a server of the network
+        }
+        if (!anyServer) {
             TextView none = new TextView(context);
             none.setText(R.string.sendspin_self_sheet_none);
             root.addView(none);
         }
         for (int i = 0; i < servers.size(); i++) {
-            final int index = i;
+            final int index = i; // the position in the list of the host, the app's own hub included
+            if (servers.get(i).local) {
+                continue;
+            }
             String name = SendspinRowText.clean(servers.get(i).serverName);
             Button disconnect = new Button(context);
             disconnect.setText(context.getString(R.string.sendspin_self_disconnect, name.isEmpty() ? "?" : name));

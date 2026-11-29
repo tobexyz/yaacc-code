@@ -284,6 +284,28 @@ public class SendspinReceiverTest {
     }
 
     @Test
+    public void theCardOfThisPhoneCarriesTheLoopbackEndpointOfItsPlayerSoThatItIsPlayedToLikeAnyPlayer() {
+        Endpoint own = SendspinHub.selfEndpointOf(8928, true);
+        SendspinReceiverDevice self = SendspinReceiverDevice.ofSelf("YAACC Phone", own);
+        assertTrue(self.isSelf());
+        assertEquals("the id stays the one of this phone", SendspinAddress.SELF_ID, self.getReceiverId());
+        assertEquals(own, self.getEndpoint());
+        assertTrue(self.showsSame("YAACC Phone", own));
+        assertFalse("another port: the row is made again", self.showsSame("YAACC Phone", SendspinHub.selfEndpointOf(8929, true)));
+        assertFalse(self.showsSame("Another", own));
+        assertNotNull("without a running player the card still exists", SendspinReceiverDevice.ofSelf("YAACC Phone", null).getEndpoint());
+    }
+
+    @Test
+    public void theConnectionToTheOwnPlayerIsThePhonesOwnIdInTheGroupRules() {
+        Endpoint own = SendspinHub.selfEndpointOf(8928, true);
+        assertEquals(SendspinAddress.SELF_ID, SendspinHub.receiverIdOf(own, own));
+        assertEquals(SendspinAddress.idOf(new Endpoint("192.168.0.7", 8928, "/sendspin")),
+                SendspinHub.receiverIdOf(new Endpoint("192.168.0.7", 8928, "/sendspin"), own));
+        assertEquals("no own player running", SendspinAddress.idOf(own), SendspinHub.receiverIdOf(own, null));
+    }
+
+    @Test
     public void theOwnPlayerIsDialledOverTheLoopbackAddressOnlyWhileItRuns() {
         assertNull("the player does not run", SendspinHub.selfEndpointOf(0, true));
         assertNull("the switch is off", SendspinHub.selfEndpointOf(8928, false));

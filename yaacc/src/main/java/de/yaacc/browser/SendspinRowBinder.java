@@ -137,10 +137,6 @@ final class SendspinRowBinder {
 
     /** Wires the parts of the row that belong to a Sendspin player: the volume slider and the mute symbol. */
     void bind(final ReceiverRowBinder.RowViews views, final SendspinReceiverDevice device, final UpnpClientAccess upnp) {
-        if (device.isSelf()) {
-            bindSelf(views, device);
-            return;
-        }
         if (device.isServer()) {
             bindServer(views, device);
             return;
@@ -152,7 +148,13 @@ final class SendspinRowBinder {
         hide(views.yxcPresets);
         hide(views.yxcGroupVolume);
         hide(views.yxcGroupVolumeText);
-        showGear(views, () -> SendspinPlayerSheet.show(context, device));
+        showGear(views, () -> {
+            if (device.isSelf()) {
+                SendspinSelfSheet.show(context, device); // the pairing, the servers on this phone, the display
+            } else {
+                SendspinPlayerSheet.show(context, device);
+            }
+        });
         if (views.yxcToggle != null) {
             // the link icon of the MusicCast and Snapcast cards: it opens the sheet that links players into a group
             views.yxcToggle.setVisibility(View.VISIBLE);
@@ -201,6 +203,15 @@ final class SendspinRowBinder {
                 hub.setGroupMuted(device.getReceiverId(), views.mute.isChecked());
                 return;
             }
+            if (device.isSelf()) {
+                SendspinPlayerHost host = SendspinPlayerRuntime.host();
+                if (host == null) {
+                    views.mute.setChecked(!views.mute.isChecked());
+                } else {
+                    host.setMutedOnPhone(views.mute.isChecked());
+                }
+                return;
+            }
             if (connection == null || !connection.setMuted(views.mute.isChecked())) {
                 views.mute.setChecked(!views.mute.isChecked()); // the player does not offer it (or is not ready): the symbol stays as it was
             }
@@ -212,6 +223,13 @@ final class SendspinRowBinder {
         SendspinHub hub = SendspinHub.getShared(context);
         if (hub.groups().isLeader(device.getReceiverId())) {
             hub.setGroupVolume(device.getReceiverId(), percent); // the leader's slider is the group's
+            return;
+        }
+        if (device.isSelf()) {
+            SendspinPlayerHost host = SendspinPlayerRuntime.host();
+            if (host != null) {
+                host.setVolumeOnPhone(percent); // the phone's own player directly: it works without the connection of the hub
+            }
             return;
         }
         HubConnection connection = connectionOf(device);
@@ -344,111 +362,31 @@ final class SendspinRowBinder {
 
     // ------------------------------------------------------------------ the card of this phone as a player
 
-    private void bindSelf(final ReceiverRowBinder.RowViews views, final SendspinReceiverDevice device) {
-        final String id = device.getReceiverId();
-        hide(views.yxcSource);
-        hide(views.ohActions);
-        hide(views.yxcPresets);
-        hide(views.yxcGroupVolume);
-        hide(views.yxcGroupVolumeText);
-        hide(views.yxcToggle);
-        hide(views.checkBox); // nothing is played to this card: the servers play on the phone
-        showGear(views, () -> SendspinSelfSheet.show(context, device));
-        enable(views.btnPlay, false);
-        enable(views.btnPause, false);
-        enable(views.btnStop, false);
-        views.volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
-            @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-                rows.refreshPlan().userTouchStarted(id, SystemClock.elapsedRealtime());
-                seekBar.getParent().requestDisallowInterceptTouchEvent(true);
-            }
-
-            @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                if (!fromUser) {
-                    return;
-                }
-                rows.refreshPlan().userChanged(id, SystemClock.elapsedRealtime());
-                views.volumeText.setText(progress + "%");
-                SendspinPlayerHost host = SendspinPlayerRuntime.host();
-                if (host != null) {
-                    host.setVolumeOnPhone(progress);
-                }
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
-                rows.refreshPlan().userTouchEnded(id, SystemClock.elapsedRealtime());
-                seekBar.getParent().requestDisallowInterceptTouchEvent(false);
-            }
-        });
-        views.mute.setOnClickListener(v -> {
-            SendspinPlayerHost host = SendspinPlayerRuntime.host();
-            rows.refreshPlan().userChanged(id, SystemClock.elapsedRealtime());
-            if (host == null) {
-                views.mute.setChecked(!views.mute.isChecked());
-            } else {
-                host.setMutedOnPhone(views.mute.isChecked());
-            }
-        });
-        showSelf(views, device);
-    }
-
-    private void showSelf(ReceiverRowBinder.RowViews views, SendspinReceiverDevice device) {
+    /**
+     * The line of the card of this phone about the servers of the network that play on it ("playing from ...", "connected to ...",
+     * "waiting for a server"); the app's own hub (a loopback connection) is not one of them.
+     */
+    private String selfServersLine() {
         SendspinPlayerHost host = SendspinPlayerRuntime.host();
-        String state;
         if (host == null) {
-            state = context.getString(R.string.sendspin_self_state_off);
-        } else {
-            java.util.List<SendspinPlayerHost.SessionInfo> servers = host.sessionInfos();
-            String playing = null;
-            String connected = null;
-            for (SendspinPlayerHost.SessionInfo info : servers) {
-                String name = SendspinRowText.clean(info.serverName);
-                if (info.playing) {
-                    playing = name;
-                } else if (connected == null) {
-                    connected = name;
-                }
+            return context.getString(R.string.sendspin_self_state_off);
+        }
+        String playing = null;
+        String connected = null;
+        for (SendspinPlayerHost.SessionInfo info : host.sessionInfos()) {
+            if (info.local) {
+                continue;
             }
-            state = playing != null ? context.getString(R.string.sendspin_self_state_playing, playing)
-                    : connected != null ? context.getString(R.string.sendspin_self_state_connected, connected)
-                    : context.getString(R.string.sendspin_self_state_waiting);
-        }
-        if (views.yxcText != null) {
-            String text = device.getDisplayString() + "\n" + state;
-            SendspinHub hub = SendspinHub.getShared(context);
-            String leaderId = hub.groups().leaderOf(device.getReceiverId());
-            if (leaderId != null) {
-                SendspinReceiverDevice leader = hub.findReceiver(leaderId);
-                text += "\n" + context.getString(R.string.sendspin_row_group_member,
-                        leader == null ? leaderId : SendspinRowText.clean(leader.getName()));
+            String name = SendspinRowText.clean(info.serverName);
+            if (info.playing) {
+                playing = name;
+            } else if (connected == null) {
+                connected = name;
             }
-            if (!text.contentEquals(views.yxcText.getText())) {
-                views.yxcText.setText(text);
-            }
-            views.yxcText.setVisibility(View.VISIBLE);
-            views.yxcText.setOnClickListener(null);
-            views.yxcText.setClickable(false);
         }
-        String id = device.getReceiverId();
-        long now = SystemClock.elapsedRealtime();
-        if (host != null) {
-            rows.showVolume(views, id, now, host.volume());
-        } else if (!views.volume.isPressed()) {
-            views.volume.setProgress(0);
-            views.volumeText.setText("");
-        }
-        views.volume.setEnabled(host != null);
-        views.volume.setAlpha(host != null ? 1f : 0.5f);
-        views.mute.setEnabled(host != null);
-        views.mute.setAlpha(host != null ? 1f : 0.5f);
-        boolean muted = host != null && host.muted();
-        if (views.mute.isChecked() != muted) {
-            views.mute.setChecked(muted);
-        }
-        SnapcastMuteToggle.syncState(context, views.mute);
+        return playing != null ? context.getString(R.string.sendspin_self_state_playing, playing)
+                : connected != null ? context.getString(R.string.sendspin_self_state_connected, connected)
+                : context.getString(R.string.sendspin_self_state_waiting);
     }
 
     /** What the album art view of a recycled row shows from here: "key#version" while it is a cover of this binder. */
@@ -540,10 +478,6 @@ final class SendspinRowBinder {
 
     /** Shows the text, the volume and the mute state of the player in its row. Main thread. */
     void show(ReceiverRowBinder.RowViews views, SendspinReceiverDevice device, Player player) {
-        if (device.isSelf()) {
-            showSelf(views, device);
-            return;
-        }
         if (device.isServer()) {
             showServer(views, device);
             return;
@@ -566,7 +500,10 @@ final class SendspinRowBinder {
         }
         String title = player == null ? "" : player.getCurrentItemTitle();
         String announced = connection == null || connection.hello() == null ? null : connection.hello().name;
-        String text = SendspinRowText.of(announced, SendspinAddress.format(device.getEndpoint()), state, title, words);
+        String text = device.isSelf()
+                ? SendspinRowText.of(device.getName(), context.getString(R.string.sendspin_row_this_phone), state, title, words)
+                + "\n" + selfServersLine()
+                : SendspinRowText.of(announced, SendspinAddress.format(device.getEndpoint()), state, title, words);
         SendspinHub hub = SendspinHub.getShared(context);
         String leaderId = hub.groups().leaderOf(device.getReceiverId());
         if (leaderId != null) {
@@ -595,7 +532,9 @@ final class SendspinRowBinder {
         String id = idOf(device);
         long now = SystemClock.elapsedRealtime();
         boolean leads = hub.groups().isLeader(device.getReceiverId());
+        SendspinPlayerHost ownHost = device.isSelf() ? SendspinPlayerRuntime.host() : null;
         Integer shownVolume = leads ? hub.groupVolumeOf(device.getReceiverId())
+                : ownHost != null ? Integer.valueOf(ownHost.volume())
                 : playerState == null ? null : playerState.volume;
         if (shownVolume != null) {
             rows.showVolume(views, id, now, shownVolume);
@@ -604,10 +543,11 @@ final class SendspinRowBinder {
             views.volume.setProgress(0);
             views.volumeText.setText("");
         }
-        boolean muteWorks = playerState != null && playerState.supportedCommands.contains("mute");
+        boolean muteWorks = ownHost != null || (playerState != null && playerState.supportedCommands.contains("mute"));
         views.mute.setEnabled(muteWorks);
         views.mute.setAlpha(muteWorks ? 1f : 0.5f);
         boolean muted = leads ? hub.groupMutedOf(device.getReceiverId())
+                : ownHost != null ? ownHost.muted()
                 : muteWorks && playerState.muted != null && playerState.muted;
         if (views.mute.isChecked() != muted) {
             views.mute.setChecked(muted);

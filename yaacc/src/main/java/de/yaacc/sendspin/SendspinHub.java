@@ -444,6 +444,11 @@ public final class SendspinHub implements SendspinReceiverSource {
         return selfEndpointOf(de.yaacc.sendspin.player.SendspinPlayerRuntime.port(), SendspinSettings.isPlayerEnabled(preferences::getBoolean));
     }
 
+    /** The receiver id of a connection: the id of this phone for the connection to its own player, else the id of the address. */
+    static String receiverIdOf(Endpoint endpoint, Endpoint ownEndpoint) {
+        return ownEndpoint != null && ownEndpoint.equals(endpoint) ? SendspinAddress.SELF_ID : SendspinAddress.idOf(endpoint);
+    }
+
     static Endpoint selfEndpointOf(int playerPort, boolean playerEnabled) {
         return playerPort <= 0 || !playerEnabled ? null : new Endpoint("127.0.0.1", playerPort, de.yaacc.sendspin.player.SendspinPlayerRuntime.localPath());
     }
@@ -546,7 +551,7 @@ public final class SendspinHub implements SendspinReceiverSource {
      * becomes unavailable, is alone again and does not rejoin by itself.
      */
     private void joinGroupRules(HubConnection connection, Endpoint endpoint) {
-        final String receiverId = SendspinAddress.idOf(endpoint);
+        final String receiverId = receiverIdOf(endpoint, selfEndpoint());
         connection.setGroupSource(new HubConnection.GroupSource() {
             @Override
             public String groupId() {
@@ -728,9 +733,6 @@ public final class SendspinHub implements SendspinReceiverSource {
      * if a player demands a pairing that is not done.
      */
     public synchronized LinkOutcome link(String leaderId, String memberId) {
-        if (SendspinAddress.isSelfId(leaderId)) {
-            return LinkOutcome.REFUSED; // the card of this phone leads nothing: it is played to, never from
-        }
         Endpoint leader = endpointOfId(leaderId);
         Endpoint member = endpointOfId(memberId);
         if (leader == null || member == null) {
@@ -1045,6 +1047,10 @@ public final class SendspinHub implements SendspinReceiverSource {
             if (self != null) {
                 result.add(self);
                 current.add(self.getReceiverId());
+                Endpoint own = selfEndpoint();
+                if (isEnabled() && own != null) {
+                    acquire(own, false); // the hub's own connection to the player, so that the card is ready to be played to
+                }
             }
         }
         devices.keySet().retainAll(current);
@@ -1102,11 +1108,12 @@ public final class SendspinHub implements SendspinReceiverSource {
     /** The card of this phone as a player: one object while its name stays the same (the lists redraw a row when the object changes). */
     private SendspinReceiverDevice selfDevice() {
         String name = de.yaacc.sendspin.player.SendspinPlayerService.phoneName();
+        Endpoint own = selfEndpoint();
         SendspinReceiverDevice cached = devices.get(SendspinAddress.SELF_ID);
-        if (cached != null && cached.showsSame(name)) {
+        if (cached != null && cached.showsSame(name, own)) {
             return cached;
         }
-        SendspinReceiverDevice made = SendspinReceiverDevice.ofSelf(name);
+        SendspinReceiverDevice made = SendspinReceiverDevice.ofSelf(name, own);
         if (made != null) {
             devices.put(SendspinAddress.SELF_ID, made);
         }

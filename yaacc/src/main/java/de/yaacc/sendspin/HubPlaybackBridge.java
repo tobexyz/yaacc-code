@@ -72,7 +72,7 @@ final class HubPlaybackBridge implements PlaybackBridge {
         Collection<Player> players = client.getCurrentPlayers();
         for (SendspinReceiverDevice device : hub.receivers()) {
             String id = device.getReceiverId();
-            if (device.isServer() || device.isSelf() || hub.groups().leaderOf(id) != null) {
+            if (device.isServer() || hub.groups().leaderOf(id) != null) {
                 continue; // a member has no player of its own: the group's is its leader's
             }
             List<DeviceSessionGrouper.PlayerRef> refs = new ArrayList<>();

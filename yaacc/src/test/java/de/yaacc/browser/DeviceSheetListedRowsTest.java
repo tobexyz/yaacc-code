@@ -89,8 +89,8 @@ public class DeviceSheetListedRowsTest {
     }
 
     @Test
-    public void theCardOfThisPhoneAsAPlayerIsNeverOfferedAsAPlaceToPlay() {
-        assertFalse(DeviceSheetAdapter.offersReceiver(de.yaacc.sendspin.SendspinReceiverDevice.ofSelf("YAACC Phone"), PickContent.ofKind("audio")));
+    public void theCardOfThisPhoneAsAPlayerIsOfferedAsAPlaceToPlayLikeAnyPlayer() {
+        assertTrue(DeviceSheetAdapter.offersReceiver(de.yaacc.sendspin.SendspinReceiverDevice.ofSelf("YAACC Phone"), PickContent.ofKind("audio")));
         assertTrue(de.yaacc.sendspin.SendspinReceiverDevice.ofSelf("YAACC Phone").isSelf());
     }
 
