@@ -1024,10 +1024,25 @@ public class PlayerService extends MediaSessionService {
             }
         }
         hub.acquire(device.getEndpoint(), true);
-        int sampleRate = hub.groups().isLeader(device.getReceiverId()) ? hub.groupRateOf(device.getReceiverId())
-                : hub.sampleRateOf(device.getEndpoint());
+        int sampleRate = sendspinRateOf(hub, device);
+        // a connection that was made a moment ago (after a pairing was removed, or after the player came back) has no format yet: wait
+        // for it to say what it is, up to 4 seconds, and never on the main thread
+        long giveUpAt = System.nanoTime() + 4_000_000_000L;
+        while (sampleRate <= 0 && !isMainThread() && System.nanoTime() < giveUpAt
+                && !SendspinPlayerLogic.decided(phaseOf(hub, device))) {
+            try {
+                Thread.sleep(100L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            sampleRate = sendspinRateOf(hub, device);
+        }
         if (sampleRate <= 0) {
-            postToast(context, R.string.sendspin_error_not_ready);
+            de.yaacc.sendspin.hub.HubConnection connection = hub.connection(device.getEndpoint());
+            // the cause the connection reports: no pairing, a forgotten pairing, another server, a lost connection
+            postToast(context, SendspinPlayerLogic.textForStart(connection == null ? null : connection.phase(),
+                    connection == null ? null : connection.endReason()));
             return null;
         }
         String deviceId = device.getReceiverId();
@@ -1037,6 +1052,20 @@ public class PlayerService extends MediaSessionService {
             }
         }
         return newSendspinPlayer(upnpClient, device, sampleRate);
+    }
+
+    private static int sendspinRateOf(SendspinHub hub, SendspinReceiverDevice device) {
+        return hub.groups().isLeader(device.getReceiverId()) ? hub.groupRateOf(device.getReceiverId())
+                : hub.sampleRateOf(device.getEndpoint());
+    }
+
+    private static de.yaacc.sendspin.hub.HubConnection.Phase phaseOf(SendspinHub hub, SendspinReceiverDevice device) {
+        de.yaacc.sendspin.hub.HubConnection connection = hub.connection(device.getEndpoint());
+        return connection == null ? null : connection.phase();
+    }
+
+    private static boolean isMainThread() {
+        return Looper.getMainLooper() != null && Looper.myLooper() == Looper.getMainLooper();
     }
 
     private static void postToast(final android.content.Context context, final int text) {

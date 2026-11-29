@@ -41,6 +41,33 @@ public class SendspinPlayerLogicTest {
     }
 
     @Test
+    public void whenThereIsNoRateTheTextNamesTheCauseOfTheConnection() {
+        assertEquals(de.yaacc.R.string.sendspin_error_not_ready, SendspinPlayerLogic.textForStart(null, null));
+        assertEquals("still connecting", de.yaacc.R.string.sendspin_error_not_ready,
+                SendspinPlayerLogic.textForStart(HubConnection.Phase.CONNECTING, null));
+        assertEquals(de.yaacc.R.string.sendspin_error_pairing_required,
+                SendspinPlayerLogic.textForStart(HubConnection.Phase.PAIRING_REQUIRED, null));
+        assertEquals("after a pairing was forgotten", de.yaacc.R.string.sendspin_error_re_pair,
+                SendspinPlayerLogic.textForStart(HubConnection.Phase.RE_PAIR_NEEDED, null));
+        assertEquals(de.yaacc.R.string.sendspin_error_in_use,
+                SendspinPlayerLogic.textForStart(HubConnection.Phase.ENDED, HubConnection.EndReason.ANOTHER_SERVER));
+        assertEquals(de.yaacc.R.string.sendspin_error_lost,
+                SendspinPlayerLogic.textForStart(HubConnection.Phase.ENDED, HubConnection.EndReason.FAILED));
+    }
+
+    @Test
+    public void aConnectionIsDecidedWhenItIsNeitherWaitingForTheHandshakeNorReady() {
+        assertEquals(false, SendspinPlayerLogic.decided(null));
+        assertEquals(false, SendspinPlayerLogic.decided(HubConnection.Phase.CONNECTING));
+        assertEquals(false, SendspinPlayerLogic.decided(HubConnection.Phase.HANDSHAKING));
+        assertEquals(false, SendspinPlayerLogic.decided(HubConnection.Phase.WAITING_FOR_HELLO));
+        assertEquals(true, SendspinPlayerLogic.decided(HubConnection.Phase.PAIRING_REQUIRED));
+        assertEquals(true, SendspinPlayerLogic.decided(HubConnection.Phase.RE_PAIR_NEEDED));
+        assertEquals(true, SendspinPlayerLogic.decided(HubConnection.Phase.ENDED));
+        assertEquals(true, SendspinPlayerLogic.decided(HubConnection.Phase.READY));
+    }
+
+    @Test
     public void anAvailablePlayerIsToldToStartPlaybackAndThenWaitedFor() {
         assertEquals(SendspinPlayerLogic.Wait.ACTIVATE, SendspinPlayerLogic.waitFor(HubConnection.Phase.AVAILABLE));
         assertEquals(SendspinPlayerLogic.Wait.READY, SendspinPlayerLogic.waitFor(HubConnection.Phase.READY));

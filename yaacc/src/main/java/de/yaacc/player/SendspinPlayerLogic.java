@@ -90,6 +90,29 @@ final class SendspinPlayerLogic {
         }
     }
 
+    /**
+     * The text for a play that finds no stream format yet: the cause the connection reports (a pairing that is missing or was forgotten,
+     * another server, a lost connection), or "not ready" while the connection is still being made or there is none.
+     */
+    static int textForStart(HubConnection.Phase phase, HubConnection.EndReason reason) {
+        return phase == null ? textFor(Problem.NOT_READY) : textFor(problemOf(phase, reason));
+    }
+
+    /** Whether the connection has left the steps of its making: waiting longer would not change what it says. */
+    static boolean decided(HubConnection.Phase phase) {
+        if (phase == null) {
+            return false;
+        }
+        switch (phase) {
+            case CONNECTING:
+            case HANDSHAKING:
+            case WAITING_FOR_HELLO:
+                return false;
+            default:
+                return true;
+        }
+    }
+
     /** The string resource that tells the user what went wrong. Every problem has one. */
     static int textFor(Problem problem) {
         switch (problem) {
