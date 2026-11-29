@@ -51,6 +51,11 @@ final class HubPlaybackBridge implements PlaybackBridge {
     private final Context context;
     private final SendspinHub hub;
     private final Handler main = new Handler(Looper.getMainLooper());
+    private final MainThreadRead mainThread = new MainThreadRead(main::post, 300L);
+
+    private static boolean isMainThread() {
+        return Looper.getMainLooper() != null && Looper.myLooper() == Looper.getMainLooper();
+    }
 
     HubPlaybackBridge(Context context, SendspinHub hub) {
         this.context = context.getApplicationContext();
@@ -93,6 +98,8 @@ final class HubPlaybackBridge implements PlaybackBridge {
         private final SendspinReceiverDevice device;
         private final Player player;
         private final long serial;
+        private volatile long lastPositionMs;
+        private volatile long lastDurationMs;
 
         PlayerGroup(String id, SendspinReceiverDevice device, Player player, long serial) {
             this.id = id;
@@ -137,10 +144,19 @@ final class HubPlaybackBridge implements PlaybackBridge {
             if (item != null && item.getDuration() > 0) {
                 return item.getDuration();
             }
-            return parseMillis(player.getDuration());
+            lastDurationMs = mainThread.read(isMainThread(), () -> parseMillis(player.getDuration()), lastDurationMs);
+            return lastDurationMs;
         }
 
-        @Override public long positionMs() { return Math.max(0L, player.getCurrentPosition()); }
+        /**
+         * ExoPlayer may only be asked on the main thread, and the controller role asks from its poll thread: the read goes through
+         * {@link MainThreadRead} (the last value when the main thread does not answer within 300 ms).
+         */
+        @Override
+        public long positionMs() {
+            lastPositionMs = mainThread.read(isMainThread(), () -> Math.max(0L, player.getCurrentPosition()), lastPositionMs);
+            return lastPositionMs;
+        }
 
         @Override
         public int volume() {
