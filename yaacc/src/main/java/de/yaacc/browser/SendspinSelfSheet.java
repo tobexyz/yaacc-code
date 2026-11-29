@@ -40,7 +40,7 @@ import de.yaacc.sendspin.player.SendspinPlayerHost;
 import de.yaacc.sendspin.player.SendspinPlayerRuntime;
 import de.yaacc.sendspin.player.SendspinPlayerService;
 
-/** The sheet of the gear on the card of this phone as a player: the servers that are connected (each can be disconnected) and the switch-off. */
+/** The sheet of the gear on the card of this phone as a player: the servers that are connected (each can be disconnected), the pairing and the switch-off (the display has a button on the card). */
 final class SendspinSelfSheet {
 
     private SendspinSelfSheet() {
@@ -93,18 +93,6 @@ final class SendspinSelfSheet {
             SendspinClientPairDialog.showToken(context);
         });
         root.addView(token);
-        if (!de.yaacc.sendspin.SendspinSettings.playerDisplayRoles(
-                PreferenceManager.getDefaultSharedPreferences(context)::getBoolean).isEmpty()) {
-            Button display = new Button(context);
-            display.setText(R.string.sendspin_self_display_open);
-            display.setOnClickListener(v -> {
-                if (dialog[0] != null) {
-                    dialog[0].dismiss();
-                }
-                context.startActivity(new android.content.Intent(context, SendspinDisplayActivity.class));
-            });
-            root.addView(display);
-        }
         Button report = new Button(context);
         report.setText(R.string.sendspin_report_button);
         report.setOnClickListener(v -> {

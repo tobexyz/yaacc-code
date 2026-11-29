@@ -161,6 +161,15 @@ final class SendspinRowBinder {
             views.yxcToggle.setContentDescription(context.getString(R.string.sendspin_row_link));
             views.yxcToggle.setOnClickListener(v -> SendspinLinkSheet.show(context, device));
         }
+        if (device.isSelf() && views.yxcDisplay != null && views.yxcActions != null
+                && !de.yaacc.sendspin.SendspinSettings.playerDisplayRoles(
+                android.preference.PreferenceManager.getDefaultSharedPreferences(context)::getBoolean).isEmpty()) {
+            // the display of this phone (metadata, cover, colours): a button of the card, not a line in the sheet of the gear
+            views.yxcActions.setVisibility(View.VISIBLE);
+            views.yxcDisplay.setVisibility(View.VISIBLE);
+            views.yxcDisplay.setOnClickListener(v -> context.startActivity(
+                    new android.content.Intent(context, SendspinDisplayActivity.class)));
+        }
         for (View button : new View[]{views.btnPlay, views.btnPause, views.btnStop}) {
             button.setEnabled(true);
             button.setAlpha(1f);

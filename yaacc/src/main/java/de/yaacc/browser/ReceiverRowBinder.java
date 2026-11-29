@@ -128,6 +128,7 @@ final class ReceiverRowBinder {
         final android.widget.Button yxcSrcBandDab;
         final ImageButton yxcSrcShuffle;
         final ImageButton yxcToggle;
+        final ImageButton yxcDisplay;
         final ImageButton power;
         final ImageButton yxcSettings;
         final ImageButton yxcPresets;
@@ -164,6 +165,7 @@ final class ReceiverRowBinder {
             yxcSrcBandDab = itemView.findViewById(R.id.yxc_src_band_dab);
             yxcSrcShuffle = itemView.findViewById(R.id.yxc_src_shuffle);
             yxcToggle = itemView.findViewById(R.id.yxc_btn_link);
+            yxcDisplay = itemView.findViewById(R.id.yxc_btn_display);
             power = itemView.findViewById(R.id.power_btn);
             yxcSettings = itemView.findViewById(R.id.yxc_btn_settings);
             yxcPresets = itemView.findViewById(R.id.yxc_btn_presets);
@@ -305,6 +307,9 @@ final class ReceiverRowBinder {
                 selectionListener.onSelectionChanged(device, checked);
             });
             holder.checkBox.setChecked(selected);
+        }
+        if (holder.yxcDisplay != null) {
+            holder.yxcDisplay.setVisibility(View.GONE); // only the card of this phone as a Sendspin player shows it
         }
         if (device instanceof SnapcastGroupDevice) {
             // the slider and the box are the group's volume and mute on the server (a model in memory, no UPnP read)
