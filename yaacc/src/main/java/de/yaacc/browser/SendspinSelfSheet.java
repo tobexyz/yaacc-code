@@ -105,6 +105,15 @@ final class SendspinSelfSheet {
             });
             root.addView(display);
         }
+        Button report = new Button(context);
+        report.setText(R.string.sendspin_report_button);
+        report.setOnClickListener(v -> {
+            if (dialog[0] != null) {
+                dialog[0].dismiss();
+            }
+            SendspinStreamReportDialog.show(context, device.getReceiverId());
+        });
+        root.addView(report);
         final Handler main = new Handler(Looper.getMainLooper());
         SendspinCodeSection.add(context, root, main, density);
         Button off = new Button(context);

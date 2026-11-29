@@ -636,6 +636,21 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
     }
 
+    // the cost of the FLAC encoding, for the stream report (one writer thread: the streamer's)
+    private volatile long encodeCalls;
+    private volatile long encodeNanos;
+    private volatile long encodeMaxNanos;
+
+    @Override
+    public String describe() {
+        long calls = encodeCalls;
+        if (calls == 0) {
+            return flac == null ? "codec pcm" : "codec flac";
+        }
+        return String.format(java.util.Locale.ROOT, "codec flac, encoding average %.1f ms, longest %.0f ms", encodeNanos / (double) calls / 1e6,
+                encodeMaxNanos / 1e6);
+    }
+
     @Override
     public void streamClear(long serverTransmittedMicros) throws IOException {
         channel.sendJson(SendspinMessages.streamClear(serverTransmittedMicros, null));
@@ -651,7 +666,12 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         FlacEncoder encoder = flac;
         if (encoder != null) {
             // one chunk is one complete FLAC frame (the codec framing of the specification)
+            long began = System.nanoTime();
             byte[] frame = encoder.encode(pcm, offset, length);
+            long took = System.nanoTime() - began;
+            encodeCalls++;
+            encodeNanos += took;
+            encodeMaxNanos = Math.max(encodeMaxNanos, took);
             channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID, SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, frame, 0, frame.length));
             return;
         }

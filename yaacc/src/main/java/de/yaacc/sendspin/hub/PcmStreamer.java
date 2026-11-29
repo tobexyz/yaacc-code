@@ -76,6 +76,11 @@ public final class PcmStreamer implements PcmSink {
          */
         default void abort() {
         }
+
+        /** A short text for the stream report (the codec and what its encoding costs), or null. */
+        default String describe() {
+            return null;
+        }
     }
 
     /** What the player asked for, read at every chunk (it may change while a stream runs). */
@@ -90,12 +95,46 @@ public final class PcmStreamer implements PcmSink {
         long capacityBytes();
     }
 
-    /** Numbers for a log; no content. */
+    /** Numbers for a log and the stream report; no content. Times in microseconds. */
     public static final class Statistics {
         public long chunks;
         public long reanchors;
         public long clears;
         public long capacityWaits;
+        /** Gaps of more than 100 ms between two writes of the producer (the player of the app) while the stream runs. */
+        public long producerStalls;
+        public long maxProducerGapMicros;
+        /** Chunks that were sent more than 40 ms after the moment they were due. */
+        public long lateSends;
+        public long maxLateMicros;
+        /** The smallest time a chunk was sent ahead of the moment it plays (Long.MAX_VALUE before the first chunk). */
+        public long minLeadMicros = Long.MAX_VALUE;
+        /** Chunks that were sent less than 300 ms ahead of the moment they play. */
+        public long lowLeadChunks;
+    }
+
+    /** What the writes to one member took (encoding and the socket together). */
+    public static final class MemberStats {
+        public String label = "";
+        public String detail;
+        public long audioCalls;
+        public long totalAudioMicros;
+        public long maxAudioMicros;
+        /** Writes that took more than 40 ms. */
+        public long slowAudioCalls;
+        public boolean failed;
+
+        MemberStats copy() {
+            MemberStats c = new MemberStats();
+            c.label = label;
+            c.detail = detail;
+            c.audioCalls = audioCalls;
+            c.totalAudioMicros = totalAudioMicros;
+            c.maxAudioMicros = maxAudioMicros;
+            c.slowAudioCalls = slowAudioCalls;
+            c.failed = failed;
+            return c;
+        }
     }
 
     public static final int CHUNK_MILLIS = 20;
@@ -105,6 +144,14 @@ public final class PcmStreamer implements PcmSink {
     private static final long SLICE_MICROS = 20_000L;
     /** A chunk that would play less than this ahead of now is late: the timeline restarts. */
     private static final long LATE_MICROS = 30_000L;
+    /** A gap between two writes of the producer above this is a stall of the producer. */
+    private static final long STALL_MICROS = 100_000L;
+    /** A chunk sent later than this after it was due is a late send. */
+    private static final long LATE_SEND_MICROS = 40_000L;
+    /** A chunk sent with less than this ahead of its playing time leaves the player little to hold. */
+    private static final long LOW_LEAD_MICROS = 300_000L;
+    /** A write to a member that takes longer than this is slow. */
+    private static final long SLOW_WRITE_MICROS = 40_000L;
 
     /** One player of the group: its output, its timing and the buffer it holds. Handed out by {@link #addMember}. */
     public static final class Member {
@@ -117,6 +164,7 @@ public final class PcmStreamer implements PcmSink {
         private boolean removed;
         /** When the audio thread began the write to this member (nanoTime), 0 if it is in none. */
         private volatile long writingSinceNanos;
+        private final MemberStats stats = new MemberStats();
 
         private Member(Output out, Timing timing) {
             this.out = out;
@@ -145,6 +193,8 @@ public final class PcmStreamer implements PcmSink {
     private final Statistics statistics = new Statistics();
 
     private int pendingLength;
+    /** When the last write of the producer returned (0: none, or the stream is not running): to find out how long the producer takes. */
+    private long lastWriteReturnMicros;
     private boolean streaming;
     private boolean accepting = true;
     private boolean failed;
@@ -172,6 +222,48 @@ public final class PcmStreamer implements PcmSink {
 
     public Statistics statistics() {
         return statistics;
+    }
+
+    /** A name for a member in the stream report. */
+    public void setLabel(Member member, String label) {
+        synchronized (lock) {
+            member.stats.label = label == null ? "" : label;
+        }
+    }
+
+    /** A name for the member that writes to this output in the stream report (nothing happens if there is none). */
+    public void setLabelOfOutput(Output output, String label) {
+        synchronized (lock) {
+            for (Member m : members) {
+                if (m.out == output) {
+                    m.stats.label = label == null ? "" : label;
+                }
+            }
+        }
+    }
+
+    /** What the writes to this member took so far (a copy). */
+    public MemberStats statsOf(Member member) {
+        synchronized (lock) {
+            MemberStats copy = member.stats.copy();
+            copy.failed = member.failed;
+            copy.detail = member.out.describe();
+            return copy;
+        }
+    }
+
+    /** What the writes to each member took so far (copies), in the order of the members. */
+    public java.util.List<MemberStats> memberStats() {
+        java.util.List<MemberStats> all = new ArrayList<>();
+        synchronized (lock) {
+            for (Member m : members) {
+                MemberStats copy = m.stats.copy();
+                copy.failed = m.failed;
+                copy.detail = m.out.describe();
+                all.add(copy);
+            }
+        }
+        return all;
     }
 
     /** For tests: how long a write may last before it counts as stuck. */
@@ -268,6 +360,24 @@ public final class PcmStreamer implements PcmSink {
 
     @Override
     public boolean write(byte[] data, int offset, int length) {
+        long entered = clock.nowMicros();
+        synchronized (lock) {
+            if (streaming && accepting && lastWriteReturnMicros != 0) {
+                long gap = entered - lastWriteReturnMicros; // the time between two writes: the producer's, not the pacing's
+                statistics.maxProducerGapMicros = Math.max(statistics.maxProducerGapMicros, gap);
+                if (gap > STALL_MICROS) {
+                    statistics.producerStalls++;
+                }
+            }
+        }
+        boolean result = writeChunks(data, offset, length);
+        synchronized (lock) {
+            lastWriteReturnMicros = streaming && accepting ? clock.nowMicros() : 0;
+        }
+        return result;
+    }
+
+    private boolean writeChunks(byte[] data, int offset, int length) {
         int off = offset;
         int remaining = length;
         while (remaining > 0) {
@@ -300,6 +410,7 @@ public final class PcmStreamer implements PcmSink {
         synchronized (lock) {
             generation++;
             pendingLength = 0;
+            lastWriteReturnMicros = 0;
             if (streaming && !failed) {
                 long now = clock.nowMicros();
                 for (Member m : members) {
@@ -328,6 +439,7 @@ public final class PcmStreamer implements PcmSink {
         synchronized (lock) {
             generation++;
             pendingLength = 0;
+            lastWriteReturnMicros = 0;
             accepting = false;
             if (streaming && !failed) {
                 for (Member m : members) {
@@ -355,6 +467,7 @@ public final class PcmStreamer implements PcmSink {
     public void begin() {
         synchronized (lock) {
             accepting = true;
+            lastWriteReturnMicros = 0;
         }
     }
 
@@ -427,6 +540,7 @@ public final class PcmStreamer implements PcmSink {
                 }
                 long sendAt = nextTimestamp - lead;
                 wait = sendAt - now;
+                long dueLate = now - sendAt; // how long after its time this chunk is being sent (if it is sent now)
                 long size = CHUNK_HEADER_BYTES + chunkBytes;
                 if (wait <= 0) {
                     long capacityWait = 0;
@@ -442,6 +556,15 @@ public final class PcmStreamer implements PcmSink {
                     }
                 }
                 if (wait <= 0) {
+                    long ahead = nextTimestamp - now;
+                    statistics.minLeadMicros = Math.min(statistics.minLeadMicros, ahead);
+                    if (ahead < LOW_LEAD_MICROS) {
+                        statistics.lowLeadChunks++;
+                    }
+                    if (dueLate > LATE_SEND_MICROS) {
+                        statistics.lateSends++;
+                        statistics.maxLateMicros = Math.max(statistics.maxLateMicros, dueLate);
+                    }
                     Tap seen = tap;
                     if (seen != null) {
                         try {
@@ -455,6 +578,7 @@ public final class PcmStreamer implements PcmSink {
                             continue;
                         }
                         m.writingSinceNanos = System.nanoTime();
+                        long began = clock.nowMicros();
                         try {
                             m.out.audio(nextTimestamp, nextTimestamp - now, pending, 0, chunkBytes);
                             m.inFlight.addLast(new long[]{nextTimestamp + chunkMicros - m.timing.outputDelayMicros(), size});
@@ -463,6 +587,13 @@ public final class PcmStreamer implements PcmSink {
                             m.failed = true; // it leaves the group; the others go on
                         } finally {
                             m.writingSinceNanos = 0;
+                            long took = Math.max(0L, clock.nowMicros() - began);
+                            m.stats.audioCalls++;
+                            m.stats.totalAudioMicros += took;
+                            m.stats.maxAudioMicros = Math.max(m.stats.maxAudioMicros, took);
+                            if (took > SLOW_WRITE_MICROS) {
+                                m.stats.slowAudioCalls++;
+                            }
                         }
                     }
                     statistics.chunks++;

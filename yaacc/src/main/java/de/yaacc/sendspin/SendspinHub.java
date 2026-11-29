@@ -83,6 +83,40 @@ public final class SendspinHub implements SendspinReceiverSource {
 
     private static SendspinHub shared;
 
+    private final java.util.Map<String, java.util.function.Supplier<String>> liveReports = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Map<String, String> lastReports = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** The stream of this player's group is running: its report is read live. */
+    public void registerStreamReport(String leaderId, java.util.function.Supplier<String> report) {
+        liveReports.put(leaderId, report);
+    }
+
+    /** The stream is over: the last report stays until the next stream. */
+    public void finishStreamReport(String leaderId, java.util.function.Supplier<String> live) {
+        java.util.function.Supplier<String> current = liveReports.get(leaderId);
+        if (current == live) {
+            liveReports.remove(leaderId);
+            try {
+                lastReports.put(leaderId, live.get());
+            } catch (RuntimeException ignored) {
+                // no report
+            }
+        }
+    }
+
+    /** The report of the stream to this player's group: the running one, else the last one, else null. */
+    public String streamReport(String leaderId) {
+        java.util.function.Supplier<String> live = liveReports.get(leaderId);
+        if (live != null) {
+            try {
+                return live.get();
+            } catch (RuntimeException e) {
+                return lastReports.get(leaderId);
+            }
+        }
+        return lastReports.get(leaderId);
+    }
+
     /** The colours of the music per group: analysed only while a client with the colour role is connected. */
     private final HubColorFeed colors = new HubColorFeed(this::colorsWanted, () -> System.nanoTime() / 1_000_000L);
 

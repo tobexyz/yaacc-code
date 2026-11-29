@@ -742,4 +742,10 @@
     <string name="sendspin_display_waiting">Waiting for the server to send something to show.</string>
     <string name="sendspin_display_no_server">No server is connected. Start playing from a server that uses this phone as a display.</string>
     <string name="sendspin_self_display_open">Open the display</string>
+    <string name="sendspin_report_button">Stream report</string>
+    <string name="sendspin_report_title">Stream report</string>
+    <string name="sendspin_report_none">No music has been played to this player since the app started.</string>
+    <string name="sendspin_report_hint">The report names the players but no addresses. Copy it into a bug report when the sound stops or skips.</string>
+    <string name="sendspin_report_copy">Copy</string>
+    <string name="sendspin_report_copied">Report copied</string>
 </resources>

@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Stream report for Sendspin**: the gear of a player's card (and of this phone's card) has *Stream report*, a copyable summary of what the last stream did (restarts of the timeline, stalls of the producer, late sends, the smallest lead, the cost of the writes and of the FLAC encoding per player), to find out why the sound stops or skips.
 - **Metadata, cover and colours for Sendspin players with a display**: a player that lists the metadata, artwork or colour role (the YAACC phone does, with its three display checkboxes) gets what its group plays, the cover and colours that follow the music, from this phone's hub. The colours are made from the audio (loudness gives the brightness, bass to treble gives warm to cool hues), analysed only while a client with the colour role is connected. Not tried on a display.
 - **Play on this phone, and lead a group from it (Sendspin)**: the card of the phone as a Sendspin player is now a place to play to like any player (a self-test with one device) and can lead a group, so that this phone is server and player and another device plays in sync with it. Not tried on a device.
 - Sendspin: this phone as a player can also be a display (three switches, off by default): metadata (title, artist, album, progress), artwork (the album cover) and color roles, shown full screen with *Open the display* in the gear of the phone's card

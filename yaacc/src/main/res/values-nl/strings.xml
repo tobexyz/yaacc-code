@@ -737,4 +737,10 @@
     <string name="sendspin_display_waiting">Wachten tot de server iets stuurt om te tonen.</string>
     <string name="sendspin_display_no_server">Geen server verbonden. Start het afspelen vanaf een server die deze telefoon als weergave gebruikt.</string>
     <string name="sendspin_self_display_open">Weergave openen</string>
+    <string name="sendspin_report_button">Streamrapport</string>
+    <string name="sendspin_report_title">Streamrapport</string>
+    <string name="sendspin_report_none">Sinds het starten van de app is er geen muziek op deze speler afgespeeld.</string>
+    <string name="sendspin_report_hint">Het rapport noemt de spelers maar geen adressen. Kopieer het in een bugmelding als het geluid stopt of springt.</string>
+    <string name="sendspin_report_copy">Kopiëren</string>
+    <string name="sendspin_report_copied">Rapport gekopieerd</string>
 </resources>

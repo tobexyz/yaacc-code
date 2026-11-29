@@ -68,6 +68,8 @@ public class PcmStreamerTest {
         final FakeClock clock;
         final List<Event> events = new ArrayList<>();
         boolean failNext;
+        /** How long a write of a chunk takes on the simulated clock (a slow player or a busy socket). */
+        long audioCostMicros;
 
         Recorder(FakeClock clock) {
             this.clock = clock;
@@ -103,6 +105,7 @@ public class PcmStreamerTest {
             check();
             assertEquals(CHUNK_BYTES, length);
             events.add(new Event("audio", clock.now, timestampMicros, sendAheadMicros));
+            clock.now += audioCostMicros;
         }
 
         List<Event> audio() {
@@ -319,5 +322,86 @@ public class PcmStreamerTest {
     @Test(expected = IllegalArgumentException.class)
     public void aSampleRateThatDoesNotGiveWholeChunksIsRefused() {
         new PcmStreamer(out, clock, timing, 44123);
+    }
+
+    // ------------------------------------------------------------------ what the report is made of
+
+    @Test
+    public void aSlowWriteToAMemberIsCountedAndTheLongestIsKept() {
+        Recorder slow = new Recorder(clock);
+        slow.audioCostMicros = 90_000L;
+        PcmStreamer.Member member = streamer.addMember(slow, timing);
+
+        play(20);
+
+        PcmStreamer.MemberStats stats = streamer.statsOf(member);
+        assertTrue(stats.audioCalls > 0);
+        assertTrue(stats.slowAudioCalls > 0);
+        assertTrue("the longest write: " + stats.maxAudioMicros, stats.maxAudioMicros >= 90_000L);
+        assertTrue(stats.totalAudioMicros >= stats.maxAudioMicros);
+    }
+
+    @Test
+    public void aProducerThatStallsBetweenWritesIsCounted() {
+        play(5);
+        clock.now += 600_000L; // the player of the app did not deliver audio for 600 ms
+        play(5);
+
+        PcmStreamer.Statistics stats = streamer.statistics();
+        assertEquals(1, stats.producerStalls);
+        assertTrue("the longest gap: " + stats.maxProducerGapMicros, stats.maxProducerGapMicros >= 600_000L);
+    }
+
+    @Test
+    public void aPauseIsNoStallOfTheProducer() {
+        play(5);
+        streamer.end();
+        clock.now += 5_000_000L; // paused for five seconds
+        streamer.begin();
+        play(5);
+
+        assertEquals(0, streamer.statistics().producerStalls);
+    }
+
+    @Test
+    public void aSenderThatIsLateIsCountedAndTheSmallestLeadIsKept() {
+        play(3);
+        out.audioCostMicros = 400_000L; // every write takes much longer than a chunk lasts: the sender falls behind
+
+        play(6);
+
+        PcmStreamer.Statistics stats = streamer.statistics();
+        assertTrue("late sends " + stats.lateSends, stats.lateSends > 0);
+        assertTrue("the longest delay: " + stats.maxLateMicros, stats.maxLateMicros >= 100_000L);
+        assertTrue("the smallest lead: " + stats.minLeadMicros, stats.minLeadMicros < 500_000L && stats.minLeadMicros > -2_000_000L);
+    }
+
+    @Test
+    public void aRunThatKeepsUpHasNoLateSendsAndTheFullLead() {
+        play(100);
+
+        PcmStreamer.Statistics stats = streamer.statistics();
+        assertEquals(0, stats.lateSends);
+        assertEquals(0, stats.producerStalls);
+        assertEquals(500_000L, stats.minLeadMicros);
+        assertEquals(0, stats.lowLeadChunks);
+    }
+
+    @Test
+    public void theReportSaysWhatHappened() {
+        Recorder slow = new Recorder(clock);
+        slow.audioCostMicros = 90_000L;
+        PcmStreamer.Member member = streamer.addMember(slow, timing);
+        streamer.setLabel(member, "Nokia");
+        play(10);
+        clock.now += 700_000L;
+        play(3);
+
+        String report = StreamReport.of(streamer);
+
+        assertTrue(report, report.contains("chunks sent: 13"));
+        assertTrue(report, report.contains("producer stalls (over 100 ms): 1"));
+        assertTrue(report, report.contains("Nokia"));
+        assertTrue(report, report.contains("slow writes"));
     }
 }

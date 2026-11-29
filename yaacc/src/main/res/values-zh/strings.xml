@@ -733,4 +733,10 @@
     <string name="sendspin_display_waiting">正在等待服务器发送要显示的内容。</string>
     <string name="sendspin_display_no_server">没有已连接的服务器。请从将此手机用作显示的服务器开始播放。</string>
     <string name="sendspin_self_display_open">打开显示</string>
+    <string name="sendspin_report_button">流报告</string>
+    <string name="sendspin_report_title">流报告</string>
+    <string name="sendspin_report_none">自应用启动以来尚未向此播放器播放音乐。</string>
+    <string name="sendspin_report_hint">报告包含播放器名称但不含地址。声音中断或跳轨时请将其复制到错误报告中。</string>
+    <string name="sendspin_report_copy">复制</string>
+    <string name="sendspin_report_copied">报告已复制</string>
 </resources>

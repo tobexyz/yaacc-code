@@ -741,4 +741,10 @@
     <string name="sendspin_display_waiting">Aguardando o servidor enviar algo para exibir.</string>
     <string name="sendspin_display_no_server">Nenhum servidor conectado. Inicie a reprodução a partir de um servidor que use este telefone como exibição.</string>
     <string name="sendspin_self_display_open">Abrir a exibição</string>
+    <string name="sendspin_report_button">Relatório do fluxo</string>
+    <string name="sendspin_report_title">Relatório do fluxo</string>
+    <string name="sendspin_report_none">Nenhuma música foi reproduzida neste player desde que o app foi iniciado.</string>
+    <string name="sendspin_report_hint">O relatório cita os players, mas não os endereços. Copie-o para um relatório de erro quando o som parar ou pular.</string>
+    <string name="sendspin_report_copy">Copiar</string>
+    <string name="sendspin_report_copied">Relatório copiado</string>
 </resources>

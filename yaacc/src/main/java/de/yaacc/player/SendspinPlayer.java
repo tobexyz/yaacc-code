@@ -196,6 +196,10 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
         keeping = null;
         stopMembers();
         hub.colors().forget(deviceId);
+        java.util.function.Supplier<String> report = reportSupplier;
+        if (report != null) {
+            hub.finishStreamReport(deviceId, report);
+        }
         PcmStreamer current = streamer;
         streamer = null;
         if (current != null) {
@@ -300,8 +304,26 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
             final String group = deviceId;
             final int rate = sampleRate;
             made.setTap((timestamp, pcm, offset, length) -> colors.offer(group, rate, timestamp, pcm, offset, length));
+            // the stream report of this player: what the stream and the writes to each player did
+            made.setLabelOfOutput(leader, reportName(leader, deviceId));
+            final PcmStreamer reported = made;
+            java.util.function.Supplier<String> report = () -> de.yaacc.sendspin.hub.StreamReport.of(reported);
+            reportSupplier = report;
+            hub.registerStreamReport(deviceId, report);
         }
         return made;
+    }
+
+    private volatile java.util.function.Supplier<String> reportSupplier;
+
+    /** The name of a player in the stream report: the name it announced (cleaned), or "this phone" for the player of this phone. */
+    private String reportName(HubConnection connection, String id) {
+        if (de.yaacc.sendspin.SendspinAddress.isSelfId(id)) {
+            return "this phone";
+        }
+        String name = connection == null || connection.hello() == null ? null : connection.hello().name;
+        String cleaned = de.yaacc.sendspin.SendspinRowText.clean(name);
+        return cleaned.isEmpty() ? "player" : cleaned;
     }
 
     private PcmStreamer streamerFor0(HubConnection leader) {
@@ -366,7 +388,9 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
                 c.startPlayback(); // declared while this player plays to it; a new connection of the player (after an end) declares again
             }
             if (c.phase() == HubConnection.Phase.READY && c.supportedRates().contains(sampleRate)) {
-                inGroup.put(id, group.addMember(c, c));
+                PcmStreamer.Member joined = group.addMember(c, c);
+                group.setLabel(joined, reportName(c, id));
+                inGroup.put(id, joined);
             }
         }
     }

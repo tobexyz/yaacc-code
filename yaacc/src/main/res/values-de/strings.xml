@@ -737,4 +737,10 @@
     <string name="sendspin_display_waiting">Warte darauf, dass der Server etwas zum Anzeigen sendet.</string>
     <string name="sendspin_display_no_server">Kein Server verbunden. Starte die Wiedergabe von einem Server, der dieses Telefon als Anzeige nutzt.</string>
     <string name="sendspin_self_display_open">Anzeige öffnen</string>
+    <string name="sendspin_report_button">Streambericht</string>
+    <string name="sendspin_report_title">Streambericht</string>
+    <string name="sendspin_report_none">Seit dem Start der App wurde keine Musik auf diesem Player abgespielt.</string>
+    <string name="sendspin_report_hint">Der Bericht nennt die Player, aber keine Adressen. Kopieren Sie ihn in eine Fehlermeldung, wenn der Ton aussetzt oder springt.</string>
+    <string name="sendspin_report_copy">Kopieren</string>
+    <string name="sendspin_report_copied">Bericht kopiert</string>
 </resources>

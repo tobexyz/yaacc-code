@@ -122,6 +122,10 @@ final class SendspinPlayerSheet {
                 hub.revokeApproval(clientId);
             }));
         }
+        root.addView(button(context, R.string.sendspin_report_button, () -> {
+            dismiss(dialog);
+            SendspinStreamReportDialog.show(context, device.getReceiverId());
+        }));
         String name = SendspinRowText.clean(announced);
         dialog[0] = new AlertDialog.Builder(context)
                 .setTitle(name.isEmpty() ? device.getName() : name)
