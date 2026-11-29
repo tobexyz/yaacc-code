@@ -21,8 +21,8 @@ package de.yaacc.sendspin.control;
 /**
  * Colours that follow the music, made from the PCM the hub streams (issue #325, the colour role of the server). Every 150 ms of audio
  * (counted in samples, so the pace is that of the stream) it looks at the last 2048 samples: the loudness gives the brightness, and
- * where the energy sits in the spectrum gives the hue (bass warm, treble cool). The energy of each of three bands is taken relative
- * to its own slow average, so that the hue moves with changes in the sound and not with the tilt that every piece of music has.
+ * where the weight of the sound sits on a logarithmic frequency axis gives the hue (bass red, treble blue; the middle is orange to
+ * yellow).
  * The hue and the brightness are smoothed (the brightness rises fast and falls slowly), and the six colours of the colour role are
  * made from them with fixed rules that keep the text readable on its background (contrast of 7 or more).
  *
@@ -71,11 +71,14 @@ public final class ColorAnalyzer {
 
     private static final int WINDOW = 2048;
     private static final long FRAME_MILLIS = 150L;
-    private static final double HUE_FROM = 10.0;
-    private static final double HUE_SPAN = 250.0;
-    private static final double MAX_RELATIVE = 8.0;
-    private static final double EPS = 1e-12;
-    private static final double AVERAGE_RATE = 0.03;
+    private static final double HUE_SPAN = 260.0;
+    /** More than 1 bends the hues towards red: the middle of the range is orange to yellow, not green. */
+    private static final double HUE_CURVE = 1.4;
+    private static final double LOW_HZ = 50.0;
+    private static final double HIGH_HZ = 10000.0;
+    /** The part of the logarithmic frequency axis that music really uses: below it is red, above it is the end of the hues. */
+    private static final double CENTROID_FROM = 0.08;
+    private static final double CENTROID_TO = 0.85;
     private static final double HUE_SMOOTHING = 0.35;
     private static final double LEVEL_ATTACK = 0.7;
     private static final double LEVEL_RELEASE = 0.25;
@@ -104,7 +107,6 @@ public final class ColorAnalyzer {
     private boolean started;
     private double hueCentroid;
     private double level;
-    private final double[] averages = new double[3];
     private final double[] re = new double[WINDOW];
     private final double[] im = new double[WINDOW];
 
@@ -123,7 +125,6 @@ public final class ColorAnalyzer {
         sinceFrame = 0;
         started = false;
         java.util.Arrays.fill(ring, 0.0);
-        java.util.Arrays.fill(averages, 0.0);
     }
 
     /**
@@ -162,26 +163,21 @@ public final class ColorAnalyzer {
         }
         double rms = Math.sqrt(sumSquares / WINDOW);
         fft();
-        double nyquist = sampleRate / 2.0;
-        double[] energy = {
-                band(30, 250), band(250, 2000), band(2000, Math.min(10000, nyquist))
-        };
         double targetLevel = Math.max(0.0, Math.min(1.0, (20 * Math.log10(rms + 1e-9) + 55.0) / 55.0));
         double centroid = hueCentroid;
-        double[] relative = new double[3];
-        double total = 0;
-        // a band that holds almost nothing of the whole stays at almost nothing, whatever its own average (a pure tone is one colour)
-        double floor = 1e-4 * (energy[0] + energy[1] + energy[2]) + EPS;
-        for (int b = 0; b < 3; b++) {
-            if (!started) {
-                averages[b] = energy[b];
-            }
-            relative[b] = Math.min(MAX_RELATIVE, energy[b] / (averages[b] + floor));
-            total += relative[b];
-            averages[b] += (energy[b] - averages[b]) * AVERAGE_RATE;
+        double weight = 0;
+        double weighted = 0;
+        double binHz = (double) sampleRate / WINDOW;
+        int from = Math.max(1, (int) Math.ceil(LOW_HZ / binHz));
+        int to = Math.min(WINDOW / 2 - 1, (int) Math.floor(Math.min(HIGH_HZ, sampleRate / 2.0) / binHz));
+        for (int k = from; k <= to; k++) {
+            double energy = re[k] * re[k] + im[k] * im[k];
+            weight += energy;
+            weighted += energy * Math.log(k * binHz / LOW_HZ);
         }
-        if (total > 1e-9 && targetLevel > 0.01) {
-            centroid = (0.5 * relative[1] + relative[2]) / total; // 0 = all bass, 1 = all treble
+        if (weight > 1e-12 && targetLevel > 0.01) {
+            // where the weight of the sound is on a logarithmic frequency axis (an octave is a step): 0 = low, 1 = high
+            centroid = Math.max(0.0, Math.min(1.0, weighted / weight / Math.log(HIGH_HZ / LOW_HZ)));
         }
         if (!started) {
             started = true;
@@ -191,18 +187,10 @@ public final class ColorAnalyzer {
             hueCentroid += (centroid - hueCentroid) * HUE_SMOOTHING;
             level += (targetLevel - level) * (targetLevel > level ? LEVEL_ATTACK : LEVEL_RELEASE);
         }
-        return palette(timestampMicros, HUE_FROM + hueCentroid * HUE_SPAN, level);
-    }
-
-    private double band(double fromHz, double toHz) {
-        double binHz = (double) sampleRate / WINDOW;
-        int from = Math.max(1, (int) Math.ceil(fromHz / binHz));
-        int to = Math.min(WINDOW / 2 - 1, (int) Math.floor(toHz / binHz));
-        double sum = 0;
-        for (int k = from; k <= to; k++) {
-            sum += re[k] * re[k] + im[k] * im[k];
-        }
-        return sum;
+        // a steady piece of music has its weight in the middle of the axis; the range that music really uses is stretched over the
+        // hues, and the low half is bent towards red so that warm colours are not rare
+        double position = Math.max(0.0, Math.min(1.0, (hueCentroid - CENTROID_FROM) / (CENTROID_TO - CENTROID_FROM)));
+        return palette(timestampMicros, HUE_SPAN * Math.pow(position, HUE_CURVE), level);
     }
 
     /** An in-place radix-2 FFT of {@link #re} and {@link #im}. */

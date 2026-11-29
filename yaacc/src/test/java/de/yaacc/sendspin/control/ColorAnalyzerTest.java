@@ -142,6 +142,68 @@ public class ColorAnalyzerTest {
         assertTrue("treble is blue to violet: " + treble, treble > 190 && treble < 290);
     }
 
+    /** A chord of these (frequency, amplitude) pairs, as a steady piece of music would be. */
+    private static final class Mix {
+        final double[][] parts;
+        long n;
+
+        Mix(double[]... parts) {
+            this.parts = parts;
+        }
+
+        byte[] chunk() {
+            int frames = RATE / 50;
+            byte[] out = new byte[frames * 4];
+            for (int i = 0; i < frames; i++, n++) {
+                double v = 0;
+                for (double[] p : parts) {
+                    v += p[1] * Math.sin(2 * Math.PI * p[0] * n / RATE);
+                }
+                short s = (short) Math.round(32767 * v);
+                out[4 * i] = (byte) s;
+                out[4 * i + 1] = (byte) (s >> 8);
+                out[4 * i + 2] = out[4 * i];
+                out[4 * i + 3] = out[4 * i + 1];
+            }
+            return out;
+        }
+    }
+
+    private static ColorAnalyzer.Frame runMix(Mix mix, int chunks) {
+        ColorAnalyzer analyzer = new ColorAnalyzer(RATE);
+        ColorAnalyzer.Frame last = null;
+        for (int i = 0; i < chunks; i++) {
+            byte[] pcm = mix.chunk();
+            ColorAnalyzer.Frame f = analyzer.feed(i * 20_000L, pcm, 0, pcm.length);
+            if (f != null) {
+                last = f;
+            }
+        }
+        return last;
+    }
+
+    @Test
+    public void aSteadyBassLedMixIsRedToYellowNotGreen() {
+        // the weight of the sound is low: the colour must stay warm, whatever the loudness
+        double hue = hueOf(runMix(new Mix(new double[]{60, 0.4}, new double[]{800, 0.2}, new double[]{4000, 0.08}), 200).primary);
+
+        assertTrue("warm: " + hue, hue < 60 || hue > 340);
+    }
+
+    @Test
+    public void aMixWithMoreInTheMiddleIsYellowToGreen() {
+        double hue = hueOf(runMix(new Mix(new double[]{100, 0.3}, new double[]{1000, 0.3}, new double[]{3000, 0.2}), 200).primary);
+
+        assertTrue("in the middle: " + hue, hue > 40 && hue < 150);
+    }
+
+    @Test
+    public void aBrightMixIsCool() {
+        double hue = hueOf(runMix(new Mix(new double[]{1000, 0.3}, new double[]{4000, 0.3}, new double[]{8000, 0.2}), 200).primary);
+
+        assertTrue("cool: " + hue, hue > 170 && hue < 290);
+    }
+
     @Test
     public void aLouderSignalIsBrighterThanAQuietOne() {
         int[] loud = run(new ColorAnalyzer(RATE), new Tone(440, 0.8), 100, 0).primary;

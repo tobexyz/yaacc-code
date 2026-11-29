@@ -205,6 +205,15 @@
             android:key="@string/settings_sendspin_player_show_colors"
             android:summary="@string/settings_sendspin_player_show_colors_summary"
             android:title="@string/settings_sendspin_player_show_colors_title" />
+        <SeekBarPreference
+            android:defaultValue="100"
+            android:dependency="@string/settings_sendspin_player_show_colors"
+            android:key="@string/settings_sendspin_player_color_brightness"
+            android:max="100"
+            android:summary="@string/settings_sendspin_player_color_brightness_summary"
+            android:title="@string/settings_sendspin_player_color_brightness_title"
+            app:min="5"
+            app:showSeekBarValue="true" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_enabled"

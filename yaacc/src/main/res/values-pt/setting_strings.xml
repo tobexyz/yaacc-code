@@ -197,4 +197,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Desativado por padrão. Um servidor pode então enviar a capa do álbum (JPEG, 512 por 512 pixels) a este telefone, exibida em tela cheia na tela de exibição. O telefone pede apenas a imagem do álbum.</string>
     <string name="settings_sendspin_player_show_colors_title">Seguir as cores do servidor neste telefone (função de cor)</string>
     <string name="settings_sendspin_player_show_colors_summary">Desativado por padrão. Um servidor pode então enviar cores derivadas da música (por exemplo da capa); a tela de exibição as usa como cor de fundo e de texto.</string>
+    <string name="settings_sendspin_player_color_brightness_title">Brilho da tela de cores</string>
+    <string name="settings_sendspin_player_color_brightness_summary">O brilho da tela enquanto ela mostra apenas as cores do servidor (de 5 a 100 por cento; 100 as mostra como são enviadas). A tela com texto ou capa não é alterada.</string>
 </resources>

@@ -151,8 +151,10 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             return;
         }
         hint.setVisibility(View.GONE);
-        DisplayLook look = DisplayLook.of(s.color, s.showsContent());
-        setFullBrightness(look.lightMode);
+        int percent = de.yaacc.sendspin.SendspinSettings.colorBrightnessPercent(
+                android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getInt);
+        DisplayLook look = DisplayLook.of(s.color, s.showsContent(), percent);
+        setWindowBrightness(look.screenBrightness);
         root.setBackgroundColor(look.background);
         if (look.lightMode) {
             // only colours arrive: the screen is the colour of the server as it is, nothing else on it
@@ -183,10 +185,13 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         }
     }
 
-    /** The window at full brightness while it is a light, so that the colour is shown as the server sent it; the phone's own setting otherwise. */
-    private void setFullBrightness(boolean full) {
+    /**
+     * The brightness of the window: while the screen is a light, as bright as the setting says (full shows the colour as the server sent
+     * it); the phone's own setting otherwise ({@code BRIGHTNESS_OVERRIDE_NONE}, a negative value).
+     */
+    private void setWindowBrightness(float brightness) {
         WindowManager.LayoutParams params = getWindow().getAttributes();
-        float wanted = full ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_FULL : WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE;
+        float wanted = brightness < 0f ? WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE : brightness;
         if (params.screenBrightness != wanted) {
             params.screenBrightness = wanted;
             getWindow().setAttributes(params);

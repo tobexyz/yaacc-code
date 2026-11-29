@@ -197,4 +197,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Standaard uit. Een server mag dan de albumhoes (JPEG, 512 bij 512 pixels) naar deze telefoon sturen, schermvullend getoond op het weergavescherm. De telefoon vraagt alleen om de albumafbeelding.</string>
     <string name="settings_sendspin_player_show_colors_title">De kleuren van de server op deze telefoon volgen (kleurrol)</string>
     <string name="settings_sendspin_player_show_colors_summary">Standaard uit. Een server mag dan kleuren sturen die uit de muziek zijn afgeleid (bijvoorbeeld uit de hoes); het weergavescherm gebruikt ze als achtergrond- en tekstkleur.</string>
+    <string name="settings_sendspin_player_color_brightness_title">Helderheid van het kleurenscherm</string>
+    <string name="settings_sendspin_player_color_brightness_summary">Hoe helder het scherm is zolang het alleen de kleuren van de server toont (5 tot 100 procent; 100 toont ze zoals ze worden verstuurd). Het scherm met tekst of hoes wordt niet aangepast.</string>
 </resources>

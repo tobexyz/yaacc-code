@@ -197,4 +197,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Standardmäßig aus. Ein Server darf dann das Albumcover (JPEG, 512 mal 512 Pixel) an dieses Telefon senden, das auf dem Anzeigebildschirm im Vollbild erscheint. Das Telefon fragt nur nach dem Albumbild.</string>
     <string name="settings_sendspin_player_show_colors_title">Farben des Servers auf diesem Telefon übernehmen (Farb-Rolle)</string>
     <string name="settings_sendspin_player_show_colors_summary">Standardmäßig aus. Ein Server darf dann aus der Musik (zum Beispiel aus dem Cover) abgeleitete Farben senden; der Anzeigebildschirm nutzt sie als Hintergrund- und Textfarbe.</string>
+    <string name="settings_sendspin_player_color_brightness_title">Helligkeit der Farbanzeige</string>
+    <string name="settings_sendspin_player_color_brightness_summary">Wie hell der Bildschirm ist, solange er nur die Farben des Servers zeigt (5 bis 100 Prozent; 100 zeigt sie so, wie sie gesendet werden). Der Bildschirm mit Text oder Cover wird nicht verändert.</string>
 </resources>

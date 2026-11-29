@@ -197,4 +197,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Désactivé par défaut. Un serveur peut alors envoyer la pochette de l\'album (JPEG, 512 par 512 pixels) à ce téléphone, affichée en plein écran sur l\'écran d\'affichage. Le téléphone ne demande que l\'image de l\'album.</string>
     <string name="settings_sendspin_player_show_colors_title">Suivre les couleurs du serveur sur ce téléphone (rôle couleur)</string>
     <string name="settings_sendspin_player_show_colors_summary">Désactivé par défaut. Un serveur peut alors envoyer des couleurs dérivées de la musique (par exemple de la pochette) ; l\'écran d\'affichage les utilise comme couleur de fond et de texte.</string>
+    <string name="settings_sendspin_player_color_brightness_title">Luminosité de l\'affichage des couleurs</string>
+    <string name="settings_sendspin_player_color_brightness_summary">La luminosité de l\'écran tant qu\'il n\'affiche que les couleurs du serveur (de 5 à 100 pour cent ; 100 les montre telles qu\'elles sont envoyées). L\'écran avec texte ou pochette n\'est pas modifié.</string>
 </resources>

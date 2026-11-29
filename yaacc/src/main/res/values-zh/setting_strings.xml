@@ -197,4 +197,6 @@
     <string name="settings_sendspin_player_show_cover_summary">默认关闭。开启后，服务器可向此手机发送专辑封面（JPEG，512×512 像素），在显示屏幕上全屏显示。手机只请求专辑图片。</string>
     <string name="settings_sendspin_player_show_colors_title">在此手机上跟随服务器的颜色（颜色角色）</string>
     <string name="settings_sendspin_player_show_colors_summary">默认关闭。开启后，服务器可发送由音乐（例如封面）得出的颜色；显示屏幕将其用作背景色和文字颜色。</string>
+    <string name="settings_sendspin_player_color_brightness_title">颜色显示的亮度</string>
+    <string name="settings_sendspin_player_color_brightness_summary">仅显示服务器颜色时屏幕的亮度（5% 到 100%；100 表示按发送的颜色原样显示）。显示文字或封面的屏幕不受影响。</string>
 </resources>

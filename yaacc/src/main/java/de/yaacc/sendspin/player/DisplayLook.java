@@ -33,25 +33,49 @@ public final class DisplayLook {
     public final int background;
     /** The colour of the text, as an ARGB value. */
     public final int foreground;
+    /** The brightness of the window (0 to 1) while the screen is a light; a negative value: the phone's own setting. */
+    public final float screenBrightness;
 
-    private DisplayLook(boolean lightMode, int background, int foreground) {
+    /** The least and the most that the colour screen is dimmed to, in percent. */
+    public static final int MIN_BRIGHTNESS_PERCENT = 5;
+    public static final int MAX_BRIGHTNESS_PERCENT = 100;
+
+    private DisplayLook(boolean lightMode, int background, int foreground, float screenBrightness) {
         this.lightMode = lightMode;
         this.background = background;
         this.foreground = foreground;
+        this.screenBrightness = screenBrightness;
     }
 
     private static int argb(int[] c) {
         return 0xFF000000 | (c[0] << 16) | (c[1] << 8) | c[2];
     }
 
+    private static int dimmed(int[] c, int percent) {
+        return 0xFF000000 | (scale(c[0], percent) << 16) | (scale(c[1], percent) << 8) | scale(c[2], percent);
+    }
+
+    private static int scale(int channel, int percent) {
+        return Math.max(0, Math.min(255, Math.round(channel * percent / 100f)));
+    }
+
     /** @param color the colours the server sent, or null; @param hasContent whether text or a cover is shown */
     public static DisplayLook of(ControllerMessages.Color color, boolean hasContent) {
+        return of(color, hasContent, MAX_BRIGHTNESS_PERCENT);
+    }
+
+    /**
+     * @param brightnessPercent how bright the colour screen is shown, 5 to 100: the colour is dimmed by this much (the hue stays) and so is
+     *                          the window; the screen with text or a cover is not changed (it is dark already)
+     */
+    public static DisplayLook of(ControllerMessages.Color color, boolean hasContent, int brightnessPercent) {
+        int percent = Math.max(MIN_BRIGHTNESS_PERCENT, Math.min(MAX_BRIGHTNESS_PERCENT, brightnessPercent));
         int black = 0xFF000000;
         int white = 0xFFFFFFFF;
         if (hasContent) {
             int background = color != null && color.backgroundDark != null ? argb(color.backgroundDark) : black;
             int foreground = color != null && color.onDark != null ? argb(color.onDark) : white;
-            return new DisplayLook(false, background, foreground);
+            return new DisplayLook(false, background, foreground, -1f);
         }
         int[] chosen = null;
         if (color != null) {
@@ -63,6 +87,6 @@ public final class DisplayLook {
                 }
             }
         }
-        return new DisplayLook(true, chosen == null ? black : argb(chosen), white);
+        return new DisplayLook(true, chosen == null ? black : dimmed(chosen, percent), white, percent / 100f);
     }
 }

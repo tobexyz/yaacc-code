@@ -269,4 +269,7 @@
     <string name="settings_sendspin_player_show_cover_summary">Off by default. A server may then send the album cover (JPEG, 512 by 512 pixels) to this phone, shown full screen on the display screen. The phone asks only for the album image.</string>
     <string name="settings_sendspin_player_show_colors_title">Follow the server\'s colours on this phone (color role)</string>
     <string name="settings_sendspin_player_show_colors_summary">Off by default. A server may then send colours derived from the music (for example from the cover); the display screen uses them as its background and text colour.</string>
+    <string name="settings_sendspin_player_color_brightness" translatable="false">settings_sendspin_player_color_brightness</string>
+    <string name="settings_sendspin_player_color_brightness_title">Brightness of the colour display</string>
+    <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows the colours of the server (5 to 100 percent; 100 shows them as they are sent). The screen with text or a cover is not changed.</string>
 </resources>

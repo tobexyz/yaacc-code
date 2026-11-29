@@ -197,4 +197,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Desactivado por defecto. Un servidor puede entonces enviar la carátula del álbum (JPEG, 512 por 512 píxeles) a este teléfono, que se muestra a pantalla completa en la pantalla de visualización. El teléfono solo pide la imagen del álbum.</string>
     <string name="settings_sendspin_player_show_colors_title">Seguir los colores del servidor en este teléfono (rol de color)</string>
     <string name="settings_sendspin_player_show_colors_summary">Desactivado por defecto. Un servidor puede entonces enviar colores derivados de la música (por ejemplo de la carátula); la pantalla de visualización los usa como color de fondo y de texto.</string>
+    <string name="settings_sendspin_player_color_brightness_title">Brillo de la pantalla de color</string>
+    <string name="settings_sendspin_player_color_brightness_summary">Cuánto brilla la pantalla mientras solo muestra los colores del servidor (de 5 a 100 por ciento; 100 los muestra tal como se envían). La pantalla con texto o carátula no cambia.</string>
 </resources>

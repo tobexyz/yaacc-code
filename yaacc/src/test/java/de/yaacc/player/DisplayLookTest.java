@@ -71,6 +71,38 @@ public class DisplayLookTest {
     }
 
     @Test
+    public void theColourScreenCanBeDimmedWithoutChangingTheHue() throws Exception {
+        ControllerMessages.Color c = color("{\"timestamp\":1,\"primary\":[250,100,50]}");
+
+        DisplayLook half = DisplayLook.of(c, false, 50);
+
+        assertEquals(argb(125, 50, 25), half.background);
+        assertEquals("the window is dimmed as much", 0.5f, half.screenBrightness, 0.001f);
+        assertEquals(argb(250, 100, 50), DisplayLook.of(c, false, 100).background);
+        assertEquals(1.0f, DisplayLook.of(c, false, 100).screenBrightness, 0.001f);
+    }
+
+    @Test
+    public void textScreenIsNotDimmedAndLeavesTheBrightnessToThePhone() throws Exception {
+        ControllerMessages.Color c = color("{\"timestamp\":1,\"background_dark\":[10,20,30],\"on_dark\":[240,240,230]}");
+
+        DisplayLook look = DisplayLook.of(c, true, 30);
+
+        assertEquals(argb(10, 20, 30), look.background);
+        assertEquals(argb(240, 240, 230), look.foreground);
+        assertTrue("no override: the phone's own setting", look.screenBrightness < 0f);
+    }
+
+    @Test
+    public void theDimmingIsKeptInItsRange() throws Exception {
+        ControllerMessages.Color c = color("{\"timestamp\":1,\"primary\":[200,200,200]}");
+
+        assertEquals(argb(10, 10, 10), DisplayLook.of(c, false, 5).background);
+        assertEquals("below the least: the least", argb(10, 10, 10), DisplayLook.of(c, false, -20).background);
+        assertEquals("above the most: the most", argb(200, 200, 200), DisplayLook.of(c, false, 400).background);
+    }
+
+    @Test
     public void withTextAndNoColoursItIsWhiteOnBlack() {
         DisplayLook look = DisplayLook.of(null, true);
         assertEquals(argb(0, 0, 0), look.background);

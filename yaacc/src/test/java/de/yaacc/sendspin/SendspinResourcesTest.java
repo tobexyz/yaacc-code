@@ -96,7 +96,8 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_player_unpaired")
                         || entry.getKey().equals("settings_sendspin_player_show_now_playing")
                         || entry.getKey().equals("settings_sendspin_player_show_cover")
-                        || entry.getKey().equals("settings_sendspin_player_show_colors");
+                        || entry.getKey().equals("settings_sendspin_player_show_colors")
+                        || entry.getKey().equals("settings_sendspin_player_color_brightness");
                 if (key && !locale.equals("values")) {
                     continue; // a preference key is not translated
                 }

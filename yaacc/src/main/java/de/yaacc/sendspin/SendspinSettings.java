@@ -174,6 +174,25 @@ public final class SendspinSettings {
     public static final String KEY_PLAYER_SHOW_COVER = "settings_sendspin_player_show_cover";
     public static final String KEY_PLAYER_SHOW_COLORS = "settings_sendspin_player_show_colors";
 
+    /** How bright the colour screen is, in percent (5 to 100; 100 shows the colour as the server sent it). */
+    public static final String KEY_PLAYER_COLOR_BRIGHTNESS = "settings_sendspin_player_color_brightness";
+    public static final int DEFAULT_COLOR_BRIGHTNESS = 100;
+
+    /** Reads an integer preference. */
+    public interface IntSource {
+        int getInt(String key, int defaultValue);
+    }
+
+    /** @return the brightness of the colour screen in percent, kept between 5 and 100 (a damaged value is the default) */
+    public static int colorBrightnessPercent(IntSource source) {
+        try {
+            int v = source == null ? DEFAULT_COLOR_BRIGHTNESS : source.getInt(KEY_PLAYER_COLOR_BRIGHTNESS, DEFAULT_COLOR_BRIGHTNESS);
+            return Math.max(5, Math.min(100, v));
+        } catch (RuntimeException damaged) {
+            return DEFAULT_COLOR_BRIGHTNESS;
+        }
+    }
+
     /** @return the display roles the phone offers a server, from the three switches; empty if none is on */
     public static java.util.List<String> playerDisplayRoles(BooleanSource source) {
         boolean metadata = false;
