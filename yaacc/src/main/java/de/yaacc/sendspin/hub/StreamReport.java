@@ -34,7 +34,10 @@ public final class StreamReport {
         PcmStreamer.Statistics s = streamer.statistics();
         StringBuilder sb = new StringBuilder();
         sb.append("chunks sent: ").append(s.chunks).append('\n');
-        sb.append("restarts of the timeline (a gap in the sound): ").append(s.reanchors).append('\n');
+        sb.append("restarts of the timeline (a gap in the sound): ").append(s.reanchors).append(" (producer too late: ")
+                .append(s.reanchorsLate).append(", a player joined: ").append(s.reanchorsJoin).append(")\n");
+        sb.append("players that joined the group: ").append(s.memberJoins).append(", players that left the group: ")
+                .append(s.memberLeaves).append('\n');
         sb.append("clears (seek, skip): ").append(s.clears).append('\n');
         sb.append("waits for the buffer of a player: ").append(s.capacityWaits).append('\n');
         sb.append("producer stalls (over 100 ms): ").append(s.producerStalls).append(", longest gap ")
@@ -50,8 +53,11 @@ public final class StreamReport {
             sb.append(name).append(": writes ").append(m.audioCalls).append(", average ")
                     .append(String.format(Locale.ROOT, "%.1f", avg)).append(" ms, longest ").append(ms(m.maxAudioMicros))
                     .append(" ms, slow writes (over 40 ms) ").append(m.slowAudioCalls);
+            if (m.left) {
+                sb.append(", left the group");
+            }
             if (m.failed) {
-                sb.append(", FAILED (left the group)");
+                sb.append(", its connection FAILED");
             }
             if (m.detail != null && !m.detail.isEmpty()) {
                 sb.append(", ").append(m.detail);

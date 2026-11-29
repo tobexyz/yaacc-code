@@ -404,4 +404,49 @@ public class PcmStreamerTest {
         assertTrue(report, report.contains("Nokia"));
         assertTrue(report, report.contains("slow writes"));
     }
+
+    @Test
+    public void aTimelineRestartIsCountedByItsCause() {
+        play(10);
+        clock.now += 700_000L; // the producer was gone for longer than the lead (500 ms): the next chunk is late
+        play(2);
+
+        PcmStreamer.Statistics stats = streamer.statistics();
+        assertEquals(1, stats.reanchorsLate);
+        assertEquals(0, stats.reanchorsJoin);
+        assertEquals(stats.reanchors, stats.reanchorsLate + stats.reanchorsJoin);
+    }
+
+    @Test
+    public void aPlayerThatJoinsAStreamThatRunsMovesTheTimelineAndIsCounted() {
+        play(10);
+        long joinsBefore = streamer.statistics().memberJoins;
+        FixedTiming demanding = new FixedTiming();
+        demanding.lead = 1_500_000L; // needs more lead than the group had
+        PcmStreamer.Member joiner = streamer.addMember(new Recorder(clock), demanding);
+        streamer.setLabel(joiner, "Nokia");
+
+        play(5);
+
+        PcmStreamer.Statistics stats = streamer.statistics();
+        assertEquals(1, stats.memberJoins - joinsBefore);
+        assertEquals(1, stats.reanchorsJoin);
+    }
+
+    @Test
+    public void aPlayerThatLeftTheGroupStaysInTheReportWithWhatItDid() {
+        Recorder second = new Recorder(clock);
+        PcmStreamer.Member member = streamer.addMember(second, timing);
+        streamer.setLabel(member, "Nokia");
+        play(10);
+        streamer.removeMember(member);
+        play(5);
+
+        String report = StreamReport.of(streamer);
+
+        assertEquals(1, streamer.statistics().memberLeaves);
+        assertTrue(report, report.contains("Nokia"));
+        assertTrue(report, report.contains("left the group"));
+        assertTrue(report, report.contains("players that left the group: 1"));
+    }
 }

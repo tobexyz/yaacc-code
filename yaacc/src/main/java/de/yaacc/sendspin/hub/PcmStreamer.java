@@ -99,6 +99,13 @@ public final class PcmStreamer implements PcmSink {
     public static final class Statistics {
         public long chunks;
         public long reanchors;
+        /** Restarts because the producer fell so far behind that the next chunk was late (a gap in the sound). */
+        public long reanchorsLate;
+        /** Restarts because a player joined a running stream and needed more lead than the group had. */
+        public long reanchorsJoin;
+        /** Players that joined, and players that left, the group since the stream object was made. */
+        public long memberJoins;
+        public long memberLeaves;
         public long clears;
         public long capacityWaits;
         /** Gaps of more than 100 ms between two writes of the producer (the player of the app) while the stream runs. */
@@ -123,6 +130,8 @@ public final class PcmStreamer implements PcmSink {
         /** Writes that took more than 40 ms. */
         public long slowAudioCalls;
         public boolean failed;
+        /** The player left the group (it may have joined again as a new member). */
+        public boolean left;
 
         MemberStats copy() {
             MemberStats c = new MemberStats();
@@ -133,6 +142,7 @@ public final class PcmStreamer implements PcmSink {
             c.maxAudioMicros = maxAudioMicros;
             c.slowAudioCalls = slowAudioCalls;
             c.failed = failed;
+            c.left = left;
             return c;
         }
     }
@@ -190,6 +200,9 @@ public final class PcmStreamer implements PcmSink {
     private final Object lock = new Object();
     private final java.util.concurrent.CopyOnWriteArrayList<Member> members = new java.util.concurrent.CopyOnWriteArrayList<>();
     private volatile long stuckNanos = 1_000_000_000L;
+    /** The players that left the group, kept for the report (the newest {@link #MAX_DEPARTED}). */
+    private final ArrayDeque<MemberStats> departed = new ArrayDeque<>();
+    private static final int MAX_DEPARTED = 16;
     private final Statistics statistics = new Statistics();
 
     private int pendingLength;
@@ -262,6 +275,7 @@ public final class PcmStreamer implements PcmSink {
                 copy.detail = m.out.describe();
                 all.add(copy);
             }
+            all.addAll(departed);
         }
         return all;
     }
@@ -288,6 +302,7 @@ public final class PcmStreamer implements PcmSink {
     public Member addMember(Output out, Timing timing) {
         Member member = new Member(out, timing);
         synchronized (lock) {
+            statistics.memberJoins++;
             members.add(member);
             failed = false;
         }
@@ -315,6 +330,15 @@ public final class PcmStreamer implements PcmSink {
             member.started = false;
             member.resetBuffer();
             members.remove(member);
+            statistics.memberLeaves++;
+            MemberStats gone = member.stats.copy();
+            gone.failed = member.failed;
+            gone.left = true;
+            gone.detail = member.out.describe();
+            departed.addLast(gone);
+            while (departed.size() > MAX_DEPARTED) {
+                departed.pollFirst();
+            }
             if (activeCount() == 0) {
                 streaming = false;
             }
@@ -528,9 +552,11 @@ public final class PcmStreamer implements PcmSink {
                 } else if (nextTimestamp < now + LATE_MICROS) {
                     nextTimestamp = now + lead; // the producer fell behind: a gap, and the timeline starts again
                     statistics.reanchors++;
+                    statistics.reanchorsLate++;
                 } else if (joined && nextTimestamp < now + lead - LATE_MICROS / 3) {
                     nextTimestamp = now + lead; // a member that needs more lead than the group had: the timeline moves for everybody
                     statistics.reanchors++;
+                    statistics.reanchorsJoin++;
                 }
                 // what the players have finished with is no longer in their buffers
                 for (Member m : members) {
