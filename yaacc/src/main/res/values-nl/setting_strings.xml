@@ -199,4 +199,6 @@
     <string name="settings_sendspin_player_show_colors_summary">Standaard uit. Een server mag dan kleuren sturen die uit de muziek zijn afgeleid (bijvoorbeeld uit de hoes); het weergavescherm gebruikt ze als achtergrond- en tekstkleur.</string>
     <string name="settings_sendspin_player_color_brightness_title">Helderheid van het kleurenscherm</string>
     <string name="settings_sendspin_player_color_brightness_summary">Hoe helder het scherm is zolang het alleen de kleuren van de server toont (5 tot 100 procent; 100 toont ze zoals ze worden verstuurd). Het scherm met tekst of hoes wordt niet aangepast.</string>
+    <string name="settings_sendspin_services_title">De Sendspin-diensten uitvoeren</string>
+    <string name="settings_sendspin_services_summary">Standaard uit. De speler (Servers laten afspelen op deze telefoon) en de server die luistert (Andere apparaten deze telefoon laten vinden) werken alleen zolang dit aan staat, en de app wordt dan niet gesloten als ze inactief is. Het is de schakelaar op de eerste pagina. Zoeken naar en bedienen van Sendspin-apparaten vereist alleen Sendspin-spelers gebruiken.</string>
 </resources>

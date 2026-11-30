@@ -199,4 +199,6 @@
     <string name="settings_sendspin_player_show_colors_summary">Desativado por padrão. Um servidor pode então enviar cores derivadas da música (por exemplo da capa); a tela de exibição as usa como cor de fundo e de texto.</string>
     <string name="settings_sendspin_player_color_brightness_title">Brilho da tela de cores</string>
     <string name="settings_sendspin_player_color_brightness_summary">O brilho da tela enquanto ela mostra apenas as cores do servidor (de 5 a 100 por cento; 100 as mostra como são enviadas). A tela com texto ou capa não é alterada.</string>
+    <string name="settings_sendspin_services_title">Executar os serviços do Sendspin</string>
+    <string name="settings_sendspin_services_summary">Desativado por padrão. O player (Deixar os servidores tocarem neste telefone) e o servidor que escuta (Deixar outros dispositivos encontrarem este telefone) só funcionam enquanto isto estiver ativado, e o app não é fechado quando está inativo. É o interruptor da primeira página. Procurar e controlar dispositivos Sendspin só requer Usar players Sendspin.</string>
 </resources>

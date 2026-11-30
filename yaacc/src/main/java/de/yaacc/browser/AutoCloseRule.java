@@ -33,7 +33,7 @@ public final class AutoCloseRule {
      * What keeps the app open; {@link #NONE} when nothing does.
      */
     public enum Keep {
-        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_PLAYER, SENDSPIN_SERVER, AUTOSTART
+        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_SERVICES, AUTOSTART
     }
 
     /**
@@ -46,8 +46,7 @@ public final class AutoCloseRule {
         private boolean snapcastClientSessionActive;
         private boolean snapcastFeedActive;
         private boolean autostartEnabled;
-        private boolean sendspinPlayerEnabled;
-        private boolean sendspinServerEnabled;
+        private boolean sendspinServicesEnabled;
 
         /**
          * At least one player exists (of any kind).
@@ -91,20 +90,11 @@ public final class AutoCloseRule {
         }
 
         /**
-         * The phone is switched on as a Sendspin player (its service waits for servers and plays what they stream; without a stream it
-         * has no screen and no playing player, and the idle timer must not cut it off).
+         * The Sendspin services are switched on (the switch on the first page): the player and the listening server wait for servers and
+         * players without a screen or a playing player, and the idle timer must not cut them off. Searching and controlling do not count.
          */
-        public Facts sendspinPlayerEnabled(boolean value) {
-            this.sendspinPlayerEnabled = value;
-            return this;
-        }
-
-        /**
-         * The phone is a Sendspin server that listens for players and controllers (the setting "Let other devices find this phone").
-         * Only searching for players and servers does not count.
-         */
-        public Facts sendspinServerEnabled(boolean value) {
-            this.sendspinServerEnabled = value;
+        public Facts sendspinServicesEnabled(boolean value) {
+            this.sendspinServicesEnabled = value;
             return this;
         }
 
@@ -151,11 +141,8 @@ public final class AutoCloseRule {
         if (facts.snapcastFeedActive) {
             return Keep.SNAPCAST_FEED;
         }
-        if (facts.sendspinPlayerEnabled) {
-            return Keep.SENDSPIN_PLAYER;
-        }
-        if (facts.sendspinServerEnabled) {
-            return Keep.SENDSPIN_SERVER;
+        if (facts.sendspinServicesEnabled) {
+            return Keep.SENDSPIN_SERVICES;
         }
         // last: the log names a thing that runs before the setting that holds the app open anyway
         if (facts.autostartEnabled) {

@@ -249,7 +249,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             if (SendspinSettings.isAdvertiseRelevantKey(key)) {
                 inboundGate.settingChanged();
             }
-            if (SendspinSettings.KEY_PLAYER.equals(key)) {
+            if (SendspinSettings.isPlayerRelevantKey(key)) {
                 de.yaacc.sendspin.player.SendspinPlayerService.sync(app); // the phone as a player: the service follows the switch
             }
         };

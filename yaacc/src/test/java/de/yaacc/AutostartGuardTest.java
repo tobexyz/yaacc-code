@@ -166,8 +166,8 @@ public class AutostartGuardTest {
         assertTrue(exitIfIdle.contains("IdleFacts.of("));
         assertTrue(exitIfIdle.contains("settings_autostart_chkbx"));
         assertInOrder(exitIfIdle, "settings_autostart_chkbx", "AutoCloseRule.reasonToStay(facts)");
-        // the Sendspin player service (switched on in the settings) keeps the app open too
-        assertInOrder(exitIfIdle, "sendspinPlayerEnabled(", "AutoCloseRule.reasonToStay(facts)");
+        // the Sendspin services (the switch on the first page) keep the app open too
+        assertInOrder(exitIfIdle, "sendspinServicesEnabled(", "AutoCloseRule.reasonToStay(facts)");
         assertInOrder(exitIfIdle, "AutoCloseRule.reasonToStay(facts)", "Idle in background, exiting", "Idle in background, staying open: ");
     }
 

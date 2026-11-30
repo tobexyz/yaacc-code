@@ -199,4 +199,6 @@
     <string name="settings_sendspin_player_show_colors_summary">Désactivé par défaut. Un serveur peut alors envoyer des couleurs dérivées de la musique (par exemple de la pochette) ; l\'écran d\'affichage les utilise comme couleur de fond et de texte.</string>
     <string name="settings_sendspin_player_color_brightness_title">Luminosité de l\'affichage des couleurs</string>
     <string name="settings_sendspin_player_color_brightness_summary">La luminosité de l\'écran tant qu\'il n\'affiche que les couleurs du serveur (de 5 à 100 pour cent ; 100 les montre telles qu\'elles sont envoyées). L\'écran avec texte ou pochette n\'est pas modifié.</string>
+    <string name="settings_sendspin_services_title">Exécuter les services Sendspin</string>
+    <string name="settings_sendspin_services_summary">Désactivé par défaut. Le lecteur (Laisser les serveurs jouer sur ce téléphone) et le serveur qui écoute (Laisser les autres appareils trouver ce téléphone) ne fonctionnent que lorsque ceci est activé, et l\'application n\'est alors pas fermée quand elle est inactive. C\'est l\'interrupteur de la première page. La recherche et le contrôle d\'appareils Sendspin ne demandent que Utiliser les lecteurs Sendspin.</string>
 </resources>

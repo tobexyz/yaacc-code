@@ -22,10 +22,10 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 /**
- * The switch of Sendspin on the first page, like the one of the Snapcast client. It is offered while Sendspin is on in the settings.
- * It is on while this phone is a Sendspin player and/or a server that listens for players and controllers; only searching for players
- * and servers does not count. While it is on the app is not closed by its idle timer. Switching it on makes the phone a player (the
- * listening server has its own switch in the settings); switching it off ends both. Pure: the caller writes the changes.
+ * The switch of Sendspin on the first page, like the one of the Snapcast client. It is offered while Sendspin is on in the settings, and the
+ * switch <b>is</b> the setting of the Sendspin services: the player and the listening server run only while it is on (and with their own
+ * settings), and while it is on the idle timer does not close the app. Searching and controlling need only the support switch. Pure: the
+ * caller writes the changes.
  */
 public final class SendspinPower {
 
@@ -37,18 +37,15 @@ public final class SendspinPower {
         return SendspinSettings.isEnabled(source);
     }
 
-    /** @return true while the phone is a Sendspin player or a server that listens */
+    /** @return true while the services are on */
     public static boolean isOn(SendspinSettings.BooleanSource source) {
-        return SendspinSettings.isPlayerEnabled(source) || SendspinSettings.isAdvertiseEnabled(source);
+        return SendspinSettings.isServicesEnabled(source);
     }
 
-    /** @return the settings to write when the switch is set to {@code on}, in order */
+    /** @return the settings to write when the switch is set to {@code on} */
     public static Map<String, Boolean> changesFor(boolean on) {
         Map<String, Boolean> changes = new LinkedHashMap<>();
-        changes.put(SendspinSettings.KEY_PLAYER, on);
-        if (!on) {
-            changes.put(SendspinSettings.KEY_ADVERTISE, false);
-        }
+        changes.put(SendspinSettings.KEY_SERVICES, on);
         return changes;
     }
 }

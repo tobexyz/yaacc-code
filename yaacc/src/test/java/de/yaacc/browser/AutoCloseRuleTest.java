@@ -92,11 +92,8 @@ public class AutoCloseRuleTest {
                 case SNAPCAST_FEED:
                     facts.snapcastFeedActive(true);
                     break;
-                case SENDSPIN_PLAYER:
-                    facts.sendspinPlayerEnabled(true);
-                    break;
-                case SENDSPIN_SERVER:
-                    facts.sendspinServerEnabled(true);
+                case SENDSPIN_SERVICES:
+                    facts.sendspinServicesEnabled(true);
                     break;
                 case AUTOSTART:
                     facts.autostartEnabled(true);
@@ -110,28 +107,18 @@ public class AutoCloseRuleTest {
     }
 
     @Test
-    public void theSendspinPlayerKeepsTheAppWhileItIsSwitchedOn() {
-        // the player service only waits for a server: nothing plays, no screen is open, and the idle timer must not close the app
-        AutoCloseRule.Facts facts = new AutoCloseRule.Facts().sendspinPlayerEnabled(true);
+    public void theSendspinServicesKeepTheAppWhileTheyAreSwitchedOn() {
+        // the player and the listening server wait for a server or a player without any screen: the idle timer must not close the app
+        AutoCloseRule.Facts facts = new AutoCloseRule.Facts().sendspinServicesEnabled(true);
         assertFalse(AutoCloseRule.mayCloseNow(facts));
-        assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER, AutoCloseRule.reasonToStay(facts));
-        assertTrue(AutoCloseRule.mayCloseNow(new AutoCloseRule.Facts().sendspinPlayerEnabled(false)));
+        assertEquals(AutoCloseRule.Keep.SENDSPIN_SERVICES, AutoCloseRule.reasonToStay(facts));
+        assertTrue(AutoCloseRule.mayCloseNow(new AutoCloseRule.Facts().sendspinServicesEnabled(false)));
     }
 
     @Test
-    public void theSendspinServerThatListensKeepsTheApp() {
-        // the listener for players and controllers (mode "server"): the idle timer must not close the app under it
-        AutoCloseRule.Facts facts = new AutoCloseRule.Facts().sendspinServerEnabled(true);
-        assertFalse(AutoCloseRule.mayCloseNow(facts));
-        assertEquals(AutoCloseRule.Keep.SENDSPIN_SERVER, AutoCloseRule.reasonToStay(facts));
-        assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER,
-                AutoCloseRule.reasonToStay(new AutoCloseRule.Facts().sendspinServerEnabled(true).sendspinPlayerEnabled(true)));
-    }
-
-    @Test
-    public void theSendspinPlayerComesBeforeAutostart() {
-        assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER,
-                AutoCloseRule.reasonToStay(new AutoCloseRule.Facts().sendspinPlayerEnabled(true).autostartEnabled(true)));
+    public void theSendspinServicesComeBeforeAutostart() {
+        assertEquals(AutoCloseRule.Keep.SENDSPIN_SERVICES,
+                AutoCloseRule.reasonToStay(new AutoCloseRule.Facts().sendspinServicesEnabled(true).autostartEnabled(true)));
     }
 
     @Test

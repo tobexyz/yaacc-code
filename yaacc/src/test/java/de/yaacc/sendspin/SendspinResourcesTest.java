@@ -92,6 +92,7 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_legacy")
                         || entry.getKey().equals("settings_sendspin_advertise")
                         || entry.getKey().equals("settings_sendspin_player")
+                        || entry.getKey().equals("settings_sendspin_services")
                         || entry.getKey().equals("settings_sendspin_player_flac")
                         || entry.getKey().equals("settings_sendspin_player_unpaired")
                         || entry.getKey().equals("settings_sendspin_player_show_now_playing")
@@ -231,10 +232,12 @@ public class SendspinResourcesTest {
         assertFalse(SendspinSettings.LEGACY_DEFAULT);
         assertFalse(SendspinSettings.ADVERTISE_DEFAULT);
         String screen = read("src/main/res/xml/preference.xml");
+        // the legacy switch needs the main switch; the listening server needs the switch of the services (which needs the main switch)
         for (String key : new String[]{"settings_sendspin_legacy", "settings_sendspin_advertise"}) {
-            Matcher m = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_enabled\"\\s+"
+            String dependency = key.endsWith("advertise") ? "settings_sendspin_services" : "settings_sendspin_enabled";
+            Matcher m = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/" + dependency + "\"\\s+"
                     + "android:key=\"@string/" + key + "\"").matcher(screen);
-            assertTrue(key + " is on the screen and depends on the main switch", m.find());
+            assertTrue(key + " is on the screen and depends on " + dependency, m.find());
             assertEquals(key + " is off by default", "false", m.group(1));
         }
     }
@@ -256,8 +259,12 @@ public class SendspinResourcesTest {
         assertFalse("off by default", SendspinSettings.isAdvertiseEnabled((key, def) -> def));
         assertFalse("the switch alone does nothing while Sendspin is off",
                 SendspinSettings.isAdvertiseEnabled((key, def) -> SendspinSettings.KEY_ADVERTISE.equals(key) || def));
+        assertFalse("nor without the switch of the services",
+                SendspinSettings.isAdvertiseEnabled((key, def) ->
+                        SendspinSettings.KEY_ADVERTISE.equals(key) || SendspinSettings.KEY_ENABLED.equals(key) || def));
         assertTrue(SendspinSettings.isAdvertiseEnabled((key, def) ->
-                SendspinSettings.KEY_ADVERTISE.equals(key) || SendspinSettings.KEY_ENABLED.equals(key) || def));
+                SendspinSettings.KEY_ADVERTISE.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
         assertTrue(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_ADVERTISE));
         assertTrue(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_ENABLED));
         assertFalse(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_LEGACY));

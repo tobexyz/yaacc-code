@@ -29,7 +29,7 @@ import java.util.Map;
 
 /**
  * The switch of Sendspin on the first page (like the one of the Snapcast client): offered while Sendspin is on in the settings; on while
- * this phone is a player and/or a server that listens; switching it on makes the phone a player, switching it off ends both.
+ * the services of Sendspin are on (the setting that the switch is); the player and the listening server run only with it.
  */
 public class SendspinPowerTest {
 
@@ -54,32 +54,27 @@ public class SendspinPowerTest {
     }
 
     @Test
-    public void searchingForPlayersAndServersAloneIsNotOn() {
+    public void searchingAndControllingAloneIsNotOn() {
         assertFalse(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_DISCOVERY, true,
-                SendspinSettings.KEY_CONTROLLER_ENABLED, true, SendspinSettings.KEY_SERVER_DISCOVERY, true))));
+                SendspinSettings.KEY_CONTROLLER_ENABLED, true, SendspinSettings.KEY_SERVER_DISCOVERY, true,
+                SendspinSettings.KEY_PLAYER, true, SendspinSettings.KEY_ADVERTISE, true))));
     }
 
     @Test
-    public void thePlayerOrTheListeningServerIsOn() {
-        assertTrue(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_PLAYER, true))));
-        assertTrue(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_ADVERTISE, true))));
-        assertTrue(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_PLAYER, true,
-                SendspinSettings.KEY_ADVERTISE, true))));
+    public void theSwitchIsTheSettingOfTheServices() {
+        assertTrue(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_SERVICES, true))));
+        assertFalse(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_SERVICES, false))));
+        assertFalse("without the support nothing runs", SendspinPower.isOn(source(values(SendspinSettings.KEY_SERVICES, true))));
         assertFalse(SendspinPower.isOn(null));
     }
 
     @Test
-    public void switchingOnMakesThePhoneAPlayerAndTouchesNothingElse() {
-        Map<String, Boolean> changes = SendspinPower.changesFor(true);
-        assertEquals(1, changes.size());
-        assertEquals(Boolean.TRUE, changes.get(SendspinSettings.KEY_PLAYER));
-    }
-
-    @Test
-    public void switchingOffEndsThePlayerAndTheListeningServer() {
-        Map<String, Boolean> changes = SendspinPower.changesFor(false);
-        assertEquals(2, changes.size());
-        assertEquals(Boolean.FALSE, changes.get(SendspinSettings.KEY_PLAYER));
-        assertEquals(Boolean.FALSE, changes.get(SendspinSettings.KEY_ADVERTISE));
+    public void theSwitchWritesOnlyTheSettingOfTheServices() {
+        Map<String, Boolean> on = SendspinPower.changesFor(true);
+        assertEquals(1, on.size());
+        assertEquals(Boolean.TRUE, on.get(SendspinSettings.KEY_SERVICES));
+        Map<String, Boolean> off = SendspinPower.changesFor(false);
+        assertEquals(1, off.size());
+        assertEquals(Boolean.FALSE, off.get(SendspinSettings.KEY_SERVICES));
     }
 }

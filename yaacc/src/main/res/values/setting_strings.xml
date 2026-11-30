@@ -272,4 +272,7 @@
     <string name="settings_sendspin_player_color_brightness" translatable="false">settings_sendspin_player_color_brightness</string>
     <string name="settings_sendspin_player_color_brightness_title">Brightness of the colour display</string>
     <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows the colours of the server (5 to 100 percent; 100 shows them as they are sent). The screen with text or a cover is not changed.</string>
+    <string name="settings_sendspin_services" translatable="false">settings_sendspin_services</string>
+    <string name="settings_sendspin_services_title">Run the Sendspin services</string>
+    <string name="settings_sendspin_services_summary">Off by default. The player (Let servers play on this phone) and the server that listens (Let other devices find this phone) work only while this is on, and the app is then not closed when it is idle. It is the switch on the first page. Searching for and controlling Sendspin devices needs only Use Sendspin players.</string>
 </resources>

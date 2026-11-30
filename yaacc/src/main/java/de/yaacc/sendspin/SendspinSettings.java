@@ -30,6 +30,12 @@ public final class SendspinSettings {
     public static final String KEY_LEGACY = "settings_sendspin_legacy";
     /** Off: only the encrypted protocol of the specification is spoken. */
     public static final boolean LEGACY_DEFAULT = false;
+    /**
+     * The key of the switch of the Sendspin services (the switch on the first page): the player and the listening server run only while
+     * it is on, and the idle timer does not close the app while it is on. Searching and controlling need only {@link #KEY_ENABLED}.
+     */
+    public static final String KEY_SERVICES = "settings_sendspin_services";
+    public static final boolean SERVICES_DEFAULT = false;
     /** The key of the switch that makes this phone a server that players find and connect to (client-initiated mode). */
     public static final String KEY_ADVERTISE = "settings_sendspin_advertise";
     /** The switch that makes this phone a Sendspin player (a service listens and announces it); default off. */
@@ -149,9 +155,24 @@ public final class SendspinSettings {
         }
     }
 
-    /** @return whether this phone listens for players and announces itself: Sendspin is on <b>and</b> the switch is on (default off) */
-    public static boolean isAdvertiseEnabled(BooleanSource source) {
+    /** @return whether the Sendspin services are on: the support is on <b>and</b> their switch is on (default off) */
+    public static boolean isServicesEnabled(BooleanSource source) {
         if (!isEnabled(source)) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_SERVICES, SERVICES_DEFAULT);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
+    }
+
+    /**
+     * @return whether this phone listens for players and announces itself: Sendspin is on, the services are on <b>and</b> the switch of
+     * the server is on (default off)
+     */
+    public static boolean isAdvertiseEnabled(BooleanSource source) {
+        if (!isServicesEnabled(source)) {
             return false;
         }
         try {
@@ -244,9 +265,9 @@ public final class SendspinSettings {
         }
     }
 
-    /** @return whether this phone is a Sendspin player: the switch is on (default off); independent of the other Sendspin switches */
+    /** @return whether this phone is a Sendspin player: Sendspin is on, the services are on <b>and</b> the switch of the player is on (default off) */
     public static boolean isPlayerEnabled(BooleanSource source) {
-        if (source == null) {
+        if (!isServicesEnabled(source)) {
             return false;
         }
         try {
@@ -258,7 +279,12 @@ public final class SendspinSettings {
 
     /** True if a changed preference key is one that decides whether the listener and the announcement run. */
     public static boolean isAdvertiseRelevantKey(String key) {
-        return KEY_ENABLED.equals(key) || KEY_ADVERTISE.equals(key);
+        return KEY_ENABLED.equals(key) || KEY_SERVICES.equals(key) || KEY_ADVERTISE.equals(key);
+    }
+
+    /** True if a changed preference key is one that decides whether the player service runs. */
+    public static boolean isPlayerRelevantKey(String key) {
+        return KEY_ENABLED.equals(key) || KEY_SERVICES.equals(key) || KEY_PLAYER.equals(key);
     }
 
     /** @return whether the controller (Sendspin servers as cards) is switched on; false for no source or a value that can not be read */

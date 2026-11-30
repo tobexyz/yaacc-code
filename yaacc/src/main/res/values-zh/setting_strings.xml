@@ -199,4 +199,6 @@
     <string name="settings_sendspin_player_show_colors_summary">默认关闭。开启后，服务器可发送由音乐（例如封面）得出的颜色；显示屏幕将其用作背景色和文字颜色。</string>
     <string name="settings_sendspin_player_color_brightness_title">颜色显示的亮度</string>
     <string name="settings_sendspin_player_color_brightness_summary">仅显示服务器颜色时屏幕的亮度（5% 到 100%；100 表示按发送的颜色原样显示）。显示文字或封面的屏幕不受影响。</string>
+    <string name="settings_sendspin_services_title">运行 Sendspin 服务</string>
+    <string name="settings_sendspin_services_summary">默认关闭。播放器（允许服务器在此手机上播放）和监听的服务器（允许其他设备发现此手机）仅在此项开启时工作，且应用空闲时不会被关闭。它就是首页上的开关。搜索和控制 Sendspin 设备只需要“使用 Sendspin 播放器”。</string>
 </resources>
