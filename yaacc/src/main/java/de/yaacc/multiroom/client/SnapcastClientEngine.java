@@ -312,6 +312,7 @@ public final class SnapcastClientEngine {
         this.clock = clock;
         this.scheduler = new ChunkScheduler(offsets, clock,
                 new ChunkScheduler.Config().lateToleranceMs(cfg.lateToleranceMs)
+                        .tooFarAheadMs(cfg.chunkAheadLimitMs).maxQueuedChunks(cfg.maxQueuedChunks)
                         // the engine writes up to maxAheadMs before the play time: the audio must be released before that
                         .releaseLeadMs(Math.max(cfg.releaseLeadMs,
                                 (cfg.adaptiveWriteAhead ? Math.max(cfg.maxAheadMs, cfg.writeAheadMaxMs) : cfg.maxAheadMs) + 130)));

@@ -29,6 +29,8 @@ public final class ClientEngineConfig {
     int prefillMs = 60;
     int maxChunkMs = 2_000;
     int maxFifoMs = 3_000;
+    int chunkAheadLimitMs = 5_000;
+    int maxQueuedChunks = 512;
     int releaseLeadMs = 250;
     int lateToleranceMs = 20;
     int continuityToleranceMs = 10;
@@ -97,6 +99,16 @@ public final class ClientEngineConfig {
     }
 
     /** The most decoded audio that waits for its time (default 3 s). */
+    /**
+     * How far after the clock a chunk may be stamped before it is dropped (default 5 s, a Snapcast server stamps near the time of the
+     * recording), and how many chunks may wait (default 512). A Sendspin server sends as far ahead as the buffer announced by the player.
+     */
+    public ClientEngineConfig chunkAhead(int limitMs, int queuedChunks) {
+        chunkAheadLimitMs = positive("chunkAheadLimitMs", limitMs);
+        maxQueuedChunks = positive("maxQueuedChunks", queuedChunks);
+        return this;
+    }
+
     public ClientEngineConfig maxFifoMs(int value) {
         maxFifoMs = positive("maxFifoMs", value);
         return this;

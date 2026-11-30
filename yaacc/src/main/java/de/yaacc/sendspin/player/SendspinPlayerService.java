@@ -236,7 +236,9 @@ public final class SendspinPlayerService extends Service {
 
     private SendspinPlayerHost.Engine openEngine(OffsetSource offsets, MicroClock clock) {
         AudioTrackSink sink = new AudioTrackSink(clock);
-        SnapcastClientEngine engine = new SnapcastClientEngine(new ClientEngineConfig().smoothCorrections(true), sink,
+        // a Sendspin server fills the buffer the player announced (2 MB: about 10 s of PCM) and stamps the chunks with the time they are heard:
+        // the engine takes chunks up to 30 s ahead (the default of Snapcast, 5 s, dropped the rest and the music stopped after a few seconds)
+        SnapcastClientEngine engine = new SnapcastClientEngine(new ClientEngineConfig().smoothCorrections(true).chunkAhead(30_000, 4096), sink,
                 new DefaultDecoderFactory(new AndroidDecoderFactory()), offsets, clock);
         final EngineHost engineHost = new EngineHost(engine, new ClientEngineConfig().getTickMs(), runnable -> {
             Thread thread = new Thread(() -> {
