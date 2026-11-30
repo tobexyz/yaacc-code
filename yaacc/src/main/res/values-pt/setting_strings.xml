@@ -171,16 +171,10 @@
     <string name="sendspin_players_bad_address">Isso não é um endereço. Use um nome de host ou endereço IP, com porta opcional.</string>
     <string name="sendspin_players_too_many">É possível adicionar no máximo 16 players.</string>
     <string name="sendspin_players_already">Este player já está na lista.</string>
-    <string name="settings_sendspin_discovery_title">Procurar players Sendspin</string>
-    <string name="settings_sendspin_discovery_summary">Procura players Sendspin na rede local (mDNS) enquanto uma página com os receptores estiver aberta; ativado por padrão, mas só se os players Sendspin estiverem ativados. Envia consultas mDNS e lista cada player que se anuncia. Os anúncios não são autenticados: qualquer pessoa na rede pode anunciar um player. Nada é reproduzido em um player antes de você escolhê-lo e reproduzir nele.</string>
-    <string name="settings_sendspin_controller_enabled_title">Controlar servidores Sendspin</string>
-    <string name="settings_sendspin_controller_enabled_summary">Desativado por padrão. Quando ativado, os servidores adicionados (por exemplo Music Assistant) aparecem entre os receptores como cartões que mostram o que toca e o controlam: reproduzir, pausar, parar, volume, próxima e mais. Nada é reproduzido em um servidor. Apenas conexões de saída.</string>
     <string name="settings_sendspin_unpaired_servers_title">Permitir servidores sem emparelhar</string>
     <string name="settings_sendspin_unpaired_servers_summary">Ativado por padrão. Um servidor adicionado pode então mostrar e controlar sem emparelhamento. A conexão é criptografada, mas não prova quem é o servidor (o protocolo diz isso); o emparelhamento como cliente ainda não é suportado. Desative para recusar esses servidores.</string>
     <string name="settings_sendspin_servers_title">Servidores Sendspin</string>
     <string name="settings_sendspin_servers_summary">Adicionar um servidor por endereço ou removê-lo</string>
-    <string name="settings_sendspin_server_discovery_title">Procurar servidores Sendspin</string>
-    <string name="settings_sendspin_server_discovery_summary">Procura servidores Sendspin na rede local (mDNS) enquanto uma página com os receptores está aberta; ativado por padrão, mas somente enquanto Controlar servidores Sendspin estiver ativado. Servidores encontrados não são confiáveis: conecta-se a um servidor quando seu cartão é listado, e o que ele pode fazer cabe ao seu operador. Apenas endereços da rede local são aceitos.</string>
     <string name="settings_sendspin_legacy_title">Permitir players sem criptografia (menos seguro)</string>
     <string name="settings_sendspin_legacy_summary">Desativado por padrão. Alguns players mais antigos, por exemplo o complemento do Kodi, falam uma versão anterior do protocolo sem criptografia, que a especificação atual não define. Quando ativado, o YAACC os aceita. Nada do que enviam ou recebem é protegido: qualquer pessoa na sua rede pode ler e se passar pelo player ou pelo seu telefone, e a conexão não prova nada sobre quem está do outro lado. Um player que você não aprovou continua sem receber áudio. Use apenas em uma rede em que você confia.</string>
     <string name="settings_sendspin_advertise_title">Deixar outros dispositivos encontrarem este telefone (escutar na rede)</string>

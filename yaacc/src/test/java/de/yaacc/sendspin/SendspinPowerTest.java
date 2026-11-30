@@ -55,8 +55,7 @@ public class SendspinPowerTest {
 
     @Test
     public void searchingAndControllingAloneIsNotOn() {
-        assertFalse(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_DISCOVERY, true,
-                SendspinSettings.KEY_CONTROLLER_ENABLED, true, SendspinSettings.KEY_SERVER_DISCOVERY, true,
+        assertFalse(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true,
                 SendspinSettings.KEY_PLAYER, true, SendspinSettings.KEY_ADVERTISE, true))));
     }
 

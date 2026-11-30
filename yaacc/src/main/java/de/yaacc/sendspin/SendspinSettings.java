@@ -47,10 +47,6 @@ public final class SendspinSettings {
     public static final String KEY_PLAYER_UNPAIRED = "settings_sendspin_player_unpaired";
     /** Off: nothing listens on the phone and nothing is announced. */
     public static final boolean ADVERTISE_DEFAULT = false;
-    /** The key of the switch for the mDNS search; it works only while {@link #KEY_ENABLED} is on. */
-    public static final String KEY_DISCOVERY = "settings_sendspin_discovery";
-    /** The search is on by default (nothing is played to a player that was only found; it is connected to and approved by playing). */
-    public static final boolean DISCOVERY_DEFAULT = true;
     /** The key of the players that were selected in the last run ({@code host:port}); they stay listed until they are seen again. */
     public static final String KEY_REMEMBERED = "sendspin_remembered";
     /** The key of the players that the user added by address ({@code host:port}). */
@@ -66,16 +62,10 @@ public final class SendspinSettings {
     /** The long-term PSKs of paired players: {@code <client id>:<PSK, base64url>}. A credential. */
     public static final String KEY_PAIRINGS = "sendspin_pairings";
 
-    /** The key of the switch that makes the app list the Sendspin servers it controls (the controller role). */
-    public static final String KEY_CONTROLLER_ENABLED = "settings_sendspin_controller_enabled";
-    public static final boolean CONTROLLER_ENABLED_DEFAULT = false;
     /** The key of the switch that lets the controller connect to a server it is not paired with (spec: unpaired access). */
     public static final String KEY_UNPAIRED_SERVERS = "settings_sendspin_unpaired_servers";
     /** On: a server is one the user named, and the roles give it no audio and no files; pairing as a client is not part of the first version. */
     public static final boolean UNPAIRED_SERVERS_DEFAULT = true;
-    /** The key of the switch for the mDNS search of servers; it works only while {@link #KEY_CONTROLLER_ENABLED} is on. */
-    public static final String KEY_SERVER_DISCOVERY = "settings_sendspin_server_discovery";
-    public static final boolean SERVER_DISCOVERY_DEFAULT = true;
     /** The key of the servers the user added by address ({@code host:port}). */
     public static final String KEY_SERVERS = "sendspin_servers";
     /** The key of the private key of the identity this app uses as a Sendspin client (app-private storage; backup is off). */
@@ -107,40 +97,26 @@ public final class SendspinSettings {
     }
 
     /**
-     * @return whether the network is searched: Sendspin is on <b>and</b> the search switch is on (its default is on); false for no
+     * @return whether the network is searched for players: Sendspin support is on (owner, 2026-11-30: no switch of its own); false for no
      * source or a value that can not be read
      */
     public static boolean isDiscoveryEnabled(BooleanSource source) {
-        if (!isEnabled(source)) {
-            return false;
-        }
-        try {
-            return source.getBoolean(KEY_DISCOVERY, DISCOVERY_DEFAULT);
-        } catch (RuntimeException damaged) {
-            return false;
-        }
+        return isEnabled(source);
     }
 
     /** True if a changed preference key is one that decides whether the search runs. */
     public static boolean isDiscoveryRelevantKey(String key) {
-        return KEY_ENABLED.equals(key) || KEY_DISCOVERY.equals(key);
+        return KEY_ENABLED.equals(key);
     }
 
-    /** @return whether the network is searched for servers: the controller is on <b>and</b> its search switch is on (default on) */
+    /** @return whether the network is searched for servers: Sendspin support is on */
     public static boolean isServerDiscoveryEnabled(BooleanSource source) {
-        if (!isControllerEnabled(source)) {
-            return false;
-        }
-        try {
-            return source.getBoolean(KEY_SERVER_DISCOVERY, SERVER_DISCOVERY_DEFAULT);
-        } catch (RuntimeException damaged) {
-            return false;
-        }
+        return isEnabled(source);
     }
 
     /** True if a changed preference key is one that decides whether the search of servers runs. */
     public static boolean isServerDiscoveryRelevantKey(String key) {
-        return KEY_CONTROLLER_ENABLED.equals(key) || KEY_SERVER_DISCOVERY.equals(key);
+        return KEY_ENABLED.equals(key);
     }
 
     /** @return whether a player of the older, unencrypted wire may connect; false for no source or a value that can not be read */
@@ -287,16 +263,9 @@ public final class SendspinSettings {
         return KEY_ENABLED.equals(key) || KEY_SERVICES.equals(key) || KEY_PLAYER.equals(key);
     }
 
-    /** @return whether the controller (Sendspin servers as cards) is switched on; false for no source or a value that can not be read */
+    /** @return whether the controller (Sendspin servers as cards, remote control) is on: Sendspin support is on */
     public static boolean isControllerEnabled(BooleanSource source) {
-        if (source == null) {
-            return false;
-        }
-        try {
-            return source.getBoolean(KEY_CONTROLLER_ENABLED, CONTROLLER_ENABLED_DEFAULT);
-        } catch (RuntimeException damaged) {
-            return false;
-        }
+        return isEnabled(source);
     }
 
     /** @return whether the controller may connect to a server it is not paired with */

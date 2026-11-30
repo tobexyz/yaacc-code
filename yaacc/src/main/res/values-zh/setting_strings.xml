@@ -171,16 +171,10 @@
     <string name="sendspin_players_bad_address">这不是有效地址。请使用主机名或 IP 地址，可附带端口。</string>
     <string name="sendspin_players_too_many">最多可添加 16 个播放器。</string>
     <string name="sendspin_players_already">此播放器已在列表中。</string>
-    <string name="settings_sendspin_discovery_title">查找 Sendspin 播放器</string>
-    <string name="settings_sendspin_discovery_summary">在显示接收器的页面打开期间，通过 mDNS 在本地网络中查找 Sendspin 播放器；默认开启，但仅在已启用 Sendspin 播放器时有效。它会发送 mDNS 查询并列出每个自我宣告的播放器。宣告未经认证：网络中的任何人都可以宣告一个播放器。在您选择并向其播放之前，不会向任何播放器播放内容。</string>
-    <string name="settings_sendspin_controller_enabled_title">控制 Sendspin 服务器</string>
-    <string name="settings_sendspin_controller_enabled_summary">默认关闭。开启后，已添加的服务器（例如 Music Assistant）会作为卡片出现在接收器中，显示正在播放的内容并可控制：播放、暂停、停止、音量、下一首等。不会向服务器播放任何内容。仅出站连接。</string>
     <string name="settings_sendspin_unpaired_servers_title">允许未配对的服务器</string>
     <string name="settings_sendspin_unpaired_servers_summary">默认开启。这样，已添加的服务器无需配对即可显示和控制。连接已加密，但不能证明服务器的身份（协议如此说明）；作为客户端的配对目前尚不支持。关闭后将拒绝此类服务器。</string>
     <string name="settings_sendspin_servers_title">Sendspin 服务器</string>
     <string name="settings_sendspin_servers_summary">按地址添加或移除服务器</string>
-    <string name="settings_sendspin_server_discovery_title">查找 Sendspin 服务器</string>
-    <string name="settings_sendspin_server_discovery_summary">在本地网络中搜索 Sendspin 服务器（mDNS），仅在接收器页面打开时进行；默认开启，但仅在“控制 Sendspin 服务器”开启时有效。找到的服务器不受信任：其卡片列出后即会连接，其权限由其管理员决定。仅接受本地网络地址。</string>
     <string name="settings_sendspin_legacy_title">允许未加密的播放器（安全性较低）</string>
     <string name="settings_sendspin_legacy_summary">默认关闭。一些较旧的播放器（例如 Kodi 插件）使用不加密的旧版协议，当前规范并未定义该协议。开启后，YAACC 会接受它们。它们收发的内容均不受保护：网络中的任何人都可以读取，并冒充播放器或你的手机，而且连接无法证明对方的身份。你未批准的播放器仍然收不到音频。仅在你信任的网络中使用。</string>
     <string name="settings_sendspin_advertise_title">允许其他设备发现此手机（在网络上监听）</string>

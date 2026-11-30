@@ -84,11 +84,8 @@ public class SendspinResourcesTest {
             Map<String, String> strings = sendspinStrings(locale);
             for (Map.Entry<String, String> entry : english.entrySet()) {
                 boolean key = entry.getKey().equals("settings_sendspin_enabled") || entry.getKey().equals("settings_sendspin_players")
-                        || entry.getKey().equals("settings_sendspin_discovery")
-                        || entry.getKey().equals("settings_sendspin_controller_enabled")
                         || entry.getKey().equals("settings_sendspin_unpaired_servers")
                         || entry.getKey().equals("settings_sendspin_servers")
-                        || entry.getKey().equals("settings_sendspin_server_discovery")
                         || entry.getKey().equals("settings_sendspin_legacy")
                         || entry.getKey().equals("settings_sendspin_advertise")
                         || entry.getKey().equals("settings_sendspin_player")
@@ -126,11 +123,9 @@ public class SendspinResourcesTest {
         Map<String, String> english = sendspinStrings("values");
         assertEquals(SendspinSettings.KEY_ENABLED, english.get("settings_sendspin_enabled"));
         assertEquals("settings_sendspin_players", english.get("settings_sendspin_players"));
-        assertEquals(SendspinSettings.KEY_DISCOVERY, english.get("settings_sendspin_discovery"));
         String values = read("src/main/res/values/setting_strings.xml");
         assertTrue(values.contains("<string name=\"settings_sendspin_enabled\" translatable=\"false\">"));
         assertTrue(values.contains("<string name=\"settings_sendspin_players\" translatable=\"false\">"));
-        assertTrue(values.contains("<string name=\"settings_sendspin_discovery\" translatable=\"false\">"));
     }
 
     @Test
@@ -143,12 +138,16 @@ public class SendspinResourcesTest {
     }
 
     @Test
-    public void theSearchSwitchIsOnByDefaultLikeTheCodeAndDependsOnTheMainSwitch() throws Exception {
+    public void searchingAndControllingHaveNoSettingsOfTheirOwnAnyMore() throws Exception {
+        // owner, 2026-11-30: with Sendspin support on, the app looks for players and servers and can control them
         String screen = read("src/main/res/xml/preference.xml");
-        Matcher m = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_enabled\"\\s+"
-                + "android:key=\"@string/settings_sendspin_discovery\"").matcher(screen);
-        assertTrue("the search switch is on the preference screen and depends on the main switch", m.find());
-        assertEquals(String.valueOf(SendspinSettings.DISCOVERY_DEFAULT), m.group(1));
+        for (String removed : new String[]{"settings_sendspin_discovery", "settings_sendspin_controller_enabled", "settings_sendspin_server_discovery"}) {
+            assertFalse(removed + " is not on the screen", screen.contains(removed));
+            for (String locale : LOCALES) {
+                assertFalse(locale + " still has " + removed, sendspinStrings(locale).containsKey(removed));
+                assertFalse(locale + " still has " + removed + "_title", sendspinStrings(locale).containsKey(removed + "_title"));
+            }
+        }
     }
 
     @Test
@@ -173,56 +172,35 @@ public class SendspinResourcesTest {
     }
 
     @Test
-    public void theControllerSwitchesAreDeclaredLikeTheCodeAndTheKeysAreTheOnesItReads() throws Exception {
+    public void theUnpairedServersSwitchAndTheListOfServersAreDeclaredLikeTheCodeAndDependOnTheSupport() throws Exception {
         Map<String, String> english = sendspinStrings("values");
-        assertEquals(SendspinSettings.KEY_CONTROLLER_ENABLED, english.get("settings_sendspin_controller_enabled"));
         assertEquals(SendspinSettings.KEY_UNPAIRED_SERVERS, english.get("settings_sendspin_unpaired_servers"));
         assertEquals("settings_sendspin_servers", english.get("settings_sendspin_servers"));
         String screen = read("src/main/res/xml/preference.xml");
-        Matcher controller = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:key=\"@string/settings_sendspin_controller_enabled\"")
-                .matcher(screen);
-        assertTrue("the controller switch is on the preference screen", controller.find());
-        assertEquals(String.valueOf(SendspinSettings.CONTROLLER_ENABLED_DEFAULT), controller.group(1));
-        Matcher unpaired = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_controller_enabled\"\\s+"
+        Matcher unpaired = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_enabled\"\\s+"
                 + "android:key=\"@string/settings_sendspin_unpaired_servers\"").matcher(screen);
-        assertTrue("the unpaired switch depends on the controller switch", unpaired.find());
+        assertTrue("the unpaired switch depends on the support switch", unpaired.find());
         assertEquals(String.valueOf(SendspinSettings.UNPAIRED_SERVERS_DEFAULT), unpaired.group(1));
-        assertFalse("the controller is off by default until it has run on a device", SendspinSettings.CONTROLLER_ENABLED_DEFAULT);
+        assertTrue("the list of servers depends on the support switch", Pattern.compile("android:dependency=\"@string/settings_sendspin_enabled\"\\s+"
+                + "android:key=\"@string/settings_sendspin_servers\"").matcher(screen).find());
     }
 
     @Test
-    public void theControllerSettingsReadTheirValuesAndDefaults() {
-        assertFalse(SendspinSettings.isControllerEnabled((key, def) -> def));
-        assertTrue(SendspinSettings.isControllerEnabled((key, def) -> SendspinSettings.KEY_CONTROLLER_ENABLED.equals(key) || def));
+    public void theControllerNeedsOnlyTheSupportAndTheServerSearchFollowsIt() {
+        assertFalse("everything at its default: Sendspin is off", SendspinSettings.isControllerEnabled((key, def) -> def));
+        assertTrue(SendspinSettings.isControllerEnabled((key, def) -> SendspinSettings.KEY_ENABLED.equals(key) || def));
         assertFalse(SendspinSettings.isControllerEnabled(null));
         assertFalse(SendspinSettings.isControllerEnabled((key, def) -> {
             throw new ClassCastException();
         }));
+        assertFalse(SendspinSettings.isServerDiscoveryEnabled((key, def) -> def));
+        assertTrue(SendspinSettings.isServerDiscoveryEnabled((key, def) -> SendspinSettings.KEY_ENABLED.equals(key) || def));
+        assertFalse(SendspinSettings.isServerDiscoveryEnabled(null));
+        assertTrue(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_ENABLED));
+        assertFalse(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_PLAYER));
         assertTrue("unpaired servers are allowed by default", SendspinSettings.isUnpairedServersAllowed((key, def) -> def));
         assertFalse(SendspinSettings.isUnpairedServersAllowed((key, def) -> !SendspinSettings.KEY_UNPAIRED_SERVERS.equals(key) && def));
         assertFalse(SendspinSettings.isUnpairedServersAllowed(null));
-    }
-
-    @Test
-    public void theServerSearchSwitchIsOnByDefaultLikeTheCodeAndDependsOnTheControllerSwitch() throws Exception {
-        assertEquals(SendspinSettings.KEY_SERVER_DISCOVERY, sendspinStrings("values").get("settings_sendspin_server_discovery"));
-        String screen = read("src/main/res/xml/preference.xml");
-        Matcher m = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_controller_enabled\"\\s+"
-                + "android:key=\"@string/settings_sendspin_server_discovery\"").matcher(screen);
-        assertTrue("the server search switch is on the preference screen", m.find());
-        assertEquals(String.valueOf(SendspinSettings.SERVER_DISCOVERY_DEFAULT), m.group(1));
-    }
-
-    @Test
-    public void theServerSearchRunsOnlyWhenTheControllerAndItsOwnSwitchAreOn() {
-        assertFalse("everything at its default: the controller is off", SendspinSettings.isServerDiscoveryEnabled((key, def) -> def));
-        assertTrue(SendspinSettings.isServerDiscoveryEnabled((key, def) -> SendspinSettings.KEY_CONTROLLER_ENABLED.equals(key) || def));
-        assertFalse(SendspinSettings.isServerDiscoveryEnabled((key, def) ->
-                SendspinSettings.KEY_CONTROLLER_ENABLED.equals(key) || (!SendspinSettings.KEY_SERVER_DISCOVERY.equals(key) && def)));
-        assertFalse(SendspinSettings.isServerDiscoveryEnabled(null));
-        assertTrue(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_CONTROLLER_ENABLED));
-        assertTrue(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_SERVER_DISCOVERY));
-        assertFalse(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_ENABLED));
     }
 
     @Test
