@@ -621,7 +621,7 @@
     <string name="sendspin_server_state_waiting">connecté, en attente que le serveur autorise le contrôle</string>
     <string name="sendspin_server_state_needs_pairing">nécessite un appairage : ouvrez la roue dentée pour le jeton</string>
     <string name="sendspin_server_state_refused">refusé par le serveur</string>
-    <string name="sendspin_source_not_ready">Le serveur de l\'autre téléphone n\'a pas pris l\'audio à temps. Réessayez.</string>
+    <string name="sendspin_source_not_ready">Le serveur n\'a pas accepté à temps l\'audio de ce téléphone. Il faut peut-être d\'abord autoriser l\'entrée audio de ce téléphone (dans Music Assistant : dans les réglages du lecteur de ce téléphone, sous sécurité). Réessayez ensuite.</string>
     <string name="sendspin_source_not_offered">L\'autre téléphone n\'accepte pas l\'audio (sa télécommande est désactivée ou son propre lecteur Sendspin ne tourne pas).</string>
     <string name="sendspin_source_lost">La connexion au serveur de l\'autre téléphone a été perdue.</string>
     <string name="sendspin_server_not_a_target">Cette carte contrôle un serveur Sendspin. Choisissez un lecteur pour la lecture.</string>

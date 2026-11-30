@@ -617,7 +617,7 @@
     <string name="sendspin_server_state_waiting">verbunden, wartet darauf, dass der Server die Steuerung erlaubt</string>
     <string name="sendspin_server_state_needs_pairing">erfordert Kopplung: Token über das Zahnrad</string>
     <string name="sendspin_server_state_refused">vom Server nicht erlaubt</string>
-    <string name="sendspin_source_not_ready">Der Server des anderen Telefons hat das Audio nicht rechtzeitig angenommen. Versuche es noch einmal.</string>
+    <string name="sendspin_source_not_ready">Der Server hat das Audio dieses Telefons nicht rechtzeitig angenommen. Vielleicht muss er den Audio-Eingang dieses Telefons erst erlauben (in Music Assistant: in den Einstellungen des Players dieses Telefons, unter Sicherheit). Versuche es danach noch einmal.</string>
     <string name="sendspin_source_not_offered">Das andere Telefon nimmt kein Audio an (die Fernsteuerung ist aus oder sein eigener Sendspin-Player läuft nicht).</string>
     <string name="sendspin_source_lost">Die Verbindung zum Server des anderen Telefons ist abgebrochen.</string>
     <string name="sendspin_server_not_a_target">Diese Karte steuert einen Sendspin-Server. Wähle einen Player zum Abspielen.</string>

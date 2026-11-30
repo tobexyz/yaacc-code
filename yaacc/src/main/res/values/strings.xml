@@ -622,7 +622,7 @@
     <string name="sendspin_server_state_waiting">connected, waiting for the server to allow control</string>
     <string name="sendspin_server_state_needs_pairing">needs pairing: open the gear for the token</string>
     <string name="sendspin_server_state_refused">not allowed by the server</string>
-    <string name="sendspin_source_not_ready">This phone\'s server could not take the audio in time. Try again.</string>
+    <string name="sendspin_source_not_ready">The server did not accept the audio from this phone in time. It may first have to allow audio input from this phone (in Music Assistant: in the settings of this phone\'s player, under security). Try again after that.</string>
     <string name="sendspin_source_not_offered">The other phone does not take audio (its remote control is off, or its own Sendspin player is not running).</string>
     <string name="sendspin_source_lost">The connection to the other phone\'s server was lost.</string>
     <string name="sendspin_server_not_a_target">This card controls a Sendspin server. Choose a player to play on.</string>

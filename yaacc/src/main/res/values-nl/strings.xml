@@ -617,7 +617,7 @@
     <string name="sendspin_server_state_waiting">verbonden, wacht tot de server de besturing toestaat</string>
     <string name="sendspin_server_state_needs_pairing">vereist koppeling: open het tandwiel voor het token</string>
     <string name="sendspin_server_state_refused">niet toegestaan door de server</string>
-    <string name="sendspin_source_not_ready">De server van de andere telefoon nam de audio niet op tijd aan. Probeer het opnieuw.</string>
+    <string name="sendspin_source_not_ready">De server nam de audio van deze telefoon niet op tijd aan. Misschien moet hij eerst de audio-ingang van deze telefoon toestaan (in Music Assistant: in de instellingen van de speler van deze telefoon, onder beveiliging). Probeer het daarna opnieuw.</string>
     <string name="sendspin_source_not_offered">De andere telefoon neemt geen audio aan (de afstandsbediening staat uit of zijn eigen Sendspin-speler draait niet).</string>
     <string name="sendspin_source_lost">De verbinding met de server van de andere telefoon is verbroken.</string>
     <string name="sendspin_server_not_a_target">Deze kaart bestuurt een Sendspin-server. Kies een speler om af te spelen.</string>

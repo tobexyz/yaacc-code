@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Sendspin: the message when a server does not take the audio of this phone in time says what to do**: a server such as Music Assistant activates the audio input of a phone only after it was allowed (in Music Assistant: the settings of the phone's player, under security); until then nothing is taken.
 - **Sendspin: the name of this phone as a client is "YAACC", or the *network name for local server* if it is set** (it was "YAACC" plus the model for the player and a fixed "YAACC" for the controller): the player, the controller and the source give that name in their hello, the card of this phone and the announcement of the player show it. The server already used that setting. The name is read when a connection is made, so a changed name shows from the next connection.
 - **Crash fixed: pairing with a code (Music Assistant) closed the app** (`NetworkOnMainThreadException`): the button that opens the pairing window sent the first message of the pairing from the main thread; it is sent from the command thread now, for the phone as a controller and as a player. A test guards it.
 - **Sendspin: the sheet of a server card follows the player**: shuffle and repeat showed no effect because the sheet was drawn once; it now redraws when the title, the commands, the shuffle or the repeat mode change, and the position runs. The repeat button goes through the repeat modes the server offers, and a single way to repeat is drawn with the repeat-all icon (the repeat-one icon only when repeat all is offered too).
