@@ -207,11 +207,23 @@
             android:summary="@string/settings_sendspin_legacy_summary"
             android:title="@string/settings_sendspin_legacy_title" />
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_pcm"
+            android:summary="@string/settings_sendspin_player_pcm_summary"
+            android:title="@string/settings_sendspin_player_pcm_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
             android:dependency="@string/settings_sendspin_player"
             android:key="@string/settings_sendspin_player_flac"
             android:summary="@string/settings_sendspin_player_flac_summary"
             android:title="@string/settings_sendspin_player_flac_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_opus"
+            android:summary="@string/settings_sendspin_player_opus_summary"
+            android:title="@string/settings_sendspin_player_opus_title" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_player"

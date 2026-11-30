@@ -364,21 +364,21 @@ public class SendspinPlayerHostTest {
     }
 
     @Test
-    public void opusIsOfferedLastAt48000HzOnly() {
-        for (boolean preferFlac : new boolean[]{false, true}) {
-            java.util.List<de.yaacc.sendspin.session.PlayerMessages.Offer> offers = SendspinPlayerHost.offers(preferFlac);
-            de.yaacc.sendspin.session.PlayerMessages.Offer last = offers.get(offers.size() - 1);
-            assertEquals("opus", last.codec);
-            assertEquals(48000, last.sampleRate);
-            assertEquals(2, last.channels);
-            int opus = 0;
-            for (de.yaacc.sendspin.session.PlayerMessages.Offer o : offers) {
-                if (o.codec.equals("opus")) {
-                    opus++;
-                }
-            }
-            assertEquals("one entry", 1, opus);
-            assertEquals(preferFlac ? "flac" : "pcm", offers.get(0).codec);
+    public void theOfferFollowsTheCodecsInTheirOrderAndOpusIsOnlyAt48000Hz() {
+        java.util.List<de.yaacc.sendspin.session.PlayerMessages.Offer> all = SendspinPlayerHost.offers(java.util.Arrays.asList("pcm", "flac", "opus"));
+        assertEquals("pcm", all.get(0).codec);
+        assertEquals("flac", all.get(2).codec);
+        de.yaacc.sendspin.session.PlayerMessages.Offer last = all.get(all.size() - 1);
+        assertEquals("opus", last.codec);
+        assertEquals(48000, last.sampleRate);
+        assertEquals(2, last.channels);
+        assertEquals("48000 and 44100 for pcm and flac, one for opus", 5, all.size());
+        java.util.List<de.yaacc.sendspin.session.PlayerMessages.Offer> flacOnly = SendspinPlayerHost.offers(java.util.Collections.singletonList("flac"));
+        assertEquals(2, flacOnly.size());
+        for (de.yaacc.sendspin.session.PlayerMessages.Offer o : flacOnly) {
+            assertEquals("flac", o.codec);
         }
+        assertEquals("nothing known: pcm", "pcm", SendspinPlayerHost.offers(java.util.Collections.<String>emptyList()).get(0).codec);
+        assertEquals("opus", SendspinPlayerHost.offers(java.util.Arrays.asList("opus", "pcm")).get(0).codec);
     }
 }

@@ -181,8 +181,12 @@
     <string name="settings_sendspin_advertise_summary">Otros dispositivos pueden controlar lo que reproduce este teléfono, y los reproductores que buscan un servidor (como Kodi) pueden conectarse. Este teléfono siempre puede reproducir en reproductores sin esto. Requiere los servicios de Sendspin.</string>
     <string name="settings_sendspin_player_title">Reproductor Sendspin</string>
     <string name="settings_sendspin_player_summary">Otros dispositivos (un servidor como Music Assistant u otro teléfono YAACC) pueden reproducir música en este teléfono. Requiere los servicios de Sendspin.</string>
+    <string name="settings_sendspin_player_pcm_title">Compatibilidad con PCM</string>
+    <string name="settings_sendspin_player_pcm_summary">Audio sin comprimir, el más fiable. Los servidores reciben PCM, FLAC y Opus en este orden; desactiva los demás para elegir uno. Si todos están desactivados, se usa PCM.</string>
     <string name="settings_sendspin_player_flac_title">Compatibilidad con FLAC</string>
-    <string name="settings_sendspin_player_flac_summary">Pide a los servidores que envíen la música en FLAC, que usa aproximadamente la mitad del tráfico de red. Desactívalo si el sonido se entrecorta o se detiene.</string>
+    <string name="settings_sendspin_player_flac_summary">Compresión sin pérdida: aproximadamente la mitad del tráfico de red de PCM. Desactívalo si el sonido se entrecorta o se detiene.</string>
+    <string name="settings_sendspin_player_opus_title">Compatibilidad con Opus</string>
+    <string name="settings_sendspin_player_opus_summary">Compresión con pérdida y el menor tráfico de red, se ofrece al final. Aún no probado con un servidor real. Desactívalo si el sonido se entrecorta o se detiene.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Pantalla de metadatos</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Muestra título, artista, álbum y progreso en la pantalla de visualización de este teléfono.</string>
     <string name="settings_sendspin_player_show_cover_title">Pantalla de carátula</string>

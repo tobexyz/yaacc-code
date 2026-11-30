@@ -181,8 +181,12 @@
     <string name="settings_sendspin_advertise_summary">Andere apparaten kunnen bedienen wat deze telefoon afspeelt, en spelers die een server zoeken (zoals Kodi) kunnen verbinden. Deze telefoon kan altijd op spelers afspelen, ook zonder dit. Vereist de Sendspin-diensten.</string>
     <string name="settings_sendspin_player_title">Sendspin-speler</string>
     <string name="settings_sendspin_player_summary">Andere apparaten (een server zoals Music Assistant of een andere YAACC-telefoon) kunnen muziek afspelen op deze telefoon. Vereist de Sendspin-diensten.</string>
+    <string name="settings_sendspin_player_pcm_title">PCM-ondersteuning</string>
+    <string name="settings_sendspin_player_pcm_summary">Ongecomprimeerde audio, het betrouwbaarst. De servers krijgen PCM, FLAC en Opus in deze volgorde; zet de andere uit om er één te kiezen. Staat alles uit, dan wordt PCM gebruikt.</string>
     <string name="settings_sendspin_player_flac_title">FLAC-ondersteuning</string>
-    <string name="settings_sendspin_player_flac_summary">Vraagt servers om muziek als FLAC te sturen, wat ongeveer de helft van het netwerkverkeer kost. Zet uit als het geluid hapert of stopt.</string>
+    <string name="settings_sendspin_player_flac_summary">Verliesvrije compressie: ongeveer de helft van het netwerkverkeer van PCM. Zet uit als het geluid hapert of stopt.</string>
+    <string name="settings_sendspin_player_opus_title">Opus-ondersteuning</string>
+    <string name="settings_sendspin_player_opus_summary">Compressie met verlies en het minste netwerkverkeer, wordt als laatste aangeboden. Nog niet met een echte server geprobeerd. Zet uit als het geluid hapert of stopt.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Metadataweergave</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Toont titel, artiest, album en voortgang op het weergavescherm van deze telefoon.</string>
     <string name="settings_sendspin_player_show_cover_title">Hoesweergave</string>

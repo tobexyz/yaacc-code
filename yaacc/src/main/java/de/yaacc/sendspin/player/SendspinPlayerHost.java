@@ -55,16 +55,23 @@ public final class SendspinPlayerHost {
     static final List<PlayerMessages.Offer> OPUS = java.util.Collections.singletonList(new PlayerMessages.Offer("opus", 48000, 2, 16));
 
     /**
-     * PCM first, FLAC after it; with FLAC preferred, FLAC first (the server takes the first format it can send). Opus comes last: a
-     * server that can send PCM or FLAC never needs it, one that can send nothing else gets it.
+     * The formats to offer for these codecs, in their order (the server takes the first format it can send): PCM and FLAC at 48000 and
+     * 44100 Hz, Opus at 48000 Hz. A name that is not known is left out; nothing left means PCM.
      */
-    static List<PlayerMessages.Offer> offers(boolean preferFlac) {
+    static List<PlayerMessages.Offer> offers(List<String> codecs) {
         List<PlayerMessages.Offer> all = new ArrayList<>();
-        all.addAll(preferFlac ? FLAC : PCM);
-        all.addAll(preferFlac ? PCM : FLAC);
-        all.addAll(OPUS);
-        return all;
+        for (String codec : codecs) {
+            if ("pcm".equals(codec)) {
+                all.addAll(PCM);
+            } else if ("flac".equals(codec)) {
+                all.addAll(FLAC);
+            } else if ("opus".equals(codec)) {
+                all.addAll(OPUS);
+            }
+        }
+        return all.isEmpty() ? new ArrayList<>(PCM) : all;
     }
+
     static final long BUFFER_CAPACITY = 2_000_000L;
     static final int REQUIRED_LEAD_MS = 500;
     static final int MIN_BUFFER_MS = 1000;
@@ -115,7 +122,8 @@ public final class SendspinPlayerHost {
     private final Identity identity;
     private final SendspinClientPairings credentials;
     private final BooleanSupplier unpairedAllowed;
-    private final BooleanSupplier preferFlac;
+    /** The codecs to offer in the order of the offer, read for every new connection. */
+    private final java.util.function.Supplier<List<String>> codecs;
     private final String name;
     private final EngineFactory engines;
     private final MicroClock micro;
@@ -140,13 +148,15 @@ public final class SendspinPlayerHost {
 
     public SendspinPlayerHost(Identity identity, SendspinClientPairings credentials, BooleanSupplier unpairedAllowed, String name,
                               EngineFactory engines, MicroClock micro, SecureRandom random, Store store, Listener listener) {
-        this(identity, credentials, unpairedAllowed, () -> false, name, engines, micro, random, store, listener);
+        this(identity, credentials, unpairedAllowed, () -> java.util.Arrays.asList("pcm", "flac", "opus"), name, engines, micro, random, store,
+                listener);
     }
 
-    /** @param preferFlac read for every new connection: true offers FLAC before PCM */
-    public SendspinPlayerHost(Identity identity, SendspinClientPairings credentials, BooleanSupplier unpairedAllowed, BooleanSupplier preferFlac,
-                              String name, EngineFactory engines, MicroClock micro, SecureRandom random, Store store, Listener listener) {
-        this.preferFlac = preferFlac;
+    /** @param codecs the codecs to offer, in the order of the offer ({@code pcm}, {@code flac}, {@code opus}); read for every new connection */
+    public SendspinPlayerHost(Identity identity, SendspinClientPairings credentials, BooleanSupplier unpairedAllowed,
+                              java.util.function.Supplier<List<String>> codecs, String name, EngineFactory engines, MicroClock micro,
+                              SecureRandom random, Store store, Listener listener) {
+        this.codecs = codecs;
         this.identity = identity;
         this.credentials = credentials;
         this.unpairedAllowed = unpairedAllowed;
@@ -242,7 +252,7 @@ public final class SendspinPlayerHost {
         final Entry entry = new Entry();
         entry.local = local;
         // the session is there before the entry is listed, so that the positions of sessionInfos() and disconnect() are the same
-        entry.session = new PlayerSession(link, identity, local || unpairedAllowed.getAsBoolean(), credentials, clock, random, name, offers(preferFlac.getAsBoolean()),
+        entry.session = new PlayerSession(link, identity, local || unpairedAllowed.getAsBoolean(), credentials, clock, random, name, offers(codecs.get()),
                 BUFFER_CAPACITY, REQUIRED_LEAD_MS, MIN_BUFFER_MS, new Port(entry), controls, session -> onSessionChanged(entry),
                 (session, activities) -> arbitrate(entry, activities));
         ClientCodePairing pairing = codePairing;

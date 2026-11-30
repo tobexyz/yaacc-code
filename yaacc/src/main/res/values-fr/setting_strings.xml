@@ -181,8 +181,12 @@
     <string name="settings_sendspin_advertise_summary">D\'autres appareils peuvent contrôler ce que ce téléphone lit, et les lecteurs qui cherchent un serveur (comme Kodi) peuvent se connecter. Ce téléphone peut toujours lire sur des lecteurs sans cela. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_title">Lecteur Sendspin</string>
     <string name="settings_sendspin_player_summary">D\'autres appareils (un serveur comme Music Assistant ou un autre téléphone YAACC) peuvent lire de la musique sur ce téléphone. Nécessite les services Sendspin.</string>
+    <string name="settings_sendspin_player_pcm_title">Prise en charge de PCM</string>
+    <string name="settings_sendspin_player_pcm_summary">Audio non compressé, le plus fiable. Les serveurs reçoivent PCM, FLAC et Opus dans cet ordre ; désactivez les autres pour en choisir un. Si tout est désactivé, PCM est utilisé.</string>
     <string name="settings_sendspin_player_flac_title">Prise en charge de FLAC</string>
-    <string name="settings_sendspin_player_flac_summary">Demande aux serveurs d\'envoyer la musique en FLAC, ce qui utilise environ moitié moins de trafic réseau. Désactivez si le son saccade ou s\'arrête.</string>
+    <string name="settings_sendspin_player_flac_summary">Compression sans perte : environ la moitié du trafic réseau de PCM. Désactivez si le son saccade ou s\'arrête.</string>
+    <string name="settings_sendspin_player_opus_title">Prise en charge d\'Opus</string>
+    <string name="settings_sendspin_player_opus_summary">Compression avec perte et le moins de trafic réseau, proposé en dernier. Pas encore essayé avec un vrai serveur. Désactivez si le son saccade ou s\'arrête.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Affichage des métadonnées</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Affiche le titre, l\'artiste, l\'album et la progression sur l\'écran d\'affichage de ce téléphone.</string>
     <string name="settings_sendspin_player_show_cover_title">Affichage de la pochette</string>

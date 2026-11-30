@@ -181,8 +181,12 @@
     <string name="settings_sendspin_advertise_summary">Outros dispositivos podem controlar o que este telefone toca, e players que procuram um servidor (como o Kodi) podem se conectar. Este telefone sempre pode tocar em players sem isso. Requer os serviços do Sendspin.</string>
     <string name="settings_sendspin_player_title">Player Sendspin</string>
     <string name="settings_sendspin_player_summary">Outros dispositivos (um servidor como o Music Assistant ou outro telefone YAACC) podem tocar música neste telefone. Requer os serviços do Sendspin.</string>
+    <string name="settings_sendspin_player_pcm_title">Suporte a PCM</string>
+    <string name="settings_sendspin_player_pcm_summary">Áudio sem compressão, o mais fiável. Os servidores recebem PCM, FLAC e Opus por esta ordem; desligue os outros para escolher um. Se todos estiverem desligados, usa-se PCM.</string>
     <string name="settings_sendspin_player_flac_title">Suporte a FLAC</string>
-    <string name="settings_sendspin_player_flac_summary">Pede aos servidores que enviem a música em FLAC, que usa cerca de metade do tráfego de rede. Desative se o som engasgar ou parar.</string>
+    <string name="settings_sendspin_player_flac_summary">Compressão sem perdas: cerca de metade do tráfego de rede do PCM. Desligue se o som falhar ou parar.</string>
+    <string name="settings_sendspin_player_opus_title">Suporte a Opus</string>
+    <string name="settings_sendspin_player_opus_summary">Compressão com perdas e o menor tráfego de rede, oferecido em último. Ainda não testado com um servidor real. Desligue se o som falhar ou parar.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Exibição de metadados</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Mostra título, artista, álbum e progresso na tela de exibição deste telefone.</string>
     <string name="settings_sendspin_player_show_cover_title">Exibição da capa</string>

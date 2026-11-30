@@ -92,7 +92,9 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_services")
                         || entry.getKey().equals("settings_renderer_output_sendspin")
                         || entry.getKey().equals("settings_sendspin_announce")
+                        || entry.getKey().equals("settings_sendspin_player_pcm")
                         || entry.getKey().equals("settings_sendspin_player_flac")
+                        || entry.getKey().equals("settings_sendspin_player_opus")
                         || entry.getKey().equals("settings_sendspin_unpaired_players")
                         || entry.getKey().equals("settings_sendspin_player_show_now_playing")
                         || entry.getKey().equals("settings_sendspin_player_show_cover")
@@ -288,7 +290,9 @@ public class SendspinResourcesTest {
                 {"settings_sendspin_unpaired_servers_title", "Allow unpaired servers"},
                 {"settings_sendspin_unpaired_players_title", "Allow unpaired players"},
                 {"settings_sendspin_legacy_title", "Allow unencrypted devices"},
+                {"settings_sendspin_player_pcm_title", "PCM support"},
                 {"settings_sendspin_player_flac_title", "FLAC support"},
+                {"settings_sendspin_player_opus_title", "Opus support"},
                 {"settings_sendspin_player_show_cover_title", "Cover display"},
                 {"settings_sendspin_player_show_now_playing_title", "Metadata display"},
                 {"settings_sendspin_player_show_colors_title", "Color display"},
@@ -313,7 +317,7 @@ public class SendspinResourcesTest {
     public void theSettingsAreInTheOrderOfTheOwner() throws Exception {
         String screen = read("src/main/res/xml/preference.xml");
         String[] keys = {"settings_sendspin_enabled", "settings_sendspin_services", "settings_sendspin_advertise", "settings_sendspin_announce",
-                "settings_sendspin_player\"", "settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players", "settings_sendspin_legacy", "settings_sendspin_player_flac",
+                "settings_sendspin_player\"", "settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players", "settings_sendspin_legacy", "settings_sendspin_player_pcm", "settings_sendspin_player_flac", "settings_sendspin_player_opus",
                 "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors",
                 "settings_sendspin_player_color_brightness"};
         int last = -1;

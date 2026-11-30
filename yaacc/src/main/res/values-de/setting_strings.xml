@@ -181,8 +181,12 @@
     <string name="settings_sendspin_advertise_summary">Andere Geräte können steuern, was dieses Telefon abspielt, und Player, die einen Server suchen (etwa Kodi), können sich verbinden. Dieses Telefon kann auch ohne dies immer auf Player abspielen. Braucht die Sendspin-Dienste.</string>
     <string name="settings_sendspin_player_title">Sendspin-Player</string>
     <string name="settings_sendspin_player_summary">Andere Geräte (ein Server wie Music Assistant oder ein anderes YAACC-Telefon) können auf diesem Telefon Musik abspielen. Braucht die Sendspin-Dienste.</string>
+    <string name="settings_sendspin_player_pcm_title">PCM-Unterstützung</string>
+    <string name="settings_sendspin_player_pcm_summary">Unkomprimiertes Audio, am zuverlässigsten. Die Server bekommen PCM, FLAC und Opus in dieser Reihenfolge; schalte die anderen aus, um eines zu wählen. Sind alle aus, wird PCM benutzt.</string>
     <string name="settings_sendspin_player_flac_title">FLAC-Unterstützung</string>
-    <string name="settings_sendspin_player_flac_summary">Bittet Server, Musik als FLAC zu senden, was etwa die Hälfte des Netzwerkverkehrs braucht. Ausschalten, wenn der Ton stottert oder aussetzt.</string>
+    <string name="settings_sendspin_player_flac_summary">Verlustfreie Kompression: etwa halb so viel Netzwerkverkehr wie PCM. Ausschalten, wenn der Ton stockt oder aussetzt.</string>
+    <string name="settings_sendspin_player_opus_title">Opus-Unterstützung</string>
+    <string name="settings_sendspin_player_opus_summary">Verlustbehaftete Kompression mit dem geringsten Netzwerkverkehr, wird zuletzt angeboten. Noch nicht mit einem echten Server ausprobiert. Ausschalten, wenn der Ton stockt oder aussetzt.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Metadaten-Anzeige</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Zeigt Titel, Künstler, Album und Fortschritt auf dem Anzeigebildschirm dieses Telefons.</string>
     <string name="settings_sendspin_player_show_cover_title">Cover-Anzeige</string>

@@ -99,7 +99,7 @@ public class PlayerRigTest {
             }
         };
         SendspinPlayerHost host = new SendspinPlayerHost(Identity.generate(new SecureRandom()), new SendspinClientPairings(store, new SecureRandom()),
-                () -> true, () -> Boolean.getBoolean("sendspin.rig.flac"), "YAACC rig phone", (OffsetSource offsets, MicroClock clock) -> new SendspinPlayerHost.Engine() {
+                () -> true, () -> Boolean.getBoolean("sendspin.rig.flac") ? java.util.Arrays.asList("flac", "pcm") : java.util.Arrays.asList("pcm", "flac"), "YAACC rig phone", (OffsetSource offsets, MicroClock clock) -> new SendspinPlayerHost.Engine() {
             @Override
             public SendspinAudioEngine.Target target() {
                 return new SendspinAudioEngine.Target() {

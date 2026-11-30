@@ -47,8 +47,10 @@ public final class SendspinSettings {
     /** The switch that makes this phone a Sendspin player (a service listens and announces it); default off. */
     public static final String KEY_PLAYER = "settings_sendspin_player";
     public static final boolean PLAYER_DEFAULT = false;
-    /** Offers FLAC before PCM when the phone is a player; default off (PCM first). */
+    /** The codecs the phone as a player offers (each on or off, all on by default; see {@link SendspinCodecs}). */
+    public static final String KEY_PLAYER_PCM = "settings_sendspin_player_pcm";
     public static final String KEY_PLAYER_FLAC = "settings_sendspin_player_flac";
+    public static final String KEY_PLAYER_OPUS = "settings_sendspin_player_opus";
     /** Off: nothing listens on the phone and nothing is announced. */
     public static final boolean ADVERTISE_DEFAULT = false;
     /** The key of the players that were selected in the last run ({@code host:port}); they stay listed until they are seen again. */
@@ -252,11 +254,14 @@ public final class SendspinSettings {
         return de.yaacc.sendspin.client.DisplayRoles.roles(metadata, cover, colors);
     }
 
-    public static boolean isPlayerFlacPreferred(BooleanSource source) {
+    /** The codecs to offer, in the order of the offer (see {@link SendspinCodecs}); all of them when the settings can not be read. */
+    public static java.util.List<String> playerCodecs(BooleanSource source) {
         try {
-            return source != null && source.getBoolean(KEY_PLAYER_FLAC, false);
+            return source == null ? SendspinCodecs.order(true, true, true)
+                    : SendspinCodecs.order(source.getBoolean(KEY_PLAYER_PCM, true), source.getBoolean(KEY_PLAYER_FLAC, true),
+                    source.getBoolean(KEY_PLAYER_OPUS, true));
         } catch (RuntimeException damaged) {
-            return false;
+            return SendspinCodecs.order(true, true, true);
         }
     }
 

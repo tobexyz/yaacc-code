@@ -181,8 +181,12 @@
     <string name="settings_sendspin_advertise_summary">其他设备可以控制此手机正在播放的内容，寻找服务器的播放器（如 Kodi）也可以连接。没有它，此手机仍可随时向播放器播放。需要开启 Sendspin 服务。</string>
     <string name="settings_sendspin_player_title">Sendspin 播放器</string>
     <string name="settings_sendspin_player_summary">其他设备（如 Music Assistant 这样的服务器或另一部 YAACC 手机）可以在此手机上播放音乐。需要开启 Sendspin 服务。</string>
+    <string name="settings_sendspin_player_pcm_title">PCM 支持</string>
+    <string name="settings_sendspin_player_pcm_summary">未压缩的音频，最可靠。服务器按 PCM、FLAC、Opus 的顺序获得；关闭其他编码即可选定一种。全部关闭时使用 PCM。</string>
     <string name="settings_sendspin_player_flac_title">FLAC 支持</string>
-    <string name="settings_sendspin_player_flac_summary">请求服务器以 FLAC 发送音乐，所需网络流量约为一半。如果声音卡顿或中断，请关闭。</string>
+    <string name="settings_sendspin_player_flac_summary">无损压缩：网络流量约为 PCM 的一半。如果声音卡顿或中断，请关闭。</string>
+    <string name="settings_sendspin_player_opus_title">Opus 支持</string>
+    <string name="settings_sendspin_player_opus_summary">有损压缩，网络流量最小，最后提供。尚未用真实服务器试过。如果声音卡顿或中断，请关闭。</string>
     <string name="settings_sendspin_player_show_now_playing_title">元数据显示</string>
     <string name="settings_sendspin_player_show_now_playing_summary">在此手机的显示屏幕上显示标题、艺术家、专辑和进度。</string>
     <string name="settings_sendspin_player_show_cover_title">封面显示</string>

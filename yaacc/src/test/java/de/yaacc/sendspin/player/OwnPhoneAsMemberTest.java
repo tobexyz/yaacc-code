@@ -93,7 +93,7 @@ public class OwnPhoneAsMemberTest {
 
     private final MapStore store = new MapStore();
     private final SendspinPlayerHost host = new SendspinPlayerHost(Identity.generate(new SecureRandom()),
-            new SendspinClientPairings(store, new SecureRandom()), () -> false /* the setting: no unpaired servers */, () -> false, "Phone",
+            new SendspinClientPairings(store, new SecureRandom()), () -> false /* the setting: no unpaired servers */, () -> java.util.Collections.singletonList("pcm"), "Phone",
             (offsets, clock) -> null, MicroClock.monotonic(), new SecureRandom(), store, null);
     private FakePlayer link;
 
