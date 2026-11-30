@@ -33,7 +33,7 @@ public final class AutoCloseRule {
      * What keeps the app open; {@link #NONE} when nothing does.
      */
     public enum Keep {
-        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, AUTOSTART
+        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_PLAYER, AUTOSTART
     }
 
     /**
@@ -46,6 +46,7 @@ public final class AutoCloseRule {
         private boolean snapcastClientSessionActive;
         private boolean snapcastFeedActive;
         private boolean autostartEnabled;
+        private boolean sendspinPlayerEnabled;
 
         /**
          * At least one player exists (of any kind).
@@ -85,6 +86,15 @@ public final class AutoCloseRule {
          */
         public Facts snapcastFeedActive(boolean value) {
             this.snapcastFeedActive = value;
+            return this;
+        }
+
+        /**
+         * The phone is switched on as a Sendspin player (its service waits for servers and plays what they stream; without a stream it
+         * has no screen and no playing player, and the idle timer must not cut it off).
+         */
+        public Facts sendspinPlayerEnabled(boolean value) {
+            this.sendspinPlayerEnabled = value;
             return this;
         }
 
@@ -130,6 +140,9 @@ public final class AutoCloseRule {
         }
         if (facts.snapcastFeedActive) {
             return Keep.SNAPCAST_FEED;
+        }
+        if (facts.sendspinPlayerEnabled) {
+            return Keep.SENDSPIN_PLAYER;
         }
         // last: the log names a thing that runs before the setting that holds the app open anyway
         if (facts.autostartEnabled) {

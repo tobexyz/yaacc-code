@@ -92,6 +92,9 @@ public class AutoCloseRuleTest {
                 case SNAPCAST_FEED:
                     facts.snapcastFeedActive(true);
                     break;
+                case SENDSPIN_PLAYER:
+                    facts.sendspinPlayerEnabled(true);
+                    break;
                 case AUTOSTART:
                     facts.autostartEnabled(true);
                     break;
@@ -101,6 +104,21 @@ public class AutoCloseRuleTest {
             assertFalse(keep.name(), AutoCloseRule.mayCloseNow(facts));
             assertEquals(keep, AutoCloseRule.reasonToStay(facts));
         }
+    }
+
+    @Test
+    public void theSendspinPlayerKeepsTheAppWhileItIsSwitchedOn() {
+        // the player service only waits for a server: nothing plays, no screen is open, and the idle timer must not close the app
+        AutoCloseRule.Facts facts = new AutoCloseRule.Facts().sendspinPlayerEnabled(true);
+        assertFalse(AutoCloseRule.mayCloseNow(facts));
+        assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER, AutoCloseRule.reasonToStay(facts));
+        assertTrue(AutoCloseRule.mayCloseNow(new AutoCloseRule.Facts().sendspinPlayerEnabled(false)));
+    }
+
+    @Test
+    public void theSendspinPlayerComesBeforeAutostart() {
+        assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER,
+                AutoCloseRule.reasonToStay(new AutoCloseRule.Facts().sendspinPlayerEnabled(true).autostartEnabled(true)));
     }
 
     @Test
