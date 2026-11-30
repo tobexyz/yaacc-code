@@ -84,4 +84,31 @@ public class SendspinServicesTest {
         assertFalse(SendspinSettings.isPlayerRelevantKey(SendspinSettings.KEY_ADVERTISE));
         assertFalse(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_PLAYER));
     }
+
+    @Test
+    public void theAnnouncementNeedsTheServerAndItsOwnSwitchWhichIsOnByDefault() {
+        // owner, 2026-11-30: "Sendspin server sends advertisements" is a setting of its own under the server
+        assertTrue(SendspinSettings.ANNOUNCE_DEFAULT);
+        assertTrue("the server runs and nothing was switched off", SendspinSettings.isAnnounceEnabled(of(true, true, false, true)));
+        assertFalse("the server is off", SendspinSettings.isAnnounceEnabled(of(true, true, false, false)));
+        assertFalse("the services are off", SendspinSettings.isAnnounceEnabled(of(true, false, false, true)));
+        assertFalse("support is off", SendspinSettings.isAnnounceEnabled(of(false, true, false, true)));
+        assertFalse(SendspinSettings.isAnnounceEnabled(null));
+        final Map<String, Boolean> values = new HashMap<>();
+        values.put(SendspinSettings.KEY_ENABLED, true);
+        values.put(SendspinSettings.KEY_SERVICES, true);
+        values.put(SendspinSettings.KEY_ADVERTISE, true);
+        values.put(SendspinSettings.KEY_ANNOUNCE, false);
+        assertFalse("its own switch is off", SendspinSettings.isAnnounceEnabled((key, def) -> values.containsKey(key) ? values.get(key) : def));
+    }
+
+    @Test
+    public void aChangeOfTheAnnouncementSwitchIsRelevantToTheAnnouncement() {
+        for (String key : new String[]{SendspinSettings.KEY_ENABLED, SendspinSettings.KEY_SERVICES, SendspinSettings.KEY_ADVERTISE,
+                SendspinSettings.KEY_ANNOUNCE}) {
+            assertTrue(key, SendspinSettings.isAnnounceRelevantKey(key));
+        }
+        assertFalse(SendspinSettings.isAnnounceRelevantKey(SendspinSettings.KEY_PLAYER));
+        assertFalse("the listener itself does not follow the announcement switch", SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_ANNOUNCE));
+    }
 }

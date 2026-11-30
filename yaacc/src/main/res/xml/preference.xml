@@ -173,6 +173,18 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_services"
+            android:key="@string/settings_sendspin_advertise"
+            android:summary="@string/settings_sendspin_advertise_summary"
+            android:title="@string/settings_sendspin_advertise_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_advertise"
+            android:key="@string/settings_sendspin_announce"
+            android:summary="@string/settings_sendspin_announce_summary"
+            android:title="@string/settings_sendspin_announce_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_services"
             android:key="@string/settings_sendspin_player"
             android:summary="@string/settings_sendspin_player_summary"
             android:title="@string/settings_sendspin_player_title" />
@@ -184,6 +196,12 @@
             android:title="@string/settings_sendspin_player_unpaired_title" />
         <CheckBoxPreference
             android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_legacy"
+            android:summary="@string/settings_sendspin_legacy_summary"
+            android:title="@string/settings_sendspin_legacy_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
             android:dependency="@string/settings_sendspin_player"
             android:key="@string/settings_sendspin_player_flac"
             android:summary="@string/settings_sendspin_player_flac_summary"
@@ -191,15 +209,15 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_player"
-            android:key="@string/settings_sendspin_player_show_now_playing"
-            android:summary="@string/settings_sendspin_player_show_now_playing_summary"
-            android:title="@string/settings_sendspin_player_show_now_playing_title" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:dependency="@string/settings_sendspin_player"
             android:key="@string/settings_sendspin_player_show_cover"
             android:summary="@string/settings_sendspin_player_show_cover_summary"
             android:title="@string/settings_sendspin_player_show_cover_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_show_now_playing"
+            android:summary="@string/settings_sendspin_player_show_now_playing_summary"
+            android:title="@string/settings_sendspin_player_show_now_playing_title" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_player"
@@ -215,18 +233,6 @@
             android:title="@string/settings_sendspin_player_color_brightness_title"
             app:min="5"
             app:showSeekBarValue="true" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:dependency="@string/settings_sendspin_enabled"
-            android:key="@string/settings_sendspin_legacy"
-            android:summary="@string/settings_sendspin_legacy_summary"
-            android:title="@string/settings_sendspin_legacy_title" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:dependency="@string/settings_sendspin_services"
-            android:key="@string/settings_sendspin_advertise"
-            android:summary="@string/settings_sendspin_advertise_summary"
-            android:title="@string/settings_sendspin_advertise_title" />
         <Preference
             android:key="@string/settings_sendspin_players"
             android:summary="@string/settings_sendspin_players_summary"

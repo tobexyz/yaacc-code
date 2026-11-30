@@ -219,7 +219,7 @@
     <string name="settings_sendspin_about_summary">YAACC can play music to Sendspin players on your network (players are found on the network or added by address). A player that only accepts paired servers is paired with the pairing token that the player shows. This application implements the Sendspin protocol except pairing with a code, and is not affiliated with the Open Home Foundation. Sendspin is a trademark of the Open Home Foundation.</string>
     <string name="settings_sendspin_enabled" translatable="false">settings_sendspin_enabled</string>
     <string name="settings_sendspin_enabled_title">Sendspin support</string>
-    <string name="settings_sendspin_enabled_summary">Off by default. When on, the players you added and the ones found on the network are listed as receivers and YAACC connects to them (outgoing connections only; nothing listens on this device). A player that you have not approved gets no audio; playing to it approves it.</string>
+    <string name="settings_sendspin_enabled_summary">Find Sendspin players and servers on your network, play music to them and control them. Sendspin is an open standard for multi-room audio, used for example by Music Assistant.</string>
     <string name="settings_sendspin_players" translatable="false">settings_sendspin_players</string>
     <string name="settings_sendspin_players_title">Sendspin players</string>
     <string name="settings_sendspin_players_summary">Add a player by address or remove it</string>
@@ -237,33 +237,36 @@
     <string name="settings_sendspin_servers_title">Sendspin servers</string>
     <string name="settings_sendspin_servers_summary">Add a server by address or remove it</string>
     <string name="settings_sendspin_legacy" translatable="false">settings_sendspin_legacy</string>
-    <string name="settings_sendspin_legacy_title">Allow players without encryption (less secure)</string>
-    <string name="settings_sendspin_legacy_summary">Off by default. Some older players, for example the Kodi add-on, speak an older version of the protocol without encryption, which the current specification does not define. When on, YAACC accepts them. Nothing they send or receive is protected: anyone on your network can read it and can pose as the player or as your phone, and the connection proves nothing about who the other side is. A player you have not approved still gets no audio. Use it only on a network you trust.</string>
+    <string name="settings_sendspin_legacy_title">Allow unencrypted devices</string>
+    <string name="settings_sendspin_legacy_summary">Also accept older players that do not encrypt their connection. Others on your network could read what is sent. Off by default.</string>
     <string name="settings_sendspin_advertise" translatable="false">settings_sendspin_advertise</string>
-    <string name="settings_sendspin_advertise_title">Let other devices find this phone (listen on the network)</string>
-    <string name="settings_sendspin_advertise_summary">Off by default. When on, and while a page with the receivers is open, this phone announces itself on the local network as a Sendspin server (mDNS, port 8927) and accepts connections from players that look for a server, for example the Kodi add-on. A player that is connected stays connected until its connection ends. Only addresses of the local network are accepted, at most 8 players at once, and a player you have not approved gets no audio. Nothing listens and nothing is announced while this is off.</string>
+    <string name="settings_sendspin_advertise_title">Sendspin server</string>
+    <string name="settings_sendspin_advertise_summary">Other devices on your network can connect to this phone to play music or to control what it plays. Needs Sendspin services.</string>
     <string name="settings_sendspin_player" translatable="false">settings_sendspin_player</string>
-    <string name="settings_sendspin_player_title">Let servers play on this phone</string>
-    <string name="settings_sendspin_player_summary">Off by default. When on, the phone is a Sendspin player: a service with a notification keeps a listening socket open (port 8928) and announces the phone on the local network, so that Music Assistant or another server can play music on it. One server plays at a time (the rules of the protocol for several servers). Only addresses of the local network are accepted, at most 3 servers at once. Servers you paired may play; for others see Allow unpaired servers to play on this phone (off by default). The phone listens and announces itself as long as this is on.</string>
+    <string name="settings_sendspin_player_title">Sendspin player</string>
+    <string name="settings_sendspin_player_summary">Other devices (a server such as Music Assistant, or another YAACC phone) can play music on this phone. Needs Sendspin services.</string>
     <string name="settings_sendspin_player_flac" translatable="false">settings_sendspin_player_flac</string>
-    <string name="settings_sendspin_player_flac_title">Prefer FLAC for the phone as a player</string>
-    <string name="settings_sendspin_player_flac_summary">Off by default. A server then sends FLAC (a smaller stream, about half of PCM) when it can, which the phone decodes with its own decoder; the same decoder path as the Snapcast client, not yet heard with a Sendspin server. PCM is still offered as the second choice. Takes effect for the next connection of a server.</string>
+    <string name="settings_sendspin_player_flac_title">FLAC support</string>
+    <string name="settings_sendspin_player_flac_summary">Asks servers to send music as FLAC, which needs about half the network traffic. Turn off if the sound stutters or stops.</string>
     <string name="settings_sendspin_player_unpaired" translatable="false">settings_sendspin_player_unpaired</string>
-    <string name="settings_sendspin_player_unpaired_title">Allow unpaired devices to use this phone</string>
-    <string name="settings_sendspin_player_unpaired_summary">Off by default. One setting for everything other devices can do on this phone: play on it (when it is a player) and control what it plays. A device that is not paired may then do this without proving who it is: any device on your network that finds the phone can connect (the connection is encrypted, but not authenticated). With this off, only devices you paired may: use *Add device* in the list of paired devices (scan the QR code or enter the token of the other phone), or, for a player, enter its token in the card of this phone.</string>
+    <string name="settings_sendspin_player_unpaired_title">Allow unpaired devices</string>
+    <string name="settings_sendspin_player_unpaired_summary">Also let devices that are not paired with this phone play music on it and control it. Anyone on your network could then use it. Off: only paired devices.</string>
     <string name="settings_sendspin_player_show_now_playing" translatable="false">settings_sendspin_player_show_now_playing</string>
     <string name="settings_sendspin_player_show_cover" translatable="false">settings_sendspin_player_show_cover</string>
     <string name="settings_sendspin_player_show_colors" translatable="false">settings_sendspin_player_show_colors</string>
-    <string name="settings_sendspin_player_show_now_playing_title">Show what plays on this phone (metadata role)</string>
-    <string name="settings_sendspin_player_show_now_playing_summary">Off by default. A server may then send title, artist, album and progress to this phone, which show on the display screen (open it from the gear of this phone\'s card).</string>
-    <string name="settings_sendspin_player_show_cover_title">Show the cover on this phone (artwork role)</string>
-    <string name="settings_sendspin_player_show_cover_summary">Off by default. A server may then send the album cover (JPEG, 512 by 512 pixels) to this phone, shown full screen on the display screen. The phone asks only for the album image.</string>
-    <string name="settings_sendspin_player_show_colors_title">Follow the server\'s colours on this phone (color role)</string>
-    <string name="settings_sendspin_player_show_colors_summary">Off by default. A server may then send colours derived from the music (for example from the cover); the display screen uses them as its background and text colour.</string>
+    <string name="settings_sendspin_player_show_now_playing_title">Metadata display</string>
+    <string name="settings_sendspin_player_show_now_playing_summary">Show title, artist, album and progress on this phone\'s display screen.</string>
+    <string name="settings_sendspin_player_show_cover_title">Cover display</string>
+    <string name="settings_sendspin_player_show_cover_summary">Show the album cover on this phone\'s display screen.</string>
+    <string name="settings_sendspin_player_show_colors_title">Color display</string>
+    <string name="settings_sendspin_player_show_colors_summary">Show colors that follow the music on this phone\'s display screen.</string>
     <string name="settings_sendspin_player_color_brightness" translatable="false">settings_sendspin_player_color_brightness</string>
-    <string name="settings_sendspin_player_color_brightness_title">Brightness of the colour display</string>
-    <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows the colours of the server (5 to 100 percent; 100 shows them as they are sent). The screen with text or a cover is not changed.</string>
+    <string name="settings_sendspin_player_color_brightness_title">Display brightness</string>
+    <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows colors.</string>
     <string name="settings_sendspin_services" translatable="false">settings_sendspin_services</string>
-    <string name="settings_sendspin_services_title">Run the Sendspin services</string>
-    <string name="settings_sendspin_services_summary">Off by default. The player (Let servers play on this phone) and the server that listens (Let other devices find this phone) work only while this is on, and the app is then not closed when it is idle. It is the switch on the first page. Searching for and controlling Sendspin devices needs only Sendspin support.</string>
+    <string name="settings_sendspin_services_title">Sendspin services</string>
+    <string name="settings_sendspin_services_summary">Lets this phone work as a Sendspin player and/or server, as set below. The app then stays open in the background. This is also the switch on the first page.</string>
+    <string name="settings_sendspin_announce_title">Sendspin server sends advertisements</string>
+    <string name="settings_sendspin_announce_summary">The server announces itself on the network, so that players that look for a server (for example the Kodi add-on) and other YAACC phones find it without typing an address.</string>
+    <string name="settings_sendspin_announce" translatable="false">settings_sendspin_announce</string>
 </resources>

@@ -38,6 +38,12 @@ public final class SendspinSettings {
     public static final boolean SERVICES_DEFAULT = false;
     /** The key of the switch that makes this phone a server that players find and connect to (client-initiated mode). */
     public static final String KEY_ADVERTISE = "settings_sendspin_advertise";
+    /**
+     * The switch under the server that makes it announce itself on the network (mDNS), so that other devices find it without an address. On by
+     * default; the server runs without it for devices that are told its address.
+     */
+    public static final String KEY_ANNOUNCE = "settings_sendspin_announce";
+    public static final boolean ANNOUNCE_DEFAULT = true;
     /** The switch that makes this phone a Sendspin player (a service listens and announces it); default off. */
     public static final String KEY_PLAYER = "settings_sendspin_player";
     public static final boolean PLAYER_DEFAULT = false;
@@ -253,7 +259,24 @@ public final class SendspinSettings {
         }
     }
 
-    /** True if a changed preference key is one that decides whether the listener and the announcement run. */
+    /** @return whether the server announces itself on the network: the server runs <b>and</b> its announcement switch is on (default on) */
+    public static boolean isAnnounceEnabled(BooleanSource source) {
+        if (!isAdvertiseEnabled(source)) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_ANNOUNCE, ANNOUNCE_DEFAULT);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
+    }
+
+    /** True if a changed preference key is one that decides whether the announcement runs. */
+    public static boolean isAnnounceRelevantKey(String key) {
+        return isAdvertiseRelevantKey(key) || KEY_ANNOUNCE.equals(key);
+    }
+
+    /** True if a changed preference key is one that decides whether the listener runs. */
     public static boolean isAdvertiseRelevantKey(String key) {
         return KEY_ENABLED.equals(key) || KEY_SERVICES.equals(key) || KEY_ADVERTISE.equals(key);
     }

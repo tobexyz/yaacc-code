@@ -249,6 +249,9 @@ public final class SendspinHub implements SendspinReceiverSource {
             if (SendspinSettings.isAdvertiseRelevantKey(key)) {
                 inboundGate.settingChanged();
             }
+            if (SendspinSettings.KEY_ANNOUNCE.equals(key)) {
+                syncAnnouncement();
+            }
             if (SendspinSettings.isPlayerRelevantKey(key)) {
                 de.yaacc.sendspin.player.SendspinPlayerService.sync(app); // the phone as a player: the service follows the switch
             }
@@ -350,7 +353,23 @@ public final class SendspinHub implements SendspinReceiverSource {
         synchronized (this) {
             inboundServer = server;
         }
-        advert.register(identity().id(), serverName(), "/sendspin", server.port(), clientIdentity().id()); // the id joins it with the announcement of the phone's player
+        syncAnnouncement();
+    }
+
+    /**
+     * Announces the listener on the network while its own switch is on (the id joins it with the announcement of the phone's player), else
+     * ends the announcement. Called when the listener starts and when a setting that matters changes.
+     */
+    private void syncAnnouncement() {
+        InboundServer server;
+        synchronized (this) {
+            server = inboundServer;
+        }
+        if (server != null && SendspinSettings.isAnnounceEnabled(preferences::getBoolean)) {
+            advert.register(identity().id(), serverName(), "/sendspin", server.port(), clientIdentity().id());
+        } else {
+            advert.unregister();
+        }
     }
 
     /** Who may connect to the listener: the local network, and never this phone itself (its own search finds its announcement). */

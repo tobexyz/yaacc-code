@@ -90,6 +90,7 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_advertise")
                         || entry.getKey().equals("settings_sendspin_player")
                         || entry.getKey().equals("settings_sendspin_services")
+                        || entry.getKey().equals("settings_sendspin_announce")
                         || entry.getKey().equals("settings_sendspin_player_flac")
                         || entry.getKey().equals("settings_sendspin_player_unpaired")
                         || entry.getKey().equals("settings_sendspin_player_show_now_playing")
@@ -246,5 +247,53 @@ public class SendspinResourcesTest {
         assertTrue(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_ADVERTISE));
         assertTrue(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_ENABLED));
         assertFalse(SendspinSettings.isAdvertiseRelevantKey(SendspinSettings.KEY_LEGACY));
+    }
+
+    @Test
+    public void theSettingsHaveTheShortNamesTheOwnerAsked() throws Exception {
+        Map<String, String> english = sendspinStrings("values");
+        String[][] expected = {
+                {"settings_sendspin_enabled_title", "Sendspin support"},
+                {"settings_sendspin_services_title", "Sendspin services"},
+                {"settings_sendspin_advertise_title", "Sendspin server"},
+                {"settings_sendspin_announce_title", "Sendspin server sends advertisements"},
+                {"settings_sendspin_player_title", "Sendspin player"},
+                {"settings_sendspin_player_unpaired_title", "Allow unpaired devices"},
+                {"settings_sendspin_legacy_title", "Allow unencrypted devices"},
+                {"settings_sendspin_player_flac_title", "FLAC support"},
+                {"settings_sendspin_player_show_cover_title", "Cover display"},
+                {"settings_sendspin_player_show_now_playing_title", "Metadata display"},
+                {"settings_sendspin_player_show_colors_title", "Color display"},
+                {"settings_sendspin_player_color_brightness_title", "Display brightness"},
+        };
+        for (String[] pair : expected) {
+            assertEquals(pair[0], pair[1], english.get(pair[0]));
+        }
+    }
+
+    @Test
+    public void theAnnouncementSwitchIsOnByDefaultLikeTheCodeAndDependsOnTheServerSwitch() throws Exception {
+        assertEquals(SendspinSettings.KEY_ANNOUNCE, sendspinStrings("values").get("settings_sendspin_announce"));
+        String screen = read("src/main/res/xml/preference.xml");
+        Matcher m = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_advertise\"\\s+"
+                + "android:key=\"@string/settings_sendspin_announce\"").matcher(screen);
+        assertTrue("the announcement switch is on the screen under the server switch", m.find());
+        assertEquals(String.valueOf(SendspinSettings.ANNOUNCE_DEFAULT), m.group(1));
+    }
+
+    @Test
+    public void theSettingsAreInTheOrderOfTheOwner() throws Exception {
+        String screen = read("src/main/res/xml/preference.xml");
+        String[] keys = {"settings_sendspin_enabled", "settings_sendspin_services", "settings_sendspin_advertise", "settings_sendspin_announce",
+                "settings_sendspin_player\"", "settings_sendspin_player_unpaired", "settings_sendspin_legacy", "settings_sendspin_player_flac",
+                "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors",
+                "settings_sendspin_player_color_brightness"};
+        int last = -1;
+        for (String key : keys) {
+            int at = screen.indexOf("android:key=\"@string/" + key);
+            assertTrue(key + " is on the screen", at >= 0);
+            assertTrue(key + " comes after the one before it", at > last);
+            last = at;
+        }
     }
 }
