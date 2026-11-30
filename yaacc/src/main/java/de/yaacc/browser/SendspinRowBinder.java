@@ -433,7 +433,7 @@ final class SendspinRowBinder {
             return context.getString(R.string.sendspin_self_state_off);
         }
         String playing = null;
-        String connected = null;
+        java.util.List<String> idle = new java.util.ArrayList<>();
         for (SendspinPlayerHost.SessionInfo info : host.sessionInfos()) {
             if (info.local) {
                 continue;
@@ -441,13 +441,14 @@ final class SendspinRowBinder {
             String name = SendspinRowText.clean(info.serverName);
             if (info.playing) {
                 playing = name;
-            } else if (connected == null) {
-                connected = name;
+            } else {
+                idle.add(name);
             }
         }
-        return playing != null ? context.getString(R.string.sendspin_self_state_playing, playing)
-                : connected != null ? context.getString(R.string.sendspin_self_state_connected, connected)
-                : context.getString(R.string.sendspin_self_state_waiting);
+        // the player takes several servers at once: all of them are named, the one that plays first
+        return de.yaacc.sendspin.SendspinSelfServers.text(playing, idle, context.getString(R.string.sendspin_self_state_waiting),
+                context.getString(R.string.sendspin_self_state_playing), context.getString(R.string.sendspin_self_state_connected),
+                context.getString(R.string.sendspin_self_state_also));
     }
 
     /** What the album art view of a recycled row shows from here: "key#version" while it is a cover of this binder. */

@@ -674,6 +674,7 @@
     <string name="sendspin_self_state_waiting">en attente d\'un serveur</string>
     <string name="sendspin_self_state_connected">connecté à %1$s</string>
     <string name="sendspin_self_state_playing">lecture depuis %1$s</string>
+    <string name="sendspin_self_state_also">aussi connecté à %1$s</string>
     <string name="sendspin_self_sheet_none">Aucun serveur n\'est connecté.</string>
     <string name="sendspin_self_disconnect">Déconnecter %1$s</string>
     <string name="sendspin_self_switch_off">Désactiver le lecteur</string>

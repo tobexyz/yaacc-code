@@ -674,6 +674,7 @@
     <string name="sendspin_self_state_waiting">aguardando um servidor</string>
     <string name="sendspin_self_state_connected">conectado a %1$s</string>
     <string name="sendspin_self_state_playing">tocando de %1$s</string>
+    <string name="sendspin_self_state_also">também ligado a %1$s</string>
     <string name="sendspin_self_sheet_none">Nenhum servidor está conectado.</string>
     <string name="sendspin_self_disconnect">Desconectar %1$s</string>
     <string name="sendspin_self_switch_off">Desativar o player</string>

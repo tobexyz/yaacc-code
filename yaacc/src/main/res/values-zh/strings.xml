@@ -666,6 +666,7 @@
     <string name="sendspin_self_state_waiting">等待服务器</string>
     <string name="sendspin_self_state_connected">已连接到 %1$s</string>
     <string name="sendspin_self_state_playing">正在播放来自 %1$s</string>
+    <string name="sendspin_self_state_also">还连接到 %1$s</string>
     <string name="sendspin_self_sheet_none">没有已连接的服务器。</string>
     <string name="sendspin_self_disconnect">断开 %1$s</string>
     <string name="sendspin_self_switch_off">关闭播放器</string>
