@@ -1042,7 +1042,7 @@ public class PlayerService extends MediaSessionService {
         final android.content.Context context = upnpClient.getContext();
         SendspinHub hub = SendspinHub.getShared(context);
         if (device.isServer()) {
-            if (!hub.controllers().offersSource(device.getEndpoint())) {
+            if (!hub.offersSource(device.getEndpoint())) {
                 postToast(context, R.string.sendspin_server_not_a_target); // the card of a server controls it; nothing is played to it
                 return null;
             }

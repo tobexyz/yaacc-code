@@ -33,6 +33,7 @@ import de.yaacc.sendspin.session.PlayerMessages;
 import de.yaacc.sendspin.session.ProtocolException;
 import de.yaacc.sendspin.session.SecureChannel;
 import de.yaacc.sendspin.session.SendspinMessages;
+import de.yaacc.sendspin.session.SourceMessages;
 import de.yaacc.sendspin.session.WsConnection;
 import de.yaacc.util.YaaccLogger;
 
@@ -166,6 +167,13 @@ public final class PlayerSession {
     private volatile ControllerMessages.Group controlGroup;
     private volatile ControllerMessages.ControllerState controlState;
     private final Control control = new Control();
+    /** The source role (this phone feeds audio into the server), or null. Listed in the hello only if the server takes audio from a source. */
+    private volatile SourceUplink uplink;
+    private volatile boolean serverOffersSource;
+    /** The roles of the hello as sent (the offered ones, and the source if the server takes it). */
+    private volatile List<String> helloRoles;
+    private boolean sourceStateSent;
+    private volatile boolean sourceActive;
     private boolean displayStateSent;
     private boolean artworkStateSent;
     private boolean metadataActive;
@@ -277,6 +285,28 @@ public final class PlayerSession {
         all.addAll(roles);
         this.offeredRoles = Collections.unmodifiableList(all);
         this.display = state;
+    }
+
+    /**
+     * Lets this phone feed audio into the server over this connection (call before {@link #start()}): the hello lists the source role
+     * if the server's hello says that it takes audio. A server that keeps one connection per client (Music Assistant) has this one only.
+     *
+     * @return the uplink (16 bit stereo PCM at {@code sampleRate}, the clock of the server)
+     */
+    public SourceUplink enableSource(int sampleRate) {
+        SourceUplink made = new SourceUplink(sampleRate, this::serverNowMicros);
+        this.uplink = made;
+        return made;
+    }
+
+    /** The uplink of the source role, or null if this session was not given one. */
+    public SourceUplink sourceUplink() {
+        return uplink;
+    }
+
+    /** True if the server said in its hello that it takes audio from a source. */
+    public boolean serverOffersSource() {
+        return serverOffersSource;
     }
 
     /** What the display roles show, or null if none are offered. */
@@ -419,6 +449,11 @@ public final class PlayerSession {
             fail(EndReason.FAILED);
         } finally {
             endStream();
+            SourceUplink source = uplink;
+            if (source != null) {
+                source.detach();
+            }
+            sourceActive = false;
             closeLink();
             if (phase != Phase.ENDED) {
                 end(closing ? EndReason.CLOSED_BY_APP : endReason == EndReason.NONE ? EndReason.FAILED : endReason);
@@ -474,8 +509,16 @@ public final class PlayerSession {
                 }
                 serverName = ControllerMessages.parseServerHello(envelope.payload());
                 helloSeen = true;
+                serverOffersSource = uplink != null && SourceMessages.parseSupportedCodecs(envelope.payload()).contains("pcm");
+                List<String> sent = offeredRoles;
+                if (serverOffersSource) {
+                    sent = new ArrayList<>(sent);
+                    sent.add(SourceMessages.ROLE);
+                    sent = Collections.unmodifiableList(sent);
+                }
+                helloRoles = sent;
                 c.sendJson(PlayerMessages.clientHello(name, PRODUCT_NAME, unpairedAccess, formats, bufferCapacity,
-                        offeredRoles, code.offer()));
+                        sent, code.offer()));
                 setPhase(Phase.WAITING_FOR_ACTIVATION);
                 continue;
             }
@@ -525,9 +568,18 @@ public final class PlayerSession {
                         }
                     }
                     break;
-                case "server/command":
+                case "server/command": {
+                    String sourceCommand = SourceMessages.parseServerCommand(envelope.payload());
+                    SourceUplink source = uplink;
+                    if (sourceCommand != null) {
+                        if (source != null && sourceActive) {
+                            source.onServerCommand(sourceCommand);
+                        }
+                        break;
+                    }
                     handleCommand(c, PlayerMessages.parseCommand(envelope.payload()));
                     break;
+                }
                 case "server/time": {
                     long[] t = ControllerMessages.parseServerTime(envelope.payload());
                     bursts.handleServerTime(c, t);
@@ -588,7 +640,7 @@ public final class PlayerSession {
 
     private void handleActivate(SecureChannel c, ControllerMessages.Activate a) throws IOException {
         // an activation without active_roles leaves the roles as they are: all the roles this client offered (the reference server does this)
-        List<String> effective = a.activeRoles != null ? a.activeRoles : offeredRoles;
+        List<String> effective = a.activeRoles != null ? a.activeRoles : helloRoles != null ? helloRoles : offeredRoles;
         boolean canPair = (credentials != null && matched == SendspinPsk.Category.PAIRING && credentials.holdsPairingPsk()
                 && "pairing_psk".equals(a.pairingMethod)) || isCodeMethod(a.pairingMethod);
         ControllerMessages.Admission admission = ControllerMessages.admit(matched, unpairedAccess, a.activities, effective, canPair);
@@ -641,11 +693,32 @@ public final class PlayerSession {
         }
         boolean anyDisplay = metadataActive || artworkActive || colorActive;
         controlActive = effective.contains(CONTROLLER_ROLE);
+        final SourceUplink source = uplink;
+        boolean wantsSource = serverOffersSource && source != null && effective.contains(SourceMessages.ROLE);
+        if (wantsSource) {
+            source.attach(new SourceUplink.Wire() {
+                @Override
+                public void json(String message) throws IOException {
+                    channel.sendJson(message);
+                }
+
+                @Override
+                public void chunk(byte[] body) throws IOException {
+                    channel.sendMessage(SourceMessages.CHUNK_ID, body);
+                }
+            });
+        } else if (source != null) {
+            source.detach();
+        }
+        sourceActive = wantsSource;
+        if (!wantsSource) {
+            sourceStateSent = false;
+        }
         if (!controlActive) {
             controlState = null; // what the role showed is gone with it
             controlStateSent = false;
         }
-        if (active || anyDisplay || controlActive) {
+        if (active || anyDisplay || controlActive || wantsSource) {
             if (!stateSent) {
                 stateSent = true;
                 bursts.reset();
@@ -661,7 +734,12 @@ public final class PlayerSession {
                 displayStateSent = true;
                 artworkStateSent = artworkActive;
             }
-            if (controlActive && !active && !anyDisplay && !controlStateSent) {
+            if (wantsSource && !sourceStateSent) {
+                // the role has a state object (the signal): it is sent before the server asks for audio
+                c.sendJson(SourceMessages.clientState(true, source.signalName()));
+                sourceStateSent = true;
+            }
+            if (controlActive && !active && !anyDisplay && !wantsSource && !controlStateSent) {
                 c.sendJson(ControllerMessages.clientState(true)); // a role without a state object is opened by the first client/state
             }
             controlStateSent = controlActive;
@@ -682,6 +760,21 @@ public final class PlayerSession {
     }
 
     private final class Control implements ServerControl {
+        @Override
+        public boolean serverOffersSource() {
+            return serverOffersSource;
+        }
+
+        @Override
+        public SourceUplink sourceUplink() {
+            return uplink;
+        }
+
+        @Override
+        public boolean isSourceActive() {
+            return sourceActive;
+        }
+
         @Override
         public ControllerSession.Phase phase() {
             switch (PlayerSession.this.phase) {

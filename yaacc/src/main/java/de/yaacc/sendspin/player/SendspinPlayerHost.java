@@ -263,6 +263,10 @@ public final class SendspinPlayerHost {
         if (display != null && !display.isEmpty()) {
             entry.session.setDisplayRoles(display, new DisplayRoles());
         }
+        if (!local) {
+            // listed in the hello only if the server takes audio from a source; a server that keeps one connection per client has this one
+            entry.session.enableSource(de.yaacc.sendspin.SendspinControllers.SOURCE_RATE);
+        }
         synchronized (lock) {
             if (closed || entries.size() >= MAX_SESSIONS) {
                 closeQuietly(link);

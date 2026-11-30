@@ -294,7 +294,7 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
 
     private boolean isSendspinSourceServer(String receiverId) {
         de.yaacc.sendspin.hub.Endpoint server = de.yaacc.sendspin.SendspinAddress.serverEndpointOf(receiverId);
-        return server != null && de.yaacc.sendspin.SendspinHub.getShared(context).controllers().offersSource(server);
+        return server != null && de.yaacc.sendspin.SendspinHub.getShared(context).offersSource(server);
     }
 
     private boolean isSendspinGroupMember(String receiverId) {

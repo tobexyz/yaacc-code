@@ -1139,7 +1139,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             List<SendspinDirectory.Entry> shownPlayers = shownPlayerEntries();
             for (Endpoint endpoint : controllers.listed()) {
                 controllers.acquire(endpoint, false); // the session stays warm also when its card is merged into the player's
-                if (isMergedServer(endpoint, shownPlayers) && !controllers.offersSource(endpoint)) {
+                if (isMergedServer(endpoint, shownPlayers) && !offersSource(endpoint)) {
                     continue; // one card per YAACC phone: its server is inside the card of its player (K14), unless it takes audio from this phone
                 }
                 SendspinReceiverDevice device = serverDeviceFor(endpoint);
@@ -1238,6 +1238,15 @@ public final class SendspinHub implements SendspinReceiverSource {
         de.yaacc.sendspin.player.SendspinPlayerHost host = de.yaacc.sendspin.player.SendspinPlayerRuntime.host();
         de.yaacc.sendspin.client.ServerControl viaPlayer = host == null || session == null ? null : host.controlOf(session.serverId());
         return viaPlayer != null ? viaPlayer : session;
+    }
+
+    /**
+     * True if the server at this address takes audio from this phone as a source: over the controller session, or, for a server that keeps
+     * one connection per client (Music Assistant), over the connection of this phone's player.
+     */
+    public boolean offersSource(Endpoint server) {
+        de.yaacc.sendspin.client.ServerControl control = serverControl(server);
+        return control != null && control.phase() != de.yaacc.sendspin.client.ControllerSession.Phase.ENDED && control.serverOffersSource();
     }
 
     /** The ids of the servers that are connected to this phone's player (not the app's own hub). */

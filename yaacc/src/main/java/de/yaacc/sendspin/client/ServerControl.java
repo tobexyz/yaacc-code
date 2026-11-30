@@ -74,4 +74,13 @@ public interface ServerControl {
     boolean seek(long positionMs);
 
     boolean seekRelative(long offsetMs);
+
+    /** True if the server said in its hello that it takes audio from a source (known after the hello). */
+    boolean serverOffersSource();
+
+    /** True while the source role is active on this connection: the server can ask for audio. */
+    boolean isSourceActive();
+
+    /** The uplink of the source role of this connection, or null if the connection was not given one. */
+    SourceUplink sourceUplink();
 }

@@ -549,4 +549,101 @@ public class PlayerSessionTest {
         assertFalse(session.control().pause());
         assertEquals(de.yaacc.sendspin.client.ControllerSession.Phase.WAITING_FOR_SERVER, session.control().phase());
     }
+
+    // ---- the source role on the connection of the player (a server such as Music Assistant keeps one connection per client)
+
+    private SourceUplink connectWithSource(List<String> serverCodecs) throws Exception {
+        link = new FakePlayer().open();
+        List<de.yaacc.sendspin.session.PlayerMessages.Offer> formats = Arrays.asList(new de.yaacc.sendspin.session.PlayerMessages.Offer("pcm", 48000, 2, 16));
+        session = new PlayerSession(link.hubLink(), clientIdentity, true, null, HubClock.SYSTEM, new SecureRandom(), "Phone", formats,
+                1_000_000L, 500, 800, audio, controls, null);
+        SourceUplink uplink = session.enableSource(48000);
+        session.setBurstIntervalMillis(100);
+        Future<ServerHandshake.Result> s = link.onHub(
+                () -> ServerHandshake.perform(link.playerWs, serverIdentity, id -> ServerHandshake.PskChoice.sentinel(), new SecureRandom()));
+        session.start();
+        server = s.get(5, TimeUnit.SECONDS).channel;
+        server.sendJson(SendspinMessages.serverHello("Music Assistant", serverCodecs));
+        return uplink;
+    }
+
+    @Test(timeout = 30000)
+    public void theHelloListsTheSourceRoleWhenTheServerTakesAudioFromASource() throws Exception {
+        connectWithSource(Arrays.asList("pcm"));
+        Envelope hello = next();
+        String roles = hello.payload().getJSONArray("supported_roles").toString();
+        assertTrue(roles, roles.contains("player@v1") && roles.contains("controller@v1") && roles.contains("source@v1"));
+        assertTrue("older servers want the support object", hello.payload().has("source@v1_support"));
+        assertTrue(session.control().serverOffersSource());
+        assertTrue(session.control().sourceUplink() != null);
+    }
+
+    @Test(timeout = 30000)
+    public void aServerThatTakesNoSourceDoesNotGetTheRoleInTheHello() throws Exception {
+        connectWithSource(Collections.<String>emptyList());
+        Envelope hello = next();
+        assertFalse(hello.payload().getJSONArray("supported_roles").toString().contains("source@v1"));
+        assertFalse(hello.payload().has("source@v1_support"));
+        assertFalse(session.control().serverOffersSource());
+    }
+
+    @Test(timeout = 30000)
+    public void theServerAsksForTheAudioOfTheSourceOnTheConnectionOfThePlayer() throws Exception {
+        SourceUplink uplink = connectWithSource(Arrays.asList("pcm"));
+        assertEquals("client/hello", next().type());
+        server.sendJson("{\"type\":\"server/activate\",\"payload\":{\"activities\":[\"playback\"],"
+                + "\"active_roles\":[\"player@v1\",\"controller@v1\",\"source@v1\"]}}");
+        assertEquals("the player's state", "client/state", next().type());
+        Envelope sourceState = next();
+        assertEquals("client/state", sourceState.type());
+        assertEquals("absent", sourceState.payload().getJSONObject("source").getString("signal"));
+        awaitPhase(PlayerSession.Phase.ACTIVE);
+
+        uplink.setSignal(true);
+        assertEquals("present", next().payload().getJSONObject("source").getString("signal"));
+        server.sendJson(de.yaacc.sendspin.session.SourceMessages.serverCommand(true));
+        Envelope start = next();
+        assertEquals("client-stream/start", start.type());
+        assertEquals("pcm", start.payload().getJSONObject("source").getString("codec"));
+        assertEquals(48000, start.payload().getJSONObject("source").getInt("sample_rate"));
+        assertTrue(session.control().sourceUplink().isStreaming());
+
+        assertTrue(uplink.write(new byte[48000 * 4 / 10], 0, 48000 * 4 / 10));
+        SecureChannel.Inbound chunk = server.receive();
+        while (chunk.isJson()) {
+            chunk = server.receive();
+        }
+        assertEquals(de.yaacc.sendspin.session.SourceMessages.CHUNK_ID, chunk.id());
+
+        server.sendJson(de.yaacc.sendspin.session.SourceMessages.serverCommand(false));
+        awaitTrue(() -> !uplink.isStreaming(), "the stop ends the stream");
+    }
+
+    @Test(timeout = 30000)
+    public void theSourceIsNotAttachedWhenTheServerDoesNotActivateIt() throws Exception {
+        SourceUplink uplink = connectWithSource(Arrays.asList("pcm"));
+        assertEquals("client/hello", next().type());
+        server.sendJson("{\"type\":\"server/activate\",\"payload\":{\"activities\":[\"playback\"],\"active_roles\":[\"player@v1\"]}}");
+        assertEquals("client/state", next().type());
+        awaitPhase(PlayerSession.Phase.ACTIVE);
+        server.sendJson(de.yaacc.sendspin.session.SourceMessages.serverCommand(true));
+        Thread.sleep(200);
+        assertFalse("a command for a role that is not active is ignored", uplink.isStreaming());
+    }
+
+    @Test(timeout = 30000)
+    public void theSourceIsDetachedWhenTheConnectionEnds() throws Exception {
+        SourceUplink uplink = connectWithSource(Arrays.asList("pcm"));
+        assertEquals("client/hello", next().type());
+        server.sendJson("{\"type\":\"server/activate\",\"payload\":{\"activities\":[\"playback\"],"
+                + "\"active_roles\":[\"player@v1\",\"source@v1\"]}}");
+        assertEquals("client/state", next().type());
+        assertEquals("client/state", next().type());
+        uplink.setSignal(true);
+        assertEquals("client/state", next().type());
+        server.sendJson(de.yaacc.sendspin.session.SourceMessages.serverCommand(true));
+        assertEquals("client-stream/start", next().type());
+        session.close();
+        awaitTrue(() -> !uplink.isStreaming(), "no audio goes to a connection that is gone");
+    }
 }

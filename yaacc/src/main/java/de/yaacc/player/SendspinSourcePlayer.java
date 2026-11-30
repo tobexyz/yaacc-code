@@ -40,6 +40,7 @@ import de.yaacc.sendspin.SendspinControllers;
 import de.yaacc.sendspin.SendspinHub;
 import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.sendspin.client.ControllerSession;
+import de.yaacc.sendspin.client.ServerControl;
 import de.yaacc.sendspin.client.RealTimePacer;
 import de.yaacc.sendspin.client.SourceUplink;
 import de.yaacc.sendspin.hub.Endpoint;
@@ -99,12 +100,13 @@ public class SendspinSourcePlayer extends LocalMediaSessionPlayer {
         this.hub = SendspinHub.getShared(upnpClient.getContext());
     }
 
-    private ControllerSession session() {
-        return hub.controllers().session(endpoint);
+    /** The controller session of the server, or, for a server that keeps one connection per client, the connection of this phone's player. */
+    private ServerControl session() {
+        return hub.serverControl(endpoint);
     }
 
     private SourceUplink uplink() {
-        ControllerSession session = session();
+        ServerControl session = session();
         return session == null ? null : session.sourceUplink();
     }
 
@@ -188,14 +190,17 @@ public class SendspinSourcePlayer extends LocalMediaSessionPlayer {
 
     /** Brings the session with the server up, waits until the server takes audio (the source role is active), then runs {@code then} on the main thread. */
     private void whenReady(final Runnable then) {
-        final ControllerSession session = hub.controllers().acquire(endpoint, true);
+        ServerControl live = session();
+        if (live == null || live.phase() == ControllerSession.Phase.ENDED) { // the connection of the player carries the roles of a server that has it
+            hub.controllers().acquire(endpoint, true);
+        }
         lostNoted = false;
         final int generation = startGeneration.incrementAndGet();
         Thread waiter = new Thread(() -> {
             try {
                 long deadline = System.nanoTime() + READY_TIMEOUT_MILLIS * 1_000_000L;
                 while (startGeneration.get() == generation) {
-                    ControllerSession current = session();
+                    ServerControl current = session();
                     if (current != null && current.isSourceActive()) {
                         postToMain(then);
                         return;
@@ -251,13 +256,13 @@ public class SendspinSourcePlayer extends LocalMediaSessionPlayer {
 
     @Override
     public int getVolume() {
-        ControllerSession session = session();
+        ServerControl session = session();
         return session == null || session.controller() == null ? 0 : session.controller().volume;
     }
 
     @Override
     public void setVolume(int volume) {
-        ControllerSession session = session();
+        ServerControl session = session();
         if (session != null) {
             session.setVolume(volume);
         }
@@ -265,13 +270,13 @@ public class SendspinSourcePlayer extends LocalMediaSessionPlayer {
 
     @Override
     public boolean getMute() {
-        ControllerSession session = session();
+        ServerControl session = session();
         return session != null && session.controller() != null && session.controller().muted;
     }
 
     @Override
     public void setMute(boolean mute) {
-        ControllerSession session = session();
+        ServerControl session = session();
         if (session != null) {
             session.setMuted(mute);
         }
