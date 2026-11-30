@@ -32,6 +32,7 @@ import de.yaacc.R;
 import de.yaacc.player.PlayMode;
 import de.yaacc.player.PlayModeControls;
 import de.yaacc.sendspin.SendspinHub;
+import de.yaacc.sendspin.SendspinRepeatCycle;
 import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.sendspin.SendspinRowText;
 import de.yaacc.sendspin.client.ControllerSession;
@@ -60,10 +61,64 @@ final class SendspinServerSheet {
         }
         float density = context.getResources().getDisplayMetrics().density;
         int pad = (int) (16 * density);
-        LinearLayout root = new LinearLayout(context);
+        final LinearLayout root = new LinearLayout(context);
         root.setOrientation(LinearLayout.VERTICAL);
         root.setPadding(pad, (int) (8 * density), pad, 0);
 
+        final String[] shownSignature = {null};
+        final TextView[] positionView = {null};
+        final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
+        final Runnable[] refresh = new Runnable[1];
+        refresh[0] = () -> {
+            // the sheet follows the session: a tap on shuffle or repeat shows its effect, and the title and the position move on
+            String signature = signatureOf(session);
+            if (!signature.equals(shownSignature[0])) {
+                shownSignature[0] = signature;
+                root.removeAllViews();
+                positionView[0] = fill(context, root, session, device, density);
+            } else if (positionView[0] != null) {
+                positionView[0].setText(positionText(session));
+            }
+            main.postDelayed(refresh[0], REFRESH_MILLIS);
+        };
+        refresh[0].run();
+
+        String name = SendspinRowText.clean(session.serverName());
+        AlertDialog dialog = new AlertDialog.Builder(context)
+                .setTitle(name.isEmpty() ? device.getName() : name)
+                .setView(root)
+                .setPositiveButton(android.R.string.ok, null)
+                .create();
+        dialog.setOnDismissListener(d -> main.removeCallbacksAndMessages(null));
+        dialog.show();
+    }
+
+    private static final long REFRESH_MILLIS = 500L;
+
+    /** What the sheet shows except the position: when it changes the sheet is built again. */
+    private static String signatureOf(ControllerSession session) {
+        ControllerMessages.Metadata metadata = session.metadata();
+        ControllerMessages.ControllerState controller = session.controller();
+        return (metadata == null ? "" : metadata.title + "|" + metadata.artist + "|" + metadata.album + "|"
+                + (metadata.progress == null ? 0 : metadata.progress.trackDurationMs))
+                + "#" + session.artworkVersion()
+                + "#" + (controller == null ? "" : controller.supportedCommands + "|" + controller.shuffle + "|" + controller.repeat);
+    }
+
+    private static String positionText(ControllerSession session) {
+        ControllerMessages.Metadata metadata = session.metadata();
+        long position = session.positionMs();
+        if (metadata == null || position < 0) {
+            return "";
+        }
+        return format(position) + (metadata.progress != null && metadata.progress.trackDurationMs > 0
+                ? " / " + format(metadata.progress.trackDurationMs) : "");
+    }
+
+    /** Builds the content of the sheet; returns the view of the position (to be updated on its own), or null. */
+    private static TextView fill(final Context context, LinearLayout root, final ControllerSession session,
+                                 final SendspinReceiverDevice device, float density) {
+        TextView positionView = null;
         android.graphics.Bitmap image = decode(session.artwork());
         if (image != null) {
             android.widget.ImageView view = new android.widget.ImageView(context);
@@ -82,12 +137,7 @@ final class SendspinServerSheet {
             if (!album.isEmpty()) {
                 addText(root, album, android.R.style.TextAppearance_Material_Body1);
             }
-            long position = session.positionMs();
-            if (position >= 0) {
-                String shown = format(position) + (metadata.progress != null && metadata.progress.trackDurationMs > 0
-                        ? " / " + format(metadata.progress.trackDurationMs) : "");
-                addText(root, shown, android.R.style.TextAppearance_Material_Body1);
-            }
+            positionView = addText(root, positionText(session), android.R.style.TextAppearance_Material_Body1);
         }
         ControllerMessages.ControllerState controller = session.controller();
         // the buttons of the player screen, in its order: shuffle, previous, back, forward, next, repeat
@@ -105,13 +155,16 @@ final class SendspinServerSheet {
         controls.addView(iconButton(context, R.drawable.ic_baseline_skip_next_32, R.string.next,
                 controller != null && controller.supports("next"), 1f, () -> session.next()));
         final String repeat = controller == null ? "off" : controller.repeat;
-        final String nextRepeat = "off".equals(repeat) ? "all" : "all".equals(repeat) ? "one" : "off";
-        PlayMode.RepeatMode mode = "one".equals(repeat) ? PlayMode.RepeatMode.ONE : "all".equals(repeat) ? PlayMode.RepeatMode.ALL
-                : PlayMode.RepeatMode.OFF;
-        controls.addView(iconButton(context, PlayModeControls.repeatIcon(mode), PlayModeControls.repeatLabel(mode),
-                controller != null && controller.supports(
-                        "one".equals(nextRepeat) ? "repeat_one" : "all".equals(nextRepeat) ? "repeat_all" : "repeat_off"),
-                PlayModeControls.alpha(mode != PlayMode.RepeatMode.OFF), () -> session.setRepeat(nextRepeat)));
+        final SendspinRepeatCycle cycle = SendspinRepeatCycle.of(controller == null ? null : controller.supportedCommands);
+        PlayMode.RepeatMode mode = cycle.showsOneIcon(repeat) ? PlayMode.RepeatMode.ONE
+                : "off".equals(repeat) ? PlayMode.RepeatMode.OFF : PlayMode.RepeatMode.ALL; // a single way to repeat is drawn as repeat all
+        controls.addView(iconButton(context, PlayModeControls.repeatIcon(mode), PlayModeControls.repeatLabel(mode), cycle.available(),
+                PlayModeControls.alpha(mode != PlayMode.RepeatMode.OFF), () -> {
+                    String next = cycle.next(repeat);
+                    if (next != null) {
+                        session.setRepeat(next);
+                    }
+                }));
         root.addView(controls);
 
         LinearLayout group = row(context);
@@ -119,13 +172,7 @@ final class SendspinServerSheet {
                 () -> session.switchGroup()));
         group.addView(button(context, R.string.sendspin_server_pairing, true, () -> SendspinClientPairDialog.show(context, device)));
         root.addView(group);
-
-        String name = SendspinRowText.clean(session.serverName());
-        new AlertDialog.Builder(context)
-                .setTitle(name.isEmpty() ? device.getName() : name)
-                .setView(root)
-                .setPositiveButton(android.R.string.ok, null)
-                .show();
+        return positionView;
     }
 
     /** The most pixels of an image that is decoded: the declared size is 512 by 512, a server may send more (untrusted). */
@@ -159,11 +206,12 @@ final class SendspinServerSheet {
         return String.format(java.util.Locale.ROOT, "%d:%02d", seconds / 60, seconds % 60);
     }
 
-    private static void addText(LinearLayout root, String text, int appearance) {
+    private static TextView addText(LinearLayout root, String text, int appearance) {
         TextView view = new TextView(root.getContext());
         view.setText(text);
         view.setTextAppearance(appearance);
         root.addView(view);
+        return view;
     }
 
     private static LinearLayout row(Context context) {
