@@ -125,6 +125,11 @@
             android:exported="true"
             android:label="@string/title_activity_main" />
         <activity
+            android:name=".browser.SendspinDisplayActivity"
+            android:exported="false"
+            android:label="@string/sendspin_display_title"
+            android:theme="@style/AppTheme" />
+        <activity
             android:name=".browser.BrowserActivity"
             android:exported="false"
             android:label="@string/title_activity_main" />
@@ -140,6 +145,11 @@
         </service>
         <service
             android:name=".multiroom.client.SnapcastClientService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".sendspin.player.SendspinPlayerService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
@@ -261,6 +271,12 @@
             </intent-filter>
         </activity>
 
+
+        <!-- the QR scanner of the library is landscape only by default; the phone is held upright to scan a pairing token -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
     </application>
 
 </manifest>

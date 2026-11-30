@@ -312,6 +312,7 @@ public final class SnapcastClientEngine {
         this.clock = clock;
         this.scheduler = new ChunkScheduler(offsets, clock,
                 new ChunkScheduler.Config().lateToleranceMs(cfg.lateToleranceMs)
+                        .tooFarAheadMs(cfg.chunkAheadLimitMs).maxQueuedChunks(cfg.maxQueuedChunks)
                         // the engine writes up to maxAheadMs before the play time: the audio must be released before that
                         .releaseLeadMs(Math.max(cfg.releaseLeadMs,
                                 (cfg.adaptiveWriteAhead ? Math.max(cfg.maxAheadMs, cfg.writeAheadMaxMs) : cfg.maxAheadMs) + 130)));
@@ -572,7 +573,8 @@ public final class SnapcastClientEngine {
         closeDecoder();
         forgetHoles();
         lastChunkMicros = Long.MIN_VALUE;
-        flacPositions = POSITIONS_UNKNOWN;
+        // only FLAC has frame headers with a position; the other compressed codecs are placed by counting decoded frames
+        flacPositions = newHeader.getCodec() == Codec.FLAC ? POSITIONS_UNKNOWN : POSITIONS_COUNT;
         flacConsecutiveRefusals = 0;
         decoderWasReset();
         int newRate = newHeader.getSampleRate(); // validated by the protocol layer: 8000 to 192000

@@ -232,7 +232,7 @@ public class RendererOutputSourcesTest {
     @Test
     public void theGroupsOfTheListAreTheSameAsTheOnesTheSettingsChooserOffers() {
         known("g1", "Kitchen");
-        assertEquals(Arrays.asList("Playlist", "Kitchen"), names(sources.snapshot()));
+        assertEquals(Arrays.asList("This device", "Kitchen"), names(sources.snapshot()));
     }
 
     private static List<String> names(SnapcastRendererSources.Snapshot snapshot) {

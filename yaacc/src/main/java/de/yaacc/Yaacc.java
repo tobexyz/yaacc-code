@@ -197,6 +197,13 @@ public class Yaacc extends Application {
         }
         // the held-back start of the Snapcast client, or the one more try after a start that the system refused in the background
         SnapcastClientPowers.restore(this, SnapcastClientRestore.Point.SCREEN_START, false);
+        // the phone as a Sendspin player comes back when its switch is on (a start the system refuses is tried again at the next screen)
+        de.yaacc.sendspin.player.SendspinPlayerService.sync(this);
+        // the server of this phone listens and announces itself while the services are on, with no page open: the hub starts with the app
+        if (de.yaacc.sendspin.SendspinSettings.isAdvertiseEnabled(
+                android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
+            de.yaacc.sendspin.SendspinHub.getShared(this);
+        }
     }
 
     /**
@@ -511,7 +518,8 @@ public class Yaacc extends Application {
                         client.unbindServices();
                     }
                 })
-                .add("stop the server service", () -> stopService(new Intent(this, YaaccUpnpServerService.class)));
+                .add("stop the server service", () -> stopService(new Intent(this, YaaccUpnpServerService.class)))
+                .add("stop the Sendspin player service", () -> stopService(new Intent(this, de.yaacc.sendspin.player.SendspinPlayerService.class)));
         if (playersEnded) {
             sequence.add("stop the player service", () -> {
                 stopService(new Intent(this, PlayerService.class));

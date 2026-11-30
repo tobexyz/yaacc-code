@@ -154,6 +154,113 @@
             android:summary="@string/settings_fcast_receivers_summary"
             android:title="@string/settings_fcast_receivers_title" />
     </PreferenceCategory>
+    <PreferenceCategory android:title="@string/settings_sendspin_category">
+        <Preference
+            android:selectable="false"
+            android:summary="@string/settings_sendspin_about_summary"
+            android:title="@string/settings_sendspin_about_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:key="@string/settings_sendspin_enabled"
+            android:summary="@string/settings_sendspin_enabled_summary"
+            android:title="@string/settings_sendspin_enabled_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_services"
+            android:summary="@string/settings_sendspin_services_summary"
+            android:title="@string/settings_sendspin_services_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_services"
+            android:key="@string/settings_sendspin_advertise"
+            android:summary="@string/settings_sendspin_advertise_summary"
+            android:title="@string/settings_sendspin_advertise_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_advertise"
+            android:key="@string/settings_sendspin_announce"
+            android:summary="@string/settings_sendspin_announce_summary"
+            android:title="@string/settings_sendspin_announce_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_services"
+            android:key="@string/settings_sendspin_player"
+            android:summary="@string/settings_sendspin_player_summary"
+            android:title="@string/settings_sendspin_player_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_unpaired_servers"
+            android:summary="@string/settings_sendspin_unpaired_servers_summary"
+            android:title="@string/settings_sendspin_unpaired_servers_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_unpaired_players"
+            android:summary="@string/settings_sendspin_unpaired_players_summary"
+            android:title="@string/settings_sendspin_unpaired_players_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_legacy"
+            android:summary="@string/settings_sendspin_legacy_summary"
+            android:title="@string/settings_sendspin_legacy_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_pcm"
+            android:summary="@string/settings_sendspin_player_pcm_summary"
+            android:title="@string/settings_sendspin_player_pcm_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_flac"
+            android:summary="@string/settings_sendspin_player_flac_summary"
+            android:title="@string/settings_sendspin_player_flac_title" />
+        <CheckBoxPreference
+            android:defaultValue="true"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_opus"
+            android:summary="@string/settings_sendspin_player_opus_summary"
+            android:title="@string/settings_sendspin_player_opus_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_show_cover"
+            android:summary="@string/settings_sendspin_player_show_cover_summary"
+            android:title="@string/settings_sendspin_player_show_cover_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_show_now_playing"
+            android:summary="@string/settings_sendspin_player_show_now_playing_summary"
+            android:title="@string/settings_sendspin_player_show_now_playing_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_player"
+            android:key="@string/settings_sendspin_player_show_colors"
+            android:summary="@string/settings_sendspin_player_show_colors_summary"
+            android:title="@string/settings_sendspin_player_show_colors_title" />
+        <SeekBarPreference
+            android:defaultValue="100"
+            android:dependency="@string/settings_sendspin_player_show_colors"
+            android:key="@string/settings_sendspin_player_color_brightness"
+            android:max="100"
+            android:summary="@string/settings_sendspin_player_color_brightness_summary"
+            android:title="@string/settings_sendspin_player_color_brightness_title"
+            app:min="5"
+            app:showSeekBarValue="true" />
+        <Preference
+            android:key="@string/settings_sendspin_players"
+            android:summary="@string/settings_sendspin_players_summary"
+            android:title="@string/settings_sendspin_players_title" />
+        <Preference
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_servers"
+            android:summary="@string/settings_sendspin_servers_summary"
+            android:title="@string/settings_sendspin_servers_title" />
+    </PreferenceCategory>
     <PreferenceCategory android:title="@string/settings_snapcast_category">
         <Preference
             android:selectable="false"
@@ -222,6 +329,10 @@
             android:key="@string/settings_renderer_output_group"
             android:persistent="false"
             android:title="@string/settings_renderer_output_group_title" />
+        <ListPreference
+            android:dependency="@string/settings_local_server_receiver_chkbx"
+            android:key="@string/settings_renderer_output_sendspin"
+            android:title="@string/settings_renderer_output_sendspin_title" />
         <CheckBoxPreference
             android:key="@string/settings_local_server_provider_chkbx"
             android:title="@string/settings_local_server_provider_title"

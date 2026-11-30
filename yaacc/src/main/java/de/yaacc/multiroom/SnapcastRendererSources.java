@@ -59,12 +59,16 @@ public final class SnapcastRendererSources {
 
     /** The most groups listed. */
     public static final int MAX_GROUPS = 16;
+    /** The most Sendspin players and groups listed. */
+    public static final int MAX_SENDSPIN = 16;
     /** The longest name of a source (the group's own name is at most 64 characters, the device adds a suffix). */
     public static final int MAX_NAME = 96;
 
-    private static final String DEVICE_NAME = "Playlist";
+    /** The system name of this device (a stable token for controllers; the name shown is {@link Labels}' this device). */
+    private static final String DEVICE_SYSTEM_NAME = "Playlist";
     private static final String TYPE = "Playlist";
     private static final String TOKEN_PREFIX = "snapcast-";
+    private static final String SENDSPIN_TOKEN_PREFIX = "sendspin-";
 
     private SnapcastRendererSources() {
     }
@@ -76,7 +80,36 @@ public final class SnapcastRendererSources {
         /** A known Snapcast group. */
         GROUP,
         /** The chosen group is not known now, or group mode has no group: the current source, but it can not be chosen. */
-        UNAVAILABLE_GROUP
+        UNAVAILABLE_GROUP,
+        /** A Sendspin player, or a group of players that this phone's hub leads. */
+        SENDSPIN,
+        /** The chosen Sendspin player is not known now, or the Sendspin output has none: the current source, but it can not be chosen. */
+        UNAVAILABLE_SENDSPIN
+    }
+
+    /** A known Sendspin player or group leader: its receiver id and its name (display text). */
+    public static final class SendspinRef {
+        private final String receiverId;
+        private final String name;
+
+        public SendspinRef(String receiverId, String name) {
+            this.receiverId = receiverId;
+            this.name = name;
+        }
+
+        public String receiverId() {
+            return receiverId;
+        }
+
+        public String name() {
+            return name;
+        }
+
+        /** Never the id. */
+        @Override
+        public String toString() {
+            return "SendspinRef{}";
+        }
     }
 
     /** A known group: its receiver id and its name (display text). */
@@ -104,14 +137,30 @@ public final class SnapcastRendererSources {
         }
     }
 
-    /** The two texts of the app that the list needs. */
+    /** The texts of the app that the list needs. */
     public static final class Labels {
         private final String unnamedGroup;
         private final String unavailableGroup;
+        private final String sendspin;
+        private final String unavailableSendspin;
+        private final String thisDevice;
 
         public Labels(String unnamedGroup, String unavailableGroup) {
+            this(unnamedGroup, unavailableGroup, null, null);
+        }
+
+        /** @param sendspin the word before the name of a Sendspin source (and the name of one without a name) */
+        public Labels(String unnamedGroup, String unavailableGroup, String sendspin, String unavailableSendspin) {
+            this(unnamedGroup, unavailableGroup, sendspin, unavailableSendspin, null);
+        }
+
+        /** @param thisDevice the name of the first source, the output on this device (it is the playlist of the renderer) */
+        public Labels(String unnamedGroup, String unavailableGroup, String sendspin, String unavailableSendspin, String thisDevice) {
+            this.thisDevice = thisDevice == null || thisDevice.isEmpty() ? "This device" : thisDevice;
             this.unnamedGroup = unnamedGroup == null || unnamedGroup.isEmpty() ? "Snapcast" : unnamedGroup;
             this.unavailableGroup = unavailableGroup == null || unavailableGroup.isEmpty() ? "Snapcast" : unavailableGroup;
+            this.sendspin = sendspin == null || sendspin.isEmpty() ? "Sendspin" : sendspin;
+            this.unavailableSendspin = unavailableSendspin == null || unavailableSendspin.isEmpty() ? "Sendspin" : unavailableSendspin;
         }
     }
 
@@ -135,6 +184,11 @@ public final class SnapcastRendererSources {
         /** The output is the group with this receiver id. */
         public static Target groupTarget(String receiverId) {
             return new Target(SnapcastRendererOutput.Mode.GROUP, receiverId);
+        }
+
+        /** The output is the Sendspin player or group with this receiver id. */
+        public static Target sendspinTarget(String receiverId) {
+            return new Target(SnapcastRendererOutput.Mode.SENDSPIN, receiverId);
         }
 
         public SnapcastRendererOutput.Mode mode() {
@@ -210,7 +264,7 @@ public final class SnapcastRendererSources {
 
         /** False for the placeholder of a group that is not available. */
         public boolean selectable() {
-            return kind != Kind.UNAVAILABLE_GROUP;
+            return kind != Kind.UNAVAILABLE_GROUP && kind != Kind.UNAVAILABLE_SENDSPIN;
         }
 
         /** What the output becomes when this source is chosen; null when it can not be chosen. */
@@ -220,7 +274,10 @@ public final class SnapcastRendererSources {
                     return Target.deviceTarget();
                 case GROUP:
                     return Target.groupTarget(receiverId);
+                case SENDSPIN:
+                    return Target.sendspinTarget(receiverId);
                 case UNAVAILABLE_GROUP:
+                case UNAVAILABLE_SENDSPIN:
                 default:
                     return null;
             }
@@ -288,7 +345,8 @@ public final class SnapcastRendererSources {
                     return entry;
                 }
             }
-            return null;
+            // a controller that remembered the old name of this device (it was called "Playlist")
+            return DEVICE_SYSTEM_NAME.equals(name) && !entries.isEmpty() ? entries.get(0) : null;
         }
 
         /** @return the source with exactly this system name, null when there is none */
@@ -329,9 +387,20 @@ public final class SnapcastRendererSources {
      * @param labels  the texts of the app; null only when no group is listed and none is chosen
      */
     public static Snapshot build(SnapcastRendererOutput.Setting setting, List<GroupRef> groups, Labels labels) {
+        return build(setting, groups, null, labels);
+    }
+
+    /**
+     * The list for the setting, the Snapcast groups and the Sendspin players and groups known now. This device is first, then the Snapcast
+     * groups, then the Sendspin sources (named {@code Sendspin: <name>}, ordered by name, at most {@value #MAX_SENDSPIN}; the chosen one is
+     * always listed), then a placeholder for a chosen group or Sendspin target that is not known now.
+     */
+    public static Snapshot build(SnapcastRendererOutput.Setting setting, List<GroupRef> groups, List<SendspinRef> sendspin, Labels labels) {
         Labels texts = labels == null ? new Labels(null, null) : labels;
         boolean groupMode = setting != null && setting.mode() == SnapcastRendererOutput.Mode.GROUP;
+        boolean sendspinMode = setting != null && setting.mode() == SnapcastRendererOutput.Mode.SENDSPIN;
         String chosen = groupMode ? setting.receiverId() : null;
+        String chosenSendspin = sendspinMode ? setting.receiverId() : null;
 
         List<Candidate> sorted = candidates(groups, texts);
         int chosenAt = -1;
@@ -347,18 +416,38 @@ public final class SnapcastRendererSources {
             listed.set(listed.size() - 1, sorted.get(chosenAt)); // the chosen group is always listed
         }
 
+        List<Candidate> sendspinSorted = sendspinCandidates(sendspin, texts);
+        int chosenSendspinAt = -1;
+        for (int i = 0; i < sendspinSorted.size() && chosenSendspin != null; i++) {
+            if (sendspinSorted.get(i).receiverId.equals(chosenSendspin)) {
+                chosenSendspinAt = i;
+            }
+        }
+        boolean sendspinPlaceholder = sendspinMode && chosenSendspinAt < 0;
+        int sendspinRoom = MAX_SENDSPIN - (sendspinPlaceholder ? 1 : 0);
+        List<Candidate> sendspinListed = new ArrayList<>(sendspinSorted.subList(0, Math.min(sendspinRoom, sendspinSorted.size())));
+        if (chosenSendspinAt >= sendspinRoom) {
+            sendspinListed.set(sendspinListed.size() - 1, sendspinSorted.get(chosenSendspinAt));
+        }
+
         List<String> bases = new ArrayList<>();
-        bases.add(DEVICE_NAME);
+        bases.add(texts.thisDevice);
         for (Candidate candidate : listed) {
+            bases.add(candidate.name);
+        }
+        for (Candidate candidate : sendspinListed) {
             bases.add(candidate.name);
         }
         if (placeholder) {
             bases.add(texts.unavailableGroup);
         }
+        if (sendspinPlaceholder) {
+            bases.add(texts.unavailableSendspin);
+        }
         List<String> names = uniqueNames(bases);
 
         List<Entry> entries = new ArrayList<>();
-        entries.add(new Entry(0, Kind.THIS_DEVICE, names.get(0), DEVICE_NAME, null));
+        entries.add(new Entry(0, Kind.THIS_DEVICE, names.get(0), DEVICE_SYSTEM_NAME, null));
         int current = 0;
         for (int i = 0; i < listed.size(); i++) {
             Candidate candidate = listed.get(i);
@@ -367,12 +456,58 @@ public final class SnapcastRendererSources {
                 current = i + 1;
             }
         }
+        for (int i = 0; i < sendspinListed.size(); i++) {
+            Candidate candidate = sendspinListed.get(i);
+            int index = entries.size();
+            entries.add(new Entry(index, Kind.SENDSPIN, names.get(index), sendspinTokenOf(candidate.receiverId), candidate.receiverId));
+            if (candidate.receiverId.equals(chosenSendspin)) {
+                current = index;
+            }
+        }
         if (placeholder) {
             int index = entries.size();
             entries.add(new Entry(index, Kind.UNAVAILABLE_GROUP, names.get(index), tokenOf(chosen == null ? "" : chosen), chosen));
             current = index;
         }
+        if (sendspinPlaceholder) {
+            int index = entries.size();
+            entries.add(new Entry(index, Kind.UNAVAILABLE_SENDSPIN, names.get(index),
+                    sendspinTokenOf(chosenSendspin == null ? "" : chosenSendspin), chosenSendspin));
+            current = index;
+        }
         return new Snapshot(entries, current);
+    }
+
+    /** The system name of a Sendspin source: {@code sendspin-} and 16 hexadecimal characters of a hash of the receiver id. */
+    public static String sendspinTokenOf(String receiverId) {
+        return SENDSPIN_TOKEN_PREFIX + tokenOf(receiverId).substring(TOKEN_PREFIX.length());
+    }
+
+    /** The valid, distinct Sendspin players with cleaned names ({@code Sendspin: <name>}), in the order of the list. */
+    private static List<Candidate> sendspinCandidates(List<SendspinRef> targets, Labels texts) {
+        List<Candidate> result = new ArrayList<>();
+        if (targets == null) {
+            return result;
+        }
+        Set<String> seen = new HashSet<>();
+        for (SendspinRef target : targets) {
+            if (target == null || !SnapcastRendererOutput.isValidSendspinTarget(target.receiverId) || !seen.add(target.receiverId)) {
+                continue;
+            }
+            String name = target.name == null ? "" : SnapcastDisplayText.of(target.name, MAX_NAME).trim();
+            result.add(new Candidate(target.receiverId, name.isEmpty() ? texts.sendspin : texts.sendspin + ": " + name));
+        }
+        Collections.sort(result, new Comparator<Candidate>() {
+            @Override
+            public int compare(Candidate a, Candidate b) {
+                int byName = a.name.toLowerCase(Locale.ROOT).compareTo(b.name.toLowerCase(Locale.ROOT));
+                if (byName == 0) {
+                    byName = a.name.compareTo(b.name);
+                }
+                return byName != 0 ? byName : a.receiverId.compareTo(b.receiverId);
+            }
+        });
+        return result;
     }
 
     /**

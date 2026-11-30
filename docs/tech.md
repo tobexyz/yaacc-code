@@ -3855,3 +3855,170 @@ Sources: FCast repository clone at commit `ea3982b3` (see above): `docs/docs/pro
 ## Layouts on small screens (issues #324, #334)
 
 How a layout is checked without a slow emulator: (1) on a real phone, `adb shell wm size 480x800` and `adb shell wm density 240` make it look like a small phone (about 320dp wide), `adb shell settings put system font_scale 1.3` adds a bigger font; `adb shell wm size reset`, `adb shell wm density reset` and `adb shell settings put system font_scale 1.0` undo it. (2) In Android Studio the design preview shows a layout on any device size and font scale without an emulator. (3) `SmallScreenLayoutResourcesTest` reads the layout files and keeps the bottom lines of the classic server tab within 320dp and the folder screen scrollable. Rules the layouts follow: a line that holds several things has one part that gives way (`layout_width="0dp"` with a weight and `ellipsize="end"`) instead of views pinned to both edges of a `RelativeLayout`; fixed parts are in dp, texts are never fixed; a screen that can be taller than the display scrolls (`ScrollView`, a `RecyclerView` inside it with `nestedScrollingEnabled="false"`); touch targets keep 48dp.
+
+## Sendspin (issue #325): protocol notes, checked against the reference player
+
+Source: the Sendspin specification (`github.com/Sendspin/spec` at `2cfe197`, 2026-11-24, wire version 1), written here in our own
+words; section names are the specification's. Checked against the reference command line player `sendspin` 9.1.0 (Apache-2.0,
+on `aiosendspin` 10.2.2) in the rig of `tools/sendspin-rig/`. Code: `de.yaacc.sendspin.*`. Spec and decisions of the work:
+`.claude/specs/2026-11-24-issue325-sendspin/`.
+
+**Order on a connection (server role).** The server opens the WebSocket (`ws://host:port/path`, no `Origin` header); the *player*
+speaks first with the cleartext text message `client/init` (`client_id`, `version` 1, `suite`). The server answers `server/init`
+(`server_id`, `version`) and, without waiting, the first Noise message as `noise/handshake` (`data` = base64url). The player
+sends Noise message 2, both switch to transport mode: from then on every WebSocket *binary* message is one Noise transport message
+whose plaintext is `[id][body]` (id 0 JSON, 1 fragment, 4 audio chunk). Then `server/hello`, `client/hello`, `server/activate`.
+The reference player accepted all of it on the first try. A failure that follows from `client/init` alone is answered with
+`server/error` (`unsupported_version` before `unsupported_suite`, else `malformed`); every other failure closes silently.
+
+**Noise.** `Noise_KKpsk2_<suite>`, suites `25519_ChaChaPoly_SHA256` and `25519_AESGCM_SHA256` (the player picked ChaChaPoly). The
+server is the initiator. Both statics are known before the handshake: the `client_id` is the player's public key, the `server_id`
+ours. Prologue = the exact bytes of `client/init` followed by the exact bytes of `server/init` as sent on the wire. Pattern
+`-> e, es, ss` / `<- e, ee, se, psk`; with the `psk` modifier every `e` token also does `MixKey(e.public)` (Noise rev 34, 9.2). The PSK
+is mixed in by message 2, so message 1 can be read before the PSK is chosen. Nonce: 4 zero bytes and the 64 bit counter, little
+endian for ChaChaPoly and big endian for AESGCM. Message 1 payload: `{"psk_id": ..., "psk_category": "lt"|"pr"|"sn"}`; message 2
+payload: the two bytes `{}`. Our implementation reproduces vectors made by the Python `noiseprotocol` library byte for byte for both
+suites (`NoiseKkPsk2Test`), X25519 matches RFC 7748 and the Sentinel constants match the specification (`SendspinKeysTest`).
+`psk_id = base64url(SHA-256("sendspin-psk-id-v1" || PSK))`; Sentinel PSK = SHA-256 of `sendspin-sentinel-psk-v1`
+(`1b5e24db...67b9d3`). The server tries the referenced PSK, then the Sentinel: a message 2 that verifies only under the Sentinel is
+the *credential mismatch* signal (the player lost its record).
+
+**Platform crypto (checked on developer.android.com, 2026-11-24).** `XDH`/X25519 from API 33, `ChaCha20/Poly1305` from API 28,
+`AES/GCM/NoPadding` available at API 27. minSdk 27 therefore needs a library for X25519 always and for ChaCha20-Poly1305 on API 27:
+Bouncy Castle `bcprov-jdk18on` 1.87 (jar 7.3 MB, not minified, see `docs/adr/0001`), lightweight classes only. SHA-256 and
+HMAC-SHA256 are the platform's.
+
+**Activation and admission.** `server/activate` carries `activities` and `active_roles`. For a player that is neither paired nor
+approved the server sends empty sets. For an approved or paired player (an unpaired one only if its `client/hello` says
+`unpaired_access.enabled`) the connection is **idle** until something plays: activities empty, `active_roles ['player@v1']`
+(phase `AVAILABLE`: state and volume are known, no other server is displaced). `'playback'` is declared by
+`HubConnection.startPlayback()` when a YAACC player starts to play to the player and dropped by `stopPlayback()` when that player
+is destroyed (a pause keeps it; a track change does not drop it); the spec asks to declare it only while playing. A play request
+that comes **before** the first activation (the connection is made for playing) makes that first activation declare `'playback'`
+at once: a client with a single admitted connection compares an activation with the admitted one by the highest activity and, on a
+tie of empty activities, lets the activating server win only if it is the last-playback server, so an idle first activation would
+lose against another server's idle connection and YAACC could not get in to play. Verified with the reference player: a second
+server whose first activation declares `'playback'` took the player (`Switching to server ... (activities=['playback'])`) and the
+idle one received `another_server` (`HubRigTest`). The reference player logs `Admitted server ... (activities=[...])`.
+It admits one connection at a time. The player's first `client/state` says `available: false` and turns `true` after its time
+filter started (after two `client/time` messages in the runs): the server must not stream before `available: true` and a `player` state.
+
+**Time.** `client/time` (`client_transmitted`) is answered with `server/time` (`client_transmitted`, `server_received`,
+`server_transmitted`, microseconds of one monotonic server clock, here `System.nanoTime()/1000`). The server needs no filter; the
+Kalman filter is the player's.
+
+**Streaming.** `stream/start` with a `player` object (`codec: pcm`, `sample_rate`, `channels`, `bit_depth`); the format must be one
+of the player's `supported_formats` (the reference player lists what its device supports: 44.1 kHz PCM and FLAC only on the ALSA
+null name, 32 formats on a PulseAudio sink; we take the first PCM, 16 bit, stereo entry). Audio chunk (binary id 4): int64 BE
+timestamp (server clock, when the first sample plays), uint32 BE `send_ahead` (0 if late, 4294967295 if longer than ~71 min), the
+PCM; 15 to 150 ms per chunk (we send 20 ms). The first timestamp is at least `min_buffer_ms + output_delay_ms` after the start (we use
+what the player asked plus 250 ms); seeks and skips are `stream/clear`, pause and stop `stream/end` (a new `stream/start` follows),
+track changes send nothing. A player holds at most `buffer_capacity` bytes (13 byte header plus payload per chunk counts until it
+has played). `server/command` with a `player` object sets `volume` (0 to 100), `mute` or `set_output_delay`, only if listed in the
+player's `supported_commands`; the player answers with a new `client/state`.
+
+**Measured with the reference player (sandbox, PulseAudio null sink).** 40 seconds of PCM at 48 kHz from `HubConnection` and
+`PcmStreamer`: the player's own sync error started at about -60 to -130 ms, was corrected at its speed cap (99.8 percent) and
+reached 0 ms after about 25 seconds, then stayed within +-3 ms; no underrun; a `stream/clear`, a `stream/end` with a new
+`stream/start` and a volume command were taken without the connection breaking. This is the player's measure against our
+timestamps, not a listening test.
+
+**Pairing PSK flow (server side, verified against the reference player 2026-11-24).** Token: `"SP:" "0"` and the base32 (RFC 4648,
+no padding, every `2` written `9`) of `client_key (32) || pairing_psk (32)`; the spec's reference vector is a test
+(`PairingTokenTest`). Decoding is lenient with pasted text (case, white space, a missing `SP:`) and strict otherwise; extra payload
+bytes are ignored. A pasted token is stored for its `client_id` only after the key in it equals the id of the connected player
+(`SendspinPolicy.pairWithToken`). While a token is held the server references the Pairing PSK (`psk_category` `pr`) in the next
+handshake (a held token means "pair now"), else the long-term PSK of a paired player (`lt`), else the Sentinel. Under the Pairing PSK
+the server sends `server/hello`, reads `client/hello` (it must offer `pairing_psk`), sends `server/activate` with
+`activities ['pairing']`, no roles and `pairing {method: pairing_psk}`; the player answers with `client/pair-init`
+(`pairing_index`: 1 for the first pairing activation since the last handshake; lower is ignored as a leftover, higher is a protocol
+error) and `client/pair-finalize` with the 43 characters of its new long-term PSK. The server refuses the Sentinel and the pairing
+PSK itself as long-term PSK (cancelling `server/activate`, empty activities), stores the PSK (the token is used up and an
+approval is discarded), sends `server/pair-finalize {}` and **re-handshakes** to the long-term PSK. A message that does not
+follow the sequence is a protocol error; a player silent for 30 s, or one that sends `pair/abort`, ends the attempt with an empty
+`server/activate` (phase `PAIRING_FAILED`, the token is kept).
+**Re-handshake** (`ServerHandshake.rehandshake`): the server initiates inside the open channel; both Noise messages travel as
+encrypted `noise/handshake` JSON messages (message 2 still under the old keys); the prologue is the previous handshake hash `h`
+(`NoiseKkPsk2.handshakeHash()`); the send lock is held from message 1 until the new keys are in place, so no application message
+follows message 1; messages of the player that cross message 1 are kept and delivered afterwards; no Sentinel fallback here; the
+first message under the new keys is `server/activate`. Rig run: the reference player (unpaired access off, its Pairing PSK
+injected into its settings dir, token built independently in Python) logged `Admitted server ... (activities=['pairing'])`, `Paired
+with server ... via pairing_psk`, then admitted the next connection with `activities=['playback']` under the long-term PSK
+(`HubRigTest`, `-Dsendspin.rig.paired=host:port -Dsendspin.rig.token=SP:0...`). A token whose Pairing PSK the player does not know
+makes it answer with the Sentinel: shown as "refused the pairing token". Keys are in app-private preferences, not yet wrapped by
+the Keystore.
+
+**Controller client (issue #325, use cases C1 to C3).** The phone connects out (client-initiated mode) with the roles `controller@v1` and
+`metadata@v1`: `ClientHandshake` (the client's side of the opening: `client/init`, `server/init`, Noise message 1, PSK lookup with the
+Sentinel fallback, message 2), `ControllerMessages` (hello, state, time, command, goodbye, abort; parsers with limits for
+`server/hello`, `server/activate` with the admission table of the spec, `group/update`, `server/state` with the `controller` and
+`metadata` objects, `server/time`), `ServerClock` (offset of the server clock from the burst measurement with the lowest error, smoothed;
+not the Kalman filter, which comes with audio), `TrackPosition` (extrapolation of the track position and the current and pending
+metadata state), `ControllerSession` (one thread, phases, commands only if the server lists them, bursts of 8 `client/time`, a
+`client/state` after the first activation with roles, `client/goodbye` `user_request` on close) and `SendspinControllers` (one session
+per added server, retried after 15 s unless the end reason says not to). A pairing activation is answered with `pair/abort`
+`method_not_supported` and a `noise/handshake` in transport mode ends the session: pairing as a client and the re-handshake as responder
+are not built. **Artwork role:** the hello lists `artwork@v1` (no support object); when the role is active the client sends a `client/state` with the
+`artwork` object (one `album` channel, `jpeg`, 512 by 512; the server scales to fit and pads with black), reads `stream/start` with an
+`artwork` object (1 to 4 channels, source `album`, `artist` or `none`) and `stream/end`, and the binary messages of the types 8 to 11 (a
+cancel, an announce with a server timestamp and the size, then parts) in `ArtworkStream`: one transfer in flight for all channels,
+per channel a current and at most one pending image that becomes current at its timestamp, an image above 2 MiB is counted but not
+kept, a malformed message or sequence ends the connection (as the spec asks). The sheet decodes the image only if its pixel size is
+sane (the declared size is not trusted) and samples it down above one megapixel; nothing is fetched from `artwork_url`. The reference
+server's CLI sends no artwork, so the image path is tested against the fake server only.
+**Server search:** `_sendspin-server._tcp` with its own directory, its own `SendspinNsd` (the type is a constructor argument) and gate
+(controller on and *Find Sendspin servers* on); the reference server announces `<server id>._sendspin-server._tcp` on 8927 with the TXT
+keys `name` and `path` (checked with the Python `zeroconf` library); the directory prefers the TXT name over the instance name, which is the
+key of the server. A found server is listed like an added one (at most 16 together) and connected to when its card is listed.
+**Deviation:** the reference server (aiosendspin 10.2.2) sends a UUID as `group_id`; the specification says a value that
+is not 43 base64url characters is a protocol error. The id is accepted as an opaque text of 1 to 64 bytes. The reference server's CLI
+(`sendspin serve`) offers a controller only `switch`; the rig test (`ControllerRigTest`, `-Dsendspin.rig.server=host:port`) checks
+the handshake, the activation, the group and controller state, the clock estimate and the switch command against it.
+
+**Not yet done.** Pairing with a code (CPace), Keystore wrapping of the identity and PSKs, FLAC, groups and everything of the player
+role. See `tasks.md` of the spec.
+
+**mDNS announcement of a player (reference player, checked with the Python `zeroconf` library, 2026-11-24).** Service type
+`_sendspin._tcp.local.`, the **instance name is the player's `client_id`** (43 characters of its key, so it is no display name), port
+8928, TXT `name` (the friendly name, here `RigPlayer`) and `path` (`/sendspin`). The app therefore shows the TXT `name`, never an
+instance name that is a client id, and the address when there is none. The platform reports the type as `_sendspin._tcp.` (with a
+dot). Discovery in the app (`de.yaacc.sendspin.discovery`): `SendspinNsd` (NsdManager, one resolution at a time through the shared
+`SnapcastResolveQueue`, retries of `SnapcastResolveRetry`, a multicast lock only while it runs), `SendspinDirectory` (local network
+addresses only: `SnapcastAddressFilter.isAcceptedForDiscovery`, port 1024 or more, link-local IPv6 refused, a `path` that is
+`path-absolute` of RFC 3986 else the service is refused, at most 32, 30 s grace for a lost service, entries of an earlier scan that the
+new scan does not announce age out), started and stopped by the `SnapcastDiscoveryGate` while a receivers page is visible. The
+sandbox's own address is 192.0.2.2 (documentation range), which the filter would refuse: rig tests use added addresses, which are not
+filtered.
+
+### Sendspin: the older unencrypted wire and the listener (opt-in, both off by default)
+
+Code: `session/SendspinMessages` (`parseLegacyClientHello`, `parseLegacyClientState`, `audioChunkLegacy`, `legacyServerHello`),
+`session/SecureChannel.plain`, `session/ServerHandshake.perform(.., allowLegacy)`, `hub/HubConnection` (legacy branch),
+`hub/InboundServer`, `discovery/SendspinServerAdvert`, `SendspinHub` (`startInbound`, `acceptInbound`). Tests: `LegacyMessagesTest`,
+`LegacyHandshakeTest`, `HubLegacyTest`, `InboundServerTest`.
+
+* **Who speaks first decides.** The first WebSocket message of a client-initiated connection is `client/init` (encrypted, Noise) or
+  `client/hello` (legacy). `ServerHandshake.perform` dispatches on the first frame; `client/hello` is accepted only when `allowLegacy`
+  is true (the setting is read when the connection is made, not later). The legacy session is a `SecureChannel.plain`: JSON as text
+  messages, binary messages as `[id][body]`, nothing encrypted, no transport object. The result carries `legacy=true` and the hello;
+  the verified identity is the sentinel (unpaired), so the approval rules for unpaired players apply unchanged.
+* **Legacy wire** (from the add-on's code and the reference library, not from the pinned spec): `client/hello` has `client_id`, `name`,
+  `version: 1`, `supported_roles`, `device_info` and `player@v1_support` with `supported_formats`, `buffer_capacity` and
+  `supported_commands`; the answer `server/hello` has `server_id`, `name`, `version: 1`, `connection_reason` (`discovery`, or
+  `playback` when the operator plays) and `active_roles`. There is **no `server/activate`**: the roles in `server/hello` are the
+  activation, so a legacy connection is held without any message until the player is approved. `client/state.player` uses
+  `static_delay_ms` and carries no commands (they are in the hello); the audio chunk is `[4][int64 BE timestamp][pcm]` without the send-ahead
+  field of the current format. `stream/start`, `stream/clear`, `stream/end`, `server/command` (volume, mute), `client/time` and
+  `server/time` and `client/goodbye` are the same JSON as in the encrypted protocol. The `client_id` must be a plain non-empty
+  string of at most 64 bytes.
+* **Listener.** `InboundServer`: accept loop on a `ServerSocket` (8927, any free port as the fallback); the address filter
+  (`SnapcastAddressFilter.isAcceptedForDiscovery`) runs before any read; at most 8 connections held (the count goes down when the link
+  closes or the upgrade fails); 4 upgrade threads; `WsHandshake.accept` with Origin refused and the path required to be `/sendspin`;
+  a socket timeout. `close()` stops accepting and keeps the established connections. The announcement is an NsdManager service
+  `_sendspin-server._tcp` with the TXT keys `path` and `name`, plus a multicast lock for its lifetime. Listener and announcement are
+  started and stopped by a `SnapcastDiscoveryGate` (receivers page visible and *Let players find this phone* and the main switch).
+* **Inbound players are not endpoints you can dial.** They are keyed by a pseudo endpoint (host, port 0, path `/inbound`), id prefix
+  `sendspin-in:`. `SendspinHub.acquire` returns the existing connection or null for them; `SendspinPlayer.whenReady` turns null into
+  a "not ready" message. A player that comes back from the same address replaces the older connection.
+* **Not verified:** the add-on itself (running its harness was not allowed in the development session), Music Assistant and a phone.
+  The security review is open for these parts as for the whole client side (K10).

@@ -40,7 +40,7 @@ public final class SnapcastProtocolException extends Exception {
         BAD_LENGTH,
         /** The content is not what the message should hold (JSON, header, magic numbers). */
         MALFORMED,
-        /** The codec is not on the allow-list (pcm, flac). */
+        /** The codec is not on the allow-list (pcm, flac, opus, ogg). */
         UNSUPPORTED_CODEC,
         /** The header of an allowed codec has values the engine does not support. */
         UNSUPPORTED_FORMAT,

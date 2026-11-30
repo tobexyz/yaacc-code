@@ -114,6 +114,22 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             });
         }
 
+        androidx.preference.Preference sendspinPlayers = findPreference(getString(R.string.settings_sendspin_players));
+        if (sendspinPlayers != null) {
+            sendspinPlayers.setOnPreferenceClickListener(preference -> {
+                SendspinPlayersDialog.show(requireContext());
+                return true;
+            });
+        }
+
+        androidx.preference.Preference sendspinServers = findPreference(getString(R.string.settings_sendspin_servers));
+        if (sendspinServers != null) {
+            sendspinServers.setOnPreferenceClickListener(preference -> {
+                SendspinPlayersDialog.showServers(requireContext());
+                return true;
+            });
+        }
+
         setUpSnapcastClient();
         setUpRendererOutput();
         scrollToRequestedSection();
@@ -136,16 +152,39 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         if (output == null || group == null) {
             return;
         }
-        output.setEntries(new CharSequence[]{getString(R.string.settings_renderer_output_device),
-                getString(R.string.settings_renderer_output_group_option)});
-        output.setEntryValues(new CharSequence[]{SnapcastRendererOutput.VALUE_DEVICE, SnapcastRendererOutput.VALUE_GROUP});
+        final ListPreference sendspin = findPreference(getString(R.string.settings_renderer_output_sendspin));
+        // Sendspin is offered while its support is on (and while it is the stored output, so that the list shows it)
+        boolean sendspinOffered = sendspin != null && (de.yaacc.sendspin.SendspinSettings.isEnabled(
+                PreferenceManager.getDefaultSharedPreferences(requireContext())::getBoolean)
+                || SnapcastRendererOutput.VALUE_SENDSPIN.equals(output.getValue()));
+        if (sendspinOffered) {
+            output.setEntries(new CharSequence[]{getString(R.string.settings_renderer_output_device),
+                    getString(R.string.settings_renderer_output_group_option), getString(R.string.settings_renderer_output_sendspin_option)});
+            output.setEntryValues(new CharSequence[]{SnapcastRendererOutput.VALUE_DEVICE, SnapcastRendererOutput.VALUE_GROUP,
+                    SnapcastRendererOutput.VALUE_SENDSPIN});
+        } else {
+            output.setEntries(new CharSequence[]{getString(R.string.settings_renderer_output_device),
+                    getString(R.string.settings_renderer_output_group_option)});
+            output.setEntryValues(new CharSequence[]{SnapcastRendererOutput.VALUE_DEVICE, SnapcastRendererOutput.VALUE_GROUP});
+        }
         group.setVisible(SnapcastRendererOutput.VALUE_GROUP.equals(output.getValue()));
-        showRendererOutputSummary(output, SnapcastRendererOutput.VALUE_GROUP.equals(output.getValue()));
+        showRendererOutputSummary(output, output.getValue());
         updateRendererGroupSummary(group);
+        if (sendspin != null) {
+            fillSendspinTargets(sendspin);
+            sendspin.setVisible(SnapcastRendererOutput.VALUE_SENDSPIN.equals(output.getValue()));
+        }
         output.setOnPreferenceChangeListener((preference, newValue) -> {
             boolean isGroup = SnapcastRendererOutput.VALUE_GROUP.equals(newValue);
             group.setVisible(isGroup);
-            showRendererOutputSummary(output, isGroup);
+            if (sendspin != null) {
+                boolean isSendspin = SnapcastRendererOutput.VALUE_SENDSPIN.equals(newValue);
+                sendspin.setVisible(isSendspin);
+                if (isSendspin) {
+                    fillSendspinTargets(sendspin);
+                }
+            }
+            showRendererOutputSummary(output, (String) newValue);
             if (isGroup && !SnapcastRendererOutput.isCanonicalGroupId(
                     PreferenceManager.getDefaultSharedPreferences(requireContext())
                             .getString(SnapcastRendererOutput.KEY_GROUP, null))) {
@@ -159,10 +198,38 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         });
     }
 
+    /** The players and group leaders of this phone's hub for the Sendspin output; the stored one is shown even when it is not known now. */
+    private void fillSendspinTargets(ListPreference sendspin) {
+        if (!isAdded() || getContext() == null) {
+            return;
+        }
+        List<CharSequence> names = new ArrayList<>();
+        List<CharSequence> ids = new ArrayList<>();
+        if (de.yaacc.sendspin.SendspinSettings.isEnabled(PreferenceManager.getDefaultSharedPreferences(requireContext())::getBoolean)) {
+            for (de.yaacc.sendspin.SendspinHub.OutputTarget target : de.yaacc.sendspin.SendspinHub.getShared(requireContext()).outputTargets()) {
+                names.add(de.yaacc.sendspin.SendspinRowText.clean(target.name));
+                ids.add(target.receiverId);
+            }
+        }
+        String stored = sendspin.getValue();
+        boolean known = stored != null && ids.contains(stored);
+        sendspin.setEntries(names.toArray(new CharSequence[0]));
+        sendspin.setEntryValues(ids.toArray(new CharSequence[0]));
+        if (names.isEmpty()) {
+            sendspin.setSummary(R.string.settings_renderer_output_sendspin_none);
+        } else if (stored == null || stored.isEmpty() || known) {
+            sendspin.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
+        } else {
+            sendspin.setSummaryProvider(null);
+            sendspin.setSummary(R.string.settings_renderer_output_sendspin_not_available);
+        }
+    }
+
     // The output can also be chosen as a source of the OpenHome renderer (task 12.5): while this screen is shown it follows such a
     // change, so that both always show the same state. Kept in a field: the preferences hold their listeners weakly.
     private final SharedPreferences.OnSharedPreferenceChangeListener rendererOutputListener = (preferences, key) -> {
-        if (SnapcastRendererOutput.KEY_OUTPUT.equals(key) || SnapcastRendererOutput.KEY_GROUP.equals(key)) {
+        if (SnapcastRendererOutput.KEY_OUTPUT.equals(key) || SnapcastRendererOutput.KEY_GROUP.equals(key)
+                || SnapcastRendererOutput.KEY_SENDSPIN.equals(key)) {
             android.app.Activity activity = getActivity();
             if (activity != null) {
                 activity.runOnUiThread(this::showRendererOutputAsStored);
@@ -199,15 +266,23 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         String stored = PreferenceManager.getDefaultSharedPreferences(requireContext())
                 .getString(SnapcastRendererOutput.KEY_OUTPUT, SnapcastRendererOutput.VALUE_DEVICE);
         output.setValue(SnapcastRendererOutput.VALUE_GROUP.equals(stored) ? SnapcastRendererOutput.VALUE_GROUP
+                : SnapcastRendererOutput.VALUE_SENDSPIN.equals(stored) ? SnapcastRendererOutput.VALUE_SENDSPIN
                 : SnapcastRendererOutput.VALUE_DEVICE); // an unknown value shows as this device, as the renderer reads it (damaged)
         group.setVisible(SnapcastRendererOutput.VALUE_GROUP.equals(output.getValue()));
-        showRendererOutputSummary(output, SnapcastRendererOutput.VALUE_GROUP.equals(output.getValue()));
+        showRendererOutputSummary(output, output.getValue());
         updateRendererGroupSummary(group);
+        ListPreference sendspin = findPreference(getString(R.string.settings_renderer_output_sendspin));
+        if (sendspin != null) {
+            sendspin.setVisible(SnapcastRendererOutput.VALUE_SENDSPIN.equals(output.getValue()));
+            fillSendspinTargets(sendspin);
+        }
     }
 
     /** The text under the output: what the group does (with its disclosures) only while the group is chosen, else what this device plays. */
-    private void showRendererOutputSummary(ListPreference output, boolean group) {
-        output.setSummary(group ? R.string.settings_renderer_output_summary : R.string.settings_renderer_output_summary_device);
+    private void showRendererOutputSummary(ListPreference output, String value) {
+        output.setSummary(SnapcastRendererOutput.VALUE_GROUP.equals(value) ? R.string.settings_renderer_output_summary
+                : SnapcastRendererOutput.VALUE_SENDSPIN.equals(value) ? R.string.settings_renderer_output_summary_sendspin
+                : R.string.settings_renderer_output_summary_device);
     }
 
     private void updateRendererGroupSummary(androidx.preference.Preference group) {
