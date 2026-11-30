@@ -754,6 +754,7 @@
     <string name="sendspin_switch_settings">Réglages de Sendspin</string>
     <string name="sendspin_remote_none">Aucun serveur d\'un autre téléphone YAACC à contrôler n\'a été trouvé. Sur ce téléphone, activez Services Sendspin, Autoriser la télécommande et Le serveur Sendspin envoie des annonces. S\'il reste introuvable, ouvrez Réglages > Sendspin sur ce téléphone pour le rapport de recherche.</string>
     <string name="sendspin_remote_connecting">Connexion au serveur de ce téléphone. S\'il faut un appairage, ouvrez la roue dentée de cette carte. Réessayez dans un instant.</string>
+    <string name="renderer_source_this_device">Cet appareil</string>
     <string name="renderer_source_sendspin">Sendspin</string>
     <string name="renderer_source_sendspin_unavailable">Sendspin (indisponible)</string>
     <string name="renderer_output_error_no_sendspin">Le récepteur est réglé pour lire dans Sendspin, mais aucun lecteur ni groupe n\'est choisi. Choisissez-en un dans les réglages.</string>

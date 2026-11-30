@@ -69,7 +69,7 @@ public class RendererOutputSourcesSendspinTest {
         known("sendspin-self:phone", "Living room");
         List<Entry> entries = sources.snapshot().entries();
         assertEquals(3, entries.size());
-        assertEquals("Playlist", entries.get(0).name());
+        assertEquals("This device", entries.get(0).name());
         assertEquals("Sendspin: Kitchen", entries.get(1).name());
         assertEquals("Sendspin: Living room", entries.get(2).name());
         assertTrue(entries.get(1).systemName().startsWith("sendspin-"));

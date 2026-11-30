@@ -750,6 +750,7 @@
     <string name="sendspin_switch_settings">Instellingen van Sendspin</string>
     <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon Sendspin-diensten, Bediening op afstand toestaan en Sendspin-server stuurt aankondigingen aan. Wordt hij nog steeds niet gevonden, open dan op deze telefoon Instellingen > Sendspin voor het zoekrapport.</string>
     <string name="sendspin_remote_connecting">Verbinden met de server van die telefoon. Is koppelen nodig, open dan het tandwiel van deze kaart. Probeer het zo opnieuw.</string>
+    <string name="renderer_source_this_device">Dit apparaat</string>
     <string name="renderer_source_sendspin">Sendspin</string>
     <string name="renderer_source_sendspin_unavailable">Sendspin (niet beschikbaar)</string>
     <string name="renderer_output_error_no_sendspin">De ontvanger is ingesteld om op Sendspin af te spelen, maar er is geen speler of groep gekozen. Kies er een in de instellingen.</string>

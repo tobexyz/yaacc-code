@@ -64,7 +64,8 @@ public final class SnapcastRendererSources {
     /** The longest name of a source (the group's own name is at most 64 characters, the device adds a suffix). */
     public static final int MAX_NAME = 96;
 
-    private static final String DEVICE_NAME = "Playlist";
+    /** The system name of this device (a stable token for controllers; the name shown is {@link Labels}' this device). */
+    private static final String DEVICE_SYSTEM_NAME = "Playlist";
     private static final String TYPE = "Playlist";
     private static final String TOKEN_PREFIX = "snapcast-";
     private static final String SENDSPIN_TOKEN_PREFIX = "sendspin-";
@@ -142,6 +143,7 @@ public final class SnapcastRendererSources {
         private final String unavailableGroup;
         private final String sendspin;
         private final String unavailableSendspin;
+        private final String thisDevice;
 
         public Labels(String unnamedGroup, String unavailableGroup) {
             this(unnamedGroup, unavailableGroup, null, null);
@@ -149,6 +151,12 @@ public final class SnapcastRendererSources {
 
         /** @param sendspin the word before the name of a Sendspin source (and the name of one without a name) */
         public Labels(String unnamedGroup, String unavailableGroup, String sendspin, String unavailableSendspin) {
+            this(unnamedGroup, unavailableGroup, sendspin, unavailableSendspin, null);
+        }
+
+        /** @param thisDevice the name of the first source, the output on this device (it is the playlist of the renderer) */
+        public Labels(String unnamedGroup, String unavailableGroup, String sendspin, String unavailableSendspin, String thisDevice) {
+            this.thisDevice = thisDevice == null || thisDevice.isEmpty() ? "This device" : thisDevice;
             this.unnamedGroup = unnamedGroup == null || unnamedGroup.isEmpty() ? "Snapcast" : unnamedGroup;
             this.unavailableGroup = unavailableGroup == null || unavailableGroup.isEmpty() ? "Snapcast" : unavailableGroup;
             this.sendspin = sendspin == null || sendspin.isEmpty() ? "Sendspin" : sendspin;
@@ -337,7 +345,8 @@ public final class SnapcastRendererSources {
                     return entry;
                 }
             }
-            return null;
+            // a controller that remembered the old name of this device (it was called "Playlist")
+            return DEVICE_SYSTEM_NAME.equals(name) && !entries.isEmpty() ? entries.get(0) : null;
         }
 
         /** @return the source with exactly this system name, null when there is none */
@@ -422,7 +431,7 @@ public final class SnapcastRendererSources {
         }
 
         List<String> bases = new ArrayList<>();
-        bases.add(DEVICE_NAME);
+        bases.add(texts.thisDevice);
         for (Candidate candidate : listed) {
             bases.add(candidate.name);
         }
@@ -438,7 +447,7 @@ public final class SnapcastRendererSources {
         List<String> names = uniqueNames(bases);
 
         List<Entry> entries = new ArrayList<>();
-        entries.add(new Entry(0, Kind.THIS_DEVICE, names.get(0), DEVICE_NAME, null));
+        entries.add(new Entry(0, Kind.THIS_DEVICE, names.get(0), DEVICE_SYSTEM_NAME, null));
         int current = 0;
         for (int i = 0; i < listed.size(); i++) {
             Candidate candidate = listed.get(i);

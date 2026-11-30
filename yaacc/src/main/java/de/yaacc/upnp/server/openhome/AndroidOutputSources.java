@@ -110,7 +110,8 @@ public final class AndroidOutputSources {
                 this::knownSendspin,
                 new SnapcastRendererSources.Labels(context.getString(R.string.snapcast_group),
                         context.getString(R.string.renderer_source_unavailable), context.getString(R.string.renderer_source_sendspin),
-                        context.getString(R.string.renderer_source_sendspin_unavailable)),
+                        context.getString(R.string.renderer_source_sendspin_unavailable),
+                        context.getString(R.string.renderer_source_this_device)),
                 this::tellTheUser);
     }
 

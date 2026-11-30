@@ -90,7 +90,7 @@ public class SnapcastRendererSourcesTest {
         Entry device = snapshot.entries().get(0);
         assertEquals(0, device.index());
         assertEquals(Kind.THIS_DEVICE, device.kind());
-        assertEquals("the names of today's single source", "Playlist", device.name());
+        assertEquals("this device is named for what it is", "This device", device.name());
         assertEquals("Playlist", device.type());
         assertEquals("Playlist", device.systemName());
         assertNull(device.receiverId());
@@ -110,7 +110,7 @@ public class SnapcastRendererSourcesTest {
         Snapshot snapshot = build(setting(null, null), group("g3", "kitchen"), group("g1", "Attic"), group("g2", "Kitchen"),
                 group("g0", "Zeta"));
 
-        assertEquals(Arrays.asList("Playlist", "Attic", "Kitchen", "kitchen", "Zeta"), names(snapshot));
+        assertEquals(Arrays.asList("This device", "Attic", "Kitchen", "kitchen", "Zeta"), names(snapshot));
         for (int i = 0; i < snapshot.entries().size(); i++) {
             assertEquals(i, snapshot.entries().get(i).index());
         }
@@ -122,7 +122,7 @@ public class SnapcastRendererSourcesTest {
     public void groupsWithTheSameNameAreToldApartByANumber() {
         Snapshot snapshot = build(setting(null, null), group("g2", "Kitchen"), group("g1", "Kitchen"), group("g3", "Kitchen"));
 
-        assertEquals(Arrays.asList("Playlist", "Kitchen", "Kitchen (2)", "Kitchen (3)"), names(snapshot));
+        assertEquals(Arrays.asList("This device", "Kitchen", "Kitchen (2)", "Kitchen (3)"), names(snapshot));
         assertEquals("by id order", id("g1"), snapshot.entries().get(1).receiverId());
     }
 
@@ -165,7 +165,7 @@ public class SnapcastRendererSourcesTest {
     public void namesAreCleanedLikeEveryNameFromAServerAndEmptyOnesGetALabel() {
         Snapshot snapshot = build(setting(null, null), group("g1", "  Liv​ing\nroom  "), group("g2", "   "), group("g3", null));
 
-        assertEquals("Playlist", snapshot.entries().get(0).name());
+        assertEquals("This device", snapshot.entries().get(0).name());
         for (Entry entry : snapshot.entries().subList(1, snapshot.entries().size())) {
             assertFalse(entry.name(), entry.name().contains("\n") || entry.name().contains("​"));
             assertEquals(entry.name(), entry.name().trim());
@@ -196,7 +196,7 @@ public class SnapcastRendererSourcesTest {
         Snapshot snapshot = build(setting(null, null), new GroupRef("not an id", "Bad"), new GroupRef(null, "Null"),
                 group("g1", "Kitchen"), group("g1", "Kitchen again"));
 
-        assertEquals(Arrays.asList("Playlist", "Kitchen"), names(snapshot));
+        assertEquals(Arrays.asList("This device", "Kitchen"), names(snapshot));
     }
 
     // ---- the limit
@@ -255,7 +255,7 @@ public class SnapcastRendererSourcesTest {
     public void aChosenGroupThatIsNotKnownIsShownAsNotAvailableAndStaysCurrent() {
         Snapshot snapshot = build(setting("group", id("gone")), group("g1", "Kitchen"));
 
-        assertEquals(Arrays.asList("Playlist", "Kitchen", "Snapcast group (not available)"), names(snapshot));
+        assertEquals(Arrays.asList("This device", "Kitchen", "Snapcast group (not available)"), names(snapshot));
         assertEquals(2, snapshot.currentIndex());
         assertEquals(Kind.UNAVAILABLE_GROUP, snapshot.current().kind());
         assertFalse("it can not be chosen again", snapshot.current().selectable());
@@ -296,7 +296,8 @@ public class SnapcastRendererSourcesTest {
         assertNull(snapshot.byIndex(3));
         assertNull(snapshot.byIndex(-1));
         assertEquals("Kitchen", snapshot.byName("Kitchen").name());
-        assertEquals(0, snapshot.byName("Playlist").index());
+        assertEquals(0, snapshot.byName("This device").index());
+        assertEquals("the old name of this device still finds it", 0, snapshot.byName("Playlist").index());
         assertNull(snapshot.byName("kitchen"));
         assertNull(snapshot.byName(null));
         assertEquals("Attic", snapshot.bySystemName(SnapcastRendererSources.tokenOf(id("g1"))).name());
