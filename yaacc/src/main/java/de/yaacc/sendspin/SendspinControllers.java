@@ -44,7 +44,7 @@ public final class SendspinControllers {
 
     /** How long a session that ended by itself waits before a list refresh makes it again. */
     static final long RETRY_PAUSE_MILLIS = 15_000L;
-    private static final String CLIENT_NAME = "YAACC";
+    private static final String CLIENT_NAME = SendspinSettings.DEFAULT_CLIENT_NAME;
     /** The rate of the audio this phone feeds into a server (the server converts it to the rate of its group). */
     public static final int SOURCE_RATE = 48000;
 
@@ -60,6 +60,12 @@ public final class SendspinControllers {
     private final Map<Endpoint, ControllerSession> sessions = new HashMap<>();
     private final Map<Endpoint, Long> lastAttempt = new HashMap<>();
     private volatile Supplier<de.yaacc.sendspin.player.ClientCodePairing> codes;
+    private volatile Supplier<String> clientName = () -> CLIENT_NAME;
+
+    /** The name this app gives in the hello of its sessions (read when a session is made): "YAACC", or the shared network name if it is set. */
+    public void setClientName(Supplier<String> clientName) {
+        this.clientName = clientName;
+    }
 
     /** The code-based pairing this app offers as a client (task 11.1): given to every session that is made after this call. */
     public void setCodePairing(Supplier<de.yaacc.sendspin.player.ClientCodePairing> codes) {
@@ -145,7 +151,7 @@ public final class SendspinControllers {
         }
         lastAttempt.put(endpoint, now);
         ControllerSession made = new ControllerSession(endpoint, identity.get(), unpairedAllowed.getAsBoolean(), connector, clock, random,
-                CLIENT_NAME, changed::accept, credentials);
+                clientName.get(), changed::accept, credentials);
         made.enableSource(SOURCE_RATE); // listed in the hello only when the server takes audio from a source
         Supplier<de.yaacc.sendspin.player.ClientCodePairing> offered = codes;
         de.yaacc.sendspin.player.ClientCodePairing pairing = offered == null ? null : offered.get();

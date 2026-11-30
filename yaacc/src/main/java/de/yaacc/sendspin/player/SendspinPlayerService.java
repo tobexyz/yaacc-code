@@ -156,7 +156,7 @@ public final class SendspinPlayerService extends Service {
         final MicroClock micro = MicroClock.fromNanoSource(SystemClock::elapsedRealtimeNanos);
         host = new SendspinPlayerHost(hub.clientKeys(), hub.clientPairings(),
                 () -> SendspinSettings.isUnpairedServersAllowed(preferences::getBoolean),
-                () -> SendspinSettings.isPlayerFlacPreferred(preferences::getBoolean), phoneName(), (offsets, clock) -> openEngine(offsets, clock),
+                () -> SendspinSettings.isPlayerFlacPreferred(preferences::getBoolean), phoneName(this), (offsets, clock) -> openEngine(offsets, clock),
                 micro, new SecureRandom(), new PreferenceStore(preferences), this::refresh);
         host.setDisplayRoles(() -> SendspinSettings.playerDisplayRoles(preferences::getBoolean));
         host.setCodePairing(hub.clientCodePairing());
@@ -183,7 +183,7 @@ public final class SendspinPlayerService extends Service {
         SendspinPlayerRuntime.set(host);
         SendspinPlayerRuntime.setPort(port);
         advert = new SendspinServerAdvert(this);
-        advert.register(SendspinServiceType.TYPE, hub.clientKeys().id(), phoneName(), PATH, port, hub.clientKeys().id());
+        advert.register(SendspinServiceType.TYPE, hub.clientKeys().id(), phoneName(this), PATH, port, hub.clientKeys().id());
         refresh();
     }
 
@@ -227,9 +227,9 @@ public final class SendspinPlayerService extends Service {
     }
 
     /** The name of this phone as a player, for the card and the announcement. */
-    public static String phoneName() {
-        String model = Build.MODEL == null ? "" : Build.MODEL.trim();
-        return model.isEmpty() ? "YAACC" : "YAACC " + model;
+    public static String phoneName(android.content.Context context) {
+        return SendspinSettings.clientName(PreferenceManager.getDefaultSharedPreferences(context)
+                .getString(context.getString(de.yaacc.R.string.settings_local_server_name_key), null));
     }
 
     // ------------------------------------------------------------------ the engine of one stream

@@ -120,7 +120,7 @@ final class HubPlaybackBridge implements PlaybackBridge {
 
         @Override
         public String name() {
-            String name = SendspinRowText.clean(de.yaacc.sendspin.player.SendspinPlayerService.phoneName());
+            String name = SendspinRowText.clean(de.yaacc.sendspin.player.SendspinPlayerService.phoneName(context));
             int members = hub.groups().membersOf(SendspinAddress.SELF_ID).size();
             return members == 0 ? name : name + " +" + members;
         }

@@ -193,8 +193,14 @@ public final class SendspinSettings {
      * server and Snapcast), without control characters and at most 64 characters long; the default if it is empty
      */
     public static String serverName(String stored) {
+        String name = cleanedName(stored);
+        return name.isEmpty() ? DEFAULT_SERVER_NAME : name;
+    }
+
+    /** The text without control characters and spaces around it, at most 64 characters; empty for none. */
+    private static String cleanedName(String stored) {
         if (stored == null) {
-            return DEFAULT_SERVER_NAME;
+            return "";
         }
         StringBuilder clean = new StringBuilder();
         for (int i = 0; i < stored.length(); i++) {
@@ -204,10 +210,19 @@ public final class SendspinSettings {
             }
         }
         String name = clean.toString().trim();
-        if (name.isEmpty()) {
-            return DEFAULT_SERVER_NAME;
-        }
         return name.length() > MAX_SERVER_NAME ? name.substring(0, MAX_SERVER_NAME).trim() : name;
+    }
+
+    /** The name of this phone as a Sendspin client when the shared name is not set. */
+    public static final String DEFAULT_CLIENT_NAME = "YAACC";
+
+    /**
+     * @return the name this phone gives in the hello of a Sendspin client (player, controller, source): the shared setting <i>network name
+     * for local server</i> if it is set (cleaned, at most 64 characters), else "YAACC"
+     */
+    public static String clientName(String stored) {
+        String name = cleanedName(stored);
+        return name.isEmpty() ? DEFAULT_CLIENT_NAME : name;
     }
 
     /** @return the brightness of the colour screen in percent, kept between 5 and 100 (a damaged value is the default) */

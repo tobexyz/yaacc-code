@@ -200,6 +200,8 @@ public final class SendspinHub implements SendspinReceiverSource {
                 () -> SendspinSettings.isUnpairedServersAllowed(preferences::getBoolean), serverDirectory::snapshot, connector, clock, random,
                 this::controllerChanged);
         this.controllers.setCodePairing(this::clientCodePairing);
+        this.controllers.setClientName(() -> SendspinSettings.clientName(
+                preferences.getString(app.getString(de.yaacc.R.string.settings_local_server_name_key), null)));
         this.nsd = new SendspinNsd(app, directory);
         directory.addListener(this::fire);
         this.advert = new SendspinServerAdvert(app);
@@ -1257,14 +1259,14 @@ public final class SendspinHub implements SendspinReceiverSource {
             result.add(new OutputTarget(id, name == null || name.isEmpty() ? SendspinAddress.format(player.endpoint) : name));
         }
         if (SendspinSettings.isPlayerEnabled(preferences::getBoolean) && groups.leaderOf(SendspinAddress.SELF_ID) == null) {
-            result.add(new OutputTarget(SendspinAddress.SELF_ID, de.yaacc.sendspin.player.SendspinPlayerService.phoneName()));
+            result.add(new OutputTarget(SendspinAddress.SELF_ID, de.yaacc.sendspin.player.SendspinPlayerService.phoneName(appContext)));
         }
         return result;
     }
 
     /** The card of this phone as a player: one object while its name stays the same (the lists redraw a row when the object changes). */
     private SendspinReceiverDevice selfDevice() {
-        String name = de.yaacc.sendspin.player.SendspinPlayerService.phoneName();
+        String name = de.yaacc.sendspin.player.SendspinPlayerService.phoneName(appContext);
         Endpoint own = selfEndpoint();
         SendspinReceiverDevice cached = devices.get(SendspinAddress.SELF_ID);
         if (cached != null && cached.showsSame(name, own)) {
