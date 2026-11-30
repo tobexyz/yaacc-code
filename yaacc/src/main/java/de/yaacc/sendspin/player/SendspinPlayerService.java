@@ -280,11 +280,19 @@ public final class SendspinPlayerService extends Service {
         SendspinPlayerHost current = host;
         boolean playing = current != null && current.isPlaying();
         updateLocks(playing);
+        // the host reports every change of a session, also the colours of a display (five a second): the notification is posted only
+        // when its text changes, else the system sheds the notifications of the app ("Package enqueue rate")
+        String server = current == null ? null : current.playingServerName();
+        if (!notificationDedup.changed(server == null ? "waiting" : "playing|" + server)) {
+            return;
+        }
         android.app.NotificationManager manager = (android.app.NotificationManager) getSystemService(NOTIFICATION_SERVICE);
         if (manager != null) {
             manager.notify(NotificationId.SENDSPIN_PLAYER.getId(), notification(current));
         }
     }
+
+    private final NotificationDedup notificationDedup = new NotificationDedup();
 
     private Notification notification(SendspinPlayerHost current) {
         String server = current == null ? null : current.playingServerName();
