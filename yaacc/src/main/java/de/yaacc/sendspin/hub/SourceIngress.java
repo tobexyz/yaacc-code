@@ -137,9 +137,13 @@ public final class SourceIngress {
 
     /** {@code client-stream/end} of the source: the feed is closed; another stream needs another start. */
     public synchronized void onStreamEnd() {
-        late = false;
-        close();
-        authorised = false;
+        if (open) {
+            close(); // the end of an open stream: a start that the server sent meanwhile stays authorised
+        } else if (late) {
+            late = false; // the end of a stream that crossed the stop: not a decline of the start that the server sent since
+        } else {
+            authorised = false; // an end with no open stream declines the pending start (specification)
+        }
     }
 
     /** The connection ends: an open stream is closed (once). */

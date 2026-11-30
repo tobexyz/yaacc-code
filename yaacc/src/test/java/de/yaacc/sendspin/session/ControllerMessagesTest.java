@@ -105,6 +105,19 @@ public class ControllerMessagesTest {
     }
 
     @Test
+    public void theSourceRoleBringsTheSupportObjectThatOlderServersRequire() throws Exception {
+        // Music Assistant with an older aiosendspin does not activate source@v1 without source@v1_support in the hello ("listed roles
+        // without their required support object"); a newer one only notes the object in its log
+        JSONObject with = Envelope.parse(ControllerMessages.clientHello("YAACC", "Pixel", "1.2", false, null, true).getBytes("UTF-8")).payload();
+        assertTrue(with.getJSONArray("supported_roles").toString().contains("source@v1"));
+        assertTrue(with.getJSONObject("source@v1_support").getJSONObject("features").getBoolean("line_sense"));
+        // without the role there is no object of it (the specification forbids objects of roles that are not listed)
+        JSONObject without = Envelope.parse(ControllerMessages.clientHello("YAACC", "Pixel", "1.2", false, null, false).getBytes("UTF-8")).payload();
+        assertFalse(without.getJSONArray("supported_roles").toString().contains("source@v1"));
+        assertFalse(without.has("source@v1_support"));
+    }
+
+    @Test
     public void commandsCarryOnlyWhatTheirNameNeeds() throws Exception {
         JSONObject c = Envelope.parse(ControllerMessages.commandPlain("pause").getBytes("UTF-8")).payload().getJSONObject("controller");
         assertEquals("pause", c.getString("command"));

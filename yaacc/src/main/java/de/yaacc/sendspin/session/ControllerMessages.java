@@ -86,6 +86,12 @@ public final class ControllerMessages {
         JSONObject payload = SendspinMessages.json("name", name, "supported_roles", new JSONArray(roles),
                 "supported_pair_methods", CodePairingMessages.pairMethods(codes),
                 "unpaired_access", SendspinMessages.json("enabled", unpairedAccess));
+        if (source) {
+            // The pinned revision of the specification has no support object for the source role, but servers of an earlier revision (Music
+            // Assistant with an older aiosendspin) do not activate the role without it, and newer ones only note it in their log (the
+            // payload fields that a receiver does not know are ignored). The object says that this source reports the presence of a signal.
+            SendspinMessages.put(payload, "source@v1_support", SendspinMessages.json("features", SendspinMessages.json("line_sense", true)));
+        }
         if (productName != null || softwareVersion != null) {
             JSONObject info = new JSONObject();
             if (productName != null) {

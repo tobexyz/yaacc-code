@@ -116,6 +116,41 @@ public class SourceIngressTest {
     }
 
     @Test
+    public void theEndOfTheOldStreamThatCrossesANewStartDoesNotCancelTheNewStart() throws Exception {
+        ingress.startSent();
+        ingress.onStreamStart(start("pcm", 2, 48000, 16));
+        ingress.stopSent();
+        ingress.startSent(); // the operator held the source back and took it again at once
+        ingress.onStreamEnd(); // the end of the old stream, sent before the source saw the new start
+        assertEquals(1, recorder.closed);
+        ingress.onStreamStart(start("pcm", 2, 48000, 16)); // the answer to the new start
+        assertEquals("the new start was authorised", 2, recorder.opened);
+    }
+
+    @Test
+    public void theEndOfAStreamThatCrossedTheStopIsNotADeclineOfTheNextStart() throws Exception {
+        ingress.startSent();
+        ingress.stopSent();
+        ingress.onStreamStart(start("pcm", 2, 48000, 16)); // crossed the stop: tolerated, nothing opened
+        ingress.startSent(); // the operator took the source again
+        ingress.onStreamEnd(); // the end of that crossed stream
+        ingress.onStreamStart(start("pcm", 2, 48000, 16)); // the answer to the new start
+        assertEquals(1, recorder.opened);
+    }
+
+    @Test
+    public void anEndWhileNoStreamIsOpenDeclinesTheStart() throws Exception {
+        ingress.startSent();
+        ingress.onStreamEnd(); // the specification: an end with no open stream declines the pending start
+        try {
+            ingress.onStreamStart(start("pcm", 2, 48000, 16));
+            fail("the start was declined");
+        } catch (ProtocolException expected) {
+            // a stream nobody asked for
+        }
+    }
+
+    @Test
     public void aStreamNobodyAskedForIsAProtocolError() throws Exception {
         try {
             ingress.onStreamStart(start("pcm", 2, 48000, 16));
