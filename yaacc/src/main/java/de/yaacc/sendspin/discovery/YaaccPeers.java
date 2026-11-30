@@ -45,6 +45,23 @@ public final class YaaccPeers {
         return null;
     }
 
+    /**
+     * @return the endpoint of the server whose id is {@code serverId} (the id of the connection that streams to this phone; a YAACC server
+     * announces itself under it), or null. The platform may add " (2)" to a taken instance name; nothing else may follow the id.
+     */
+    public static Endpoint serverWithId(String serverId, List<SendspinDirectory.Entry> servers) {
+        if (serverId == null || serverId.isEmpty()) {
+            return null;
+        }
+        for (SendspinDirectory.Entry server : servers) {
+            String instance = server.instanceName();
+            if (instance != null && (instance.equals(serverId) || instance.matches(java.util.regex.Pattern.quote(serverId) + " \\(\\d+\\)"))) {
+                return server.endpoint();
+            }
+        }
+        return null;
+    }
+
     /** @return true if a player of the same phone is listed: this server is shown inside that player's card, not as a card of its own */
     public static boolean isMergedServer(SendspinDirectory.Entry server, List<SendspinDirectory.Entry> players) {
         if (server == null || server.yaacc() == null) {

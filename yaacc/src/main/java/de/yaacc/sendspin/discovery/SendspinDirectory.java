@@ -54,15 +54,29 @@ public final class SendspinDirectory {
         private final Endpoint endpoint;
         private final String name;
         private final String yaacc;
+        private final String instanceName;
 
         public Entry(Endpoint endpoint, String name) {
             this(endpoint, name, null);
         }
 
         public Entry(Endpoint endpoint, String name, String yaacc) {
+            this(endpoint, name, yaacc, null);
+        }
+
+        public Entry(Endpoint endpoint, String name, String yaacc, String instanceName) {
             this.endpoint = endpoint;
             this.name = name;
             this.yaacc = yaacc;
+            this.instanceName = instanceName;
+        }
+
+        /**
+         * The instance name of the announcement, or null. A YAACC server announces itself under its server id, which is how a player finds the
+         * server that streams to it (the server id of the connection).
+         */
+        public String instanceName() {
+            return instanceName;
         }
 
         /** The id a YAACC phone puts in the announcements of its player and its server, or null (see {@link SendspinServiceTxt#yaacc()}). */
@@ -89,12 +103,14 @@ public final class SendspinDirectory {
         final Endpoint endpoint;
         final String name;
         final String yaacc;
+        final String instanceName;
         long lostAt; // 0 while the service is present
 
-        Node(Endpoint endpoint, String name, String yaacc) {
+        Node(Endpoint endpoint, String name, String yaacc, String instanceName) {
             this.endpoint = endpoint;
             this.name = name;
             this.yaacc = yaacc;
+            this.instanceName = instanceName;
         }
     }
 
@@ -154,8 +170,8 @@ public final class SendspinDirectory {
             } else {
                 // a service that comes back inside its grace period shows nothing new
                 changed = dropped || old == null || !old.endpoint.equals(endpoint) || !old.name.equals(name)
-                        || !java.util.Objects.equals(old.yaacc, txt.yaacc());
-                nodes.put(serviceId, new Node(endpoint, name, txt.yaacc()));
+                        || !java.util.Objects.equals(old.yaacc, txt.yaacc()) || !java.util.Objects.equals(old.instanceName, serviceName);
+                nodes.put(serviceId, new Node(endpoint, name, txt.yaacc(), serviceName));
             }
         }
         if (changed) {
@@ -212,7 +228,7 @@ public final class SendspinDirectory {
                 String key = node.endpoint.host() + ":" + node.endpoint.port();
                 Entry existing = byEndpoint.get(key);
                 if (existing == null || existing.name().isEmpty()) {
-                    byEndpoint.put(key, new Entry(node.endpoint, node.name, node.yaacc));
+                    byEndpoint.put(key, new Entry(node.endpoint, node.name, node.yaacc, node.instanceName));
                 }
             }
             result.addAll(byEndpoint.values());

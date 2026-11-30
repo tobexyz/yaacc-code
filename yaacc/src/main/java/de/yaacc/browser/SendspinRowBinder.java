@@ -147,8 +147,7 @@ final class SendspinRowBinder {
         hide(views.yxcSource);
         hide(views.ohActions);
         hide(views.yxcPresets);
-        hide(views.yxcGroupVolume);
-        hide(views.yxcGroupVolumeText);
+        wireGroupVolume(views, device); // shown by show() while the card leads a group
         showGear(views, () -> {
             if (device.isSelf()) {
                 SendspinSelfSheet.show(context, device); // the pairing, the servers on this phone, the display
@@ -208,11 +207,6 @@ final class SendspinRowBinder {
         views.mute.setOnClickListener(v -> {
             HubConnection connection = connectionOf(device);
             rows.refreshPlan().userChanged(id, SystemClock.elapsedRealtime());
-            SendspinHub hub = SendspinHub.getShared(context);
-            if (hub.groups().isLeader(device.getReceiverId())) {
-                hub.setGroupMuted(device.getReceiverId(), views.mute.isChecked());
-                return;
-            }
             if (device.isSelf()) {
                 SendspinPlayerHost host = SendspinPlayerRuntime.host();
                 if (host == null) {
@@ -230,11 +224,6 @@ final class SendspinRowBinder {
     }
 
     private void sendVolume(SendspinReceiverDevice device, int percent) {
-        SendspinHub hub = SendspinHub.getShared(context);
-        if (hub.groups().isLeader(device.getReceiverId())) {
-            hub.setGroupVolume(device.getReceiverId(), percent); // the leader's slider is the group's
-            return;
-        }
         if (device.isSelf()) {
             SendspinPlayerHost host = SendspinPlayerRuntime.host();
             if (host != null) {
@@ -246,6 +235,44 @@ final class SendspinRowBinder {
         if (connection != null) {
             connection.setVolume(percent);
         }
+    }
+
+    /**
+     * The group volume of a card that leads a group: its own slider in the action row (as for a MusicCast group), moving every player of the
+     * group as the protocol's controller does. The slider and the mute symbol of the card are always the volume of that player alone.
+     * Shown and kept current by {@link #show}.
+     */
+    private void wireGroupVolume(final ReceiverRowBinder.RowViews views, final SendspinReceiverDevice device) {
+        if (views.yxcGroupVolume == null) {
+            return;
+        }
+        views.yxcGroupVolume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onStartTrackingTouch(SeekBar seekBar) {
+                seekBar.getParent().requestDisallowInterceptTouchEvent(true);
+            }
+
+            @Override
+            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
+                if (!fromUser) {
+                    return;
+                }
+                if (views.yxcGroupVolumeText != null) {
+                    views.yxcGroupVolumeText.setText(progress + "%");
+                }
+                long now = SystemClock.elapsedRealtime();
+                if (now - lastSend >= SEND_GAP_MS) {
+                    lastSend = now;
+                    SendspinHub.getShared(context).setGroupVolume(device.getReceiverId(), progress);
+                }
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar seekBar) {
+                SendspinHub.getShared(context).setGroupVolume(device.getReceiverId(), seekBar.getProgress()); // the last value always goes out
+                seekBar.getParent().requestDisallowInterceptTouchEvent(false);
+            }
+        });
     }
 
     /** The gear of the card (as on the FCast and Snapcast cards): it opens the sheet of the card. */
@@ -347,12 +374,20 @@ final class SendspinRowBinder {
      */
     void controlRemote(SendspinReceiverDevice device, String command) {
         SendspinHub hub = SendspinHub.getShared(context);
-        de.yaacc.sendspin.hub.Endpoint remote = hub.remoteControlOf(device.getEndpoint());
+        // the card of this phone: the server that streams to it; the card of another YAACC phone: that phone's own server
+        de.yaacc.sendspin.hub.Endpoint remote = device.isSelf() ? hub.controlServerOfOwnPlayer() : hub.remoteControlOf(device.getEndpoint());
         SendspinTransportRoute route = SendspinTransportRoute.of(false, remote != null);
         if (route != SendspinTransportRoute.REMOTE_SERVER) {
+            android.widget.Toast.makeText(context, R.string.sendspin_remote_none, android.widget.Toast.LENGTH_LONG).show();
             return;
         }
-        transport(hub.controllers().acquire(remote, true), command);
+        ControllerSession session = hub.controllers().acquire(remote, true);
+        if (session == null || session.phase() != ControllerSession.Phase.ACTIVE) {
+            // the session starts now; it needs the pairing (or a server that allows unpaired devices) before it can send commands
+            android.widget.Toast.makeText(context, R.string.sendspin_remote_connecting, android.widget.Toast.LENGTH_LONG).show();
+            return;
+        }
+        transport(session, command);
     }
 
     private static void transport(ControllerSession session, String command) {
@@ -558,9 +593,22 @@ final class SendspinRowBinder {
         String id = idOf(device);
         long now = SystemClock.elapsedRealtime();
         boolean leads = hub.groups().isLeader(device.getReceiverId());
+        if (views.yxcGroupVolume != null) {
+            // the card of a leader has the group volume in its action row; its own slider is the volume of this player alone
+            views.yxcGroupVolume.setVisibility(leads ? View.VISIBLE : View.GONE);
+            if (views.yxcGroupVolumeText != null) {
+                views.yxcGroupVolumeText.setVisibility(leads ? View.VISIBLE : View.GONE);
+            }
+            Integer group = leads ? hub.groupVolumeOf(device.getReceiverId()) : null;
+            if (group != null && !views.yxcGroupVolume.isPressed()) {
+                views.yxcGroupVolume.setProgress(group);
+                if (views.yxcGroupVolumeText != null) {
+                    views.yxcGroupVolumeText.setText(group + "%");
+                }
+            }
+        }
         SendspinPlayerHost ownHost = device.isSelf() ? SendspinPlayerRuntime.host() : null;
-        Integer shownVolume = leads ? hub.groupVolumeOf(device.getReceiverId())
-                : ownHost != null ? Integer.valueOf(ownHost.volume())
+        Integer shownVolume = ownHost != null ? Integer.valueOf(ownHost.volume())
                 : playerState == null ? null : playerState.volume;
         if (shownVolume != null) {
             rows.showVolume(views, id, now, shownVolume);
@@ -572,8 +620,7 @@ final class SendspinRowBinder {
         boolean muteWorks = ownHost != null || (playerState != null && playerState.supportedCommands.contains("mute"));
         views.mute.setEnabled(muteWorks);
         views.mute.setAlpha(muteWorks ? 1f : 0.5f);
-        boolean muted = leads ? hub.groupMutedOf(device.getReceiverId())
-                : ownHost != null ? ownHost.muted()
+        boolean muted = ownHost != null ? ownHost.muted()
                 : muteWorks && playerState.muted != null && playerState.muted;
         if (views.mute.isChecked() != muted) {
             views.mute.setChecked(muted);

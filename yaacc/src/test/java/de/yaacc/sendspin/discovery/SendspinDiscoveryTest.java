@@ -53,6 +53,14 @@ public class SendspinDiscoveryTest {
     private static final SendspinServiceTxt DEFAULT_TXT = SendspinServiceTxt.parse(txt("path", "/sendspin", "name", "Kitchen"));
 
     @Test
+    public void anEntryKnowsTheInstanceNameOfItsAnnouncement() throws Exception {
+        SendspinDirectory directory = new SendspinDirectory(() -> 0L, 30_000L);
+        String serverId = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopq";
+        directory.serviceFound("_sendspin-server._tcp|" + serverId, serverId, ip(192, 168, 0, 7), 8927, DEFAULT_TXT);
+        assertEquals(serverId, directory.snapshot().get(0).instanceName());
+    }
+
+    @Test
     public void theServiceTypeIsRecognizedWhateverDotsAndCaseThePlatformReports() {
         assertTrue(SendspinServiceType.isSendspin("_sendspin._tcp"));
         assertTrue(SendspinServiceType.isSendspin("_sendspin._tcp."));

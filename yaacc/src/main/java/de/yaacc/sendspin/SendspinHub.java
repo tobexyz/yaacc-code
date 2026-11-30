@@ -1164,6 +1164,19 @@ public final class SendspinHub implements SendspinReceiverSource {
         return null;
     }
 
+    /**
+     * The server that streams to the player of this phone (another YAACC phone that plays to this one): the buttons of this phone's card
+     * control it. Found by the server id of the connection, which a YAACC server uses as the instance name of its announcement; null if
+     * nothing plays from a server of the network, the controller is off or that server is not announced.
+     */
+    public synchronized Endpoint controlServerOfOwnPlayer() {
+        if (!isControllerEnabled()) {
+            return null;
+        }
+        de.yaacc.sendspin.player.SendspinPlayerHost host = de.yaacc.sendspin.player.SendspinPlayerRuntime.host();
+        return host == null ? null : YaaccPeers.serverWithId(host.playingServerId(), serverDirectory.snapshot());
+    }
+
     /** The card of this phone as a player: one object while its name stays the same (the lists redraw a row when the object changes). */
     private SendspinReceiverDevice selfDevice() {
         String name = de.yaacc.sendspin.player.SendspinPlayerService.phoneName();

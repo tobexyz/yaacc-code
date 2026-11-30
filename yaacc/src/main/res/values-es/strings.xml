@@ -749,4 +749,6 @@
     <string name="sendspin_report_copied">Informe copiado</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Ajustes de Sendspin</string>
+    <string name="sendspin_remote_none">No se encontró ningún servidor de otro teléfono YAACC para controlar. En ese teléfono, activa los servicios de Sendspin, deja que otros dispositivos lo encuentren y revisa el emparejamiento.</string>
+    <string name="sendspin_remote_connecting">Conectando con el servidor de ese teléfono. Si necesita emparejamiento, abre el engranaje de esta tarjeta. Inténtalo de nuevo en un momento.</string>
 </resources>

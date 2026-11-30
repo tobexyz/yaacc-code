@@ -402,6 +402,13 @@ public final class SendspinPlayerHost {
         }
     }
 
+    /** The id of the server that streams to this phone's player, or null (nothing plays, or the app's own hub does). */
+    public String playingServerId() {
+        synchronized (lock) {
+            return owner == null || owner.session == null || owner.local ? null : owner.session.serverId();
+        }
+    }
+
     public int sessionCount() {
         synchronized (lock) {
             return entries.size();

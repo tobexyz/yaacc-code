@@ -749,4 +749,6 @@
     <string name="sendspin_report_copied">Rapport copié</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Réglages de Sendspin</string>
+    <string name="sendspin_remote_none">Aucun serveur d\'un autre téléphone YAACC à contrôler n\'a été trouvé. Sur ce téléphone, activez les services Sendspin, laissez les autres appareils le trouver et vérifiez l\'appairage.</string>
+    <string name="sendspin_remote_connecting">Connexion au serveur de ce téléphone. S\'il faut un appairage, ouvrez la roue dentée de cette carte. Réessayez dans un instant.</string>
 </resources>

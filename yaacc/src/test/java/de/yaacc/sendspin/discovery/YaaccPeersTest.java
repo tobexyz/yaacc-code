@@ -94,4 +94,25 @@ public class YaaccPeersTest {
         SendspinDirectory.Entry server = entry("192.168.0.50", 8927, "A142", "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz");
         assertNull(YaaccPeers.serverOf(player, Collections.singletonList(server)));
     }
+
+    @Test
+    public void theServerThatPlaysToThisPhoneIsFoundByItsIdInTheInstanceName() {
+        // the server id of the connection is the instance name of the server's own announcement
+        SendspinDirectory.Entry other = new SendspinDirectory.Entry(new Endpoint("192.168.0.9", 8927, "/sendspin"), "Other", null, "ZZZ");
+        SendspinDirectory.Entry wanted = new SendspinDirectory.Entry(new Endpoint("192.168.0.7", 8927, "/sendspin"), "Yaacc", null, ID);
+        List<SendspinDirectory.Entry> servers = Arrays.asList(other, wanted);
+        assertEquals(wanted.endpoint(), YaaccPeers.serverWithId(ID, servers));
+        assertNull(YaaccPeers.serverWithId("unknown", servers));
+        assertNull(YaaccPeers.serverWithId(null, servers));
+        assertNull(YaaccPeers.serverWithId("", servers));
+    }
+
+    @Test
+    public void aRenamedInstanceStillMatches() {
+        // the platform adds " (2)" to an instance name that is taken
+        SendspinDirectory.Entry renamed = new SendspinDirectory.Entry(new Endpoint("192.168.0.7", 8927, "/sendspin"), "Yaacc", null, ID + " (2)");
+        assertEquals(renamed.endpoint(), YaaccPeers.serverWithId(ID, Collections.singletonList(renamed)));
+        SendspinDirectory.Entry longer = new SendspinDirectory.Entry(new Endpoint("192.168.0.7", 8927, "/sendspin"), "Yaacc", null, ID + "xyz");
+        assertNull("only a platform suffix, not any longer name", YaaccPeers.serverWithId(ID, Collections.singletonList(longer)));
+    }
 }

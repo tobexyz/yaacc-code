@@ -745,4 +745,6 @@
     <string name="sendspin_report_copied">Rapport gekopieerd</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Instellingen van Sendspin</string>
+    <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon de Sendspin-diensten aan, laat andere apparaten hem vinden en controleer de koppeling.</string>
+    <string name="sendspin_remote_connecting">Verbinden met de server van die telefoon. Is koppelen nodig, open dan het tandwiel van deze kaart. Probeer het zo opnieuw.</string>
 </resources>
