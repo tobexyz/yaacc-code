@@ -749,6 +749,6 @@
     <string name="sendspin_report_copied">Relatório copiado</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Definições do Sendspin</string>
-    <string name="sendspin_remote_none">Nenhum servidor de outro telefone YAACC foi encontrado para controlar. Nesse telefone, ative os serviços do Sendspin, deixe outros dispositivos encontrá-lo e verifique o emparelhamento.</string>
+    <string name="sendspin_remote_none">Nenhum servidor de outro telefone YAACC foi encontrado para controlar. Nesse telefone, ative Serviços do Sendspin, Servidor Sendspin e O servidor Sendspin envia anúncios. Se ainda não for encontrado, abra Configurações > Sendspin neste telefone para ver o relatório de busca.</string>
     <string name="sendspin_remote_connecting">Conectando ao servidor desse telefone. Se precisar de emparelhamento, abra a engrenagem deste cartão. Tente de novo em instantes.</string>
 </resources>

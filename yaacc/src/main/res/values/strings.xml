@@ -750,6 +750,6 @@
     <string name="sendspin_report_copied">Report copied</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Sendspin settings</string>
-    <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch the Sendspin services on, let other devices find it, and check the pairing.</string>
+    <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch on Sendspin services, Sendspin server and Sendspin server sends advertisements. If it still is not found, open Settings > Sendspin on this phone for the discovery report.</string>
     <string name="sendspin_remote_connecting">Connecting to the server of that phone. If it needs pairing, open the gear of this card. Try again in a moment.</string>
 </resources>

@@ -745,6 +745,6 @@
     <string name="sendspin_report_copied">Bericht kopiert</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Einstellungen von Sendspin</string>
-    <string name="sendspin_remote_none">Es wurde kein Server eines anderen YAACC-Telefons zum Steuern gefunden. Schalte auf diesem Telefon die Sendspin-Dienste ein, erlaube anderen Geräten, es zu finden, und prüfe die Kopplung.</string>
+    <string name="sendspin_remote_none">Es wurde kein Server eines anderen YAACC-Telefons zum Steuern gefunden. Schalte auf diesem Telefon Sendspin-Dienste, Sendspin-Server und „Sendspin-Server sendet Ankündigungen“ ein. Wird er trotzdem nicht gefunden, öffne auf diesem Telefon Einstellungen > Sendspin für den Suchbericht.</string>
     <string name="sendspin_remote_connecting">Verbindung zum Server dieses Telefons wird hergestellt. Falls eine Kopplung nötig ist, öffne das Zahnrad dieser Karte. Versuche es gleich noch einmal.</string>
 </resources>

@@ -199,6 +199,11 @@ public class Yaacc extends Application {
         SnapcastClientPowers.restore(this, SnapcastClientRestore.Point.SCREEN_START, false);
         // the phone as a Sendspin player comes back when its switch is on (a start the system refuses is tried again at the next screen)
         de.yaacc.sendspin.player.SendspinPlayerService.sync(this);
+        // the server of this phone listens and announces itself while the services are on, with no page open: the hub starts with the app
+        if (de.yaacc.sendspin.SendspinSettings.isAdvertiseEnabled(
+                android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
+            de.yaacc.sendspin.SendspinHub.getShared(this);
+        }
     }
 
     /**

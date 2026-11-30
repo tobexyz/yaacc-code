@@ -155,6 +155,8 @@ public final class SendspinHub implements SendspinReceiverSource {
     private final GroupIds groupIds = new GroupIds(random);
     private final SendspinServerAdvert advert;
     private final SnapcastDiscoveryGate inboundGate;
+    /** Keeps the listener and its announcement on while the services and the server switch are on, whatever page is open. */
+    private final GateHold inboundHold;
     private InboundServer inboundServer;
     private final SharedPreferences.OnSharedPreferenceChangeListener settingListener;
     private final List<SendspinDirectory.Listener> listeners = new CopyOnWriteArrayList<>();
@@ -213,6 +215,8 @@ public final class SendspinHub implements SendspinReceiverSource {
                         stopInbound();
                     }
                 }, () -> { });
+        this.inboundHold = new GateHold(() -> SendspinSettings.isAdvertiseEnabled(preferences::getBoolean), inboundGate::pageStarted,
+                inboundGate::pageStopped);
         this.serverNsd = new SendspinNsd(app, serverDirectory, SendspinServiceType.SERVER_TYPE);
         serverDirectory.addListener(this::fire);
         this.serverGate = new SnapcastDiscoveryGate(() -> SendspinSettings.isServerDiscoveryEnabled(preferences::getBoolean),
@@ -247,6 +251,7 @@ public final class SendspinHub implements SendspinReceiverSource {
                 serverGate.settingChanged();
             }
             if (SendspinSettings.isAdvertiseRelevantKey(key)) {
+                inboundHold.sync();
                 inboundGate.settingChanged();
             }
             if (SendspinSettings.KEY_ANNOUNCE.equals(key)) {
@@ -257,6 +262,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             }
         };
         preferences.registerOnSharedPreferenceChangeListener(settingListener);
+        inboundHold.sync(); // the services were on when the app started: the server listens and announces itself at once
     }
 
     public static synchronized SendspinHub getShared(Context context) {
