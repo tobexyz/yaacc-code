@@ -77,7 +77,6 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public final class SendspinHub implements SendspinReceiverSource {
 
     private static final long RETRY_PAUSE_MILLIS = 15_000L;
-    private static final String SERVER_NAME = "YAACC";
     /** How many controllers (clients that are no players) the server serves at once. */
     private static final int MAX_CONTROLLERS = 4;
 
@@ -351,7 +350,7 @@ public final class SendspinHub implements SendspinReceiverSource {
         synchronized (this) {
             inboundServer = server;
         }
-        advert.register(identity().id(), "YAACC", "/sendspin", server.port(), clientIdentity().id()); // the id joins it with the announcement of the phone's player
+        advert.register(identity().id(), serverName(), "/sendspin", server.port(), clientIdentity().id()); // the id joins it with the announcement of the phone's player
     }
 
     /** Who may connect to the listener: the local network, and never this phone itself (its own search finds its announcement). */
@@ -392,7 +391,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             if (old != null) {
                 old.close();
             }
-            HubConnection made = new HubConnection(endpoint, identity(), approvals, (e, r) -> link, clock, random, SERVER_NAME,
+            HubConnection made = new HubConnection(endpoint, identity(), approvals, (e, r) -> link, clock, random, serverName(),
                     this::connectionChanged, () -> SendspinSettings.isLegacyAllowed(preferences::getBoolean));
             connections.put(endpoint, made);
             joinGroupRules(made, endpoint);
@@ -420,6 +419,11 @@ public final class SendspinHub implements SendspinReceiverSource {
         }
     }
 
+    /** The name of this phone as a server: the shared setting <i>network name for local server</i>, read when it is needed. */
+    private String serverName() {
+        return SendspinSettings.serverName(preferences.getString(appContext.getString(de.yaacc.R.string.settings_local_server_name_key), null));
+    }
+
     /**
      * The controller role of this server (K15), made when the first client that is no player connects: the playback of the app as the
      * groups of this hub. The same policy as for the players decides who may use it (paired, or the one setting for unpaired devices).
@@ -427,7 +431,7 @@ public final class SendspinHub implements SendspinReceiverSource {
     private synchronized de.yaacc.sendspin.control.ControllerHost controllerHost() {
         if (controllerHost == null) {
             controllerHost = new de.yaacc.sendspin.control.ControllerHost(
-                    new de.yaacc.sendspin.control.ControllerLogic(new HubPlaybackBridge(appContext, this), SERVER_NAME, groupIds, random), clock,
+                    new de.yaacc.sendspin.control.ControllerLogic(new HubPlaybackBridge(appContext, this), serverName(), groupIds, random), clock,
                     () -> SendspinSettings.isPlayerUnpairedAllowed(preferences::getBoolean), MAX_CONTROLLERS, new BitmapArtworkEncoder());
         }
         return controllerHost;
@@ -591,7 +595,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             }
         }
         lastAttempt.put(endpoint, now);
-        HubConnection made = new HubConnection(endpoint, identity(), approvals, connector, clock, random, SERVER_NAME, this::connectionChanged,
+        HubConnection made = new HubConnection(endpoint, identity(), approvals, connector, clock, random, serverName(), this::connectionChanged,
                 () -> SendspinSettings.isLegacyAllowed(preferences::getBoolean));
         connections.put(endpoint, made);
         joinGroupRules(made, endpoint);
@@ -616,7 +620,7 @@ public final class SendspinHub implements SendspinReceiverSource {
 
             @Override
             public String groupName() {
-                return SERVER_NAME;
+                return serverName();
             }
         });
         connection.setLeaveListener(c -> {

@@ -183,6 +183,32 @@ public final class SendspinSettings {
         int getInt(String key, int defaultValue);
     }
 
+    /** The name of the server when "network name for local server" is empty: the default of the UPnP server and of Snapcast. */
+    public static final String DEFAULT_SERVER_NAME = "Yaacc";
+    private static final int MAX_SERVER_NAME = 64;
+
+    /**
+     * @return the name of this phone as a Sendspin server: the shared setting <i>network name for local server</i> (as for the UPnP
+     * server and Snapcast), without control characters and at most 64 characters long; the default if it is empty
+     */
+    public static String serverName(String stored) {
+        if (stored == null) {
+            return DEFAULT_SERVER_NAME;
+        }
+        StringBuilder clean = new StringBuilder();
+        for (int i = 0; i < stored.length(); i++) {
+            char c = stored.charAt(i);
+            if (!Character.isISOControl(c)) {
+                clean.append(c);
+            }
+        }
+        String name = clean.toString().trim();
+        if (name.isEmpty()) {
+            return DEFAULT_SERVER_NAME;
+        }
+        return name.length() > MAX_SERVER_NAME ? name.substring(0, MAX_SERVER_NAME).trim() : name;
+    }
+
     /** @return the brightness of the colour screen in percent, kept between 5 and 100 (a damaged value is the default) */
     public static int colorBrightnessPercent(IntSource source) {
         try {
