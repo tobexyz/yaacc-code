@@ -160,6 +160,7 @@ public final class PlayerSession {
     private volatile DisplayRoles display;
     /** The roles of the hello: the player, the controller (one connection to a server carries every role of this phone) and the display roles. */
     private volatile List<String> offeredRoles = Collections.unmodifiableList(java.util.Arrays.asList(ROLE, CONTROLLER_ROLE));
+    private volatile String streamCodec;
     private volatile boolean controlActive;
     private volatile boolean controlStateSent;
     private volatile ControllerMessages.Group controlGroup;
@@ -890,13 +891,20 @@ public final class PlayerSession {
         } catch (IllegalArgumentException badHeader) {
             throw new ProtocolException("codec_header");
         }
+        streamCodec = start.codec;
         streaming = true;
         notifyChanged();
+    }
+
+    /** The codec of the stream that runs now ({@code pcm}, {@code flac} or {@code opus}), or null: which one the server chose from the offer. */
+    public String streamCodec() {
+        return streaming ? streamCodec : null;
     }
 
     private void endStream() {
         if (streaming) {
             streaming = false;
+            streamCodec = null;
             audio.end();
             notifyChanged();
         }

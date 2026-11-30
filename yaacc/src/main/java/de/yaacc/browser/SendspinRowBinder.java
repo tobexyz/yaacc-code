@@ -451,7 +451,8 @@ final class SendspinRowBinder {
             }
             String name = SendspinRowText.clean(info.serverName);
             if (info.playing) {
-                playing = name;
+                // the codec of the stream says which of the offered codecs the server chose (PCM, FLAC or Opus)
+                playing = info.codec == null ? name : name + " (" + codecLabel(info.codec) + ")";
             } else {
                 idle.add(name);
             }
@@ -460,6 +461,10 @@ final class SendspinRowBinder {
         return de.yaacc.sendspin.SendspinSelfServers.text(playing, idle, context.getString(R.string.sendspin_self_state_waiting),
                 context.getString(R.string.sendspin_self_state_playing), context.getString(R.string.sendspin_self_state_connected),
                 context.getString(R.string.sendspin_self_state_also));
+    }
+
+    private static String codecLabel(String codec) {
+        return "pcm".equals(codec) ? "PCM" : "flac".equals(codec) ? "FLAC" : "opus".equals(codec) ? "Opus" : codec;
     }
 
     /** What the album art view of a recycled row shows from here: "key#version" while it is a cover of this binder. */

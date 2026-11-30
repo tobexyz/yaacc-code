@@ -317,6 +317,7 @@ public class PlayerSessionTest {
         server.sendJson(SendspinMessages.streamStartPcm(1_000L, 48000, 2, 16));
         awaitEvents(1);
         assertEquals("start pcm 48000/2/16", audio.events.get(0));
+        assertEquals("the codec of the running stream, to show which one a server chose", "pcm", session.streamCodec());
         server.sendMessage(4, SendspinMessages.audioChunk(7_000_000L, 500_000L, new byte[3840], 0, 3840));
         server.sendMessage(4, SendspinMessages.audioChunk(7_020_000L, 500_000L, new byte[3840], 0, 3840));
         awaitEvents(3);
@@ -328,6 +329,7 @@ public class PlayerSessionTest {
         awaitEvents(5);
         assertEquals("end", audio.events.get(4));
         assertFalse(session.isStreaming());
+        assertNull(session.streamCodec());
     }
 
     @Test
@@ -379,6 +381,7 @@ public class PlayerSessionTest {
                 + "\"channels\":2,\"bit_depth\":24}}}");
         awaitEvents(1);
         assertTrue(audio.events.get(0), audio.events.get(0).startsWith("start opus 48000/2/"));
+        assertEquals("opus", session.streamCodec());
         server.sendJson("{\"type\":\"stream/end\",\"payload\":{}}");
         server.sendJson("{\"type\":\"stream/start\",\"payload\":{\"server_transmitted\":2,\"player\":{\"codec\":\"opus\",\"sample_rate\":48000,"
                 + "\"channels\":2}}}");
