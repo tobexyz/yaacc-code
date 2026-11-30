@@ -310,6 +310,44 @@ public class FlacEncoderTest {
         roundTrip(s, 960);
     }
 
+    /** A frame is never larger than the raw samples plus a small header: the cheapest coding found includes storing them as they are. */
+    private static void assertNotLargerThanRaw(short[] samples, int frames) {
+        byte[] pcm = pcm(samples);
+        byte[] flac = new FlacEncoder(48000).encode(pcm, 0, pcm.length);
+        assertTrue("frame of " + flac.length + " bytes for " + pcm.length + " bytes of pcm", flac.length <= pcm.length + pcm.length / 16 + 32);
+        assertArrayEquals(samples, new Decoder(flac).frame(0));
+    }
+
+    @Test
+    public void aLoudNoisyBlockIsNeverLargerThanTheRawSamples() {
+        // a frame of 689182 bytes for 3840 bytes of pcm was seen on a phone (the search of the Rice parameter found nothing to try for
+        // a block whose residuals are large, and its cost overflowed, so the worst coding looked the cheapest)
+        for (long seed = 1; seed <= 20; seed++) {
+            Random r = new Random(seed);
+            short[] s = new short[960 * 2];
+            for (int i = 0; i < s.length; i++) {
+                s[i] = (short) (r.nextBoolean() ? 32767 - r.nextInt(300) : -32768 + r.nextInt(300)); // clipped, noisy, full scale
+            }
+            assertNotLargerThanRaw(s, 960);
+        }
+    }
+
+    @Test
+    public void fullScaleNoiseAndExtremesAreNeverLargerThanTheRawSamples() {
+        Random r = new Random(11);
+        short[] noise = new short[960 * 2];
+        for (int i = 0; i < noise.length; i++) {
+            noise[i] = (short) r.nextInt(65536);
+        }
+        assertNotLargerThanRaw(noise, 960);
+        short[] extremes = new short[882 * 2];
+        for (int i = 0; i < 882; i++) {
+            extremes[2 * i] = (i & 1) == 0 ? Short.MAX_VALUE : Short.MIN_VALUE;
+            extremes[2 * i + 1] = (i & 1) == 0 ? Short.MIN_VALUE : Short.MAX_VALUE;
+        }
+        assertNotLargerThanRaw(extremes, 882);
+    }
+
     @Test
     public void extremesRoundTrip() {
         short[] s = new short[882 * 2];

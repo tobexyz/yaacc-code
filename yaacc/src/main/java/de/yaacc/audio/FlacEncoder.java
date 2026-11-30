@@ -328,7 +328,9 @@ public final class FlacEncoder {
                 }
                 int guess = 0;
                 if (count > 0 && sum > count) {
-                    guess = 63 - Long.numberOfLeadingZeros(sum / count);
+                    // never above the largest parameter: for large residuals the range below would be empty, no cost would be found and
+                    // the overflow of the "no cost" value made the worst coding look the cheapest (frames of megabytes)
+                    guess = Math.min(MAX_RICE_PARAMETER, 63 - Long.numberOfLeadingZeros(sum / count));
                 }
                 long bestCost = Long.MAX_VALUE;
                 int bestK = 0;
