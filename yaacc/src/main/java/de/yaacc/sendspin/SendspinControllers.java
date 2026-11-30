@@ -45,6 +45,8 @@ public final class SendspinControllers {
     /** How long a session that ended by itself waits before a list refresh makes it again. */
     static final long RETRY_PAUSE_MILLIS = 15_000L;
     private static final String CLIENT_NAME = "YAACC";
+    /** The rate of the audio this phone feeds into a server (the server converts it to the rate of its group). */
+    public static final int SOURCE_RATE = 48000;
 
     private final SendspinPlayers servers;
     private final Supplier<Identity> identity;
@@ -109,6 +111,12 @@ public final class SendspinControllers {
         return sessions.get(endpoint);
     }
 
+    /** True if the session with this server is up and the server takes audio from a source (it allows remote control and plays it). */
+    public synchronized boolean offersSource(Endpoint endpoint) {
+        ControllerSession session = sessions.get(endpoint);
+        return session != null && session.phase() != ControllerSession.Phase.ENDED && session.serverOffersSource();
+    }
+
     /** The name the server announced, or null. */
     public synchronized String announcedName(Endpoint endpoint) {
         ControllerSession session = sessions.get(endpoint);
@@ -138,6 +146,7 @@ public final class SendspinControllers {
         lastAttempt.put(endpoint, now);
         ControllerSession made = new ControllerSession(endpoint, identity.get(), unpairedAllowed.getAsBoolean(), connector, clock, random,
                 CLIENT_NAME, changed::accept, credentials);
+        made.enableSource(SOURCE_RATE); // listed in the hello only when the server takes audio from a source
         Supplier<de.yaacc.sendspin.player.ClientCodePairing> offered = codes;
         de.yaacc.sendspin.player.ClientCodePairing pairing = offered == null ? null : offered.get();
         if (pairing != null) {

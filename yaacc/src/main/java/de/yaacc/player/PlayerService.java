@@ -1040,15 +1040,30 @@ public class PlayerService extends MediaSessionService {
     @OptIn(markerClass = UnstableApi.class)
     Player createSendspinPlayer(UpnpClient upnpClient, SendspinReceiverDevice device, boolean video, boolean image, boolean music) {
         final android.content.Context context = upnpClient.getContext();
+        SendspinHub hub = SendspinHub.getShared(context);
         if (device.isServer()) {
-            postToast(context, R.string.sendspin_server_not_a_target); // the card of a server controls it; nothing is played to it
-            return null;
+            if (!hub.controllers().offersSource(device.getEndpoint())) {
+                postToast(context, R.string.sendspin_server_not_a_target); // the card of a server controls it; nothing is played to it
+                return null;
+            }
+            if (video || image || !music) {
+                postToast(context, R.string.sendspin_audio_only);
+                return null;
+            }
+            // the server of another phone that allows remote control: the audio goes through it (the source role) into its own group
+            for (Player player : getCurrentPlayersOfType(SendspinSourcePlayer.class)) {
+                if (device.getReceiverId().equals(player.getDeviceId())) {
+                    shutdown(player);
+                }
+            }
+            String friendlyName = device.getDetails().getFriendlyName();
+            return new SendspinSourcePlayer(upnpClient, device, context.getString(R.string.playerNameMusic) + "@" + friendlyName,
+                    friendlyName);
         }
         if (video || image || !music) {
             postToast(context, R.string.sendspin_audio_only);
             return null;
         }
-        SendspinHub hub = SendspinHub.getShared(context);
         // playing to a member plays to its group: the player belongs to the leader
         String leaderId = hub.groups().leaderOf(device.getReceiverId());
         if (leaderId != null) {

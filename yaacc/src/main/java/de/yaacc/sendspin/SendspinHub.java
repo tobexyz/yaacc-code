@@ -1128,8 +1128,8 @@ public final class SendspinHub implements SendspinReceiverSource {
             List<SendspinDirectory.Entry> shownPlayers = shownPlayerEntries();
             for (Endpoint endpoint : controllers.listed()) {
                 controllers.acquire(endpoint, false); // the session stays warm also when its card is merged into the player's
-                if (isMergedServer(endpoint, shownPlayers)) {
-                    continue; // one card per YAACC phone: its server is inside the card of its player (K14)
+                if (isMergedServer(endpoint, shownPlayers) && !controllers.offersSource(endpoint)) {
+                    continue; // one card per YAACC phone: its server is inside the card of its player (K14), unless it takes audio from this phone
                 }
                 SendspinReceiverDevice device = serverDeviceFor(endpoint);
                 if (device != null) {

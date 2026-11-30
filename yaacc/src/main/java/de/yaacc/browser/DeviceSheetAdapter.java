@@ -251,12 +251,24 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
      * @param groupMember tells whether the receiver with this id is a member of a group
      */
     static boolean offersReceiver(Device<?, ?, ?> device, PickContent content, java.util.function.Predicate<String> groupMember) {
+        return offersReceiver(device, content, groupMember, id -> false);
+    }
+
+    /**
+     * As above; a Sendspin server is offered only when it takes audio from this phone (it allows remote control): playing to it plays
+     * through the server, in the group of its phone.
+     *
+     * @param serverTakesSource tells whether the Sendspin server with this receiver id takes audio from a source
+     */
+    static boolean offersReceiver(Device<?, ?, ?> device, PickContent content, java.util.function.Predicate<String> groupMember,
+                                  java.util.function.Predicate<String> serverTakesSource) {
         if (device instanceof de.yaacc.sendspin.SendspinReceiverDevice
                 && groupMember.test(((de.yaacc.sendspin.SendspinReceiverDevice) device).getReceiverId())) {
             return false;
         }
         if (device instanceof de.yaacc.sendspin.SendspinReceiverDevice && ((de.yaacc.sendspin.SendspinReceiverDevice) device).isServer()) {
-            return false;
+            return content != null && content.offersAudioOnlyReceivers()
+                    && serverTakesSource.test(((de.yaacc.sendspin.SendspinReceiverDevice) device).getReceiverId());
         }
         return !(device instanceof SnapcastGroupDevice) || content == null || content.offersAudioOnlyReceivers();
     }
@@ -280,6 +292,11 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         return ids;
     }
 
+    private boolean isSendspinSourceServer(String receiverId) {
+        de.yaacc.sendspin.hub.Endpoint server = de.yaacc.sendspin.SendspinAddress.serverEndpointOf(receiverId);
+        return server != null && de.yaacc.sendspin.SendspinHub.getShared(context).controllers().offersSource(server);
+    }
+
     private boolean isSendspinGroupMember(String receiverId) {
         return de.yaacc.sendspin.SendspinHub.getShared(context).groups().leaderOf(receiverId) != null;
     }
@@ -300,7 +317,7 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         Map<String, Device<?, ?, ?>> receiversById = new LinkedHashMap<>();
         for (Device<?, ?, ?> listed : ReceiverLiveUpdates.watched(upnpClient.getDevicesProvidingAvTransportService())) {
             String id = listed.getIdentity().getUdn().getIdentifierString();
-            if (pickMode && !offersReceiver(listed, content, this::isSendspinGroupMember)) {
+            if (pickMode && !offersReceiver(listed, content, this::isSendspinGroupMember, this::isSendspinSourceServer)) {
                 continue;
             }
             if (!receiversById.containsKey(id)) {

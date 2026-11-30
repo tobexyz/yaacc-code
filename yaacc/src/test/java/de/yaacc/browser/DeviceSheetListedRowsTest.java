@@ -89,6 +89,17 @@ public class DeviceSheetListedRowsTest {
     }
 
     @Test
+    public void theCardOfASendspinServerThatTakesAudioIsOfferedForMusicOnly() {
+        de.yaacc.sendspin.hub.Endpoint endpoint = de.yaacc.sendspin.hub.Endpoint.inbound("192.168.1.8");
+        de.yaacc.sendspin.SendspinReceiverDevice server = de.yaacc.sendspin.SendspinReceiverDevice.ofServer(endpoint, "Kitchen phone");
+        assertTrue("through its server", DeviceSheetAdapter.offersReceiver(server, PickContent.ofKind("audio"), id -> false, id -> true));
+        assertFalse("a server that takes no audio", DeviceSheetAdapter.offersReceiver(server, PickContent.ofKind("audio"), id -> false, id -> false));
+        assertFalse("pictures do not go through it", DeviceSheetAdapter.offersReceiver(server, PickContent.ofKind("image"), id -> false, id -> true));
+        assertFalse("nor video", DeviceSheetAdapter.offersReceiver(server, PickContent.ofKind("video"), id -> false, id -> true));
+        assertFalse("nothing known about the content", DeviceSheetAdapter.offersReceiver(server, null, id -> false, id -> true));
+    }
+
+    @Test
     public void theCardOfThisPhoneAsAPlayerIsOfferedAsAPlaceToPlayLikeAnyPlayer() {
         assertTrue(DeviceSheetAdapter.offersReceiver(de.yaacc.sendspin.SendspinReceiverDevice.ofSelf("YAACC Phone"), PickContent.ofKind("audio")));
         assertTrue(de.yaacc.sendspin.SendspinReceiverDevice.ofSelf("YAACC Phone").isSelf());

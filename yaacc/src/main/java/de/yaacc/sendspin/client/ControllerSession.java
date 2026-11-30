@@ -111,6 +111,7 @@ public final class ControllerSession {
     private volatile SourceUplink uplink;
     /** The server takes PCM from a source (its hello said so). */
     private boolean serverTakesSource;
+    private volatile boolean serverOffersSource;
     private volatile boolean sourceOn;
     private boolean sourceStateSent;
 
@@ -166,6 +167,23 @@ public final class ControllerSession {
      */
     public void setSource(SourceUplink source) {
         this.uplink = source;
+    }
+
+    /** As {@link #setSource(SourceUplink)} with an uplink of this session (16 bit stereo at this rate, the clock of the server). */
+    public SourceUplink enableSource(int sampleRate) {
+        SourceUplink made = new SourceUplink(sampleRate, this::serverNowMicros);
+        this.uplink = made;
+        return made;
+    }
+
+    /** The uplink of the source role, or null if this session was not given one. */
+    public SourceUplink sourceUplink() {
+        return uplink;
+    }
+
+    /** True if the server said in its hello that it takes audio from a source (known after the hello). */
+    public boolean serverOffersSource() {
+        return serverOffersSource;
     }
 
     /** True while the source role is active on this connection: the server can ask for audio. */
@@ -479,7 +497,8 @@ public final class ControllerSession {
                 }
                 serverName = ControllerMessages.parseServerHello(envelope.payload());
                 helloSeen = true;
-                serverTakesSource = uplink != null && SourceMessages.parseSupportedCodecs(envelope.payload()).contains("pcm");
+                serverOffersSource = SourceMessages.parseSupportedCodecs(envelope.payload()).contains("pcm");
+                serverTakesSource = uplink != null && serverOffersSource;
                 c.sendJson(ControllerMessages.clientHello(clientName, PRODUCT_NAME, null, unpairedAccess, code.offer(), serverTakesSource));
                 setPhase(Phase.WAITING_FOR_ACTIVATION);
                 continue;
