@@ -752,4 +752,10 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin (no disponible)</string>
     <string name="renderer_output_error_no_sendspin">El receptor está configurado para reproducir en Sendspin, pero no hay ningún reproductor ni grupo elegido. Elige uno en los ajustes.</string>
     <string name="renderer_output_error_sendspin_gone">El reproductor o grupo Sendspin elegido para el receptor ya no se conoce. Elige otro en los ajustes.</string>
+    <string name="search_action">Buscar</string>
+    <string name="search_hint">Palabras de búsqueda</string>
+    <string name="search_results_title">Búsqueda: %1$s</string>
+    <string name="search_not_supported">Este servidor no admite la búsqueda.</string>
+    <string name="search_no_results">No se encontró nada.</string>
+    <string name="search_content">Buscar en este servidor</string>
 </resources>

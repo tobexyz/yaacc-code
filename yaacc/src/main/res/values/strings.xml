@@ -753,4 +753,10 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin (not available)</string>
     <string name="renderer_output_error_no_sendspin">The renderer is set to play into Sendspin, but no player or group is chosen. Choose one in the settings.</string>
     <string name="renderer_output_error_sendspin_gone">The Sendspin player or group chosen for the renderer is not known any more. Choose another in the settings.</string>
+    <string name="search_action">Search</string>
+    <string name="search_hint">Search words</string>
+    <string name="search_results_title">Search: %1$s</string>
+    <string name="search_not_supported">This server does not support searching.</string>
+    <string name="search_no_results">Nothing found.</string>
+    <string name="search_content">Search on this server</string>
 </resources>

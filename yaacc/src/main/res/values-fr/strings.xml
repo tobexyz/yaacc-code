@@ -752,4 +752,10 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin (indisponible)</string>
     <string name="renderer_output_error_no_sendspin">Le récepteur est réglé pour lire dans Sendspin, mais aucun lecteur ni groupe n\'est choisi. Choisissez-en un dans les réglages.</string>
     <string name="renderer_output_error_sendspin_gone">Le lecteur ou groupe Sendspin choisi pour le récepteur n\'est plus connu. Choisissez-en un autre dans les réglages.</string>
+    <string name="search_action">Rechercher</string>
+    <string name="search_hint">Mots à rechercher</string>
+    <string name="search_results_title">Recherche : %1$s</string>
+    <string name="search_not_supported">Ce serveur ne prend pas en charge la recherche.</string>
+    <string name="search_no_results">Rien trouvé.</string>
+    <string name="search_content">Rechercher sur ce serveur</string>
 </resources>

@@ -744,4 +744,10 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin（不可用）</string>
     <string name="renderer_output_error_no_sendspin">接收器设置为播放到 Sendspin，但未选择播放器或分组。请在设置中选择一个。</string>
     <string name="renderer_output_error_sendspin_gone">为接收器选择的 Sendspin 播放器或分组已不再已知。请在设置中选择其他。</string>
+    <string name="search_action">搜索</string>
+    <string name="search_hint">搜索词</string>
+    <string name="search_results_title">搜索：%1$s</string>
+    <string name="search_not_supported">此服务器不支持搜索。</string>
+    <string name="search_no_results">未找到任何内容。</string>
+    <string name="search_content">在此服务器上搜索</string>
 </resources>

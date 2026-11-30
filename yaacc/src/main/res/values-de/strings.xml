@@ -748,4 +748,10 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin (nicht verfügbar)</string>
     <string name="renderer_output_error_no_sendspin">Der Empfänger soll in Sendspin abspielen, aber es ist kein Player und keine Gruppe gewählt. Wähle eins in den Einstellungen.</string>
     <string name="renderer_output_error_sendspin_gone">Der für den Empfänger gewählte Sendspin-Player oder die Gruppe ist nicht mehr bekannt. Wähle einen anderen in den Einstellungen.</string>
+    <string name="search_action">Suchen</string>
+    <string name="search_hint">Suchbegriffe</string>
+    <string name="search_results_title">Suche: %1$s</string>
+    <string name="search_not_supported">Dieser Server unterstützt keine Suche.</string>
+    <string name="search_no_results">Nichts gefunden.</string>
+    <string name="search_content">Auf diesem Server suchen</string>
 </resources>
