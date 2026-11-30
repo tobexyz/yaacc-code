@@ -385,6 +385,15 @@ final class SendspinRowBinder {
      */
     void controlRemote(SendspinReceiverDevice device, String command) {
         SendspinHub hub = SendspinHub.getShared(context);
+        if (device.isSelf()) {
+            // a server that has the controller role on the connection of this phone's player (Music Assistant): its buttons
+            SendspinPlayerHost ownHost = SendspinPlayerRuntime.host();
+            ServerControl viaPlayer = ownHost == null ? null : ownHost.activeControl();
+            if (viaPlayer != null) {
+                transport(viaPlayer, command);
+                return;
+            }
+        }
         // the card of this phone: the server that streams to it; the card of another YAACC phone: that phone's own server
         de.yaacc.sendspin.hub.Endpoint remote = device.isSelf() ? hub.controlServerOfOwnPlayer() : hub.remoteControlOf(device.getEndpoint());
         SendspinTransportRoute route = SendspinTransportRoute.of(false, remote != null);
@@ -571,7 +580,11 @@ final class SendspinRowBinder {
             // the cover of what the phone behind this card plays itself (its server, merged into this card), if this app plays no cover here
             SendspinHub merged = SendspinHub.getShared(context);
             de.yaacc.sendspin.hub.Endpoint remote = merged.remoteControlOf(device.getEndpoint());
-            ControllerSession remoteSession = remote == null ? null : merged.controllers().session(remote);
+            ServerControl remoteSession = remote == null ? null : merged.controllers().session(remote);
+            if (remoteSession == null && device.isSelf()) {
+                SendspinPlayerHost ownHost = SendspinPlayerRuntime.host();
+                remoteSession = ownHost == null ? null : ownHost.activeControl(); // Music Assistant: the controller role of the player's connection
+            }
             boolean active = remoteSession != null && remoteSession.phase() == ControllerSession.Phase.ACTIVE;
             showArtwork(views, "remote:" + device.getReceiverId(), active ? remoteSession.artwork() : null,
                     active ? remoteSession.artworkVersion() : 0L);

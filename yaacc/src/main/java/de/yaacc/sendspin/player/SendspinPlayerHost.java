@@ -476,6 +476,28 @@ public final class SendspinPlayerHost {
         return null;
     }
 
+    /**
+     * The controller role of the server that the card of this phone controls: the one that plays to it, else any connected server (not the
+     * app's own hub) that has activated the role on the connection of the player. Null if there is none.
+     */
+    public de.yaacc.sendspin.client.ServerControl activeControl() {
+        synchronized (lock) {
+            if (owner != null && owner.session != null && !owner.local && isActive(owner.session.control())) {
+                return owner.session.control();
+            }
+            for (Entry e : entries) {
+                if (e.session != null && !e.local && isActive(e.session.control())) {
+                    return e.session.control();
+                }
+            }
+        }
+        return null;
+    }
+
+    private static boolean isActive(de.yaacc.sendspin.client.ServerControl control) {
+        return control.phase() == de.yaacc.sendspin.client.ControllerSession.Phase.ACTIVE;
+    }
+
     public List<SessionInfo> sessionInfos() {
         List<SessionInfo> infos = new ArrayList<>();
         synchronized (lock) {

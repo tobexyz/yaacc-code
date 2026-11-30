@@ -381,4 +381,51 @@ public class SendspinPlayerHostTest {
         assertEquals("nothing known: pcm", "pcm", SendspinPlayerHost.offers(java.util.Collections.<String>emptyList()).get(0).codec);
         assertEquals("opus", SendspinPlayerHost.offers(java.util.Arrays.asList("opus", "pcm")).get(0).codec);
     }
+
+    /** A server that activates the controller role (and the player) on the connection of the player, as Music Assistant does. */
+    private Server connectWithController(boolean playback) throws Exception {
+        Server a = newServer();
+        Future<ServerHandshake.Result> h = a.link.onHub(
+                () -> ServerHandshake.perform(a.link.playerWs, a.identity, id -> ServerHandshake.PskChoice.sentinel(), new SecureRandom()));
+        host.accept(a.link.hubLink());
+        a.channel = h.get(5, TimeUnit.SECONDS).channel;
+        a.channel.sendJson(SendspinMessages.serverHello("Server"));
+        assertEquals("client/hello", a.next().type());
+        a.channel.sendJson("{\"type\":\"server/activate\",\"payload\":{\"activities\":" + (playback ? "[\"playback\"]" : "[]")
+                + ",\"active_roles\":[\"player@v1\",\"controller@v1\"]}}");
+        assertEquals("client/state", a.next().type());
+        return a;
+    }
+
+    @Test(timeout = 30000)
+    public void theCardOfThisPhoneFindsTheControllerRoleOfTheServerThatPlaysToIt() throws Exception {
+        assertEquals("no session: no control", null, newHostControl());
+        Server a = connectWithController(true);
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (host.activeControl() == null && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertTrue("the controller role of the player's connection", host.activeControl() != null);
+        a.channel.sendJson(de.yaacc.sendspin.session.ControllerServerMessages.serverState(
+                new de.yaacc.sendspin.session.ControllerServerMessages.ControllerView(java.util.Arrays.asList("play", "pause", "stop"),
+                        40, false, "off", false, null), null));
+        while (host.activeControl().controller() == null && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertTrue(host.activeControl().pause());
+        assertEquals("client/command", a.next().type());
+    }
+
+    @Test(timeout = 30000)
+    public void aServerWithoutTheControllerRoleGivesTheCardNoControl() throws Exception {
+        Server a = newServer();
+        a.connect();
+        Thread.sleep(200);
+        assertEquals(null, host.activeControl());
+    }
+
+    private Object newHostControl() throws Exception {
+        newServer(); // makes the host
+        return host.activeControl();
+    }
 }

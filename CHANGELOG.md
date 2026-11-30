@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Sendspin: the buttons of the card of this phone control Music Assistant**: when a server such as Music Assistant has the controller role on the connection of the phone's player, the play, pause and stop buttons of the phone's own card go to it, and the card shows the cover of what it plays. Before, they only reached the server of another YAACC phone.
 - **Sendspin: playing from this phone to Music Assistant (the source role on the connection of the player)**: a server that keeps one connection per client (Music Assistant) now takes audio from this phone over the same connection that the phone has as a player: the hello lists `source@v1` when the server says that it takes audio, and the card of the server plays through it like for another YAACC phone. Music Assistant asks its operator to approve the audio input first. JVM-tested and heard with Music Assistant.
 - **Sendspin: the stream report names Opus** (*codec opus, encoding average … ms, longest … ms*) like it already did for FLAC; an Opus stream was reported as *codec pcm* before, although it was Opus on the wire. The numbers start again with every stream.
 - **Sendspin: the card of this phone as a player names the codec of the stream** (*playing from Music Assistant (Opus)*): so it can be seen which of the offered codecs (PCM, FLAC, Opus) the server chose.
