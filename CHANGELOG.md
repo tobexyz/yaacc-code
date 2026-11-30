@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Sendspin: the stream report names Opus** (*codec opus, encoding average … ms, longest … ms*) like it already did for FLAC; an Opus stream was reported as *codec pcm* before, although it was Opus on the wire. The numbers start again with every stream.
 - **Sendspin: the card of this phone as a player names the codec of the stream** (*playing from Music Assistant (Opus)*): so it can be seen which of the offered codecs (PCM, FLAC, Opus) the server chose.
 - **Sendspin: *PCM support*, *FLAC support* and *Opus support*, all on by default**: three checkboxes decide which codecs the phone as a player offers a server. The order is fixed (PCM, FLAC, Opus; a server takes the first it can send), so switching the others off is how one is chosen, for example only Opus to try it with a real server. If all three are off, PCM is offered. *FLAC support* was a switch for FLAC first (off by default) before.
 - **Opus for Sendspin**: the phone as a Sendspin player offers Opus (48000 Hz stereo, listed last, decoded by the platform) and the hub sends Opus to a player that lists it before PCM and FLAC, on Android 10 (API 29) and newer with the encoder of the platform. JVM-tested; not yet heard on a player.

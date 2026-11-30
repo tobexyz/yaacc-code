@@ -463,6 +463,21 @@ public class HubConnectionTest {
     }
 
     @Test
+    public void theStreamReportNamesOpusAndWhatItsEncodingCosts() throws Exception {
+        opusEncoder = new de.yaacc.audio.FakeOpusEncoder();
+        becomeReady(OPUS_FIRST);
+        assertEquals("before any stream the report says what is offered first", "codec pcm", hub.describe());
+        PcmStreamer streamer = hub.streamer();
+        byte[] chunk = new byte[960 * 4];
+        assertTrue(streamer.write(chunk, 0, chunk.length));
+        assertEquals("stream/start", nextJson().type());
+        peer.receive();
+        String report = hub.describe();
+        assertTrue(report, report.startsWith("codec opus, encoding average "));
+        assertTrue(report, report.contains("longest"));
+    }
+
+    @Test
     public void aChunkThatTheOpusEncoderGivesNoPacketForIsLeftOut() throws Exception {
         opusEncoder = new de.yaacc.audio.FakeOpusEncoder();
         opusEncoder.silent = true;

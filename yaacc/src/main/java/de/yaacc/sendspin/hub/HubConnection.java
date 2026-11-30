@@ -676,6 +676,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
 
     private void startStream(long serverTransmittedMicros, int sampleRate) throws IOException {
         closeOpus();
+        resetEncodeCost();
         String codec = codecAt(sampleRate);
         if ("opus".equals(codec)) {
             de.yaacc.audio.OpusEncoderFactory factory = opusFactory;
@@ -698,19 +699,32 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
     }
 
-    // the cost of the FLAC encoding, for the stream report (one writer thread: the streamer's)
+    // the cost of the FLAC or Opus encoding, for the stream report (one writer thread: the streamer's)
     private volatile long encodeCalls;
     private volatile long encodeNanos;
     private volatile long encodeMaxNanos;
 
+    private void resetEncodeCost() {
+        encodeCalls = 0;
+        encodeNanos = 0;
+        encodeMaxNanos = 0;
+    }
+
+    private void countEncode(long took) {
+        encodeCalls++;
+        encodeNanos += took;
+        encodeMaxNanos = Math.max(encodeMaxNanos, took);
+    }
+
     @Override
     public String describe() {
+        String codec = opus != null ? "opus" : flac != null ? "flac" : "pcm";
         long calls = encodeCalls;
-        if (calls == 0) {
-            return flac == null ? "codec pcm" : "codec flac";
+        if (calls == 0 || "pcm".equals(codec)) {
+            return "codec " + codec;
         }
-        return String.format(java.util.Locale.ROOT, "codec flac, encoding average %.1f ms, longest %.0f ms", encodeNanos / (double) calls / 1e6,
-                encodeMaxNanos / 1e6);
+        return String.format(java.util.Locale.ROOT, "codec %s, encoding average %.1f ms, longest %.0f ms", codec,
+                encodeNanos / (double) calls / 1e6, encodeMaxNanos / 1e6);
     }
 
     @Override
@@ -748,7 +762,9 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         if (opusEncoder != null) {
             // one chunk of 20 ms is one Opus packet (the specification: exactly one packet per chunk, no container)
             byte[] chunk = offset == 0 && length == pcm.length ? pcm : java.util.Arrays.copyOfRange(pcm, offset, offset + length);
+            long began = System.nanoTime();
             byte[] packet = length == de.yaacc.audio.OpusSupport.CHUNK_BYTES ? opusEncoder.encode(chunk) : null;
+            countEncode(System.nanoTime() - began);
             if (packet != null) { // the encoder holds nothing back for a chunk it gave no packet for: the chunk is left out
                 channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID,
                         SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, packet, 0, packet.length));
@@ -760,10 +776,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             // one chunk is one complete FLAC frame (the codec framing of the specification)
             long began = System.nanoTime();
             byte[] frame = encoder.encode(pcm, offset, length);
-            long took = System.nanoTime() - began;
-            encodeCalls++;
-            encodeNanos += took;
-            encodeMaxNanos = Math.max(encodeMaxNanos, took);
+            countEncode(System.nanoTime() - began);
             sendChunk(SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, frame, 0, frame.length), "flac", length);
             return;
         }
