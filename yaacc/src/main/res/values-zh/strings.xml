@@ -739,4 +739,6 @@
     <string name="sendspin_report_hint">报告包含播放器名称但不含地址。声音中断或跳轨时请将其复制到错误报告中。</string>
     <string name="sendspin_report_copy">复制</string>
     <string name="sendspin_report_copied">报告已复制</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Sendspin 设置</string>
 </resources>

@@ -33,7 +33,7 @@ public final class AutoCloseRule {
      * What keeps the app open; {@link #NONE} when nothing does.
      */
     public enum Keep {
-        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_PLAYER, AUTOSTART
+        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_PLAYER, SENDSPIN_SERVER, AUTOSTART
     }
 
     /**
@@ -47,6 +47,7 @@ public final class AutoCloseRule {
         private boolean snapcastFeedActive;
         private boolean autostartEnabled;
         private boolean sendspinPlayerEnabled;
+        private boolean sendspinServerEnabled;
 
         /**
          * At least one player exists (of any kind).
@@ -99,6 +100,15 @@ public final class AutoCloseRule {
         }
 
         /**
+         * The phone is a Sendspin server that listens for players and controllers (the setting "Let other devices find this phone").
+         * Only searching for players and servers does not count.
+         */
+        public Facts sendspinServerEnabled(boolean value) {
+            this.sendspinServerEnabled = value;
+            return this;
+        }
+
+        /**
          * The setting "autostart on boot" is ticked: the app is then never closed automatically, even when every server service
          * is switched off (it only listens for devices then).
          */
@@ -143,6 +153,9 @@ public final class AutoCloseRule {
         }
         if (facts.sendspinPlayerEnabled) {
             return Keep.SENDSPIN_PLAYER;
+        }
+        if (facts.sendspinServerEnabled) {
+            return Keep.SENDSPIN_SERVER;
         }
         // last: the log names a thing that runs before the setting that holds the app open anyway
         if (facts.autostartEnabled) {

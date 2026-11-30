@@ -747,4 +747,6 @@
     <string name="sendspin_report_hint">O relatório cita os players, mas não os endereços. Copie-o para um relatório de erro quando o som parar ou pular.</string>
     <string name="sendspin_report_copy">Copiar</string>
     <string name="sendspin_report_copied">Relatório copiado</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Definições do Sendspin</string>
 </resources>

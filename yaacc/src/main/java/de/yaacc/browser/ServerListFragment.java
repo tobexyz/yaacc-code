@@ -86,6 +86,7 @@ public class ServerListFragment extends Fragment implements
     private SectionHeaderAdapter playersHeader;
     // top-level layout only: the switch of the phone's own Snapcast client (task 12.17), null in the classic layout
     private SnapcastClientSwitchBar snapcastBar;
+    private SendspinSwitchBar sendspinBar;
 
 
     /**
@@ -169,6 +170,7 @@ public class ServerListFragment extends Fragment implements
             snapcastBar.stop();
             snapcastBar = null;
         }
+        sendspinBar = null;
         if (playersBar != null) {
             playersBar.unbind();
             playersBar = null;
@@ -354,6 +356,9 @@ public class ServerListFragment extends Fragment implements
         if (snapcastBar != null) {
             snapcastBar.bind(); // the settings may have changed the option, the server or the state
         }
+        if (sendspinBar != null) {
+            sendspinBar.bind(); // the settings may have switched Sendspin or the player on or off
+        }
     }
 
     private void init(Bundle savedInstanceState, View view) {
@@ -402,6 +407,10 @@ public class ServerListFragment extends Fragment implements
             // started by onStart, which always follows the creation of the view
         }
         snapcastBar = SnapcastClientSwitchBar.of(requireContext(), view);
+        sendspinBar = SendspinSwitchBar.of(requireContext(), view);
+        if (sendspinBar != null) {
+            sendspinBar.bind();
+        }
         setLocalServerState(view);
         SwitchMaterial localServerEnabledSwitch = view.findViewById(R.id.serverListLocalServerEnabled);
         localServerEnabledSwitch.setOnClickListener((v -> {

@@ -95,6 +95,9 @@ public class AutoCloseRuleTest {
                 case SENDSPIN_PLAYER:
                     facts.sendspinPlayerEnabled(true);
                     break;
+                case SENDSPIN_SERVER:
+                    facts.sendspinServerEnabled(true);
+                    break;
                 case AUTOSTART:
                     facts.autostartEnabled(true);
                     break;
@@ -113,6 +116,16 @@ public class AutoCloseRuleTest {
         assertFalse(AutoCloseRule.mayCloseNow(facts));
         assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER, AutoCloseRule.reasonToStay(facts));
         assertTrue(AutoCloseRule.mayCloseNow(new AutoCloseRule.Facts().sendspinPlayerEnabled(false)));
+    }
+
+    @Test
+    public void theSendspinServerThatListensKeepsTheApp() {
+        // the listener for players and controllers (mode "server"): the idle timer must not close the app under it
+        AutoCloseRule.Facts facts = new AutoCloseRule.Facts().sendspinServerEnabled(true);
+        assertFalse(AutoCloseRule.mayCloseNow(facts));
+        assertEquals(AutoCloseRule.Keep.SENDSPIN_SERVER, AutoCloseRule.reasonToStay(facts));
+        assertEquals(AutoCloseRule.Keep.SENDSPIN_PLAYER,
+                AutoCloseRule.reasonToStay(new AutoCloseRule.Facts().sendspinServerEnabled(true).sendspinPlayerEnabled(true)));
     }
 
     @Test

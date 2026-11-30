@@ -37,6 +37,11 @@ public final class SnapcastSettingsTarget {
      */
     public static final String SNAPCAST_CLIENT = SnapcastClient.KEY_SWITCHED_ON;
 
+    /**
+     * The first entry of the Sendspin section (the checkbox that switches Sendspin on).
+     */
+    public static final String SENDSPIN = de.yaacc.sendspin.SendspinSettings.KEY_ENABLED;
+
     private SnapcastSettingsTarget() {
     }
 
@@ -44,6 +49,9 @@ public final class SnapcastSettingsTarget {
      * @return the key of the entry to scroll to; null for no request or a key that is not allowed
      */
     public static String scrollKey(String requested) {
-        return SNAPCAST_CLIENT.equals(requested) ? SNAPCAST_CLIENT : null;
+        if (SNAPCAST_CLIENT.equals(requested)) {
+            return SNAPCAST_CLIENT;
+        }
+        return SENDSPIN.equals(requested) ? SENDSPIN : null;
     }
 }

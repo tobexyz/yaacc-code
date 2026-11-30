@@ -747,4 +747,6 @@
     <string name="sendspin_report_hint">Le rapport nomme les lecteurs mais pas les adresses. Copiez-le dans un rapport de bogue quand le son s\'arrête ou saute.</string>
     <string name="sendspin_report_copy">Copier</string>
     <string name="sendspin_report_copied">Rapport copié</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Réglages de Sendspin</string>
 </resources>

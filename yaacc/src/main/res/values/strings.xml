@@ -748,4 +748,6 @@
     <string name="sendspin_report_hint">The report names the players but no addresses. Copy it into a bug report when the sound stops or skips.</string>
     <string name="sendspin_report_copy">Copy</string>
     <string name="sendspin_report_copied">Report copied</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Sendspin settings</string>
 </resources>

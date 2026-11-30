@@ -105,6 +105,8 @@ public final class BackgroundIdleTimer {
                 preferences.getBoolean(appContext.getString(R.string.settings_autostart_chkbx), false));
         // the Sendspin player service (the setting "Let servers play on this phone") waits for servers without any screen or player
         facts.sendspinPlayerEnabled(de.yaacc.sendspin.SendspinSettings.isPlayerEnabled(preferences::getBoolean));
+        // the listener for players and controllers; only searching for players and servers does not keep the app open
+        facts.sendspinServerEnabled(de.yaacc.sendspin.SendspinSettings.isAdvertiseEnabled(preferences::getBoolean));
         AutoCloseRule.Keep keep = AutoCloseRule.reasonToStay(facts);
         if (keep == AutoCloseRule.Keep.NONE) {
             YaaccLogger.d(BackgroundIdleTimer.class.getName(), "Idle in background, exiting");

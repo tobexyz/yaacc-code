@@ -743,4 +743,6 @@
     <string name="sendspin_report_hint">Der Bericht nennt die Player, aber keine Adressen. Kopieren Sie ihn in eine Fehlermeldung, wenn der Ton aussetzt oder springt.</string>
     <string name="sendspin_report_copy">Kopieren</string>
     <string name="sendspin_report_copied">Bericht kopiert</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Einstellungen von Sendspin</string>
 </resources>

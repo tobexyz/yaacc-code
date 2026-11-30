@@ -747,4 +747,6 @@
     <string name="sendspin_report_hint">El informe nombra los reproductores pero no las direcciones. Cópielo en un informe de error cuando el sonido se corte o salte.</string>
     <string name="sendspin_report_copy">Copiar</string>
     <string name="sendspin_report_copied">Informe copiado</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Ajustes de Sendspin</string>
 </resources>

@@ -743,4 +743,6 @@
     <string name="sendspin_report_hint">Het rapport noemt de spelers maar geen adressen. Kopieer het in een bugmelding als het geluid stopt of springt.</string>
     <string name="sendspin_report_copy">Kopiëren</string>
     <string name="sendspin_report_copied">Rapport gekopieerd</string>
+    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_settings">Instellingen van Sendspin</string>
 </resources>
