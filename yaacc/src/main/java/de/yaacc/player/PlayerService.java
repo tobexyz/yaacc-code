@@ -634,6 +634,9 @@ public class PlayerService extends MediaSessionService {
         if (decision.output() == SnapcastRendererOutput.Output.GROUP) {
             return createRendererGroupPlayer(upnpClient, decision.receiverId(), playable, outputKey, resultList);
         }
+        if (decision.output() == SnapcastRendererOutput.Output.SENDSPIN) {
+            return createRendererSendspinPlayer(upnpClient, decision.receiverId(), playable, outputKey, resultList);
+        }
 
         Device<?, ?, ?> localDevice = upnpClient.getDevice(UpnpClient.LOCAL_UID);
         if (localDevice != null) {
@@ -668,6 +671,33 @@ public class PlayerService extends MediaSessionService {
         YaaccLogger.d(getClass().getName(), "renderer output changed during the play: stopping the new renderer player");
         shutdown(player);
         return false;
+    }
+
+    /**
+     * The renderer plays into the chosen Sendspin player or group (owner, 2026-11-30): the Sendspin player of the target, made like the
+     * one of a card picked in the app (the rules of the player apply: the connection, the pairing or the approval, the rate). Music only.
+     */
+    private List<Player> createRendererSendspinPlayer(UpnpClient upnpClient, String receiverId, List<PlayableItem> playable,
+                                                      String outputKey, List<Player> resultList) {
+        Device<?, ?, ?> target = upnpClient.getDevice(receiverId);
+        if (!(target instanceof de.yaacc.sendspin.SendspinReceiverDevice)) {
+            notifyRendererOutputProblem(upnpClient, SnapcastRendererOutput.Problem.SENDSPIN_GONE); // gone between the check and now
+            return resultList;
+        }
+        if (playable.isEmpty()) {
+            notifyNothingPlayable(upnpClient);
+            return resultList;
+        }
+        Player result = createSendspinPlayer(upnpClient, (de.yaacc.sendspin.SendspinReceiverDevice) target, false, false, true);
+        if (result != null) {
+            rendererPlayers.tag(result, outputKey);
+            addPlayer(result);
+            result.setItems(playable.toArray(new PlayableItem[0]));
+            if (keepIfOutputIsCurrent(upnpClient, result, outputKey)) {
+                resultList.add(result);
+            }
+        }
+        return resultList;
     }
 
     /**
@@ -771,6 +801,10 @@ public class PlayerService extends MediaSessionService {
                 return R.string.renderer_output_error_unreachable;
             case GROUP_GONE:
                 return R.string.renderer_output_error_group_gone;
+            case NO_SENDSPIN_CHOSEN:
+                return R.string.renderer_output_error_no_sendspin;
+            case SENDSPIN_GONE:
+                return R.string.renderer_output_error_sendspin_gone;
             case UNKNOWN_TYPE:
                 return R.string.renderer_output_error_unknown_type;
             case NONE:
@@ -1252,6 +1286,23 @@ public class PlayerService extends MediaSessionService {
             List<Player> chosen = new ArrayList<>();
             for (Player player : getCurrentPlayersOfType(SnapcastPlayer.class)) {
                 if (setting.receiverId().equals(player.getDeviceId())) {
+                    chosen.add(player);
+                }
+            }
+            return Collections.unmodifiableList(chosen);
+        }
+        if (typeClazz == LocalMediaSessionPlayer.class && setting.mode() == SnapcastRendererOutput.Mode.SENDSPIN
+                && setting.receiverId() != null) {
+            // the player of the chosen Sendspin target; a member of a group is played to through its leader
+            String targetId = setting.receiverId();
+            de.yaacc.sendspin.SendspinHub hub = de.yaacc.sendspin.SendspinHub.getShared(upnpClient.getContext());
+            String leader = hub.groups().leaderOf(targetId);
+            if (leader != null) {
+                targetId = leader;
+            }
+            List<Player> chosen = new ArrayList<>();
+            for (Player player : getCurrentPlayersOfType(SendspinPlayer.class)) {
+                if (targetId.equals(player.getDeviceId())) {
                     chosen.add(player);
                 }
             }

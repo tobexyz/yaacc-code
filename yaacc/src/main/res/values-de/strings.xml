@@ -264,9 +264,9 @@
     <string name="openhome_protocol_title">Wiedergabeprotokoll</string>
     <string name="openhome_protocol_openhome">OpenHome (das Gerät verwaltet die Wiedergabeliste)</string>
     <string name="openhome_protocol_avtransport">AVTransport (die App verwaltet die Wiedergabeliste)</string>
-    <string name="openhome_source_title">Quelle</string>
-    <string name="openhome_source_failed">Die Quellen des Geräts konnten nicht gelesen oder umgeschaltet werden.</string>
-    <string name="openhome_source_none">Das Gerät meldet keine Quellen.</string>
+    <string name="openhome_source_title">Ausgabe</string>
+    <string name="openhome_source_failed">Die Ausgaben des Geräts konnten nicht gelesen oder umgeschaltet werden.</string>
+    <string name="openhome_source_none">Das Gerät listet keine Ausgaben.</string>
     <string name="openhome_action_settings">OpenHome-Einstellungen</string>
     <string name="openhome_files_not_supported">Dieses Gerät spricht nur OpenHome und kann nur Musik abspielen.</string>
     <!-- the notification of the player service -->
@@ -745,6 +745,10 @@
     <string name="sendspin_report_copied">Bericht kopiert</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Einstellungen von Sendspin</string>
-    <string name="sendspin_remote_none">Es wurde kein Server eines anderen YAACC-Telefons zum Steuern gefunden. Schalte auf diesem Telefon Sendspin-Dienste, Sendspin-Server und „Sendspin-Server sendet Ankündigungen“ ein. Wird er trotzdem nicht gefunden, öffne auf diesem Telefon Einstellungen > Sendspin für den Suchbericht.</string>
+    <string name="sendspin_remote_none">Es wurde kein Server eines anderen YAACC-Telefons zum Steuern gefunden. Schalte auf diesem Telefon Sendspin-Dienste, „Fernsteuerung erlauben“ und „Sendspin-Server sendet Ankündigungen“ ein. Wird er trotzdem nicht gefunden, öffne auf diesem Telefon Einstellungen > Sendspin für den Suchbericht.</string>
     <string name="sendspin_remote_connecting">Verbindung zum Server dieses Telefons wird hergestellt. Falls eine Kopplung nötig ist, öffne das Zahnrad dieser Karte. Versuche es gleich noch einmal.</string>
+    <string name="renderer_source_sendspin">Sendspin</string>
+    <string name="renderer_source_sendspin_unavailable">Sendspin (nicht verfügbar)</string>
+    <string name="renderer_output_error_no_sendspin">Der Empfänger soll in Sendspin abspielen, aber es ist kein Player und keine Gruppe gewählt. Wähle eins in den Einstellungen.</string>
+    <string name="renderer_output_error_sendspin_gone">Der für den Empfänger gewählte Sendspin-Player oder die Gruppe ist nicht mehr bekannt. Wähle einen anderen in den Einstellungen.</string>
 </resources>

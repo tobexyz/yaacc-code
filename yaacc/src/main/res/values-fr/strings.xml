@@ -264,9 +264,9 @@
     <string name="openhome_protocol_title">Protocole de lecture</string>
     <string name="openhome_protocol_openhome">OpenHome (l\'appareil gère la liste de lecture)</string>
     <string name="openhome_protocol_avtransport">AVTransport (l\'application gère la liste de lecture)</string>
-    <string name="openhome_source_title">Source</string>
-    <string name="openhome_source_failed">Les sources de l\'appareil n\'ont pas pu être lues ou changées.</string>
-    <string name="openhome_source_none">L\'appareil n\'indique aucune source.</string>
+    <string name="openhome_source_title">Sortie</string>
+    <string name="openhome_source_failed">Les sorties de l\'appareil n\'ont pas pu être lues ou changées.</string>
+    <string name="openhome_source_none">L\'appareil ne liste aucune sortie.</string>
     <string name="openhome_action_settings">Réglages OpenHome</string>
     <string name="openhome_files_not_supported">Cet appareil ne parle qu\'OpenHome et ne peut lire que de la musique.</string>
     <!-- the notification of the player service -->
@@ -749,6 +749,10 @@
     <string name="sendspin_report_copied">Rapport copié</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Réglages de Sendspin</string>
-    <string name="sendspin_remote_none">Aucun serveur d\'un autre téléphone YAACC à contrôler n\'a été trouvé. Sur ce téléphone, activez Services Sendspin, Serveur Sendspin et Le serveur Sendspin envoie des annonces. S\'il reste introuvable, ouvrez Réglages > Sendspin sur ce téléphone pour le rapport de recherche.</string>
+    <string name="sendspin_remote_none">Aucun serveur d\'un autre téléphone YAACC à contrôler n\'a été trouvé. Sur ce téléphone, activez Services Sendspin, Autoriser la télécommande et Le serveur Sendspin envoie des annonces. S\'il reste introuvable, ouvrez Réglages > Sendspin sur ce téléphone pour le rapport de recherche.</string>
     <string name="sendspin_remote_connecting">Connexion au serveur de ce téléphone. S\'il faut un appairage, ouvrez la roue dentée de cette carte. Réessayez dans un instant.</string>
+    <string name="renderer_source_sendspin">Sendspin</string>
+    <string name="renderer_source_sendspin_unavailable">Sendspin (indisponible)</string>
+    <string name="renderer_output_error_no_sendspin">Le récepteur est réglé pour lire dans Sendspin, mais aucun lecteur ni groupe n\'est choisi. Choisissez-en un dans les réglages.</string>
+    <string name="renderer_output_error_sendspin_gone">Le lecteur ou groupe Sendspin choisi pour le récepteur n\'est plus connu. Choisissez-en un autre dans les réglages.</string>
 </resources>

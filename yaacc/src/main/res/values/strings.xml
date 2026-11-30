@@ -269,9 +269,9 @@
     <string name="openhome_protocol_title">Playback protocol</string>
     <string name="openhome_protocol_openhome">OpenHome (the device keeps the playlist)</string>
     <string name="openhome_protocol_avtransport">AVTransport (the app keeps the playlist)</string>
-    <string name="openhome_source_title">Source</string>
-    <string name="openhome_source_failed">The sources of the device could not be read or switched.</string>
-    <string name="openhome_source_none">The device lists no sources.</string>
+    <string name="openhome_source_title">Output</string>
+    <string name="openhome_source_failed">The outputs of the device could not be read or switched.</string>
+    <string name="openhome_source_none">The device lists no outputs.</string>
     <string name="openhome_action_settings">OpenHome settings</string>
     <string name="openhome_files_not_supported">This device only speaks OpenHome and can only play music.</string>
     <!-- the notification of the player service -->
@@ -750,6 +750,10 @@
     <string name="sendspin_report_copied">Report copied</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Sendspin settings</string>
-    <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch on Sendspin services, Sendspin server and Sendspin server sends advertisements. If it still is not found, open Settings > Sendspin on this phone for the discovery report.</string>
+    <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch on Sendspin services, Allow remote control and Sendspin server sends advertisements. If it still is not found, open Settings > Sendspin on this phone for the discovery report.</string>
     <string name="sendspin_remote_connecting">Connecting to the server of that phone. If it needs pairing, open the gear of this card. Try again in a moment.</string>
+    <string name="renderer_source_sendspin">Sendspin</string>
+    <string name="renderer_source_sendspin_unavailable">Sendspin (not available)</string>
+    <string name="renderer_output_error_no_sendspin">The renderer is set to play into Sendspin, but no player or group is chosen. Choose one in the settings.</string>
+    <string name="renderer_output_error_sendspin_gone">The Sendspin player or group chosen for the renderer is not known any more. Choose another in the settings.</string>
 </resources>

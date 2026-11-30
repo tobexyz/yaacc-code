@@ -1202,6 +1202,43 @@ public final class SendspinHub implements SendspinReceiverSource {
         return host == null ? null : YaaccPeers.serverWithId(host.playingServerId(), serverDirectory.snapshot());
     }
 
+    /** A Sendspin player or group leader that the renderer can be set to play into. */
+    public static final class OutputTarget {
+        public final String receiverId;
+        public final String name;
+
+        OutputTarget(String receiverId, String name) {
+            this.receiverId = receiverId;
+            this.name = name;
+        }
+    }
+
+    /**
+     * The players and group leaders the renderer's output can be set to (members of a group are played to through their leader and are not
+     * listed): the players the app lists and this phone's own player while it is on. Nothing is connected for the list; empty while
+     * Sendspin is off.
+     */
+    public synchronized List<OutputTarget> outputTargets() {
+        List<OutputTarget> result = new ArrayList<>();
+        if (!isEnabled()) {
+            return result;
+        }
+        for (Listed player : listed()) {
+            String id = SendspinAddress.idOf(player.endpoint);
+            if (groups.leaderOf(id) != null) {
+                continue;
+            }
+            HubConnection connection = connectionOfId(id);
+            String name = connection != null && connection.hello() != null && !connection.hello().name.isEmpty()
+                    ? connection.hello().name : player.announcedName;
+            result.add(new OutputTarget(id, name == null || name.isEmpty() ? SendspinAddress.format(player.endpoint) : name));
+        }
+        if (SendspinSettings.isPlayerEnabled(preferences::getBoolean) && groups.leaderOf(SendspinAddress.SELF_ID) == null) {
+            result.add(new OutputTarget(SendspinAddress.SELF_ID, de.yaacc.sendspin.player.SendspinPlayerService.phoneName()));
+        }
+        return result;
+    }
+
     /** The card of this phone as a player: one object while its name stays the same (the lists redraw a row when the object changes). */
     private SendspinReceiverDevice selfDevice() {
         String name = de.yaacc.sendspin.player.SendspinPlayerService.phoneName();

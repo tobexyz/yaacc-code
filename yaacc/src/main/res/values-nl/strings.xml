@@ -264,9 +264,9 @@
     <string name="openhome_protocol_title">Afspeelprotocol</string>
     <string name="openhome_protocol_openhome">OpenHome (het apparaat beheert de afspeellijst)</string>
     <string name="openhome_protocol_avtransport">AVTransport (de app beheert de afspeellijst)</string>
-    <string name="openhome_source_title">Bron</string>
-    <string name="openhome_source_failed">De bronnen van het apparaat konden niet worden gelezen of omgeschakeld.</string>
-    <string name="openhome_source_none">Het apparaat meldt geen bronnen.</string>
+    <string name="openhome_source_title">Uitgang</string>
+    <string name="openhome_source_failed">De uitgangen van het apparaat konden niet worden gelezen of omgeschakeld.</string>
+    <string name="openhome_source_none">Het apparaat toont geen uitgangen.</string>
     <string name="openhome_action_settings">OpenHome-instellingen</string>
     <string name="openhome_files_not_supported">Dit apparaat spreekt alleen OpenHome en kan alleen muziek afspelen.</string>
     <!-- the notification of the player service -->
@@ -745,6 +745,10 @@
     <string name="sendspin_report_copied">Rapport gekopieerd</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Instellingen van Sendspin</string>
-    <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon Sendspin-diensten, Sendspin-server en Sendspin-server stuurt aankondigingen aan. Wordt hij nog steeds niet gevonden, open dan op deze telefoon Instellingen > Sendspin voor het zoekrapport.</string>
+    <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon Sendspin-diensten, Bediening op afstand toestaan en Sendspin-server stuurt aankondigingen aan. Wordt hij nog steeds niet gevonden, open dan op deze telefoon Instellingen > Sendspin voor het zoekrapport.</string>
     <string name="sendspin_remote_connecting">Verbinden met de server van die telefoon. Is koppelen nodig, open dan het tandwiel van deze kaart. Probeer het zo opnieuw.</string>
+    <string name="renderer_source_sendspin">Sendspin</string>
+    <string name="renderer_source_sendspin_unavailable">Sendspin (niet beschikbaar)</string>
+    <string name="renderer_output_error_no_sendspin">De ontvanger is ingesteld om op Sendspin af te spelen, maar er is geen speler of groep gekozen. Kies er een in de instellingen.</string>
+    <string name="renderer_output_error_sendspin_gone">De voor de ontvanger gekozen Sendspin-speler of -groep is niet meer bekend. Kies een andere in de instellingen.</string>
 </resources>

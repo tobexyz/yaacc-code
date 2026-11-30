@@ -240,8 +240,8 @@
     <string name="settings_sendspin_legacy_title">Allow unencrypted devices</string>
     <string name="settings_sendspin_legacy_summary">Also accept older players that do not encrypt their connection. Others on your network could read what is sent. Off by default.</string>
     <string name="settings_sendspin_advertise" translatable="false">settings_sendspin_advertise</string>
-    <string name="settings_sendspin_advertise_title">Sendspin server</string>
-    <string name="settings_sendspin_advertise_summary">Other devices on your network can connect to this phone to play music or to control what it plays. Needs Sendspin services.</string>
+    <string name="settings_sendspin_advertise_title">Allow remote control</string>
+    <string name="settings_sendspin_advertise_summary">Other devices can control what this phone plays, and players that look for a server (such as Kodi) can connect. This phone can always play to players without this. Needs Sendspin services.</string>
     <string name="settings_sendspin_player" translatable="false">settings_sendspin_player</string>
     <string name="settings_sendspin_player_title">Sendspin player</string>
     <string name="settings_sendspin_player_summary">Other devices (a server such as Music Assistant, or another YAACC phone) can play music on this phone. Needs Sendspin services.</string>
@@ -269,4 +269,10 @@
     <string name="settings_sendspin_unpaired_players_title">Allow unpaired players</string>
     <string name="settings_sendspin_unpaired_players_summary">Players and other YAACC phones that are not paired with this phone may connect to its server, to play music or to control it. Off: only paired devices.</string>
     <string name="settings_sendspin_unpaired_players" translatable="false">settings_sendspin_unpaired_players</string>
+    <string name="settings_renderer_output_sendspin" translatable="false">settings_renderer_output_sendspin</string>
+    <string name="settings_renderer_output_sendspin_option">Sendspin (audio only)</string>
+    <string name="settings_renderer_output_sendspin_title">Sendspin player or group</string>
+    <string name="settings_renderer_output_sendspin_none">No Sendspin player is known. Switch on Sendspin support and open the list of receivers once.</string>
+    <string name="settings_renderer_output_sendspin_not_available">The stored player or group is not known now. Tap to choose another.</string>
+    <string name="settings_renderer_output_summary_sendspin">The receiver plays audio only into the chosen Sendspin player or group. This phone stays silent unless it is the chosen player. Pictures and videos are not played.</string>
 </resources>

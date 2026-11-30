@@ -177,8 +177,8 @@
     <string name="settings_sendspin_servers_summary">Server per Adresse hinzufügen oder entfernen</string>
     <string name="settings_sendspin_legacy_title">Unverschlüsselte Geräte erlauben</string>
     <string name="settings_sendspin_legacy_summary">Auch ältere Player akzeptieren, die ihre Verbindung nicht verschlüsseln. Andere in deinem Netzwerk könnten mitlesen, was gesendet wird. Standardmäßig aus.</string>
-    <string name="settings_sendspin_advertise_title">Sendspin-Server</string>
-    <string name="settings_sendspin_advertise_summary">Andere Geräte im Netzwerk können sich mit diesem Telefon verbinden, um Musik abzuspielen oder zu steuern, was es spielt. Braucht die Sendspin-Dienste.</string>
+    <string name="settings_sendspin_advertise_title">Fernsteuerung erlauben</string>
+    <string name="settings_sendspin_advertise_summary">Andere Geräte können steuern, was dieses Telefon abspielt, und Player, die einen Server suchen (etwa Kodi), können sich verbinden. Dieses Telefon kann auch ohne dies immer auf Player abspielen. Braucht die Sendspin-Dienste.</string>
     <string name="settings_sendspin_player_title">Sendspin-Player</string>
     <string name="settings_sendspin_player_summary">Andere Geräte (ein Server wie Music Assistant oder ein anderes YAACC-Telefon) können auf diesem Telefon Musik abspielen. Braucht die Sendspin-Dienste.</string>
     <string name="settings_sendspin_player_flac_title">FLAC-Unterstützung</string>
@@ -197,4 +197,9 @@
     <string name="settings_sendspin_announce_summary">Der Server kündigt sich im Netzwerk an, damit Player, die einen Server suchen (zum Beispiel das Kodi-Add-on), und andere YAACC-Telefone ihn finden, ohne eine Adresse einzutippen.</string>
     <string name="settings_sendspin_unpaired_players_title">Nicht gekoppelte Player erlauben</string>
     <string name="settings_sendspin_unpaired_players_summary">Player und andere YAACC-Telefone, die nicht mit diesem Telefon gekoppelt sind, dürfen sich mit seinem Server verbinden, um Musik abzuspielen oder es zu steuern. Aus: nur gekoppelte Geräte.</string>
+    <string name="settings_renderer_output_sendspin_option">Sendspin (nur Audio)</string>
+    <string name="settings_renderer_output_sendspin_title">Sendspin-Player oder -Gruppe</string>
+    <string name="settings_renderer_output_sendspin_none">Es ist kein Sendspin-Player bekannt. Schalte die Sendspin-Unterstützung ein und öffne einmal die Liste der Empfänger.</string>
+    <string name="settings_renderer_output_sendspin_not_available">Der gespeicherte Player oder die Gruppe ist gerade nicht bekannt. Tippe, um eine andere zu wählen.</string>
+    <string name="settings_renderer_output_summary_sendspin">Der Empfänger spielt nur Audio in den gewählten Sendspin-Player oder die gewählte Gruppe. Dieses Telefon bleibt stumm, außer es ist der gewählte Player. Bilder und Videos werden nicht abgespielt.</string>
 </resources>

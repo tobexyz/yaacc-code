@@ -264,9 +264,9 @@
     <string name="openhome_protocol_title">Protocolo de reproducción</string>
     <string name="openhome_protocol_openhome">OpenHome (el dispositivo guarda la lista de reproducción)</string>
     <string name="openhome_protocol_avtransport">AVTransport (la aplicación guarda la lista de reproducción)</string>
-    <string name="openhome_source_title">Fuente</string>
-    <string name="openhome_source_failed">No se pudieron leer ni cambiar las fuentes del dispositivo.</string>
-    <string name="openhome_source_none">El dispositivo no indica ninguna fuente.</string>
+    <string name="openhome_source_title">Salida</string>
+    <string name="openhome_source_failed">No se pudieron leer ni cambiar las salidas del dispositivo.</string>
+    <string name="openhome_source_none">El dispositivo no lista salidas.</string>
     <string name="openhome_action_settings">Ajustes de OpenHome</string>
     <string name="openhome_files_not_supported">Este dispositivo solo habla OpenHome y solo puede reproducir música.</string>
     <!-- the notification of the player service -->
@@ -749,6 +749,10 @@
     <string name="sendspin_report_copied">Informe copiado</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Ajustes de Sendspin</string>
-    <string name="sendspin_remote_none">No se encontró ningún servidor de otro teléfono YAACC para controlar. En ese teléfono, activa Servicios de Sendspin, Servidor Sendspin y El servidor Sendspin envía anuncios. Si aún no se encuentra, abre Ajustes > Sendspin en este teléfono para ver el informe de búsqueda.</string>
+    <string name="sendspin_remote_none">No se encontró ningún servidor de otro teléfono YAACC para controlar. En ese teléfono, activa Servicios de Sendspin, Permitir control remoto y El servidor Sendspin envía anuncios. Si aún no se encuentra, abre Ajustes > Sendspin en este teléfono para ver el informe de búsqueda.</string>
     <string name="sendspin_remote_connecting">Conectando con el servidor de ese teléfono. Si necesita emparejamiento, abre el engranaje de esta tarjeta. Inténtalo de nuevo en un momento.</string>
+    <string name="renderer_source_sendspin">Sendspin</string>
+    <string name="renderer_source_sendspin_unavailable">Sendspin (no disponible)</string>
+    <string name="renderer_output_error_no_sendspin">El receptor está configurado para reproducir en Sendspin, pero no hay ningún reproductor ni grupo elegido. Elige uno en los ajustes.</string>
+    <string name="renderer_output_error_sendspin_gone">El reproductor o grupo Sendspin elegido para el receptor ya no se conoce. Elige otro en los ajustes.</string>
 </resources>

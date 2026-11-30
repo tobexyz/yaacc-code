@@ -24,3 +24,7 @@ The renderer of the app (UPnP/OpenHome) already has an **output** setting (`sett
 ## Not in this
 
 - Feeding a Sendspin server from another device by pushing audio (the `source` role): dropped by the owner earlier. A device that wants to play on a phone's server asks that phone's renderer to play a song (feed by reference).
+
+## Status 2026-11-30 (owner: build the renaming and add the Sendspin groups to the list)
+
+Built: `SnapcastRendererOutput` (mode `sendspin`, `settings_renderer_output_sendspin`, decision without waiting, `NO_SENDSPIN_CHOSEN`/`SENDSPIN_GONE`), `SnapcastRendererSources` (kinds `SENDSPIN` and `UNAVAILABLE_SENDSPIN`, `SendspinRef`, names `Sendspin: <name>`, tokens `sendspin-<hash>`), `RendererOutputSources` (list and choice), `SendspinHub.outputTargets()`, `AndroidOutputSources` (follows the hub), `PlayerService` (`createRendererSendspinPlayer`, the lookup of the renderer's player), the settings screen and the texts in 7 locales; the OpenHome sheet says *Output*. **Left out:** the routing of the renderer's volume to the Sendspin target (`OutputRoutedVolume` still knows only the Snapcast group). Not tried on a phone.

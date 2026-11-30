@@ -264,9 +264,9 @@
     <string name="openhome_protocol_title">播放协议</string>
     <string name="openhome_protocol_openhome">OpenHome（由设备保存播放列表）</string>
     <string name="openhome_protocol_avtransport">AVTransport（由应用保存播放列表）</string>
-    <string name="openhome_source_title">音源</string>
-    <string name="openhome_source_failed">无法读取或切换设备的音源。</string>
-    <string name="openhome_source_none">设备没有列出任何音源。</string>
+    <string name="openhome_source_title">输出</string>
+    <string name="openhome_source_failed">无法读取或切换设备的输出。</string>
+    <string name="openhome_source_none">设备没有列出输出。</string>
     <string name="openhome_action_settings">OpenHome 设置</string>
     <string name="openhome_files_not_supported">此设备只支持 OpenHome，只能播放音乐。</string>
     <!-- the notification of the player service -->
@@ -741,6 +741,10 @@
     <string name="sendspin_report_copied">报告已复制</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Sendspin 设置</string>
-    <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、Sendspin 服务器和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
+    <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、允许远程控制和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
     <string name="sendspin_remote_connecting">正在连接那部手机的服务器。如需配对，请打开此卡片的齿轮。请稍后再试。</string>
+    <string name="renderer_source_sendspin">Sendspin</string>
+    <string name="renderer_source_sendspin_unavailable">Sendspin（不可用）</string>
+    <string name="renderer_output_error_no_sendspin">接收器设置为播放到 Sendspin，但未选择播放器或分组。请在设置中选择一个。</string>
+    <string name="renderer_output_error_sendspin_gone">为接收器选择的 Sendspin 播放器或分组已不再已知。请在设置中选择其他。</string>
 </resources>

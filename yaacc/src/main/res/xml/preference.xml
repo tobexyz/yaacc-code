@@ -317,6 +317,10 @@
             android:key="@string/settings_renderer_output_group"
             android:persistent="false"
             android:title="@string/settings_renderer_output_group_title" />
+        <ListPreference
+            android:dependency="@string/settings_local_server_receiver_chkbx"
+            android:key="@string/settings_renderer_output_sendspin"
+            android:title="@string/settings_renderer_output_sendspin_title" />
         <CheckBoxPreference
             android:key="@string/settings_local_server_provider_chkbx"
             android:title="@string/settings_local_server_provider_title"

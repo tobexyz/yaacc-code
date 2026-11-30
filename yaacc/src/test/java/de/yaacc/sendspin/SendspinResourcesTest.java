@@ -90,6 +90,7 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_advertise")
                         || entry.getKey().equals("settings_sendspin_player")
                         || entry.getKey().equals("settings_sendspin_services")
+                        || entry.getKey().equals("settings_renderer_output_sendspin")
                         || entry.getKey().equals("settings_sendspin_announce")
                         || entry.getKey().equals("settings_sendspin_player_flac")
                         || entry.getKey().equals("settings_sendspin_unpaired_players")
@@ -281,7 +282,7 @@ public class SendspinResourcesTest {
         String[][] expected = {
                 {"settings_sendspin_enabled_title", "Sendspin support"},
                 {"settings_sendspin_services_title", "Sendspin services"},
-                {"settings_sendspin_advertise_title", "Sendspin server"},
+                {"settings_sendspin_advertise_title", "Allow remote control"},
                 {"settings_sendspin_announce_title", "Sendspin server sends advertisements"},
                 {"settings_sendspin_player_title", "Sendspin player"},
                 {"settings_sendspin_unpaired_servers_title", "Allow unpaired servers"},

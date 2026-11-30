@@ -177,8 +177,8 @@
     <string name="settings_sendspin_servers_summary">Ajouter un serveur par adresse ou le supprimer</string>
     <string name="settings_sendspin_legacy_title">Autoriser les appareils non chiffrés</string>
     <string name="settings_sendspin_legacy_summary">Accepte aussi les anciens lecteurs qui ne chiffrent pas leur connexion. D\'autres personnes sur votre réseau pourraient lire ce qui est envoyé. Désactivé par défaut.</string>
-    <string name="settings_sendspin_advertise_title">Serveur Sendspin</string>
-    <string name="settings_sendspin_advertise_summary">D\'autres appareils de votre réseau peuvent se connecter à ce téléphone pour lire de la musique ou contrôler ce qu\'il lit. Nécessite les services Sendspin.</string>
+    <string name="settings_sendspin_advertise_title">Autoriser la télécommande</string>
+    <string name="settings_sendspin_advertise_summary">D\'autres appareils peuvent contrôler ce que ce téléphone lit, et les lecteurs qui cherchent un serveur (comme Kodi) peuvent se connecter. Ce téléphone peut toujours lire sur des lecteurs sans cela. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_title">Lecteur Sendspin</string>
     <string name="settings_sendspin_player_summary">D\'autres appareils (un serveur comme Music Assistant ou un autre téléphone YAACC) peuvent lire de la musique sur ce téléphone. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_flac_title">Prise en charge de FLAC</string>
@@ -197,4 +197,9 @@
     <string name="settings_sendspin_announce_summary">Le serveur s\'annonce sur le réseau pour que les lecteurs qui cherchent un serveur (par exemple l\'extension Kodi) et les autres téléphones YAACC le trouvent sans saisir d\'adresse.</string>
     <string name="settings_sendspin_unpaired_players_title">Autoriser les lecteurs non appairés</string>
     <string name="settings_sendspin_unpaired_players_summary">Les lecteurs et les autres téléphones YAACC non appairés avec ce téléphone peuvent se connecter à son serveur, pour lire de la musique ou le contrôler. Désactivé : seulement les appareils appairés.</string>
+    <string name="settings_renderer_output_sendspin_option">Sendspin (audio uniquement)</string>
+    <string name="settings_renderer_output_sendspin_title">Lecteur ou groupe Sendspin</string>
+    <string name="settings_renderer_output_sendspin_none">Aucun lecteur Sendspin n\'est connu. Activez la prise en charge de Sendspin et ouvrez une fois la liste des récepteurs.</string>
+    <string name="settings_renderer_output_sendspin_not_available">Le lecteur ou groupe enregistré n\'est pas connu actuellement. Touchez pour en choisir un autre.</string>
+    <string name="settings_renderer_output_summary_sendspin">Le récepteur ne lit que de l\'audio dans le lecteur ou groupe Sendspin choisi. Ce téléphone reste muet, sauf s\'il est le lecteur choisi. Les images et les vidéos ne sont pas lues.</string>
 </resources>
