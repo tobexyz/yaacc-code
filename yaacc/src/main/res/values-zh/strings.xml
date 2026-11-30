@@ -744,7 +744,4 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin（不可用）</string>
     <string name="renderer_output_error_no_sendspin">接收器设置为播放到 Sendspin，但未选择播放器或分组。请在设置中选择一个。</string>
     <string name="renderer_output_error_sendspin_gone">为接收器选择的 Sendspin 播放器或分组已不再已知。请在设置中选择其他。</string>
-    <string name="snapcast_server_notification_title">Snapcast 服务器</string>
-    <string name="snapcast_server_notification_text">已连接的客户端：%1$d</string>
-    <string name="snapcast_server_stop">停止</string>
 </resources>

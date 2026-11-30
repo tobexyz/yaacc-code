@@ -20,33 +20,11 @@ package de.yaacc.multiroom.client;
 
 import de.yaacc.multiroom.protocol.CodecHeaderMessage;
 
-/** The decoders of the platform for {@link DefaultDecoderFactory}: flac, opus and ogg (Vorbis), all through {@code MediaCodec}. */
+/** The flac decoder of the platform for {@link DefaultDecoderFactory}. */
 public final class AndroidDecoderFactory implements DecoderFactory {
 
     @Override
     public FrameDecoder create(CodecHeaderMessage header, int maxFramesPerChunk) throws DecoderException {
-        final MediaCodecDecoder decoder = MediaCodecDecoder.create(header, maxFramesPerChunk);
-        switch (header.getCodec()) {
-            case OGG:
-                // the chunks are Ogg pages; the platform decoder takes the packets
-                return new OggFrameDecoder(new PacketDecoder() {
-                    @Override
-                    public byte[] decodePacket(byte[] packet) throws DecoderException {
-                        return decoder.decode(packet);
-                    }
-
-                    @Override
-                    public void reset() {
-                        decoder.reset();
-                    }
-
-                    @Override
-                    public void close() {
-                        decoder.close();
-                    }
-                }, maxFramesPerChunk * header.getChannels() * 2);
-            default:
-                return decoder;
-        }
+        return MediaCodecFlacDecoder.create(header, maxFramesPerChunk);
     }
 }

@@ -102,8 +102,7 @@ public final class BackgroundIdleTimer {
                 playersActive,
                 SnapcastClientRuntime.isActive(),
                 feedActive,
-                preferences.getBoolean(appContext.getString(R.string.settings_autostart_chkbx), false),
-                de.yaacc.multiroom.server.SnapcastServerSettings.isEnabled(preferences::getBoolean));
+                preferences.getBoolean(appContext.getString(R.string.settings_autostart_chkbx), false));
         // the Sendspin services (the switch on the first page): the player and the listening server; searching and controlling do not count
         facts.sendspinServicesEnabled(de.yaacc.sendspin.SendspinSettings.isServicesEnabled(preferences::getBoolean));
         AutoCloseRule.Keep keep = AutoCloseRule.reasonToStay(facts);

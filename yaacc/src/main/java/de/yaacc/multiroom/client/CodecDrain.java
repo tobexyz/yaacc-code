@@ -27,7 +27,7 @@ import java.util.function.LongSupplier;
  * it and does not look at the rest), a limit on the number of buffers, and a deadline for the whole chunk. A hostile
  * stream can make a decoder produce far more audio than it was given; without these bounds one chunk could keep the
  * (high priority) audio thread busy for as long as the codec keeps answering. The codec itself is behind {@link Source}, so
- * the bounds are tested with a fake; {@code MediaCodecDecoder} only adapts {@code MediaCodec} to it.
+ * the bounds are tested with a fake; {@code MediaCodecFlacDecoder} only adapts {@code MediaCodec} to it.
  */
 public final class CodecDrain {
 

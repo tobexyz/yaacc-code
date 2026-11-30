@@ -27,14 +27,11 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 
 import de.yaacc.multiroom.protocol.CodecHeaderMessage;
-import de.yaacc.multiroom.protocol.OpusHeader;
 
 /**
- * FLAC, Opus and Vorbis through the platform's decoders ({@link MediaCodec}, synchronous mode, no new dependency). The
- * codec-specific data of FLAC is the header of the stream as the server sent it ("fLaC" and the STREAMINFO block, optionally
- * more metadata blocks), which is what the platform documents for this codec. Opus: the OpusHead, the pre-skip and the
- * seek pre-roll (three buffers, as the platform documents); Vorbis: the identification and the setup header. For Vorbis one
- * call takes one packet of audio ({@link OggFrameDecoder} cuts the Ogg pages), for the other codecs one chunk. Every call is bounded by short timeouts
+ * FLAC through the platform's {@code audio/flac} decoder ({@link MediaCodec}, synchronous mode, no new dependency).
+ * The codec-specific data is the header of the stream as the server sent it ("fLaC" and the STREAMINFO block, optionally
+ * more metadata blocks), which is what the platform documents for this codec. Every call is bounded by short timeouts
  * so the engine thread can not wait for ever; the number of bytes taken out per chunk is limited from the validated
  * rate and channels (not from the FLAC block sizes). Thin glue, not unit tested.
  *
@@ -42,13 +39,9 @@ import de.yaacc.multiroom.protocol.OpusHeader;
  * delivers whole frames), that the decoder gives 16 bit PCM (a float output is converted; anything else is refused), that
  * it does not hold samples back for long, and that a decoder made from the header works the same on every device.
  */
-final class MediaCodecDecoder implements FrameDecoder {
+final class MediaCodecFlacDecoder implements FrameDecoder {
 
-    private static final String MIME_FLAC = "audio/flac";
-    private static final String MIME_OPUS = "audio/opus";
-    private static final String MIME_VORBIS = "audio/vorbis";
-    /** The seek pre-roll that the platform documents for Opus: 80 ms. */
-    private static final long OPUS_PRE_ROLL_NANOS = 80_000_000L;
+    private static final String MIME = "audio/flac";
     private static final long INPUT_TIMEOUT_US = 20_000L;
     private static final long OUTPUT_TIMEOUT_US = 5_000L;
     /** A FLAC chunk of the server is a few KB (20 ms); 128 KiB is far above a real chunk and far below what a flood needs. */
@@ -56,53 +49,30 @@ final class MediaCodecDecoder implements FrameDecoder {
     private static final int MAX_OUTPUT_BUFFERS = 64;
     private static final long DRAIN_DEADLINE_MS = 150L;
 
-    private final String mime;
-    private final String name;
-    private final byte[][] specificData;
+    private final byte[] header;
     private final int sampleRate;
     private final int channels;
     private final int maxFrames;
     private MediaCodec codec;
     private boolean floatOutput;
 
-    private MediaCodecDecoder(String mime, String name, byte[][] specificData, int sampleRate, int channels, int maxFrames) {
-        this.mime = mime;
-        this.name = name;
-        this.specificData = specificData;
+    private MediaCodecFlacDecoder(byte[] header, int sampleRate, int channels, int maxFrames) {
+        this.header = header;
         this.sampleRate = sampleRate;
         this.channels = channels;
         this.maxFrames = maxFrames;
     }
 
-    /** The decoder for the header of a stream of the codec flac, opus or ogg. */
-    static MediaCodecDecoder create(CodecHeaderMessage message, int maxFrames) throws DecoderException {
-        MediaCodecDecoder decoder;
-        switch (message.getCodec()) {
-            case FLAC:
-                decoder = new MediaCodecDecoder(MIME_FLAC, "flac", new byte[][]{message.getPayload()},
-                        message.getSampleRate(), message.getChannels(), maxFrames);
-                break;
-            case OPUS:
-                decoder = new MediaCodecDecoder(MIME_OPUS, "opus", new byte[][]{message.getOpusHeader().toOpusHead(),
-                        OpusHeader.nanosLittleEndian(0), OpusHeader.nanosLittleEndian(OPUS_PRE_ROLL_NANOS)},
-                        message.getSampleRate(), message.getChannels(), maxFrames);
-                break;
-            case OGG:
-                decoder = new MediaCodecDecoder(MIME_VORBIS, "vorbis", new byte[][]{message.getVorbisHeaders().getIdentification(),
-                        message.getVorbisHeaders().getSetup()}, message.getSampleRate(), message.getChannels(), maxFrames);
-                break;
-            default:
-                throw new DecoderException(DecoderException.Reason.UNAVAILABLE, "no platform decoder for this codec");
-        }
+    static MediaCodecFlacDecoder create(CodecHeaderMessage message, int maxFrames) throws DecoderException {
+        MediaCodecFlacDecoder decoder = new MediaCodecFlacDecoder(message.getPayload(), message.getSampleRate(),
+                message.getChannels(), maxFrames);
         decoder.start();
         return decoder;
     }
 
     private MediaFormat format() {
-        MediaFormat format = MediaFormat.createAudioFormat(mime, sampleRate, channels);
-        for (int i = 0; i < specificData.length; i++) {
-            format.setByteBuffer("csd-" + i, ByteBuffer.wrap(specificData[i]));
-        }
+        MediaFormat format = MediaFormat.createAudioFormat(MIME, sampleRate, channels);
+        format.setByteBuffer("csd-0", ByteBuffer.wrap(header));
         format.setInteger(MediaFormat.KEY_MAX_INPUT_SIZE, MAX_INPUT_BYTES);
         return format;
     }
@@ -111,7 +81,7 @@ final class MediaCodecDecoder implements FrameDecoder {
         MediaFormat format = format();
         String name = new MediaCodecList(MediaCodecList.REGULAR_CODECS).findDecoderForFormat(format);
         if (name == null) {
-            throw new DecoderException(DecoderException.Reason.UNAVAILABLE, "no " + name + " decoder on this device");
+            throw new DecoderException(DecoderException.Reason.UNAVAILABLE, "no flac decoder on this device");
         }
         try {
             codec = MediaCodec.createByCodecName(name);
@@ -119,7 +89,7 @@ final class MediaCodecDecoder implements FrameDecoder {
             codec.start();
         } catch (IOException | RuntimeException e) {
             closeQuietly();
-            throw new DecoderException(DecoderException.Reason.BAD_HEADER, "the " + name + " decoder could not be started");
+            throw new DecoderException(DecoderException.Reason.BAD_HEADER, "the flac decoder could not be started");
         }
         floatOutput = false;
     }
@@ -147,7 +117,7 @@ final class MediaCodecDecoder implements FrameDecoder {
             codec.queueInputBuffer(index, 0, payload.length, 0, 0);
             return drain();
         } catch (IllegalStateException e) { // MediaCodec.CodecException is one
-            throw new DecoderException(DecoderException.Reason.DECODE_FAILED, "the " + name + " decoder failed");
+            throw new DecoderException(DecoderException.Reason.DECODE_FAILED, "the flac decoder failed");
         }
     }
 

@@ -202,6 +202,4 @@
     <string name="settings_renderer_output_sendspin_none">Aucun lecteur Sendspin n\'est connu. Activez la prise en charge de Sendspin et ouvrez une fois la liste des récepteurs.</string>
     <string name="settings_renderer_output_sendspin_not_available">Le lecteur ou groupe enregistré n\'est pas connu actuellement. Touchez pour en choisir un autre.</string>
     <string name="settings_renderer_output_summary_sendspin">Le récepteur ne lit que de l\'audio dans le lecteur ou groupe Sendspin choisi. Ce téléphone reste muet, sauf s\'il est le lecteur choisi. Les images et les vidéos ne sont pas lues.</string>
-    <string name="settings_snapcast_server_title">Serveur Snapcast (ce téléphone)</string>
-    <string name="settings_snapcast_server_summary">Désactivé par défaut. Fait de ce téléphone un serveur Snapcast du réseau local : des clients Snapcast (snapclient, autres téléphones) peuvent le rejoindre et les pages Snapcast de l\'application le listent comme n\'importe quel serveur. Toute personne de votre réseau peut alors le rejoindre, changer les groupes et le volume et lui envoyer de l\'audio : il n\'y a pas de mot de passe et rien n\'est chiffré. Nécessite le Wi-Fi. Le téléphone ne reste éveillé que pendant une lecture. Ports 1704 et 1705, et 4953 à 4962 pour les sources.</string>
 </resources>

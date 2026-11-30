@@ -718,7 +718,7 @@ public class SnapcastConnectionTest {
         FakeServer server = serve(connection -> {
             connection.readFrame();
             connection.send(SETTINGS);
-            connection.send(Bytes.frame(1, Bytes.concat(Bytes.lengthPrefixed(Bytes.ascii("mp3")),
+            connection.send(Bytes.frame(1, Bytes.concat(Bytes.lengthPrefixed(Bytes.ascii("opus")),
                     Bytes.lengthPrefixed(Bytes.of(0x4f, 0x50, 0x55, 0x53, 0x80, 0xbb, 0, 0, 16, 0, 2, 0)))));
             connection.awaitClientClose();
         });

@@ -275,7 +275,4 @@
     <string name="settings_renderer_output_sendspin_none">No Sendspin player is known. Switch on Sendspin support and open the list of receivers once.</string>
     <string name="settings_renderer_output_sendspin_not_available">The stored player or group is not known now. Tap to choose another.</string>
     <string name="settings_renderer_output_summary_sendspin">The receiver plays audio only into the chosen Sendspin player or group. This phone stays silent unless it is the chosen player. Pictures and videos are not played.</string>
-    <string name="settings_snapcast_server" translatable="false">settings_snapcast_server</string>
-    <string name="settings_snapcast_server_title">Snapcast server (this phone)</string>
-    <string name="settings_snapcast_server_summary">Off by default. Makes this phone a Snapcast server on the local network: Snapcast clients (snapclient, other phones) can join it, and the Snapcast pages of the app list it like any server. Anyone on your network can then join, change groups and volume and send audio to it: there is no password and nothing is encrypted. Needs Wi-Fi. The phone is kept awake only while something plays. Ports 1704 and 1705, and 4953 to 4962 for sources.</string>
 </resources>

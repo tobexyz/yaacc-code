@@ -21,14 +21,14 @@ package de.yaacc.multiroom.client;
 import de.yaacc.multiroom.protocol.Codec;
 import de.yaacc.multiroom.protocol.CodecHeaderMessage;
 
-/** pcm is decoded here; flac, opus and ogg go to the platform factory given (or are unavailable when there is none). */
+/** pcm is decoded here; flac goes to the platform factory given (or is unavailable when there is none). */
 public final class DefaultDecoderFactory implements DecoderFactory {
 
-    private final DecoderFactory platform;
+    private final DecoderFactory flac;
 
-    /** @param platform makes the decoders of the compressed codecs; null when the platform has none */
-    public DefaultDecoderFactory(DecoderFactory platform) {
-        this.platform = platform;
+    /** @param flac makes the flac decoder; null when the platform has none */
+    public DefaultDecoderFactory(DecoderFactory flac) {
+        this.flac = flac;
     }
 
     @Override
@@ -36,8 +36,8 @@ public final class DefaultDecoderFactory implements DecoderFactory {
         if (header.getCodec() == Codec.PCM) {
             return new PcmFrameDecoder(header.getPcmFormat(), maxFramesPerChunk);
         }
-        if (header.getCodec() != Codec.PCM && platform != null) {
-            return platform.create(header, maxFramesPerChunk);
+        if (header.getCodec() == Codec.FLAC && flac != null) {
+            return flac.create(header, maxFramesPerChunk);
         }
         throw new DecoderException(DecoderException.Reason.UNAVAILABLE, "no decoder for this codec");
     }

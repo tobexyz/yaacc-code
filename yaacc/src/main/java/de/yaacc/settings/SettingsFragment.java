@@ -131,7 +131,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         setUpSnapcastClient();
-        setUpSnapcastServer();
         setUpRendererOutput();
         scrollToRequestedSection();
 
@@ -323,20 +322,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         if (key != null && findPreference(key) != null) {
             scrollToPreference(key);
         }
-    }
-
-    private void setUpSnapcastServer() {
-        androidx.preference.CheckBoxPreference server = findPreference(getString(R.string.settings_snapcast_server));
-        if (server == null) {
-            return;
-        }
-        server.setOnPreferenceChangeListener((preference, newValue) -> {
-            // the value is stored by the preference after this returns: the service reads it, so it is written first
-            androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                    .putBoolean(de.yaacc.multiroom.server.SnapcastServerSettings.KEY_ENABLED, Boolean.TRUE.equals(newValue)).apply();
-            de.yaacc.multiroom.server.SnapcastServerService.sync(requireContext());
-            return true;
-        });
     }
 
     /**
