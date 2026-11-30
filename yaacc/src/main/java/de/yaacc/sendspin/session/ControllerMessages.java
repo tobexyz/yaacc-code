@@ -98,9 +98,26 @@ public final class ControllerMessages {
      * to fit and pads it with black). Sent when the artwork role becomes active.
      */
     public static String clientStateWithArtwork(boolean available, String format, int width, int height) {
-        JSONObject channel = SendspinMessages.json("source", "album", "format", format, "width", width, "height", height);
-        JSONObject artwork = SendspinMessages.json("channels", new JSONArray(Collections.singletonList(channel)));
-        return SendspinMessages.message("client/state", SendspinMessages.json("available", available, "artwork", artwork));
+        return clientState(available, format, width, height, null);
+    }
+
+    /**
+     * {@code client/state} with the objects of the roles that are active: the {@code artwork} object ({@code artworkFormat} not null) and
+     * the {@code source} object ({@code signal} not null: {@code present} or {@code absent}).
+     */
+    public static String clientState(boolean available, String artworkFormat, int width, int height, String signal) {
+        JSONObject payload = SendspinMessages.json("available", available);
+        if (artworkFormat != null) {
+            JSONObject channel = SendspinMessages.json("source", "album", "format", artworkFormat, "width", width, "height", height);
+            SendspinMessages.put(payload, "artwork", SendspinMessages.json("channels", new JSONArray(Collections.singletonList(channel))));
+        }
+        if (signal != null) {
+            if (!"present".equals(signal) && !"absent".equals(signal)) {
+                throw new IllegalArgumentException("signal");
+            }
+            SendspinMessages.put(payload, "source", SendspinMessages.json("signal", signal));
+        }
+        return SendspinMessages.message("client/state", payload);
     }
 
     public static String clientTime(long clientTransmittedMicros) {

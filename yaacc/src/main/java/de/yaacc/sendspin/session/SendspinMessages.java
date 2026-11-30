@@ -71,6 +71,18 @@ public final class SendspinMessages {
         return message("server/hello", json("name", name));
     }
 
+    /**
+     * {@code server/hello} of a server that takes audio from a source ({@code source@v1}): the codecs it accepts are listed in
+     * {@code source@v1_support}. Null or empty: the server takes no source, the hello is the plain one.
+     */
+    public static String serverHello(String name, List<String> sourceCodecs) {
+        if (sourceCodecs == null || sourceCodecs.isEmpty()) {
+            return serverHello(name);
+        }
+        return message("server/hello", json("name", name, "source@v1_support",
+                json("supported_codecs", new JSONArray(sourceCodecs))));
+    }
+
     public static String serverActivate(List<String> activities, List<String> activeRoles) {
         return message("server/activate", json("activities", new JSONArray(activities), "active_roles", new JSONArray(activeRoles)));
     }
