@@ -116,6 +116,7 @@ public final class PlayerSession {
     static final List<String> COMMANDS = Collections.unmodifiableList(new ArrayList<>(java.util.Arrays.asList("volume", "mute", "set_output_delay")));
     private static final String ROLE = "player@v1";
     private static final long IDLE_LIMIT_MILLIS = 60_000L;
+    private static final String CONTROLLER_ROLE = "controller@v1";
     private static final String PRODUCT_NAME = "YAACC";
 
     private final Connector.Link link;
@@ -157,7 +158,13 @@ public final class PlayerSession {
     private boolean stateSent;
     /** The display roles (task 11.5) this client offers besides the player, and the state of the ones that are active; null: none. */
     private volatile DisplayRoles display;
-    private volatile List<String> offeredRoles = Collections.singletonList(ROLE);
+    /** The roles of the hello: the player, the controller (one connection to a server carries every role of this phone) and the display roles. */
+    private volatile List<String> offeredRoles = Collections.unmodifiableList(java.util.Arrays.asList(ROLE, CONTROLLER_ROLE));
+    private volatile boolean controlActive;
+    private volatile boolean controlStateSent;
+    private volatile ControllerMessages.Group controlGroup;
+    private volatile ControllerMessages.ControllerState controlState;
+    private final Control control = new Control();
     private boolean displayStateSent;
     private boolean artworkStateSent;
     private boolean metadataActive;
@@ -263,8 +270,9 @@ public final class PlayerSession {
         if (roles == null || roles.isEmpty() || state == null) {
             return;
         }
-        List<String> all = new ArrayList<>(roles.size() + 1);
+        List<String> all = new ArrayList<>(roles.size() + 2);
         all.add(ROLE);
+        all.add(CONTROLLER_ROLE);
         all.addAll(roles);
         this.offeredRoles = Collections.unmodifiableList(all);
         this.display = state;
@@ -484,12 +492,21 @@ public final class PlayerSession {
                         }
                     }
                     break;
-                case "server/state":
-                    if (display != null) {
-                        display.accept(ControllerMessages.parseServerState(envelope.payload()), serverNowMicros(), metadataActive, colorActive);
-                        notifyChanged();
-                    }
+                case "group/update":
+                    controlGroup = ControllerMessages.parseGroupUpdate(envelope.payload());
+                    notifyChanged();
                     break;
+                case "server/state": {
+                    ControllerMessages.ServerState state = ControllerMessages.parseServerState(envelope.payload());
+                    if (controlActive && state.controller != null) {
+                        controlState = state.controller;
+                    }
+                    if (display != null) {
+                        display.accept(state, serverNowMicros(), metadataActive, colorActive);
+                    }
+                    notifyChanged();
+                    break;
+                }
                 case "stream/clear":
                     if (playerActive && streaming && PlayerMessages.clearsPlayer(envelope.payload())) {
                         audio.clear(PlayerMessages.clearFrom(envelope.payload()));
@@ -622,7 +639,12 @@ public final class PlayerSession {
             shown.clear(metadataActive, artworkActive, colorActive); // what a role showed is gone with the role
         }
         boolean anyDisplay = metadataActive || artworkActive || colorActive;
-        if (active || anyDisplay) {
+        controlActive = effective.contains(CONTROLLER_ROLE);
+        if (!controlActive) {
+            controlState = null; // what the role showed is gone with it
+            controlStateSent = false;
+        }
+        if (active || anyDisplay || controlActive) {
             if (!stateSent) {
                 stateSent = true;
                 bursts.reset();
@@ -638,11 +660,191 @@ public final class PlayerSession {
                 displayStateSent = true;
                 artworkStateSent = artworkActive;
             }
+            if (controlActive && !active && !anyDisplay && !controlStateSent) {
+                c.sendJson(ControllerMessages.clientState(true)); // a role without a state object is opened by the first client/state
+            }
+            controlStateSent = controlActive;
             setPhase(Phase.ACTIVE);
         } else {
             displayStateSent = false;
             artworkStateSent = false;
             setPhase(Phase.WAITING_FOR_SERVER);
+        }
+    }
+
+    /**
+     * The controller role of this connection (the connection of the player carries every role of this phone): what the server says of the group
+     * and the commands of the card. Never null; it has no state until the server activates the role.
+     */
+    public ServerControl control() {
+        return control;
+    }
+
+    private final class Control implements ServerControl {
+        @Override
+        public ControllerSession.Phase phase() {
+            switch (PlayerSession.this.phase) {
+                case ENDED:
+                    return ControllerSession.Phase.ENDED;
+                case ACTIVE:
+                    return controlActive ? ControllerSession.Phase.ACTIVE : ControllerSession.Phase.WAITING_FOR_SERVER;
+                case WAITING_FOR_SERVER:
+                    return ControllerSession.Phase.WAITING_FOR_SERVER;
+                case WAITING_FOR_ACTIVATION:
+                    return ControllerSession.Phase.WAITING_FOR_ACTIVATION;
+                case WAITING_FOR_HELLO:
+                    return ControllerSession.Phase.WAITING_FOR_HELLO;
+                default:
+                    return ControllerSession.Phase.HANDSHAKING;
+            }
+        }
+
+        @Override
+        public ControllerSession.EndReason endReason() {
+            switch (PlayerSession.this.endReason) {
+                case NONE:
+                    return ControllerSession.EndReason.NONE;
+                case CLOSED_BY_APP:
+                    return ControllerSession.EndReason.CLOSED_BY_APP;
+                case PROTOCOL_ERROR:
+                    return ControllerSession.EndReason.PROTOCOL_ERROR;
+                case PAIRING_REQUIRED:
+                    return ControllerSession.EndReason.PAIRING_REQUIRED;
+                case UNAUTHORIZED:
+                    return ControllerSession.EndReason.UNAUTHORIZED;
+                case UNPAIRED:
+                    return ControllerSession.EndReason.UNPAIRED;
+                case SERVER_CLOSED:
+                case REJECTED:
+                    return ControllerSession.EndReason.SERVER_CLOSED;
+                default:
+                    return ControllerSession.EndReason.FAILED;
+            }
+        }
+
+        @Override
+        public String serverName() {
+            return PlayerSession.this.serverName();
+        }
+
+        @Override
+        public String serverId() {
+            return PlayerSession.this.serverId();
+        }
+
+        @Override
+        public ControllerMessages.Group group() {
+            return controlGroup;
+        }
+
+        @Override
+        public ControllerMessages.ControllerState controller() {
+            return controlState;
+        }
+
+        @Override
+        public ControllerMessages.Metadata metadata() {
+            DisplayRoles shown = display;
+            return shown == null || !metadataActive ? null : shown.metadata(serverNowMicros());
+        }
+
+        @Override
+        public long positionMs() {
+            DisplayRoles shown = display;
+            return shown == null || !metadataActive ? -1L : shown.positionMs(serverNowMicros());
+        }
+
+        @Override
+        public byte[] artwork() {
+            DisplayRoles shown = display;
+            return shown == null || !artworkActive ? null : shown.artwork(serverNowMicros());
+        }
+
+        @Override
+        public long artworkVersion() {
+            DisplayRoles shown = display;
+            return shown == null ? 0L : shown.artworkVersion(serverNowMicros());
+        }
+
+        private boolean send(String command, String json) {
+            SecureChannel c = channel;
+            ControllerMessages.ControllerState s = controlState;
+            if (PlayerSession.this.phase != Phase.ACTIVE || !controlActive || c == null || s == null || !s.supports(command)) {
+                return false;
+            }
+            // accepted: the write itself never runs on the main thread (a tap is made there)
+            CommandThread.run(() -> {
+                try {
+                    c.sendJson(json);
+                } catch (IOException e) {
+                    // the connection is gone; its thread ends the session
+                }
+            });
+            return true;
+        }
+
+        @Override
+        public boolean play() {
+            return send("play", ControllerMessages.commandPlain("play"));
+        }
+
+        @Override
+        public boolean pause() {
+            return send("pause", ControllerMessages.commandPlain("pause"));
+        }
+
+        @Override
+        public boolean stop() {
+            return send("stop", ControllerMessages.commandPlain("stop"));
+        }
+
+        @Override
+        public boolean next() {
+            return send("next", ControllerMessages.commandPlain("next"));
+        }
+
+        @Override
+        public boolean previous() {
+            return send("previous", ControllerMessages.commandPlain("previous"));
+        }
+
+        @Override
+        public boolean setVolume(int volume) {
+            return send("volume", ControllerMessages.commandVolume(Math.max(0, Math.min(100, volume))));
+        }
+
+        @Override
+        public boolean setMuted(boolean muted) {
+            return send("mute", ControllerMessages.commandMute(muted));
+        }
+
+        @Override
+        public boolean setRepeat(String repeat) {
+            String command = "one".equals(repeat) ? "repeat_one" : "all".equals(repeat) ? "repeat_all" : "repeat_off";
+            return send(command, ControllerMessages.commandPlain(command));
+        }
+
+        @Override
+        public boolean setShuffle(boolean shuffle) {
+            String command = shuffle ? "shuffle" : "unshuffle";
+            return send(command, ControllerMessages.commandPlain(command));
+        }
+
+        @Override
+        public boolean switchGroup() {
+            return send("switch", ControllerMessages.commandPlain("switch"));
+        }
+
+        @Override
+        public boolean seek(long positionMs) {
+            ControllerMessages.ControllerState s = controlState;
+            long max = s == null || s.seekMaxMs == null ? Long.MAX_VALUE : s.seekMaxMs;
+            return send("seek", ControllerMessages.commandSeek(Math.max(0, Math.min(max, positionMs))));
+        }
+
+        @Override
+        public boolean seekRelative(long offsetMs) {
+            return send("seek_relative", ControllerMessages.commandSeekRelative(offsetMs));
         }
     }
 

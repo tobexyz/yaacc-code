@@ -1217,6 +1217,21 @@ public final class SendspinHub implements SendspinReceiverSource {
         return host == null ? null : YaaccPeers.serverWithId(host.playingServerId(), serverDirectory.snapshot());
     }
 
+    /**
+     * What the card of a Sendspin server shows and controls: the controller session of this phone, or, when that session stayed away because
+     * the server is connected to this phone's player (a server that keeps one connection per client), the controller role of the player's
+     * connection. Null if there is neither.
+     */
+    public de.yaacc.sendspin.client.ServerControl serverControl(Endpoint server) {
+        de.yaacc.sendspin.client.ControllerSession session = controllers.session(server);
+        if (session != null && session.endReason() != de.yaacc.sendspin.client.ControllerSession.EndReason.YIELDED) {
+            return session;
+        }
+        de.yaacc.sendspin.player.SendspinPlayerHost host = de.yaacc.sendspin.player.SendspinPlayerRuntime.host();
+        de.yaacc.sendspin.client.ServerControl viaPlayer = host == null || session == null ? null : host.controlOf(session.serverId());
+        return viaPlayer != null ? viaPlayer : session;
+    }
+
     /** The ids of the servers that are connected to this phone's player (not the app's own hub). */
     private java.util.List<String> playerServerIds() {
         java.util.List<String> ids = new ArrayList<>();

@@ -36,6 +36,7 @@ import de.yaacc.sendspin.SendspinRepeatCycle;
 import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.sendspin.SendspinRowText;
 import de.yaacc.sendspin.client.ControllerSession;
+import de.yaacc.sendspin.client.ServerControl;
 import de.yaacc.sendspin.session.ControllerMessages;
 
 /**
@@ -55,7 +56,7 @@ final class SendspinServerSheet {
         if (!(context instanceof Activity) || ((Activity) context).isFinishing()) {
             return;
         }
-        final ControllerSession session = SendspinHub.getShared(context).controllers().session(device.getEndpoint());
+        final ServerControl session = SendspinHub.getShared(context).serverControl(device.getEndpoint());
         if (session == null || session.phase() != ControllerSession.Phase.ACTIVE) {
             return;
         }
@@ -96,7 +97,7 @@ final class SendspinServerSheet {
     private static final long REFRESH_MILLIS = 500L;
 
     /** What the sheet shows except the position: when it changes the sheet is built again. */
-    private static String signatureOf(ControllerSession session) {
+    private static String signatureOf(ServerControl session) {
         ControllerMessages.Metadata metadata = session.metadata();
         ControllerMessages.ControllerState controller = session.controller();
         return (metadata == null ? "" : metadata.title + "|" + metadata.artist + "|" + metadata.album + "|"
@@ -105,7 +106,7 @@ final class SendspinServerSheet {
                 + "#" + (controller == null ? "" : controller.supportedCommands + "|" + controller.shuffle + "|" + controller.repeat);
     }
 
-    private static String positionText(ControllerSession session) {
+    private static String positionText(ServerControl session) {
         ControllerMessages.Metadata metadata = session.metadata();
         long position = session.positionMs();
         if (metadata == null || position < 0) {
@@ -116,7 +117,7 @@ final class SendspinServerSheet {
     }
 
     /** Builds the content of the sheet; returns the view of the position (to be updated on its own), or null. */
-    private static TextView fill(final Context context, LinearLayout root, final ControllerSession session,
+    private static TextView fill(final Context context, LinearLayout root, final ServerControl session,
                                  final SendspinReceiverDevice device, float density) {
         TextView positionView = null;
         android.graphics.Bitmap image = decode(session.artwork());

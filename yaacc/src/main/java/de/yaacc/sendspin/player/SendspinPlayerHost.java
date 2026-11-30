@@ -434,6 +434,24 @@ public final class SendspinPlayerHost {
         }
     }
 
+    /**
+     * The controller role of the connection of the server with this id (the server uses the connection of the player for it), or null if
+     * that server is not connected to the player. Not the app's own hub.
+     */
+    public de.yaacc.sendspin.client.ServerControl controlOf(String serverId) {
+        if (serverId == null) {
+            return null;
+        }
+        synchronized (lock) {
+            for (Entry e : entries) {
+                if (e.session != null && !e.local && serverId.equals(e.session.serverId())) {
+                    return e.session.control();
+                }
+            }
+        }
+        return null;
+    }
+
     public List<SessionInfo> sessionInfos() {
         List<SessionInfo> infos = new ArrayList<>();
         synchronized (lock) {

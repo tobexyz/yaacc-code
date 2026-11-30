@@ -218,9 +218,9 @@ public class PlayerSessionTest {
     }
 
     @Test
-    public void noDisplayRolesMeansTheHelloOfThePlayerAlone() throws Exception {
+    public void noDisplayRolesMeansTheHelloOfThePlayerAndTheController() throws Exception {
         connect(true);
-        assertEquals("[\"player@v1\"]", next().payload().getJSONArray("supported_roles").toString());
+        assertEquals("[\"player@v1\",\"controller@v1\"]", next().payload().getJSONArray("supported_roles").toString());
     }
 
     @Test
@@ -459,5 +459,66 @@ public class PlayerSessionTest {
         awaitPhase(PlayerSession.Phase.ENDED);
         awaitEvents(2);
         assertEquals("end", audio.events.get(audio.events.size() - 1));
+    }
+
+    // ------------------------------------------------------------------ the controller role on the connection of the player
+
+    @Test(timeout = 30000)
+    public void theHelloOfThePlayerListsTheControllerRoleToo() throws Exception {
+        connect(true);
+        Envelope hello = next();
+        assertEquals("client/hello", hello.type());
+        String roles = hello.payload().getJSONArray("supported_roles").toString();
+        assertTrue(roles, roles.contains("player@v1"));
+        assertTrue("one connection with every role: a server such as Music Assistant keeps one connection per client", roles.contains("controller@v1"));
+    }
+
+    private void activateWithController() throws Exception {
+        connect(true);
+        assertEquals("client/hello", next().type());
+        server.sendJson("{\"type\":\"server/activate\",\"payload\":{\"activities\":[\"playback\"],"
+                + "\"active_roles\":[\"player@v1\",\"controller@v1\"]}}");
+        assertEquals("client/state", next().type());
+        awaitPhase(PlayerSession.Phase.ACTIVE);
+        server.sendJson(SendspinMessages.groupUpdate(true, "g1", "Kitchen"));
+        server.sendJson(de.yaacc.sendspin.session.ControllerServerMessages.serverState(
+                new de.yaacc.sendspin.session.ControllerServerMessages.ControllerView(Arrays.asList("play", "pause", "stop", "next", "volume", "mute"),
+                        40, false, "off", false, null), null));
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while ((session.control().controller() == null || session.control().group() == null) && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+    }
+
+    @Test(timeout = 30000)
+    public void theStateOfTheServerIsKeptAndTheCommandsReachTheServer() throws Exception {
+        activateWithController();
+        assertEquals("Kitchen", session.control().group().groupName);
+        assertTrue(session.control().group().playing);
+        assertEquals(40, session.control().controller().volume);
+        assertTrue(session.control().controller().supports("pause"));
+
+        assertTrue(session.control().pause());
+        Envelope command = next();
+        assertEquals("client/command", command.type());
+        assertEquals("pause", command.payload().getJSONObject("controller").getString("command"));
+        assertTrue(session.control().setVolume(65));
+        Envelope volume = next();
+        assertEquals(65, volume.payload().getJSONObject("controller").getInt("volume"));
+    }
+
+    @Test(timeout = 30000)
+    public void aCommandTheServerDoesNotOfferIsNotSent() throws Exception {
+        activateWithController();
+        assertFalse("previous is not in the list of the server", session.control().previous());
+        assertFalse(session.control().setShuffle(true));
+    }
+
+    @Test(timeout = 30000)
+    public void withoutTheControllerRoleThereIsNothingToControl() throws Exception {
+        activatePlayer(); // the server activates the player role only
+        assertNull(session.control().controller());
+        assertFalse(session.control().pause());
+        assertEquals(de.yaacc.sendspin.client.ControllerSession.Phase.WAITING_FOR_SERVER, session.control().phase());
     }
 }

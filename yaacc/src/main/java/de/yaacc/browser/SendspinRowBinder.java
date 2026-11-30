@@ -32,6 +32,7 @@ import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.sendspin.SendspinRowText;
 import de.yaacc.sendspin.SendspinTransportRoute;
 import de.yaacc.sendspin.client.ControllerSession;
+import de.yaacc.sendspin.client.ServerControl;
 import de.yaacc.sendspin.player.SendspinPlayerHost;
 import de.yaacc.sendspin.player.SendspinPlayerRuntime;
 import de.yaacc.sendspin.hub.HubConnection;
@@ -296,8 +297,9 @@ final class SendspinRowBinder {
 
     // ------------------------------------------------------------------ the card of a server (the controller)
 
-    private ControllerSession sessionOf(SendspinReceiverDevice device) {
-        return SendspinHub.getShared(context).controllers().session(device.getEndpoint());
+    /** What the card of a server shows and controls: its controller session, or the controller role of the player's connection (see {@code SendspinHub.serverControl}). */
+    private ServerControl sessionOf(SendspinReceiverDevice device) {
+        return SendspinHub.getShared(context).serverControl(device.getEndpoint());
     }
 
     /**
@@ -313,7 +315,7 @@ final class SendspinRowBinder {
         hide(views.yxcGroupVolumeText);
         hide(views.yxcToggle);
         showGear(views, () -> {
-            ControllerSession session = sessionOf(device);
+            ServerControl session = sessionOf(device);
             if (session != null && session.phase() == ControllerSession.Phase.ACTIVE) {
                 SendspinServerSheet.show(context, device);
             } else {
@@ -338,7 +340,7 @@ final class SendspinRowBinder {
                 long now = SystemClock.elapsedRealtime();
                 if (now - lastSend >= SEND_GAP_MS) {
                     lastSend = now;
-                    ControllerSession session = sessionOf(device);
+                    ServerControl session = sessionOf(device);
                     if (session != null) {
                         session.setVolume(progress);
                     }
@@ -347,7 +349,7 @@ final class SendspinRowBinder {
 
             @Override
             public void onStopTrackingTouch(SeekBar seekBar) {
-                ControllerSession session = sessionOf(device);
+                ServerControl session = sessionOf(device);
                 if (session != null) {
                     session.setVolume(seekBar.getProgress()); // the last value always goes out
                 }
@@ -356,7 +358,7 @@ final class SendspinRowBinder {
             }
         });
         views.mute.setOnClickListener(v -> {
-            ControllerSession session = sessionOf(device);
+            ServerControl session = sessionOf(device);
             rows.refreshPlan().userChanged(id, SystemClock.elapsedRealtime());
             if (session == null || !session.setMuted(views.mute.isChecked())) {
                 views.mute.setChecked(!views.mute.isChecked()); // the server does not offer it: the symbol stays as it was
@@ -367,7 +369,14 @@ final class SendspinRowBinder {
 
     /** The transport buttons of a server card: commands to the server's group. */
     void controlServer(SendspinReceiverDevice device, String command) {
-        transport(SendspinHub.getShared(context).controllers().acquire(device.getEndpoint(), true), command); // a user action makes the session again
+        SendspinHub hub = SendspinHub.getShared(context);
+        ServerControl control = hub.serverControl(device.getEndpoint());
+        boolean gone = control == null || (control.phase() == ControllerSession.Phase.ENDED
+                && control.endReason() != ControllerSession.EndReason.YIELDED);
+        if (gone) {
+            control = hub.controllers().acquire(device.getEndpoint(), true); // a user action makes the session again
+        }
+        transport(control, command);
     }
 
     /**
@@ -392,7 +401,7 @@ final class SendspinRowBinder {
         transport(session, command);
     }
 
-    private static void transport(ControllerSession session, String command) {
+    private static void transport(ServerControl session, String command) {
         if (session == null) {
             return;
         }
@@ -492,7 +501,7 @@ final class SendspinRowBinder {
     }
 
     private void showServer(ReceiverRowBinder.RowViews views, final SendspinReceiverDevice device) {
-        ControllerSession session = sessionOf(device);
+        ServerControl session = sessionOf(device);
         showArtwork(views, "server:" + device.getReceiverId(), session == null ? null : session.artwork(),
                 session == null ? 0L : session.artworkVersion());
         ControllerMessages.Group group = session == null ? null : session.group();

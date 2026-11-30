@@ -54,7 +54,7 @@ import java.util.List;
  * allow, and which the protocol warns is not authenticated), answers a pairing activation with {@code method_not_supported} and
  * ends on a re-handshake request.
  */
-public final class ControllerSession {
+public final class ControllerSession implements ServerControl {
 
     public enum Phase {
         CONNECTING, HANDSHAKING, WAITING_FOR_HELLO, WAITING_FOR_ACTIVATION,
