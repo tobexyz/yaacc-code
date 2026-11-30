@@ -172,7 +172,7 @@
     <string name="sendspin_players_too_many">Er kunnen maximaal 16 spelers worden toegevoegd.</string>
     <string name="sendspin_players_already">Deze speler staat al in de lijst.</string>
     <string name="settings_sendspin_unpaired_servers_title">Niet-gekoppelde servers toestaan</string>
-    <string name="settings_sendspin_unpaired_servers_summary">Standaard aan. Een toegevoegde server mag dan zonder koppeling tonen en bedienen. De verbinding is versleuteld maar bewijst niet wie de server is (zegt het protocol); koppelen als client wordt nog niet ondersteund. Zet uit om zulke servers te weigeren.</string>
+    <string name="settings_sendspin_unpaired_servers_summary">Servers die niet met deze telefoon gekoppeld zijn, mogen er muziek op afspelen, en deze telefoon mag zulke servers bedienen. Dan kan iedereen op je netwerk op deze telefoon afspelen. Uit: alleen gekoppelde servers.</string>
     <string name="settings_sendspin_servers_title">Sendspin-servers</string>
     <string name="settings_sendspin_servers_summary">Een server met adres toevoegen of verwijderen</string>
     <string name="settings_sendspin_legacy_title">Onversleutelde apparaten toestaan</string>
@@ -183,8 +183,6 @@
     <string name="settings_sendspin_player_summary">Andere apparaten (een server zoals Music Assistant of een andere YAACC-telefoon) kunnen muziek afspelen op deze telefoon. Vereist de Sendspin-diensten.</string>
     <string name="settings_sendspin_player_flac_title">FLAC-ondersteuning</string>
     <string name="settings_sendspin_player_flac_summary">Vraagt servers om muziek als FLAC te sturen, wat ongeveer de helft van het netwerkverkeer kost. Zet uit als het geluid hapert of stopt.</string>
-    <string name="settings_sendspin_player_unpaired_title">Niet-gekoppelde apparaten toestaan</string>
-    <string name="settings_sendspin_player_unpaired_summary">Sta ook apparaten toe die niet met deze telefoon gekoppeld zijn om er muziek op af te spelen en hem te bedienen. Dan kan iedereen op je netwerk hem gebruiken. Uit: alleen gekoppelde apparaten.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Metadataweergave</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Toont titel, artiest, album en voortgang op het weergavescherm van deze telefoon.</string>
     <string name="settings_sendspin_player_show_cover_title">Hoesweergave</string>
@@ -197,4 +195,6 @@
     <string name="settings_sendspin_services_summary">Laat deze telefoon werken als Sendspin-speler en/of -server, zoals hieronder ingesteld. De app blijft dan op de achtergrond open. Dit is ook de schakelaar op de eerste pagina.</string>
     <string name="settings_sendspin_announce_title">Sendspin-server stuurt aankondigingen</string>
     <string name="settings_sendspin_announce_summary">De server kondigt zichzelf aan op het netwerk, zodat spelers die een server zoeken (bijvoorbeeld de Kodi-add-on) en andere YAACC-telefoons hem vinden zonder een adres in te typen.</string>
+    <string name="settings_sendspin_unpaired_players_title">Niet-gekoppelde spelers toestaan</string>
+    <string name="settings_sendspin_unpaired_players_summary">Spelers en andere YAACC-telefoons die niet met deze telefoon gekoppeld zijn, mogen verbinding maken met zijn server, om muziek af te spelen of hem te bedienen. Uit: alleen gekoppelde apparaten.</string>
 </resources>

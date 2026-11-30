@@ -191,9 +191,15 @@
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_enabled"
-            android:key="@string/settings_sendspin_player_unpaired"
-            android:summary="@string/settings_sendspin_player_unpaired_summary"
-            android:title="@string/settings_sendspin_player_unpaired_title" />
+            android:key="@string/settings_sendspin_unpaired_servers"
+            android:summary="@string/settings_sendspin_unpaired_servers_summary"
+            android:title="@string/settings_sendspin_unpaired_servers_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_sendspin_enabled"
+            android:key="@string/settings_sendspin_unpaired_players"
+            android:summary="@string/settings_sendspin_unpaired_players_summary"
+            android:title="@string/settings_sendspin_unpaired_players_title" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_sendspin_enabled"
@@ -237,12 +243,6 @@
             android:key="@string/settings_sendspin_players"
             android:summary="@string/settings_sendspin_players_summary"
             android:title="@string/settings_sendspin_players_title" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:dependency="@string/settings_sendspin_enabled"
-            android:key="@string/settings_sendspin_unpaired_servers"
-            android:summary="@string/settings_sendspin_unpaired_servers_summary"
-            android:title="@string/settings_sendspin_unpaired_servers_title" />
         <Preference
             android:dependency="@string/settings_sendspin_enabled"
             android:key="@string/settings_sendspin_servers"

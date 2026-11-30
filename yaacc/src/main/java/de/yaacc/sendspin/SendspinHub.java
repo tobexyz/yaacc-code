@@ -451,7 +451,7 @@ public final class SendspinHub implements SendspinReceiverSource {
         if (controllerHost == null) {
             controllerHost = new de.yaacc.sendspin.control.ControllerHost(
                     new de.yaacc.sendspin.control.ControllerLogic(new HubPlaybackBridge(appContext, this), serverName(), groupIds, random), clock,
-                    () -> SendspinSettings.isPlayerUnpairedAllowed(preferences::getBoolean), MAX_CONTROLLERS, new BitmapArtworkEncoder());
+                    () -> SendspinSettings.isUnpairedPlayersAllowed(preferences::getBoolean), MAX_CONTROLLERS, new BitmapArtworkEncoder());
         }
         return controllerHost;
     }

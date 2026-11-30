@@ -172,7 +172,7 @@
     <string name="sendspin_players_too_many">Es können höchstens 16 Player hinzugefügt werden.</string>
     <string name="sendspin_players_already">Dieser Player ist bereits in der Liste.</string>
     <string name="settings_sendspin_unpaired_servers_title">Nicht gekoppelte Server erlauben</string>
-    <string name="settings_sendspin_unpaired_servers_summary">Standardmäßig an. Ein hinzugefügter Server darf dann ohne Kopplung anzeigen und steuern. Die Verbindung ist verschlüsselt, beweist aber nicht, wer der Server ist (so sagt es das Protokoll); Kopplung als Client wird noch nicht unterstützt. Ausschalten, um solche Server abzulehnen.</string>
+    <string name="settings_sendspin_unpaired_servers_summary">Server, die nicht mit diesem Telefon gekoppelt sind, dürfen darauf Musik abspielen, und dieses Telefon darf solche Server steuern. Dann kann jeder in deinem Netzwerk auf diesem Telefon abspielen. Aus: nur gekoppelte Server.</string>
     <string name="settings_sendspin_servers_title">Sendspin-Server</string>
     <string name="settings_sendspin_servers_summary">Server per Adresse hinzufügen oder entfernen</string>
     <string name="settings_sendspin_legacy_title">Unverschlüsselte Geräte erlauben</string>
@@ -183,8 +183,6 @@
     <string name="settings_sendspin_player_summary">Andere Geräte (ein Server wie Music Assistant oder ein anderes YAACC-Telefon) können auf diesem Telefon Musik abspielen. Braucht die Sendspin-Dienste.</string>
     <string name="settings_sendspin_player_flac_title">FLAC-Unterstützung</string>
     <string name="settings_sendspin_player_flac_summary">Bittet Server, Musik als FLAC zu senden, was etwa die Hälfte des Netzwerkverkehrs braucht. Ausschalten, wenn der Ton stottert oder aussetzt.</string>
-    <string name="settings_sendspin_player_unpaired_title">Nicht gekoppelte Geräte erlauben</string>
-    <string name="settings_sendspin_player_unpaired_summary">Auch Geräte, die nicht mit diesem Telefon gekoppelt sind, dürfen darauf Musik abspielen und es steuern. Dann kann es jeder in deinem Netzwerk nutzen. Aus: nur gekoppelte Geräte.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Metadaten-Anzeige</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Zeigt Titel, Künstler, Album und Fortschritt auf dem Anzeigebildschirm dieses Telefons.</string>
     <string name="settings_sendspin_player_show_cover_title">Cover-Anzeige</string>
@@ -197,4 +195,6 @@
     <string name="settings_sendspin_services_summary">Erlaubt diesem Telefon, als Sendspin-Player und/oder -Server zu arbeiten, wie unten eingestellt. Die App bleibt dann im Hintergrund geöffnet. Das ist auch der Schalter auf der ersten Seite.</string>
     <string name="settings_sendspin_announce_title">Sendspin-Server sendet Ankündigungen</string>
     <string name="settings_sendspin_announce_summary">Der Server kündigt sich im Netzwerk an, damit Player, die einen Server suchen (zum Beispiel das Kodi-Add-on), und andere YAACC-Telefone ihn finden, ohne eine Adresse einzutippen.</string>
+    <string name="settings_sendspin_unpaired_players_title">Nicht gekoppelte Player erlauben</string>
+    <string name="settings_sendspin_unpaired_players_summary">Player und andere YAACC-Telefone, die nicht mit diesem Telefon gekoppelt sind, dürfen sich mit seinem Server verbinden, um Musik abzuspielen oder es zu steuern. Aus: nur gekoppelte Geräte.</string>
 </resources>

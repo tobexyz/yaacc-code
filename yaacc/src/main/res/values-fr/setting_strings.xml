@@ -172,7 +172,7 @@
     <string name="sendspin_players_too_many">Au plus 16 lecteurs peuvent être ajoutés.</string>
     <string name="sendspin_players_already">Ce lecteur est déjà dans la liste.</string>
     <string name="settings_sendspin_unpaired_servers_title">Autoriser les serveurs non appairés</string>
-    <string name="settings_sendspin_unpaired_servers_summary">Activé par défaut. Un serveur ajouté peut alors afficher et contrôler sans appairage. La connexion est chiffrée mais ne prouve pas qui est le serveur (le protocole le dit) ; l\'appairage en tant que client n\'est pas encore pris en charge. Désactivez pour refuser ces serveurs.</string>
+    <string name="settings_sendspin_unpaired_servers_summary">Les serveurs non appairés avec ce téléphone peuvent y lire de la musique, et ce téléphone peut contrôler de tels serveurs. N\'importe qui sur votre réseau pourrait alors lire sur ce téléphone. Désactivé : seulement les serveurs appairés.</string>
     <string name="settings_sendspin_servers_title">Serveurs Sendspin</string>
     <string name="settings_sendspin_servers_summary">Ajouter un serveur par adresse ou le supprimer</string>
     <string name="settings_sendspin_legacy_title">Autoriser les appareils non chiffrés</string>
@@ -183,8 +183,6 @@
     <string name="settings_sendspin_player_summary">D\'autres appareils (un serveur comme Music Assistant ou un autre téléphone YAACC) peuvent lire de la musique sur ce téléphone. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_flac_title">Prise en charge de FLAC</string>
     <string name="settings_sendspin_player_flac_summary">Demande aux serveurs d\'envoyer la musique en FLAC, ce qui utilise environ moitié moins de trafic réseau. Désactivez si le son saccade ou s\'arrête.</string>
-    <string name="settings_sendspin_player_unpaired_title">Autoriser les appareils non appairés</string>
-    <string name="settings_sendspin_player_unpaired_summary">Autorise aussi les appareils non appairés avec ce téléphone à y lire de la musique et à le contrôler. N\'importe qui sur votre réseau pourrait alors l\'utiliser. Désactivé : seulement les appareils appairés.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Affichage des métadonnées</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Affiche le titre, l\'artiste, l\'album et la progression sur l\'écran d\'affichage de ce téléphone.</string>
     <string name="settings_sendspin_player_show_cover_title">Affichage de la pochette</string>
@@ -197,4 +195,6 @@
     <string name="settings_sendspin_services_summary">Permet à ce téléphone de fonctionner comme lecteur et/ou serveur Sendspin, selon les réglages ci-dessous. L\'application reste alors ouverte en arrière-plan. C\'est aussi l\'interrupteur de la première page.</string>
     <string name="settings_sendspin_announce_title">Le serveur Sendspin envoie des annonces</string>
     <string name="settings_sendspin_announce_summary">Le serveur s\'annonce sur le réseau pour que les lecteurs qui cherchent un serveur (par exemple l\'extension Kodi) et les autres téléphones YAACC le trouvent sans saisir d\'adresse.</string>
+    <string name="settings_sendspin_unpaired_players_title">Autoriser les lecteurs non appairés</string>
+    <string name="settings_sendspin_unpaired_players_summary">Les lecteurs et les autres téléphones YAACC non appairés avec ce téléphone peuvent se connecter à son serveur, pour lire de la musique ou le contrôler. Désactivé : seulement les appareils appairés.</string>
 </resources>

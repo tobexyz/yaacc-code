@@ -92,7 +92,7 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_services")
                         || entry.getKey().equals("settings_sendspin_announce")
                         || entry.getKey().equals("settings_sendspin_player_flac")
-                        || entry.getKey().equals("settings_sendspin_player_unpaired")
+                        || entry.getKey().equals("settings_sendspin_unpaired_players")
                         || entry.getKey().equals("settings_sendspin_player_show_now_playing")
                         || entry.getKey().equals("settings_sendspin_player_show_cover")
                         || entry.getKey().equals("settings_sendspin_player_show_colors")
@@ -182,6 +182,7 @@ public class SendspinResourcesTest {
                 + "android:key=\"@string/settings_sendspin_unpaired_servers\"").matcher(screen);
         assertTrue("the unpaired switch depends on the support switch", unpaired.find());
         assertEquals(String.valueOf(SendspinSettings.UNPAIRED_SERVERS_DEFAULT), unpaired.group(1));
+        assertEquals("false", unpaired.group(1));
         assertTrue("the list of servers depends on the support switch", Pattern.compile("android:dependency=\"@string/settings_sendspin_enabled\"\\s+"
                 + "android:key=\"@string/settings_sendspin_servers\"").matcher(screen).find());
     }
@@ -199,9 +200,6 @@ public class SendspinResourcesTest {
         assertFalse(SendspinSettings.isServerDiscoveryEnabled(null));
         assertTrue(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_ENABLED));
         assertFalse(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_PLAYER));
-        assertTrue("unpaired servers are allowed by default", SendspinSettings.isUnpairedServersAllowed((key, def) -> def));
-        assertFalse(SendspinSettings.isUnpairedServersAllowed((key, def) -> !SendspinSettings.KEY_UNPAIRED_SERVERS.equals(key) && def));
-        assertFalse(SendspinSettings.isUnpairedServersAllowed(null));
     }
 
     @Test
@@ -222,12 +220,40 @@ public class SendspinResourcesTest {
     }
 
     @Test
-    public void unpairedServersMayPlayOnThePhoneOnlyWhenItsOwnSwitchIsOnAndItIsOffByDefault() {
-        assertFalse(SendspinSettings.isPlayerUnpairedAllowed((key, def) -> def));
-        assertFalse(SendspinSettings.isPlayerUnpairedAllowed(null));
-        assertTrue(SendspinSettings.isPlayerUnpairedAllowed((key, def) -> SendspinSettings.KEY_PLAYER_UNPAIRED.equals(key) || def));
-        assertFalse("not the switch of the controller", SendspinSettings.isPlayerUnpairedAllowed(
+    public void unpairedServersAndUnpairedPlayersAreTwoSettingsOfTheirOwnBothOffByDefault() throws Exception {
+        // owner, 2026-11-30: "Allow unpaired servers" and "Allow unpaired players"; "Allow unpaired devices" is gone
+        assertFalse(SendspinSettings.UNPAIRED_SERVERS_DEFAULT);
+        assertFalse(SendspinSettings.UNPAIRED_PLAYERS_DEFAULT);
+        assertFalse(SendspinSettings.isUnpairedServersAllowed((key, def) -> def));
+        assertFalse(SendspinSettings.isUnpairedPlayersAllowed((key, def) -> def));
+        assertFalse(SendspinSettings.isUnpairedServersAllowed(null));
+        assertFalse(SendspinSettings.isUnpairedPlayersAllowed(null));
+        assertTrue(SendspinSettings.isUnpairedServersAllowed((key, def) -> SendspinSettings.KEY_UNPAIRED_SERVERS.equals(key) || def));
+        assertTrue(SendspinSettings.isUnpairedPlayersAllowed((key, def) -> SendspinSettings.KEY_UNPAIRED_PLAYERS.equals(key) || def));
+        assertFalse("the setting of the servers does not allow players", SendspinSettings.isUnpairedPlayersAllowed(
                 (key, def) -> SendspinSettings.KEY_UNPAIRED_SERVERS.equals(key)));
+        assertFalse("the setting of the players does not allow servers", SendspinSettings.isUnpairedServersAllowed(
+                (key, def) -> SendspinSettings.KEY_UNPAIRED_PLAYERS.equals(key)));
+        assertFalse(SendspinSettings.isUnpairedServersAllowed((key, def) -> {
+            throw new ClassCastException();
+        }));
+        assertEquals("settings_sendspin_unpaired_players", sendspinStrings("values").get("settings_sendspin_unpaired_players"));
+        assertEquals(SendspinSettings.KEY_UNPAIRED_PLAYERS, sendspinStrings("values").get("settings_sendspin_unpaired_players"));
+    }
+
+    @Test
+    public void theTwoUnpairedSwitchesAreOnTheScreenOffByDefaultAndTheOldOneIsGone() throws Exception {
+        String screen = read("src/main/res/xml/preference.xml");
+        for (String key : new String[]{"settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players"}) {
+            Matcher m = Pattern.compile("<CheckBoxPreference\\s+android:defaultValue=\"(true|false)\"\\s+android:dependency=\"@string/settings_sendspin_enabled\"\\s+"
+                    + "android:key=\"@string/" + key + "\"").matcher(screen);
+            assertTrue(key + " is on the screen", m.find());
+            assertEquals(key + " is off by default", "false", m.group(1));
+        }
+        assertFalse(screen.contains("settings_sendspin_player_unpaired"));
+        for (String locale : LOCALES) {
+            assertFalse(locale, sendspinStrings(locale).containsKey("settings_sendspin_player_unpaired_title"));
+        }
     }
 
     @Test
@@ -258,7 +284,8 @@ public class SendspinResourcesTest {
                 {"settings_sendspin_advertise_title", "Sendspin server"},
                 {"settings_sendspin_announce_title", "Sendspin server sends advertisements"},
                 {"settings_sendspin_player_title", "Sendspin player"},
-                {"settings_sendspin_player_unpaired_title", "Allow unpaired devices"},
+                {"settings_sendspin_unpaired_servers_title", "Allow unpaired servers"},
+                {"settings_sendspin_unpaired_players_title", "Allow unpaired players"},
                 {"settings_sendspin_legacy_title", "Allow unencrypted devices"},
                 {"settings_sendspin_player_flac_title", "FLAC support"},
                 {"settings_sendspin_player_show_cover_title", "Cover display"},
@@ -285,7 +312,7 @@ public class SendspinResourcesTest {
     public void theSettingsAreInTheOrderOfTheOwner() throws Exception {
         String screen = read("src/main/res/xml/preference.xml");
         String[] keys = {"settings_sendspin_enabled", "settings_sendspin_services", "settings_sendspin_advertise", "settings_sendspin_announce",
-                "settings_sendspin_player\"", "settings_sendspin_player_unpaired", "settings_sendspin_legacy", "settings_sendspin_player_flac",
+                "settings_sendspin_player\"", "settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players", "settings_sendspin_legacy", "settings_sendspin_player_flac",
                 "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors",
                 "settings_sendspin_player_color_brightness"};
         int last = -1;

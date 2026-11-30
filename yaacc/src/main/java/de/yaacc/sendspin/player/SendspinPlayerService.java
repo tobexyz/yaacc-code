@@ -155,7 +155,7 @@ public final class SendspinPlayerService extends Service {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
         final MicroClock micro = MicroClock.fromNanoSource(SystemClock::elapsedRealtimeNanos);
         host = new SendspinPlayerHost(hub.clientKeys(), hub.clientPairings(),
-                () -> SendspinSettings.isPlayerUnpairedAllowed(preferences::getBoolean),
+                () -> SendspinSettings.isUnpairedServersAllowed(preferences::getBoolean),
                 () -> SendspinSettings.isPlayerFlacPreferred(preferences::getBoolean), phoneName(), (offsets, clock) -> openEngine(offsets, clock),
                 micro, new SecureRandom(), new PreferenceStore(preferences), this::refresh);
         host.setDisplayRoles(() -> SendspinSettings.playerDisplayRoles(preferences::getBoolean));

@@ -172,7 +172,7 @@
     <string name="sendspin_players_too_many">最多可添加 16 个播放器。</string>
     <string name="sendspin_players_already">此播放器已在列表中。</string>
     <string name="settings_sendspin_unpaired_servers_title">允许未配对的服务器</string>
-    <string name="settings_sendspin_unpaired_servers_summary">默认开启。这样，已添加的服务器无需配对即可显示和控制。连接已加密，但不能证明服务器的身份（协议如此说明）；作为客户端的配对目前尚不支持。关闭后将拒绝此类服务器。</string>
+    <string name="settings_sendspin_unpaired_servers_summary">未与此手机配对的服务器可以在其上播放音乐，此手机也可以控制这样的服务器。这样网络中的任何人都可以在此手机上播放。关闭：仅限已配对的服务器。</string>
     <string name="settings_sendspin_servers_title">Sendspin 服务器</string>
     <string name="settings_sendspin_servers_summary">按地址添加或移除服务器</string>
     <string name="settings_sendspin_legacy_title">允许未加密的设备</string>
@@ -183,8 +183,6 @@
     <string name="settings_sendspin_player_summary">其他设备（如 Music Assistant 这样的服务器或另一部 YAACC 手机）可以在此手机上播放音乐。需要开启 Sendspin 服务。</string>
     <string name="settings_sendspin_player_flac_title">FLAC 支持</string>
     <string name="settings_sendspin_player_flac_summary">请求服务器以 FLAC 发送音乐，所需网络流量约为一半。如果声音卡顿或中断，请关闭。</string>
-    <string name="settings_sendspin_player_unpaired_title">允许未配对的设备</string>
-    <string name="settings_sendspin_player_unpaired_summary">同时允许未与此手机配对的设备在其上播放音乐并控制它。这样网络中的任何人都可以使用它。关闭：仅限已配对设备。</string>
     <string name="settings_sendspin_player_show_now_playing_title">元数据显示</string>
     <string name="settings_sendspin_player_show_now_playing_summary">在此手机的显示屏幕上显示标题、艺术家、专辑和进度。</string>
     <string name="settings_sendspin_player_show_cover_title">封面显示</string>
@@ -197,4 +195,6 @@
     <string name="settings_sendspin_services_summary">允许此手机按下面的设置作为 Sendspin 播放器和/或服务器工作。应用将在后台保持打开。这也是首页上的开关。</string>
     <string name="settings_sendspin_announce_title">Sendspin 服务器发送通告</string>
     <string name="settings_sendspin_announce_summary">服务器在网络中通告自己，这样正在寻找服务器的播放器（例如 Kodi 插件）和其他 YAACC 手机无需输入地址即可找到它。</string>
+    <string name="settings_sendspin_unpaired_players_title">允许未配对的播放器</string>
+    <string name="settings_sendspin_unpaired_players_summary">未与此手机配对的播放器和其他 YAACC 手机可以连接到它的服务器，以播放音乐或控制它。关闭：仅限已配对的设备。</string>
 </resources>

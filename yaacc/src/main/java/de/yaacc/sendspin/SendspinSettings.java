@@ -49,8 +49,6 @@ public final class SendspinSettings {
     public static final boolean PLAYER_DEFAULT = false;
     /** Offers FLAC before PCM when the phone is a player; default off (PCM first). */
     public static final String KEY_PLAYER_FLAC = "settings_sendspin_player_flac";
-    /** Lets servers that are not paired play on the phone as a player; default off (its own switch, not the controller's). */
-    public static final String KEY_PLAYER_UNPAIRED = "settings_sendspin_player_unpaired";
     /** Off: nothing listens on the phone and nothing is announced. */
     public static final boolean ADVERTISE_DEFAULT = false;
     /** The key of the players that were selected in the last run ({@code host:port}); they stay listed until they are seen again. */
@@ -68,10 +66,18 @@ public final class SendspinSettings {
     /** The long-term PSKs of paired players: {@code <client id>:<PSK, base64url>}. A credential. */
     public static final String KEY_PAIRINGS = "sendspin_pairings";
 
-    /** The key of the switch that lets the controller connect to a server it is not paired with (spec: unpaired access). */
+    /**
+     * The key of "Allow unpaired servers": servers that are not paired with this phone may play on it (the player), and this phone may
+     * control servers it is not paired with (the controller). Off by default (owner, 2026-11-30).
+     */
     public static final String KEY_UNPAIRED_SERVERS = "settings_sendspin_unpaired_servers";
-    /** On: a server is one the user named, and the roles give it no audio and no files; pairing as a client is not part of the first version. */
-    public static final boolean UNPAIRED_SERVERS_DEFAULT = true;
+    public static final boolean UNPAIRED_SERVERS_DEFAULT = false;
+    /**
+     * The key of "Allow unpaired players": players and other YAACC phones that are not paired with this phone may connect to its server, to
+     * play music or to control it. Off by default.
+     */
+    public static final String KEY_UNPAIRED_PLAYERS = "settings_sendspin_unpaired_players";
+    public static final boolean UNPAIRED_PLAYERS_DEFAULT = false;
     /** The key of the servers the user added by address ({@code host:port}). */
     public static final String KEY_SERVERS = "sendspin_servers";
     /** The key of the private key of the identity this app uses as a Sendspin client (app-private storage; backup is off). */
@@ -159,14 +165,6 @@ public final class SendspinSettings {
         }
         try {
             return source.getBoolean(KEY_ADVERTISE, ADVERTISE_DEFAULT);
-        } catch (RuntimeException damaged) {
-            return false;
-        }
-    }
-
-    public static boolean isPlayerUnpairedAllowed(BooleanSource source) {
-        try {
-            return source != null && source.getBoolean(KEY_PLAYER_UNPAIRED, false);
         } catch (RuntimeException damaged) {
             return false;
         }
@@ -291,13 +289,25 @@ public final class SendspinSettings {
         return isEnabled(source);
     }
 
-    /** @return whether the controller may connect to a server it is not paired with */
+    /** @return whether a server that is not paired may play on this phone, and this phone may control one (default off) */
     public static boolean isUnpairedServersAllowed(BooleanSource source) {
         if (source == null) {
             return false;
         }
         try {
             return source.getBoolean(KEY_UNPAIRED_SERVERS, UNPAIRED_SERVERS_DEFAULT);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
+    }
+
+    /** @return whether a player or another YAACC phone that is not paired may connect to the server of this phone (default off) */
+    public static boolean isUnpairedPlayersAllowed(BooleanSource source) {
+        if (source == null) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_UNPAIRED_PLAYERS, UNPAIRED_PLAYERS_DEFAULT);
         } catch (RuntimeException damaged) {
             return false;
         }

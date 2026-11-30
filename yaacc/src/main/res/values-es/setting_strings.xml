@@ -171,8 +171,8 @@
     <string name="sendspin_players_bad_address">Eso no es una dirección. Usa un nombre de host o una dirección IP, con un puerto opcional.</string>
     <string name="sendspin_players_too_many">Se pueden añadir como máximo 16 reproductores.</string>
     <string name="sendspin_players_already">Este reproductor ya está en la lista.</string>
-    <string name="settings_sendspin_unpaired_servers_title">Permitir servidores sin emparejar</string>
-    <string name="settings_sendspin_unpaired_servers_summary">Activado por defecto. Un servidor añadido puede entonces mostrar y controlar sin emparejamiento. La conexión está cifrada pero no demuestra quién es el servidor (lo dice el protocolo); el emparejamiento como cliente aún no es compatible. Desactívalo para rechazar esos servidores.</string>
+    <string name="settings_sendspin_unpaired_servers_title">Permitir servidores no emparejados</string>
+    <string name="settings_sendspin_unpaired_servers_summary">Los servidores no emparejados con este teléfono pueden reproducir música en él, y este teléfono puede controlar esos servidores. Entonces cualquiera en tu red podría reproducir en este teléfono. Desactivado: solo servidores emparejados.</string>
     <string name="settings_sendspin_servers_title">Servidores Sendspin</string>
     <string name="settings_sendspin_servers_summary">Añadir un servidor por dirección o quitarlo</string>
     <string name="settings_sendspin_legacy_title">Permitir dispositivos sin cifrado</string>
@@ -183,8 +183,6 @@
     <string name="settings_sendspin_player_summary">Otros dispositivos (un servidor como Music Assistant u otro teléfono YAACC) pueden reproducir música en este teléfono. Requiere los servicios de Sendspin.</string>
     <string name="settings_sendspin_player_flac_title">Compatibilidad con FLAC</string>
     <string name="settings_sendspin_player_flac_summary">Pide a los servidores que envíen la música en FLAC, que usa aproximadamente la mitad del tráfico de red. Desactívalo si el sonido se entrecorta o se detiene.</string>
-    <string name="settings_sendspin_player_unpaired_title">Permitir dispositivos no emparejados</string>
-    <string name="settings_sendspin_player_unpaired_summary">Permite también que dispositivos no emparejados con este teléfono reproduzcan música en él y lo controlen. Entonces cualquiera en tu red podría usarlo. Desactivado: solo dispositivos emparejados.</string>
     <string name="settings_sendspin_player_show_now_playing_title">Pantalla de metadatos</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Muestra título, artista, álbum y progreso en la pantalla de visualización de este teléfono.</string>
     <string name="settings_sendspin_player_show_cover_title">Pantalla de carátula</string>
@@ -197,4 +195,6 @@
     <string name="settings_sendspin_services_summary">Permite que este teléfono funcione como reproductor y/o servidor Sendspin, según lo ajustado abajo. La aplicación permanece abierta en segundo plano. Es también el interruptor de la primera página.</string>
     <string name="settings_sendspin_announce_title">El servidor Sendspin envía anuncios</string>
     <string name="settings_sendspin_announce_summary">El servidor se anuncia en la red para que los reproductores que buscan un servidor (por ejemplo el complemento de Kodi) y otros teléfonos YAACC lo encuentren sin escribir una dirección.</string>
+    <string name="settings_sendspin_unpaired_players_title">Permitir reproductores no emparejados</string>
+    <string name="settings_sendspin_unpaired_players_summary">Los reproductores y otros teléfonos YAACC no emparejados con este teléfono pueden conectarse a su servidor, para reproducir música o controlarlo. Desactivado: solo dispositivos emparejados.</string>
 </resources>

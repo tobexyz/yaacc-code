@@ -232,7 +232,7 @@
     <string name="sendspin_players_already">This player is already in the list.</string>
     <string name="settings_sendspin_unpaired_servers" translatable="false">settings_sendspin_unpaired_servers</string>
     <string name="settings_sendspin_unpaired_servers_title">Allow unpaired servers</string>
-    <string name="settings_sendspin_unpaired_servers_summary">On by default. A server you added may then show and control without pairing. The connection is encrypted but does not prove who the server is (the protocol says so); pairing as a client is not supported yet. Turn off to refuse such servers.</string>
+    <string name="settings_sendspin_unpaired_servers_summary">Servers that are not paired with this phone may play music on it, and this phone may control such servers. Anyone on your network could then play on this phone. Off: only paired servers.</string>
     <string name="settings_sendspin_servers" translatable="false">settings_sendspin_servers</string>
     <string name="settings_sendspin_servers_title">Sendspin servers</string>
     <string name="settings_sendspin_servers_summary">Add a server by address or remove it</string>
@@ -248,9 +248,6 @@
     <string name="settings_sendspin_player_flac" translatable="false">settings_sendspin_player_flac</string>
     <string name="settings_sendspin_player_flac_title">FLAC support</string>
     <string name="settings_sendspin_player_flac_summary">Asks servers to send music as FLAC, which needs about half the network traffic. Turn off if the sound stutters or stops.</string>
-    <string name="settings_sendspin_player_unpaired" translatable="false">settings_sendspin_player_unpaired</string>
-    <string name="settings_sendspin_player_unpaired_title">Allow unpaired devices</string>
-    <string name="settings_sendspin_player_unpaired_summary">Also let devices that are not paired with this phone play music on it and control it. Anyone on your network could then use it. Off: only paired devices.</string>
     <string name="settings_sendspin_player_show_now_playing" translatable="false">settings_sendspin_player_show_now_playing</string>
     <string name="settings_sendspin_player_show_cover" translatable="false">settings_sendspin_player_show_cover</string>
     <string name="settings_sendspin_player_show_colors" translatable="false">settings_sendspin_player_show_colors</string>
@@ -269,4 +266,7 @@
     <string name="settings_sendspin_announce_title">Sendspin server sends advertisements</string>
     <string name="settings_sendspin_announce_summary">The server announces itself on the network, so that players that look for a server (for example the Kodi add-on) and other YAACC phones find it without typing an address.</string>
     <string name="settings_sendspin_announce" translatable="false">settings_sendspin_announce</string>
+    <string name="settings_sendspin_unpaired_players_title">Allow unpaired players</string>
+    <string name="settings_sendspin_unpaired_players_summary">Players and other YAACC phones that are not paired with this phone may connect to its server, to play music or to control it. Off: only paired devices.</string>
+    <string name="settings_sendspin_unpaired_players" translatable="false">settings_sendspin_unpaired_players</string>
 </resources>
