@@ -204,6 +204,27 @@ public class SendspinMessagesTest {
     }
 
     @Test
+    public void aStateWithoutTheObjectOfARoleKeepsWhatWasToldBefore() throws Exception {
+        SendspinMessages.ClientState first = SendspinMessages.parseClientState(new JSONObject("{\"available\":true,\"player\":{\"volume\":25,"
+                + "\"muted\":false,\"output_delay_ms\":0,\"required_lead_time_ms\":500,\"min_buffer_ms\":1000,\"supported_commands\":[\"volume\",\"mute\"]}}"));
+        // a client with a display role tells the state of that role: no player object
+        SendspinMessages.ClientState display = SendspinMessages.parseClientState(new JSONObject("{\"available\":true}"));
+        SendspinMessages.ClientState merged = display.after(first);
+        assertEquals(Integer.valueOf(25), merged.player.volume);
+        assertTrue(merged.player.supportedCommands.contains("mute"));
+        assertTrue(merged.available);
+        // a newer player object wins
+        SendspinMessages.ClientState newer = SendspinMessages.parseClientState(new JSONObject("{\"available\":true,\"player\":{\"volume\":60,"
+                + "\"muted\":true,\"output_delay_ms\":0,\"required_lead_time_ms\":500,\"min_buffer_ms\":1000,\"supported_commands\":[\"volume\"]}}"));
+        assertEquals(Integer.valueOf(60), newer.after(first).player.volume);
+        // a player that is not available has no player to show
+        SendspinMessages.ClientState gone = SendspinMessages.parseClientState(new JSONObject("{\"available\":false}"));
+        assertNull(gone.after(first).player);
+        // nothing before: as it is
+        assertNull(display.after(null).player);
+    }
+
+    @Test
     public void timeAndGoodbyeAreRead() throws Exception {
         assertEquals(123456789012L, SendspinMessages.parseClientTime(new JSONObject("{\"client_transmitted\":123456789012}")));
         try {

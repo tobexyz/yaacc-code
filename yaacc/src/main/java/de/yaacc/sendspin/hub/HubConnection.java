@@ -1456,7 +1456,8 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
     }
 
-    private void handleState(SendspinMessages.ClientState s) {
+    private void handleState(SendspinMessages.ClientState told) {
+        SendspinMessages.ClientState s = told.after(state); // a state about a display role does not wipe the volume of the player
         state = s;
         boolean becameUnavailable;
         synchronized (lock) {

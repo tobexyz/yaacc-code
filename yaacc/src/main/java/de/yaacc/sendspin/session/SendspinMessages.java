@@ -421,6 +421,17 @@ public final class SendspinMessages {
             this.available = available;
             this.player = player;
         }
+
+        /**
+         * This state on top of the one told before: a {@code client/state} carries the objects of the roles it tells about, so one that tells
+         * of a display role (no {@code player} object) leaves the player as it was, as long as the client is available.
+         */
+        public ClientState after(ClientState previous) {
+            if (player != null || !available || previous == null || previous.player == null) {
+                return this;
+            }
+            return new ClientState(true, previous.player);
+        }
     }
 
     public static ClientState parseClientState(JSONObject p) throws ProtocolException {
