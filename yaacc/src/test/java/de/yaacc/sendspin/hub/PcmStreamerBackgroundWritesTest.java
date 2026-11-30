@@ -49,6 +49,8 @@ public class PcmStreamerBackgroundWritesTest {
         /** While this is not released, a write to this player does not return. */
         volatile CountDownLatch blocked;
         volatile boolean aborted;
+        /** A bug in an output (not an IOException) must not take the app down. */
+        volatile RuntimeException bug;
 
         private void block() throws IOException {
             CountDownLatch latch = blocked;
@@ -82,6 +84,9 @@ public class PcmStreamerBackgroundWritesTest {
         @Override
         public void audio(long timestampMicros, long sendAheadMicros, byte[] pcm, int offset, int length) throws IOException {
             block();
+            if (bug != null) {
+                throw bug;
+            }
             kinds.add("audio");
             timestamps.add(timestampMicros);
             lateness.add(HubClock.SYSTEM.nowMicros() - timestampMicros);
@@ -171,6 +176,31 @@ public class PcmStreamerBackgroundWritesTest {
         waitFor(() -> fast.timestamps.size() >= 60);
         assertEquals("the others went on", 60, fast.timestamps.size());
         assertFalse("the group goes on", group.hasFailed());
+    }
+
+    @Test(timeout = 20_000)
+    public void anOutputThatFailsWithABugLeavesTheGroupInsteadOfTakingTheAppDown() throws Exception {
+        // the report of the owner: IllegalArgumentException "message too big" on the writer thread killed the process
+        final java.util.concurrent.atomic.AtomicReference<Throwable> uncaught = new java.util.concurrent.atomic.AtomicReference<>();
+        Thread.UncaughtExceptionHandler before = Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> uncaught.set(error));
+        try {
+            group.useBackgroundWrites();
+            Player fast = new Player();
+            Player broken = new Player();
+            broken.bug = new IllegalArgumentException("message too big for one transport message");
+            group.addMember(fast, fast);
+            PcmStreamer.Member member = group.addMember(broken, broken);
+            play(20);
+            waitFor(() -> group.hasFailed(member));
+            assertTrue("the member left the group", group.hasFailed(member));
+            assertEquals("no thread died of it", null, uncaught.get());
+            assertFalse("the group goes on", group.hasFailed());
+            waitFor(() -> fast.timestamps.size() >= 20);
+            assertEquals(20, fast.timestamps.size());
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before);
+        }
     }
 
     @Test(timeout = 20_000)

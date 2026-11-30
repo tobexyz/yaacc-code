@@ -627,8 +627,21 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
     }
 
+    /**
+     * The calls of the streamers to this connection (start, clear, end, audio) come from the writer threads of the streamers it is a member
+     * of; the group of this phone and the streamer of the connection itself can both have one for a moment. They run one at a time: the FLAC
+     * encoder is not safe for two threads.
+     */
+    private final Object outputLock = new Object();
+
     @Override
     public void streamStart(long serverTransmittedMicros, int sampleRate) throws IOException {
+        synchronized (outputLock) {
+            startStream(serverTransmittedMicros, sampleRate);
+        }
+    }
+
+    private void startStream(long serverTransmittedMicros, int sampleRate) throws IOException {
         if ("flac".equals(codecAt(sampleRate))) {
             // a new encoder at every start: the frame numbers begin again with the stream, as its header does
             flac = new FlacEncoder(sampleRate);
@@ -657,16 +670,26 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
 
     @Override
     public void streamClear(long serverTransmittedMicros) throws IOException {
-        channel.sendJson(SendspinMessages.streamClear(serverTransmittedMicros, null));
+        synchronized (outputLock) {
+            channel.sendJson(SendspinMessages.streamClear(serverTransmittedMicros, null));
+        }
     }
 
     @Override
     public void streamEnd() throws IOException {
-        channel.sendJson(SendspinMessages.streamEnd());
+        synchronized (outputLock) {
+            channel.sendJson(SendspinMessages.streamEnd());
+        }
     }
 
     @Override
     public void audio(long timestampMicros, long sendAheadMicros, byte[] pcm, int offset, int length) throws IOException {
+        synchronized (outputLock) {
+            sendAudio(timestampMicros, sendAheadMicros, pcm, offset, length);
+        }
+    }
+
+    private void sendAudio(long timestampMicros, long sendAheadMicros, byte[] pcm, int offset, int length) throws IOException {
         FlacEncoder encoder = flac;
         if (encoder != null) {
             // one chunk is one complete FLAC frame (the codec framing of the specification)
@@ -676,12 +699,20 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             encodeCalls++;
             encodeNanos += took;
             encodeMaxNanos = Math.max(encodeMaxNanos, took);
-            channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID, SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, frame, 0, frame.length));
+            sendChunk(SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, frame, 0, frame.length));
             return;
         }
-        channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID, legacy
+        sendChunk(legacy
                 ? SendspinMessages.audioChunkLegacy(timestampMicros, pcm, offset, length)
                 : SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, pcm, offset, length));
+    }
+
+    /** A chunk that does not fit in one transport message is a failure of this connection (an IOException), not a crash. */
+    private void sendChunk(byte[] message) throws IOException {
+        if (message.length > SecureChannel.MAX_BODY) {
+            throw new IOException("audio chunk of " + message.length + " bytes does not fit in one message");
+        }
+        channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID, message);
     }
 
     // PcmStreamer.Timing ----------------------------------------------------

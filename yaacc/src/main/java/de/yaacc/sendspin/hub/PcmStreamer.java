@@ -318,6 +318,12 @@ public final class PcmStreamer implements PcmSink {
                 synchronized (lock) {
                     m.failed = true;
                 }
+            } catch (RuntimeException bug) {
+                // a bug in an output must cost this member its place in the group, never the app (a thread of its own would take the process down)
+                de.yaacc.util.YaaccLogger.w(PcmStreamer.class.getName(), "an output failed: " + bug.getClass().getSimpleName() + ": " + bug.getMessage());
+                synchronized (lock) {
+                    m.failed = true;
+                }
             } finally {
                 m.writingSinceNanos = 0;
             }
