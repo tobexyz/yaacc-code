@@ -421,6 +421,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             connections.put(endpoint, made);
             joinGroupRules(made, endpoint);
             made.setControllerHost(controllerHost());
+            made.setSourceTarget(sourceTarget());
             made.start();
         }
         fire();
@@ -460,6 +461,17 @@ public final class SendspinHub implements SendspinReceiverSource {
                     () -> SendspinSettings.isUnpairedPlayersAllowed(preferences::getBoolean), MAX_CONTROLLERS, new BitmapArtworkEncoder());
         }
         return controllerHost;
+    }
+
+    /**
+     * Where a source (a client with the source role) plays to: this phone's own group. Offered only while the remote control is allowed and
+     * the phone's own player runs (a source feeds the player of this phone and its group); else null.
+     */
+    private synchronized de.yaacc.sendspin.hub.SourceIngress.Target sourceTarget() {
+        if (!SendspinSettings.isAdvertiseEnabled(preferences::getBoolean) || selfEndpoint() == null) {
+            return null;
+        }
+        return new SendspinSourceFeed(this);
     }
 
     private synchronized Identity identity() {

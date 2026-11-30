@@ -28,8 +28,11 @@ import de.yaacc.sendspin.session.ProtocolException;
 import de.yaacc.sendspin.session.SecureChannel;
 import de.yaacc.sendspin.session.SendspinMessages;
 import de.yaacc.sendspin.session.ServerHandshake;
+import de.yaacc.sendspin.session.SourceMessages;
 import de.yaacc.sendspin.session.WsConnection;
 import de.yaacc.util.YaaccLogger;
+
+import org.json.JSONObject;
 
 import java.io.IOException;
 import java.net.SocketTimeoutException;
@@ -180,6 +183,12 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     /** The code-based pairing that is running (K, 11.1), or null. */
     private volatile de.yaacc.sendspin.pairing.CodePairingServer codeServer;
     private de.yaacc.sendspin.control.ControllerHost.Session controllerSession;
+    /** Where the audio of a source goes (the group this server feeds), or null: the source role is not offered. Set before {@link #start()}. */
+    private volatile SourceIngress.Target sourceTarget;
+    /** The source role of this connection once it is active (the loop's and the callers'); null before. */
+    private volatile SourceIngress sourceIngress;
+    /** True from the {@code start} command of the server until the source says it has no audio (loop thread). */
+    private boolean sourceStarted;
     /** The loop's and the callers': the player role is activated (first activation sent). */
     private boolean rolesActive;
     /** A YAACC player plays to this player: the {@code 'playback'} activity is declared (spec: only while it plays). */
@@ -212,6 +221,11 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     /** Lets this connection serve a client that is a controller and no player (call before {@link #start()}). */
     public void setControllerHost(de.yaacc.sendspin.control.ControllerHost host) {
         this.controllerHost = host;
+    }
+
+    /** Lets this connection take the audio of a client with the source role into a group (call before {@link #start()}); null: not offered. */
+    public void setSourceTarget(SourceIngress.Target target) {
+        this.sourceTarget = target;
     }
 
     // ------------------------------------------------------------------ what the app can read
@@ -763,7 +777,8 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                 setPhase(Phase.WAITING_FOR_HELLO);
                 handleHello(SendspinMessages.parseLegacyClientHello(result.legacyHello)); // the hello that opened the session
             } else {
-                channel.sendJson(SendspinMessages.serverHello(serverName));
+                channel.sendJson(SendspinMessages.serverHello(serverName,
+                        sourceTarget != null && controllerHost != null ? SourceIngress.CODECS : Collections.<String>emptyList()));
                 setPhase(Phase.WAITING_FOR_HELLO);
             }
             loop(result.channel);
@@ -800,6 +815,10 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             if (controller != null) {
                 controller.close();
             }
+            SourceIngress source = sourceIngress;
+            if (source != null) {
+                source.close();
+            }
             closeLink();
             if (phase != Phase.ENDED) {
                 end(endReason == EndReason.NONE ? EndReason.FAILED : endReason);
@@ -827,7 +846,11 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                 cancelPairing(PairingFailure.TIMEOUT); // also for a player that keeps the line busy with clock bursts
             }
             if (!inbound.isJson()) {
-                continue; // the player sends no binary data in the role it has; ignored as the specification asks
+                SourceIngress source = sourceIngress;
+                if (source != null && inbound.id() == SourceMessages.CHUNK_ID) {
+                    handleSourceChunk(c, source, SourceMessages.parseChunk(inbound.body()));
+                }
+                continue; // the player sends no other binary data in the role it has; ignored as the specification asks
             }
             Envelope envelope = inbound.envelope();
             switch (envelope.type()) {
@@ -861,9 +884,24 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                     SendspinMessages.ClientState parsed = legacy ? SendspinMessages.parseLegacyClientState(envelope.payload(), hello.playerCommands)
                             : SendspinMessages.parseClientState(envelope.payload());
                     handleState(parsed);
+                    handleSourceState(c, envelope.payload());
                     de.yaacc.sendspin.control.ControllerHost.Session controller = controllerSession;
                     if (controller != null) {
                         controller.clientState(ControllerMessages.parseStreamStartArtwork(envelope.payload()), parsed.available);
+                    }
+                    break;
+                }
+                case "client-stream/start": {
+                    SourceIngress source = sourceIngress;
+                    if (source != null) {
+                        source.onStreamStart(SourceMessages.parseClientStreamStart(envelope.payload()));
+                    }
+                    break;
+                }
+                case "client-stream/end": {
+                    SourceIngress source = sourceIngress;
+                    if (source != null && SourceMessages.endsSource(envelope.payload())) {
+                        source.onStreamEnd();
                     }
                     break;
                 }
@@ -921,7 +959,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         SendspinMessages.ClientHello h = hello;
         ServerHandshake.Result result = handshake;
-        if (!h.supportsPlayer() && h.supportsController() && controllerHost != null) {
+        if (!h.supportsPlayer() && (h.supportsController() || offersSource(h)) && controllerHost != null) {
             decideController();
             return;
         }
@@ -984,24 +1022,74 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             setPhase(Phase.PAIRING_REQUIRED);
             return;
         }
-        de.yaacc.sendspin.control.ControllerHost.Session session;
+        boolean display = hello.supportsController() || hello.supportsDisplay();
+        boolean source = offersSource(hello);
+        de.yaacc.sendspin.control.ControllerHost.Session session = null;
         synchronized (lock) {
-            if (controllerSession != null) {
+            if (controllerSession != null || sourceIngress != null) {
                 return;
             }
-            session = controllerHost.open(channel, hello);
-            if (session != null) {
-                controllerSession = session;
+            if (display) {
+                session = controllerHost.open(channel, hello);
+                if (session != null) {
+                    controllerSession = session;
+                }
+            }
+            if (source && (session != null || !display)) {
+                sourceIngress = new SourceIngress(sourceTarget);
             }
         }
-        if (session == null) {
+        if (display && session == null) {
             activateNothing();
             setPhase(Phase.UNUSABLE); // no room for another controller
             return;
         }
-        channel.sendJson(SendspinMessages.serverActivate(Collections.<String>emptyList(), session.activeRoles()));
-        session.start();
+        List<String> roles = session == null ? new ArrayList<String>() : session.activeRoles();
+        if (sourceIngress != null) {
+            roles.add(SourceMessages.ROLE); // the source role needs the 'playback' activity (specification)
+        }
+        channel.sendJson(SendspinMessages.serverActivate(sourceIngress != null ? Collections.singletonList("playback")
+                : Collections.<String>emptyList(), roles));
+        if (session != null) {
+            session.start();
+        }
         setPhase(Phase.READY);
+    }
+
+    /** Whether this client is served as a source: it lists the role, and this server takes audio (the remote control is on, the player runs). */
+    private boolean offersSource(SendspinMessages.ClientHello h) {
+        return h.supportsSource() && sourceTarget != null;
+    }
+
+    /** A {@code client/state} of a source: it has audio to offer ({@code present}) or not; the server asks for the audio or stops it. */
+    private void handleSourceState(SecureChannel c, JSONObject payload) throws IOException {
+        SourceIngress source = sourceIngress;
+        if (source == null) {
+            return;
+        }
+        SourceMessages.State state = SourceMessages.parseState(payload);
+        if (state.signal == null) {
+            return;
+        }
+        boolean wanted = state.available && "present".equals(state.signal);
+        if (wanted && !sourceStarted) {
+            sourceStarted = true;
+            source.startSent();
+            c.sendJson(SourceMessages.serverCommand(true));
+        } else if (!wanted && sourceStarted) {
+            sourceStarted = false;
+            source.stopSent();
+            c.sendJson(SourceMessages.serverCommand(false));
+        }
+    }
+
+    /** One chunk of the source: handed to the group; when the group can not take it the source is told to stop. */
+    private void handleSourceChunk(SecureChannel c, SourceIngress source, SourceMessages.Chunk chunk) throws IOException, ProtocolException {
+        if (!source.onChunk(chunk) && sourceStarted) {
+            sourceStarted = false;
+            source.stopSent();
+            c.sendJson(SourceMessages.serverCommand(false));
+        }
     }
 
     /**

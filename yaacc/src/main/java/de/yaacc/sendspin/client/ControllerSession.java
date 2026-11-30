@@ -32,6 +32,7 @@ import de.yaacc.sendspin.session.Envelope;
 import de.yaacc.sendspin.session.ProtocolException;
 import de.yaacc.sendspin.session.CommandThread;
 import de.yaacc.sendspin.session.SecureChannel;
+import de.yaacc.sendspin.session.SourceMessages;
 import de.yaacc.sendspin.session.SendspinMessages;
 import de.yaacc.sendspin.session.WsConnection;
 import de.yaacc.util.YaaccLogger;
@@ -106,6 +107,12 @@ public final class ControllerSession {
     private volatile Connector.Link link;
     private volatile boolean closing;
     private Thread thread;
+    /** The source role (the phone feeds audio into the server), or null: the role is not listed. Set before {@link #start()}. */
+    private volatile SourceUplink uplink;
+    /** The server takes PCM from a source (its hello said so). */
+    private boolean serverTakesSource;
+    private volatile boolean sourceOn;
+    private boolean sourceStateSent;
 
     // the loop thread's
     private SendspinPsk.Category matched = SendspinPsk.Category.SENTINEL;
@@ -151,6 +158,19 @@ public final class ControllerSession {
         this.random = random;
         this.clientName = clientName;
         this.listener = listener;
+    }
+
+    /**
+     * Lets this client feed audio into the server (call before {@link #start()}): the hello lists the source role when the server takes
+     * it. The phone's player writes to the uplink; the server asks for the audio when the uplink has a signal.
+     */
+    public void setSource(SourceUplink source) {
+        this.uplink = source;
+    }
+
+    /** True while the source role is active on this connection: the server can ask for audio. */
+    public boolean isSourceActive() {
+        return sourceOn;
     }
 
     // ------------------------------------------------------------------ what the app can read
@@ -408,6 +428,11 @@ public final class ControllerSession {
             YaaccLogger.d(getClass().getName(), "unexpected failure: " + e.getClass().getSimpleName());
             fail(EndReason.FAILED);
         } finally {
+            SourceUplink source = uplink;
+            if (source != null) {
+                source.detach();
+            }
+            sourceOn = false;
             closeLink();
             if (phase != Phase.ENDED) {
                 end(closing ? EndReason.CLOSED_BY_APP : endReason == EndReason.NONE ? EndReason.FAILED : endReason);
@@ -454,7 +479,8 @@ public final class ControllerSession {
                 }
                 serverName = ControllerMessages.parseServerHello(envelope.payload());
                 helloSeen = true;
-                c.sendJson(ControllerMessages.clientHello(clientName, PRODUCT_NAME, null, unpairedAccess, code.offer()));
+                serverTakesSource = uplink != null && SourceMessages.parseSupportedCodecs(envelope.payload()).contains("pcm");
+                c.sendJson(ControllerMessages.clientHello(clientName, PRODUCT_NAME, null, unpairedAccess, code.offer(), serverTakesSource));
                 setPhase(Phase.WAITING_FOR_ACTIVATION);
                 continue;
             }
@@ -486,6 +512,14 @@ public final class ControllerSession {
                             artwork.end();
                         }
                         notifyChanged();
+                    }
+                    break;
+                }
+                case "server/command": {
+                    String command = SourceMessages.parseServerCommand(envelope.payload());
+                    SourceUplink source = uplink;
+                    if (command != null && source != null && sourceOn) {
+                        source.onServerCommand(command);
                     }
                     break;
                 }
@@ -578,7 +612,25 @@ public final class ControllerSession {
         }
         roles = new ArrayList<>(effective);
         boolean wantsArtwork = roles.contains("artwork@v1");
-        boolean active = roles.contains("controller@v1") || roles.contains("metadata@v1") || wantsArtwork;
+        final SourceUplink source = uplink;
+        boolean wantsSource = serverTakesSource && source != null && roles.contains(SourceMessages.ROLE);
+        if (wantsSource) {
+            source.attach(new SourceUplink.Wire() {
+                @Override
+                public void json(String message) throws IOException {
+                    channel.sendJson(message);
+                }
+
+                @Override
+                public void chunk(byte[] body) throws IOException {
+                    channel.sendMessage(SourceMessages.CHUNK_ID, body);
+                }
+            });
+        } else if (source != null) {
+            source.detach();
+        }
+        sourceOn = wantsSource;
+        boolean active = roles.contains("controller@v1") || roles.contains("metadata@v1") || wantsArtwork || wantsSource;
         if (!wantsArtwork) {
             synchronized (lock) {
                 artwork.end();
@@ -587,6 +639,7 @@ public final class ControllerSession {
         if (!active) {
             stateSent = false;
             artworkStateSent = false;
+            sourceStateSent = false;
             controller = null;
             synchronized (lock) {
                 tracker.clear();
@@ -594,15 +647,16 @@ public final class ControllerSession {
             setPhase(Phase.WAITING_FOR_SERVER);
             return;
         }
-        if (!stateSent || wantsArtwork != artworkStateSent) {
-            // a role with a state object (artwork) that becomes active needs its object in a client/state before the server streams
-            c.sendJson(wantsArtwork ? ControllerMessages.clientStateWithArtwork(true, ARTWORK_FORMAT, ARTWORK_SIZE, ARTWORK_SIZE)
-                    : ControllerMessages.clientState(true));
+        if (!stateSent || wantsArtwork != artworkStateSent || wantsSource != sourceStateSent) {
+            // a role with a state object (artwork, source) that becomes active needs its object in a client/state before the server streams
+            c.sendJson(ControllerMessages.clientState(true, wantsArtwork ? ARTWORK_FORMAT : null, ARTWORK_SIZE, ARTWORK_SIZE,
+                    wantsSource ? source.signalName() : null));
             if (!stateSent) {
                 bursts.reset();
             }
             stateSent = true;
             artworkStateSent = wantsArtwork;
+            sourceStateSent = wantsSource;
         }
         setPhase(roles.contains("controller@v1") ? Phase.ACTIVE : Phase.WAITING_FOR_SERVER);
     }

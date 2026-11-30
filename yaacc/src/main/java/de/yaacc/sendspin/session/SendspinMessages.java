@@ -261,6 +261,11 @@ public final class SendspinMessages {
             return supportedRoles.contains("metadata@v1");
         }
 
+        /** True if the client lists the source role (it can feed audio into this server). */
+        public boolean supportsSource() {
+            return supportedRoles.contains(SourceMessages.ROLE);
+        }
+
         public boolean supportsArtwork() {
             return supportedRoles.contains("artwork@v1");
         }

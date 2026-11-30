@@ -35,7 +35,7 @@ public final class SourceIngress {
 
     /** Where the audio goes: the group the server feeds. */
     public interface Target {
-        /** Opens the feed (the group's streamer); the audio then goes in at {@link Output#sampleRate()}. */
+        /** Opens the feed (the group's streamer); the audio then goes in at {@link Output#sampleRate()}. @return null if there is nothing to feed */
         Output open();
 
         interface Output {
@@ -93,6 +93,9 @@ public final class SourceIngress {
         }
         if (!open) {
             output = target.open();
+            if (output == null) {
+                throw new ProtocolException("no group to feed");
+            }
             open = true;
             authorised = false; // a start authorises one opening
         }

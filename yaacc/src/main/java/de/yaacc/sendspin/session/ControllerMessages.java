@@ -73,7 +73,17 @@ public final class ControllerMessages {
     /** As above; {@code codes} adds the code-based pairing methods the client offers (null: the Pairing PSK only). */
     public static String clientHello(String name, String productName, String softwareVersion, boolean unpairedAccess,
                                      de.yaacc.sendspin.pairing.CodePairingClient.Offer codes) {
-        JSONObject payload = SendspinMessages.json("name", name, "supported_roles", new JSONArray(ROLES),
+        return clientHello(name, productName, softwareVersion, unpairedAccess, codes, false);
+    }
+
+    /** As above; {@code source} adds the source role (the client can feed audio into the server). */
+    public static String clientHello(String name, String productName, String softwareVersion, boolean unpairedAccess,
+                                     de.yaacc.sendspin.pairing.CodePairingClient.Offer codes, boolean source) {
+        List<String> roles = new java.util.ArrayList<>(ROLES);
+        if (source) {
+            roles.add(SourceMessages.ROLE);
+        }
+        JSONObject payload = SendspinMessages.json("name", name, "supported_roles", new JSONArray(roles),
                 "supported_pair_methods", CodePairingMessages.pairMethods(codes),
                 "unpaired_access", SendspinMessages.json("enabled", unpairedAccess));
         if (productName != null || softwareVersion != null) {
