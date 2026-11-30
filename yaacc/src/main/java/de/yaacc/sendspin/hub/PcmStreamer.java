@@ -130,6 +130,8 @@ public final class PcmStreamer implements PcmSink {
         /** Writes that took more than 40 ms. */
         public long slowAudioCalls;
         public boolean failed;
+        /** Why the connection failed (no content): the kind of exception and its message, cut to 160 characters; empty if it did not. */
+        public String failure = "";
         /** The player left the group (it may have joined again as a new member). */
         public boolean left;
 
@@ -142,6 +144,7 @@ public final class PcmStreamer implements PcmSink {
             c.maxAudioMicros = maxAudioMicros;
             c.slowAudioCalls = slowAudioCalls;
             c.failed = failed;
+            c.failure = failure;
             c.left = left;
             return c;
         }
@@ -308,6 +311,21 @@ public final class PcmStreamer implements PcmSink {
         return m.lane;
     }
 
+    /** The member leaves the group; the reason (a kind of exception and its message, never content) is kept for the stream report and the log. */
+    private void fail(Member m, Exception cause) {
+        String reason = cause.getClass().getSimpleName() + ": " + cause.getMessage();
+        if (reason.length() > 160) {
+            reason = reason.substring(0, 160);
+        }
+        de.yaacc.util.YaaccLogger.w(PcmStreamer.class.getName(), "an output failed: " + reason);
+        synchronized (lock) {
+            m.failed = true;
+            if (m.stats.failure.isEmpty()) {
+                m.stats.failure = reason;
+            }
+        }
+    }
+
     /** Runs a call to the member's output on its lane; an exception marks the member as failed (it leaves the group). The lock is held. */
     private void post(final Member m, final Call call) {
         laneOf(m).post(() -> {
@@ -315,15 +333,10 @@ public final class PcmStreamer implements PcmSink {
             try {
                 call.run();
             } catch (IOException e) {
-                synchronized (lock) {
-                    m.failed = true;
-                }
+                fail(m, e);
             } catch (RuntimeException bug) {
                 // a bug in an output must cost this member its place in the group, never the app (a thread of its own would take the process down)
-                de.yaacc.util.YaaccLogger.w(PcmStreamer.class.getName(), "an output failed: " + bug.getClass().getSimpleName() + ": " + bug.getMessage());
-                synchronized (lock) {
-                    m.failed = true;
-                }
+                fail(m, bug);
             } finally {
                 m.writingSinceNanos = 0;
             }
@@ -734,6 +747,8 @@ public final class PcmStreamer implements PcmSink {
                         final long sendAhead = nextTimestamp - now;
                         if (lane.background() && (long) m.queued * chunkMicros > maxBacklogMicros) {
                             m.failed = true; // too far behind: it leaves the group, and its blocked write is broken
+                            m.stats.failure = "more than " + maxBacklogMicros / 1000 + " ms of audio waiting to be written to it";
+                            de.yaacc.util.YaaccLogger.w(PcmStreamer.class.getName(), "a player fell too far behind: " + m.stats.failure);
                             m.out.abort();
                             continue;
                         }

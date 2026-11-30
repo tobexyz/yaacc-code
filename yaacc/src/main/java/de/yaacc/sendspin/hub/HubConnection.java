@@ -699,18 +699,20 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             encodeCalls++;
             encodeNanos += took;
             encodeMaxNanos = Math.max(encodeMaxNanos, took);
-            sendChunk(SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, frame, 0, frame.length));
+            sendChunk(SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, frame, 0, frame.length), "flac", length);
             return;
         }
         sendChunk(legacy
                 ? SendspinMessages.audioChunkLegacy(timestampMicros, pcm, offset, length)
-                : SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, pcm, offset, length));
+                : SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, pcm, offset, length), "pcm", length);
     }
 
     /** A chunk that does not fit in one transport message is a failure of this connection (an IOException), not a crash. */
-    private void sendChunk(byte[] message) throws IOException {
+    private void sendChunk(byte[] message, String codec, int pcmLength) throws IOException {
         if (message.length > SecureChannel.MAX_BODY) {
-            throw new IOException("audio chunk of " + message.length + " bytes does not fit in one message");
+            // the numbers are for the stream report: they say which of the sizes is wrong
+            throw new IOException("audio chunk of " + message.length + " bytes (" + codec + ", " + pcmLength + " bytes of pcm, limit "
+                    + SecureChannel.MAX_BODY + ") does not fit in one message");
         }
         channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID, message);
     }

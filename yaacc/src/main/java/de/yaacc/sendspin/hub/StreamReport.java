@@ -58,6 +58,9 @@ public final class StreamReport {
             }
             if (m.failed) {
                 sb.append(", its connection FAILED");
+                if (m.failure != null && !m.failure.isEmpty()) {
+                    sb.append(" (").append(m.failure).append(')');
+                }
             }
             if (m.detail != null && !m.detail.isEmpty()) {
                 sb.append(", ").append(m.detail);

@@ -173,6 +173,7 @@ public class PcmStreamerBackgroundWritesTest {
         play(60);
         assertTrue("its write was broken", stuck.aborted);
         assertTrue("it left the group", group.hasFailed(member));
+        assertTrue("and says why: " + group.statsOf(member).failure, group.statsOf(member).failure.contains("waiting"));
         waitFor(() -> fast.timestamps.size() >= 60);
         assertEquals("the others went on", 60, fast.timestamps.size());
         assertFalse("the group goes on", group.hasFailed());
@@ -194,6 +195,9 @@ public class PcmStreamerBackgroundWritesTest {
             play(20);
             waitFor(() -> group.hasFailed(member));
             assertTrue("the member left the group", group.hasFailed(member));
+            String reason = group.statsOf(member).failure;
+            assertTrue("the reason is kept for the stream report: " + reason, reason.contains("IllegalArgumentException")
+                    && reason.contains("message too big"));
             assertEquals("no thread died of it", null, uncaught.get());
             assertFalse("the group goes on", group.hasFailed());
             waitFor(() -> fast.timestamps.size() >= 20);
