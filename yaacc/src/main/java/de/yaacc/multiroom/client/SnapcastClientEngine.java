@@ -572,7 +572,8 @@ public final class SnapcastClientEngine {
         closeDecoder();
         forgetHoles();
         lastChunkMicros = Long.MIN_VALUE;
-        flacPositions = POSITIONS_UNKNOWN;
+        // only FLAC has frame headers with a position; the other compressed codecs are placed by counting decoded frames
+        flacPositions = newHeader.getCodec() == Codec.FLAC ? POSITIONS_UNKNOWN : POSITIONS_COUNT;
         flacConsecutiveRefusals = 0;
         decoderWasReset();
         int newRate = newHeader.getSampleRate(); // validated by the protocol layer: 8000 to 192000

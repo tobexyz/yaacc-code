@@ -21,6 +21,7 @@ package de.yaacc.multiroom.server;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import de.yaacc.multiroom.control.SnapcastServerStatus;
@@ -179,6 +180,52 @@ public class SnapcastServerTest {
         assertNotNull(chunk);
         assertTrue("smaller than the PCM it carries: " + chunk.getPayloadLength(), chunk.getPayloadLength() < pcm.length / 2);
         assertTrue(de.yaacc.multiroom.protocol.FlacFrameHeader.parse(chunk.getPayload(), 0, chunk.getPayloadLength()).isValid());
+    }
+
+    @Test(timeout = 60000)
+    public void anOpusStreamReachesTheClientAsAnOpusHeaderAndOnePacketPerChunk() throws Exception {
+        start(a -> true, 16);
+        server.setSourceFactory((pipeline, spec) -> () -> { });
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
+        server.setOpusEncoderFactory(() -> platform);
+        server.addTcpStream(StreamSpec.parse("tcp://0.0.0.0:4953?name=opus&codec=opus"));
+        StreamPipeline pipeline = server.pipeline("opus");
+        Recorder r = join("c1");
+        CodecHeaderMessage header = r.headers.poll(10, TimeUnit.SECONDS);
+        assertNotNull(header);
+        assertEquals(de.yaacc.multiroom.protocol.Codec.OPUS, header.getCodec());
+        assertEquals(48000, header.getSampleRate());
+        byte[] pcm = new byte[pipeline.chunkBytes()];
+        pcm[0] = 7;
+
+        pipeline.write(pcm, 0, pcm.length, clock.nowMicros());
+
+        WireChunkMessage chunk = r.chunks.poll(10, TimeUnit.SECONDS);
+        assertNotNull(chunk);
+        assertEquals(pcm.length + 1, chunk.getPayloadLength());
+        assertEquals((byte) 0xfc, chunk.getPayload()[0]);
+        assertEquals(1, platform.encoded);
+        server.removeStream("opus");
+        assertTrue("the encoder is freed with the stream", platform.closed);
+    }
+
+    @Test(timeout = 60000)
+    public void aChunkThatTheEncoderGivesNoPacketForIsLeftOut() throws Exception {
+        start(a -> true, 16);
+        server.setSourceFactory((pipeline, spec) -> () -> { });
+        de.yaacc.audio.FakeOpusEncoder platform = new de.yaacc.audio.FakeOpusEncoder();
+        platform.silent = true;
+        server.setOpusEncoderFactory(() -> platform);
+        server.addTcpStream(StreamSpec.parse("tcp://0.0.0.0:4953?name=opus&codec=opus"));
+        StreamPipeline pipeline = server.pipeline("opus");
+        Recorder r = join("c1");
+        assertNotNull(r.headers.poll(10, TimeUnit.SECONDS));
+        byte[] pcm = new byte[pipeline.chunkBytes()];
+
+        pipeline.write(pcm, 0, pcm.length, clock.nowMicros());
+
+        assertNull(r.chunks.poll(500, TimeUnit.MILLISECONDS));
+        assertEquals(1, platform.encoded);
     }
 
     @Test(timeout = 60000)

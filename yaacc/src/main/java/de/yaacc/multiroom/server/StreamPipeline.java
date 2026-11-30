@@ -78,7 +78,10 @@ public final class StreamPipeline {
             if (activity.status() != before) {
                 sink.status(id, activity.status());
             }
-            sink.chunk(id, chunk.timestampMicros, encoder.encode(chunk.pcm));
+            byte[] payload = encoder.encode(chunk.pcm);
+            if (payload != null) {
+                sink.chunk(id, chunk.timestampMicros, payload);
+            }
         }
     }
 
