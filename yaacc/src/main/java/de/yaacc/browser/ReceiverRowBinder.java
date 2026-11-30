@@ -1384,6 +1384,12 @@ final class ReceiverRowBinder {
                 return;
             }
             Player player = primaryPlayer(device);
+            if (player == null && device instanceof de.yaacc.sendspin.SendspinReceiverDevice) {
+                // this app plays nothing to this player: the buttons are commands to the server of the phone behind the card, if there is one
+                sendspinRows.controlRemote((de.yaacc.sendspin.SendspinReceiverDevice) device,
+                        ACTION_PLAY.equals(action) ? "play" : ACTION_PAUSE.equals(action) ? "pause" : "stop");
+                return;
+            }
             if (player == null && device instanceof de.yaacc.fcast.discovery.FCastReceiverDevice) {
                 // no player of this app: the receiver plays what another sender started (a second YAACC, the receiver's own app)
                 fcastRows.controlWithoutPlayer((de.yaacc.fcast.discovery.FCastReceiverDevice) device,

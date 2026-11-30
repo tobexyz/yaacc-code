@@ -216,9 +216,9 @@
     <string name="settings_fcast_v4_summary">On Android 10 or later, a receiver whose key is known (from its connection link or its announcement) is spoken to in the encrypted FCast version 4. A key that does not match is refused, never answered with the unencrypted version. Turn this off to always use the unencrypted version 3, for example if a receiver does not work with version 4. A receiver that was added only by its address is always spoken to in version 3.</string>
     <string name="settings_sendspin_category">Sendspin</string>
     <string name="settings_sendspin_about_title">About Sendspin</string>
-    <string name="settings_sendspin_about_summary">YAACC can play music to Sendspin players on your network (experimental: players are found on the network or added by address). A player that only accepts paired servers is paired with the pairing token that the player shows. This application implements the Sendspin protocol except pairing with a code, and is not affiliated with the Open Home Foundation. Sendspin is a trademark of the Open Home Foundation.</string>
+    <string name="settings_sendspin_about_summary">YAACC can play music to Sendspin players on your network (players are found on the network or added by address). A player that only accepts paired servers is paired with the pairing token that the player shows. This application implements the Sendspin protocol except pairing with a code, and is not affiliated with the Open Home Foundation. Sendspin is a trademark of the Open Home Foundation.</string>
     <string name="settings_sendspin_enabled" translatable="false">settings_sendspin_enabled</string>
-    <string name="settings_sendspin_enabled_title">Use Sendspin players</string>
+    <string name="settings_sendspin_enabled_title">Sendspin support</string>
     <string name="settings_sendspin_enabled_summary">Off by default. When on, the players you added and the ones found on the network are listed as receivers and YAACC connects to them (outgoing connections only; nothing listens on this device). A player that you have not approved gets no audio; playing to it approves it.</string>
     <string name="settings_sendspin_players" translatable="false">settings_sendspin_players</string>
     <string name="settings_sendspin_players_title">Sendspin players</string>
@@ -274,5 +274,5 @@
     <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows the colours of the server (5 to 100 percent; 100 shows them as they are sent). The screen with text or a cover is not changed.</string>
     <string name="settings_sendspin_services" translatable="false">settings_sendspin_services</string>
     <string name="settings_sendspin_services_title">Run the Sendspin services</string>
-    <string name="settings_sendspin_services_summary">Off by default. The player (Let servers play on this phone) and the server that listens (Let other devices find this phone) work only while this is on, and the app is then not closed when it is idle. It is the switch on the first page. Searching for and controlling Sendspin devices needs only Use Sendspin players.</string>
+    <string name="settings_sendspin_services_summary">Off by default. The player (Let servers play on this phone) and the server that listens (Let other devices find this phone) work only while this is on, and the app is then not closed when it is idle. It is the switch on the first page. Searching for and controlling Sendspin devices needs only Sendspin support.</string>
 </resources>

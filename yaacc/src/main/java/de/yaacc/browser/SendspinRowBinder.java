@@ -30,6 +30,7 @@ import de.yaacc.sendspin.SendspinAddress;
 import de.yaacc.sendspin.SendspinHub;
 import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.sendspin.SendspinRowText;
+import de.yaacc.sendspin.SendspinTransportRoute;
 import de.yaacc.sendspin.client.ControllerSession;
 import de.yaacc.sendspin.player.SendspinPlayerHost;
 import de.yaacc.sendspin.player.SendspinPlayerRuntime;
@@ -337,8 +338,24 @@ final class SendspinRowBinder {
 
     /** The transport buttons of a server card: commands to the server's group. */
     void controlServer(SendspinReceiverDevice device, String command) {
+        transport(SendspinHub.getShared(context).controllers().acquire(device.getEndpoint(), true), command); // a user action makes the session again
+    }
+
+    /**
+     * The transport buttons of the card of a player that this app plays nothing to: commands to the server of the YAACC phone behind the
+     * card (what that phone plays, its remote control), if the controller finds one; else nothing happens.
+     */
+    void controlRemote(SendspinReceiverDevice device, String command) {
         SendspinHub hub = SendspinHub.getShared(context);
-        ControllerSession session = hub.controllers().acquire(device.getEndpoint(), true); // a user action makes the session again
+        de.yaacc.sendspin.hub.Endpoint remote = hub.remoteControlOf(device.getEndpoint());
+        SendspinTransportRoute route = SendspinTransportRoute.of(false, remote != null);
+        if (route != SendspinTransportRoute.REMOTE_SERVER) {
+            return;
+        }
+        transport(hub.controllers().acquire(remote, true), command);
+    }
+
+    private static void transport(ControllerSession session, String command) {
         if (session == null) {
             return;
         }
