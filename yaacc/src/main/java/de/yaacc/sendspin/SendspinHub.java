@@ -1214,6 +1214,17 @@ public final class SendspinHub implements SendspinReceiverSource {
         return host == null ? null : YaaccPeers.serverWithId(host.playingServerId(), serverDirectory.snapshot());
     }
 
+    /** The connections of clients that feed audio into this phone's server (the source role). */
+    public synchronized List<HubConnection> sourceConnections() {
+        List<HubConnection> result = new ArrayList<>();
+        for (HubConnection connection : connections.values()) {
+            if (connection.hasSource() && connection.phase() != HubConnection.Phase.ENDED) {
+                result.add(connection);
+            }
+        }
+        return result;
+    }
+
     /** A Sendspin player or group leader that the renderer can be set to play into. */
     public static final class OutputTarget {
         public final String receiverId;

@@ -187,7 +187,11 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     private volatile SourceIngress.Target sourceTarget;
     /** The source role of this connection once it is active (the loop's and the callers'); null before. */
     private volatile SourceIngress sourceIngress;
-    /** True from the {@code start} command of the server until the source says it has no audio (loop thread). */
+    /** The source role's state: what it said (signal, availability), whether the operator holds it back, whether the server asked for audio. Guarded by {@code sourceLock}. */
+    private final Object sourceLock = new Object();
+    private boolean sourcePresent;
+    private boolean sourceAvailable = true;
+    private boolean sourceHeld;
     private boolean sourceStarted;
     /** The loop's and the callers': the player role is activated (first activation sent). */
     private boolean rolesActive;
@@ -1071,7 +1075,16 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         if (state.signal == null) {
             return;
         }
-        boolean wanted = state.available && "present".equals(state.signal);
+        synchronized (sourceLock) {
+            sourcePresent = "present".equals(state.signal);
+            sourceAvailable = state.available;
+            syncSource(c, source);
+        }
+    }
+
+    /** Asks for the audio of the source, or stops it, as the signal and the hold say. Called with {@code sourceLock} held. */
+    private void syncSource(SecureChannel c, SourceIngress source) throws IOException {
+        boolean wanted = sourcePresent && sourceAvailable && !sourceHeld;
         if (wanted && !sourceStarted) {
             sourceStarted = true;
             source.startSent();
@@ -1083,12 +1096,59 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
     }
 
+    /** True while this connection has the source role (a client that can feed audio). */
+    public boolean hasSource() {
+        return sourceIngress != null;
+    }
+
+    /** True while the source's audio is taken (not held back by the operator, and the source has audio to offer). */
+    public boolean isSourceStreaming() {
+        synchronized (sourceLock) {
+            return sourceStarted;
+        }
+    }
+
+    /** True while the operator holds the source back (pause or stop of the card of the server). */
+    public boolean isSourceHeld() {
+        synchronized (sourceLock) {
+            return sourceHeld;
+        }
+    }
+
+    /**
+     * Holds the audio of the source back (the operator paused or stopped), or takes it again: the server stops asking for it, or asks again
+     * if the source still has audio to offer. The source goes on playing on its own phone. Never on the main thread.
+     */
+    public void holdSource(final boolean hold) {
+        if (CommandThread.onMainThread()) {
+            CommandThread.run(() -> holdSource(hold));
+            return;
+        }
+        SourceIngress source = sourceIngress;
+        SecureChannel c = channel;
+        if (source == null || c == null) {
+            return;
+        }
+        try {
+            synchronized (sourceLock) {
+                sourceHeld = hold;
+                syncSource(c, source);
+            }
+        } catch (IOException e) {
+            // the connection's own thread ends it
+        }
+    }
+
     /** One chunk of the source: handed to the group; when the group can not take it the source is told to stop. */
     private void handleSourceChunk(SecureChannel c, SourceIngress source, SourceMessages.Chunk chunk) throws IOException, ProtocolException {
-        if (!source.onChunk(chunk) && sourceStarted) {
-            sourceStarted = false;
-            source.stopSent();
-            c.sendJson(SourceMessages.serverCommand(false));
+        if (!source.onChunk(chunk)) {
+            synchronized (sourceLock) {
+                if (sourceStarted) {
+                    sourceStarted = false;
+                    source.stopSent();
+                    c.sendJson(SourceMessages.serverCommand(false));
+                }
+            }
         }
     }
 

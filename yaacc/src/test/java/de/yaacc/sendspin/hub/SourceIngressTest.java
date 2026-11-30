@@ -96,6 +96,26 @@ public class SourceIngressTest {
     }
 
     @Test
+    public void aStartAndItsAudioThatCrossTheStopOfTheServerAreToleratedAndDropped() throws Exception {
+        ingress.startSent();
+        ingress.stopSent(); // the server changed its mind while the start of the source was on its way
+        ingress.onStreamStart(start("pcm", 2, 48000, 16)); // not a violation: nothing is opened
+        assertEquals(0, recorder.opened);
+        assertTrue(ingress.onChunk(chunk(480, 2))); // in flight: dropped
+        assertEquals(0, recorder.written.size());
+        ingress.onStreamEnd();
+        try {
+            ingress.onChunk(chunk(480, 2)); // after the end it is a violation again
+            fail("audio without a stream");
+        } catch (ProtocolException expected) {
+            // closed
+        }
+        ingress.startSent();
+        ingress.onStreamStart(start("pcm", 2, 48000, 16));
+        assertEquals("a later start opens the feed", 1, recorder.opened);
+    }
+
+    @Test
     public void aStreamNobodyAskedForIsAProtocolError() throws Exception {
         try {
             ingress.onStreamStart(start("pcm", 2, 48000, 16));

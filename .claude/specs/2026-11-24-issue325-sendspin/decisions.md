@@ -188,3 +188,7 @@ Decisions on the way: (1) only `pcm` is offered although the specification asks 
 
 Not tried on devices.
 
+## 2026-11-30 - The controls of the card of a server that takes audio
+
+Owner test: playing from the first phone to the server of the second worked, but the card of that server showed no controls and the volume and mute were disabled. The controller role of a server shows only the groups that an app player plays to (`HubPlaybackBridge`), and a fed group has none. Now a connection with the source role is a group of its own (`SourceGroup`: the group of this phone's own player, the name of the feeding phone as the title); volume and mute are the group's; *Play* asks the source for its audio again, *Pause* and *Stop* hold it back (`HubConnection.holdSource`; the source goes on playing on its own phone, as there is no command in the protocol that pauses a source). Found on the way: a start of the source that crosses the stop of the server was a protocol error that closed the connection; `SourceIngress` tolerates it (the specification asks for this for everything in flight after a stop).
+

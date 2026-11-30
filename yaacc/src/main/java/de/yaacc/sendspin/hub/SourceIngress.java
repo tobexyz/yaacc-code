@@ -58,6 +58,8 @@ public final class SourceIngress {
     private boolean authorised;
     private boolean stopped;
     private boolean open;
+    /** A stream the source opened while the server's stop was on its way: nothing is opened, its audio is dropped until it ends. */
+    private boolean late;
     private Target.Output output;
     private PcmResampler resampler;
     private int channels;
@@ -86,6 +88,10 @@ public final class SourceIngress {
     /** @throws ProtocolException a stream nobody asked for, a codec or a format that is not taken */
     public synchronized void onStreamStart(SourceMessages.StreamStart start) throws ProtocolException {
         if (!open && !authorised) {
+            if (stopped) {
+                late = true; // the start of the source crossed the stop of the server: tolerated, as everything in flight after a stop
+                return;
+            }
             throw new ProtocolException("client-stream/start without a start of the server");
         }
         if (!"pcm".equals(start.codec) || start.bitDepth != 16 || (start.channels != 1 && start.channels != 2)) {
@@ -110,6 +116,9 @@ public final class SourceIngress {
      */
     public synchronized boolean onChunk(SourceMessages.Chunk chunk) throws ProtocolException {
         if (!open) {
+            if (late) {
+                return true;
+            }
             throw new ProtocolException("source audio without an open stream");
         }
         int frameBytes = channels * 2;
@@ -128,6 +137,7 @@ public final class SourceIngress {
 
     /** {@code client-stream/end} of the source: the feed is closed; another stream needs another start. */
     public synchronized void onStreamEnd() {
+        late = false;
         close();
         authorised = false;
     }

@@ -133,6 +133,8 @@ public class SourceRoleEndToEndTest {
         host.close();
     }
 
+    private HubConnection lastHub;
+
     private ControllerSession connect(SourceIngress.Target target, SourceUplink uplink) throws Exception {
         final FakePlayer fake = new FakePlayer().open();
         toClose.add(fake);
@@ -141,6 +143,7 @@ public class SourceRoleEndToEndTest {
                 serverSide, HubClock.SYSTEM, new SecureRandom(), "Phone", null);
         hub.setControllerHost(host);
         hub.setSourceTarget(target);
+        lastHub = hub;
         toClose.add(hub::close);
         Connector.Link clientEnd = new Connector.Link() {
             @Override
@@ -206,6 +209,28 @@ public class SourceRoleEndToEndTest {
         assertFalse(session.isSourceActive());
         assertFalse(uplink.isStreaming());
         assertEquals(ControllerSession.Phase.ACTIVE, session.phase());
+    }
+
+    @Test(timeout = 60000)
+    public void theOperatorCanHoldTheSourceBackAndTakeItAgain() throws Exception {
+        Recorder target = new Recorder();
+        SourceUplink uplink = new SourceUplink(48000, () -> System.nanoTime() / 1000L);
+        ControllerSession session = connect(target, uplink);
+        waitFor("the source role is active", session::isSourceActive);
+        assertTrue(lastHub.hasSource());
+        uplink.setSignal(true);
+        waitFor("streaming", () -> uplink.isStreaming() && lastHub.isSourceStreaming());
+
+        lastHub.holdSource(true); // pause or stop on the card of the server
+        waitFor("held back: the source is told to stop", () -> !uplink.isStreaming());
+        assertTrue(lastHub.isSourceHeld());
+        assertFalse(lastHub.isSourceStreaming());
+        assertTrue("the source still has audio: the signal is kept", uplink.hasSignal());
+
+        lastHub.holdSource(false); // play on the card
+        waitFor("asked again", () -> uplink.isStreaming() && lastHub.isSourceStreaming());
+        assertFalse(lastHub.isSourceHeld());
+        assertEquals("the connection survived the stop that crossed the start", ControllerSession.Phase.ACTIVE, session.phase());
     }
 
     @Test(timeout = 60000)

@@ -90,7 +90,110 @@ final class HubPlaybackBridge implements PlaybackBridge {
                 }
             }
         }
+        // a device that feeds audio into this phone's server (the source role) plays in the group of this phone's own player: a group
+        // of its own for the controllers, unless an app player of this phone plays to that group already
+        boolean ownGroupListed = false;
+        for (Group group : result) {
+            ownGroupListed |= SendspinAddress.SELF_ID.equals(group.id());
+        }
+        if (!ownGroupListed && hub.groups().leaderOf(SendspinAddress.SELF_ID) == null) {
+            for (de.yaacc.sendspin.hub.HubConnection source : hub.sourceConnections()) {
+                result.add(new SourceGroup(source));
+                break; // one group: the group of the own player takes one source at a time
+            }
+        }
         return result;
+    }
+
+    /**
+     * The group of this phone's own player while another device feeds audio into it: the volume and the mute are the group's, play asks
+     * the source for its audio again, pause and stop hold it back (the source goes on playing on its own phone).
+     */
+    private final class SourceGroup implements Group {
+        private final de.yaacc.sendspin.hub.HubConnection source;
+
+        SourceGroup(de.yaacc.sendspin.hub.HubConnection source) {
+            this.source = source;
+        }
+
+        @Override public String id() { return SendspinAddress.SELF_ID; }
+
+        @Override
+        public String name() {
+            String name = SendspinRowText.clean(de.yaacc.sendspin.player.SendspinPlayerService.phoneName());
+            int members = hub.groups().membersOf(SendspinAddress.SELF_ID).size();
+            return members == 0 ? name : name + " +" + members;
+        }
+
+        @Override public boolean isPlaying() { return source.isSourceStreaming(); }
+
+        @Override public long activitySerial() { return source.isSourceStreaming() ? System.currentTimeMillis() : 0L; }
+
+        @Override public int itemCount() { return 1; }
+
+        @Override public long durationMs() { return 0L; }
+
+        @Override public long positionMs() { return 0L; }
+
+        @Override
+        public de.yaacc.sendspin.control.ColorAnalyzer.Frame color() {
+            return hub.colors().latest(SendspinAddress.SELF_ID);
+        }
+
+        @Override
+        public int volume() {
+            Integer v = hub.groupVolumeOf(SendspinAddress.SELF_ID);
+            return v == null ? 100 : v;
+        }
+
+        @Override public boolean isMuted() { return hub.groupMutedOf(SendspinAddress.SELF_ID); }
+
+        @Override public boolean supportsVolume() { return hub.groupVolumeOf(SendspinAddress.SELF_ID) != null; }
+
+        @Override public boolean supportsMute() { return supportsVolume(); }
+
+        @Override public boolean supportsPlayModes() { return false; }
+
+        @Override public String repeat() { return "off"; }
+
+        @Override public boolean isShuffle() { return false; }
+
+        @Override
+        public String title() {
+            String name = source.hello() == null ? null : source.hello().name;
+            String cleaned = SendspinRowText.clean(name);
+            return cleaned.isEmpty() ? null : cleaned; // the name of the phone that plays
+        }
+
+        @Override public String artist() { return null; }
+
+        @Override public String album() { return null; }
+
+        @Override public String artworkUrl() { return null; }
+
+        @Override public int year() { return 0; }
+
+        @Override public int track() { return 0; }
+
+        @Override public void play() { source.holdSource(false); }
+
+        @Override public void pause() { source.holdSource(true); }
+
+        @Override public void stop() { source.holdSource(true); }
+
+        @Override public void next() { /* not supported: one item */ }
+
+        @Override public void previous() { /* not supported: one item */ }
+
+        @Override public void setVolume(int percent) { hub.setGroupVolume(SendspinAddress.SELF_ID, percent); }
+
+        @Override public void setMuted(boolean muted) { hub.setGroupMuted(SendspinAddress.SELF_ID, muted); }
+
+        @Override public void setRepeat(String mode) { /* not supported */ }
+
+        @Override public void setShuffle(boolean on) { /* not supported */ }
+
+        @Override public void seekTo(long millis) { /* not supported */ }
     }
 
     private final class PlayerGroup implements Group {
