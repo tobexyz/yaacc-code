@@ -83,13 +83,16 @@ public final class CodePairingSlot {
 
     /** The operator's gesture opened the window: an attempt that waited for it starts now. */
     public void onWindowOpened() {
-        CodePairingClient c = client;
+        final CodePairingClient c = client;
         if (c != null) {
-            try {
-                c.windowOpened();
-            } catch (IOException e) {
-                // the connection is gone; its loop ends it
-            }
+            // the button that opens the window is a tap on the main thread, and the first message of the attempt is a write to the network
+            de.yaacc.sendspin.session.CommandThread.run(() -> {
+                try {
+                    c.windowOpened();
+                } catch (IOException e) {
+                    // the connection is gone; its loop ends it
+                }
+            });
         }
     }
 
