@@ -752,4 +752,7 @@
     <string name="renderer_source_sendspin_unavailable">Sendspin (indisponível)</string>
     <string name="renderer_output_error_no_sendspin">O receptor está configurado para reproduzir no Sendspin, mas nenhum player ou grupo foi escolhido. Escolha um nas configurações.</string>
     <string name="renderer_output_error_sendspin_gone">O player ou grupo Sendspin escolhido para o receptor não é mais conhecido. Escolha outro nas configurações.</string>
+    <string name="snapcast_server_notification_title">Servidor Snapcast</string>
+    <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
+    <string name="snapcast_server_stop">Parar</string>
 </resources>

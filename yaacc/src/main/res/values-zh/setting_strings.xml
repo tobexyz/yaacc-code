@@ -202,4 +202,6 @@
     <string name="settings_renderer_output_sendspin_none">未发现 Sendspin 播放器。请开启 Sendspin 支持并打开一次接收器列表。</string>
     <string name="settings_renderer_output_sendspin_not_available">已保存的播放器或分组当前未知。点按以选择其他。</string>
     <string name="settings_renderer_output_summary_sendspin">接收器仅将音频播放到所选的 Sendspin 播放器或分组。除非此手机就是所选播放器，否则它保持静音。不播放图片和视频。</string>
+    <string name="settings_snapcast_server_title">Snapcast 服务器（此手机）</string>
+    <string name="settings_snapcast_server_summary">默认关闭。让此手机成为本地网络中的 Snapcast 服务器：Snapcast 客户端（snapclient、其他手机）可以加入，应用的 Snapcast 页面会像其他服务器一样列出它。网络中的任何人都可以加入、更改分组和音量并向它发送音频：没有密码，也没有加密。需要 Wi-Fi。仅在有内容播放时手机才保持唤醒。端口 1704 和 1705，音源使用 4953 至 4962。</string>
 </resources>

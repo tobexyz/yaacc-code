@@ -35,7 +35,8 @@ public enum NotificationId {
     YAACC(10),
     SNAPCAST_CLIENT(11),
     SNAPCAST_CLIENT_ENDED(12),
-    SENDSPIN_PLAYER(13);
+    SENDSPIN_PLAYER(13),
+    SNAPCAST_SERVER(14);
 
 
     private final int id;

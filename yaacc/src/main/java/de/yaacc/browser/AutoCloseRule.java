@@ -33,7 +33,7 @@ public final class AutoCloseRule {
      * What keeps the app open; {@link #NONE} when nothing does.
      */
     public enum Keep {
-        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_SERVICES, AUTOSTART
+        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SNAPCAST_SERVER, SENDSPIN_SERVICES, AUTOSTART
     }
 
     /**
@@ -45,6 +45,7 @@ public final class AutoCloseRule {
         private boolean snapcastClientEnabled;
         private boolean snapcastClientSessionActive;
         private boolean snapcastFeedActive;
+        private boolean snapcastServerEnabled;
         private boolean autostartEnabled;
         private boolean sendspinServicesEnabled;
 
@@ -86,6 +87,12 @@ public final class AutoCloseRule {
          */
         public Facts snapcastFeedActive(boolean value) {
             this.snapcastFeedActive = value;
+            return this;
+        }
+
+        /** The built-in Snapcast server is switched on (issue #330): it serves clients on the network and must not be cut off. */
+        public Facts snapcastServerEnabled(boolean value) {
+            this.snapcastServerEnabled = value;
             return this;
         }
 
@@ -140,6 +147,9 @@ public final class AutoCloseRule {
         }
         if (facts.snapcastFeedActive) {
             return Keep.SNAPCAST_FEED;
+        }
+        if (facts.snapcastServerEnabled) {
+            return Keep.SNAPCAST_SERVER;
         }
         if (facts.sendspinServicesEnabled) {
             return Keep.SENDSPIN_SERVICES;
