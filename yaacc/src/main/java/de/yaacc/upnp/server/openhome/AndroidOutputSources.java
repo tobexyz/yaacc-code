@@ -75,10 +75,14 @@ public final class AndroidOutputSources {
     private volatile SnapcastHub hub;
 
     private final SharedPreferences.OnSharedPreferenceChangeListener preferenceListener = (changed, key) -> {
-        if (SnapcastRendererOutput.KEY_OUTPUT.equals(key) || SnapcastRendererOutput.KEY_GROUP.equals(key)) {
+        if (SnapcastRendererOutput.KEY_OUTPUT.equals(key) || SnapcastRendererOutput.KEY_GROUP.equals(key)
+                || SnapcastRendererOutput.KEY_SENDSPIN.equals(key) || de.yaacc.sendspin.SendspinSettings.KEY_ENABLED.equals(key)
+                || de.yaacc.sendspin.SendspinSettings.KEY_SERVICES.equals(key) || de.yaacc.sendspin.SendspinSettings.KEY_PLAYER.equals(key)) {
             scheduleRefresh();
         }
     };
+    private final de.yaacc.sendspin.discovery.SendspinDirectory.Listener sendspinListener = this::scheduleRefresh;
+    private boolean sendspinAttached;
     private final SnapcastReceivers.ChangeListener groupsListener = this::scheduleRefresh;
     private final Consumer<SnapcastHub> hubCreated = this::attach;
 
@@ -103,8 +107,11 @@ public final class AndroidOutputSources {
                     editor.apply(); // one editor: the listeners read the two values together
                 },
                 this::knownGroups,
+                this::knownSendspin,
                 new SnapcastRendererSources.Labels(context.getString(R.string.snapcast_group),
-                        context.getString(R.string.renderer_source_unavailable)),
+                        context.getString(R.string.renderer_source_unavailable), context.getString(R.string.renderer_source_sendspin),
+                        context.getString(R.string.renderer_source_sendspin_unavailable),
+                        context.getString(R.string.renderer_source_this_device)),
                 this::tellTheUser);
     }
 
@@ -123,6 +130,12 @@ public final class AndroidOutputSources {
         if (attached != null) {
             attached.removeChangeListener(groupsListener);
             hub = null;
+        }
+        synchronized (this) {
+            if (sendspinAttached) {
+                sendspinAttached = false;
+                de.yaacc.sendspin.SendspinHub.getShared(context).removeChangeListener(sendspinListener);
+            }
         }
         worker.shutdownNow();
     }
@@ -145,6 +158,25 @@ public final class AndroidOutputSources {
         List<SnapcastGroupDevice> devices = known.groups();
         for (SnapcastRendererGroupChoices.Group group : SnapcastRendererGroupChoices.groups(devices)) {
             result.add(new SnapcastRendererSources.GroupRef(group.receiverId(), group.name()));
+        }
+        return result;
+    }
+
+    /** The Sendspin players and groups of this phone's hub; the hub is only made (and followed) while Sendspin support is on. */
+    private List<SnapcastRendererSources.SendspinRef> knownSendspin() {
+        List<SnapcastRendererSources.SendspinRef> result = new ArrayList<>();
+        if (!de.yaacc.sendspin.SendspinSettings.isEnabled(preferences::getBoolean)) {
+            return result;
+        }
+        de.yaacc.sendspin.SendspinHub sendspinHub = de.yaacc.sendspin.SendspinHub.getShared(context);
+        synchronized (this) {
+            if (!sendspinAttached && !closed) {
+                sendspinAttached = true;
+                sendspinHub.addChangeListener(sendspinListener);
+            }
+        }
+        for (de.yaacc.sendspin.SendspinHub.OutputTarget target : sendspinHub.outputTargets()) {
+            result.add(new SnapcastRendererSources.SendspinRef(target.receiverId, target.name));
         }
         return result;
     }

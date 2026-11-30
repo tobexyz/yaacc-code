@@ -98,6 +98,28 @@ final class ReceiverLiveUpdates {
         default void startSnapcast(Runnable onChanged) {
         }
 
+        /**
+         * Starts following the FCast receivers (the discovery runs for as long as it does); {@code onChanged} is told, on the main
+         * thread and coalesced, when the receivers changed. Nothing by default.
+         */
+        default void startFCast(Runnable onChanged) {
+        }
+
+        /** Stops following the FCast receivers. */
+        default void stopFCast() {
+        }
+
+        /**
+         * Starts following the Sendspin players (the search runs for as long as it does); {@code onChanged} is told, on the main
+         * thread and coalesced, when the players changed. Nothing by default.
+         */
+        default void startSendspin(Runnable onChanged) {
+        }
+
+        /** Stops following the Sendspin players. */
+        default void stopSendspin() {
+        }
+
         /** Stops following the Snapcast groups. */
         default void stopSnapcast() {
         }
@@ -150,6 +172,24 @@ final class ReceiverLiveUpdates {
         }
     };
 
+    private final Runnable sendspinCallback = new Runnable() {
+        @Override
+        public void run() {
+            if (running) {
+                target.refresh();
+            }
+        }
+    };
+
+    private final Runnable fcastCallback = new Runnable() {
+        @Override
+        public void run() {
+            if (running) {
+                target.refresh();
+            }
+        }
+    };
+
     private final Runnable poller = new Runnable() {
         @Override
         public void run() {
@@ -188,6 +228,8 @@ final class ReceiverLiveUpdates {
         sources.startGroupFeed(groupCallback);
         sources.addPlayerListener(playerListener);
         sources.startSnapcast(snapcastCallback);
+        sources.startFCast(fcastCallback);
+        sources.startSendspin(sendspinCallback);
         target.startLiveVolume();
         sources.postDelayed(poller, POLL_INTERVAL_MS);
     }
@@ -215,6 +257,8 @@ final class ReceiverLiveUpdates {
         sources.stopGroupFeed();
         sources.removePlayerListener(playerListener);
         sources.stopSnapcast();
+        sources.stopFCast();
+        sources.stopSendspin();
     }
 
     /** The real world: the shared monitors, the client's player list and the main thread's handler. */
@@ -222,6 +266,8 @@ final class ReceiverLiveUpdates {
         return new Sources() {
             private YxcRowFeed groupFeed;
             private SnapcastLiveSource snapcast;
+            private FCastLiveSource fcast;
+            private SendspinLiveSource sendspin;
 
             @Override
             public void subscribeStatus(RendererStatusMonitor.StatusListener listener) {
@@ -273,6 +319,38 @@ final class ReceiverLiveUpdates {
                 if (snapcast != null) {
                     snapcast.stop();
                     snapcast = null;
+                }
+            }
+
+            @Override
+            public void startFCast(Runnable onChanged) {
+                if (fcast == null) {
+                    fcast = FCastLiveSource.forApp(upnpClient.getContext(), handler, onChanged);
+                }
+                fcast.start();
+            }
+
+            @Override
+            public void startSendspin(Runnable onChanged) {
+                if (sendspin == null) {
+                    sendspin = SendspinLiveSource.forApp(upnpClient.getContext(), handler, onChanged);
+                }
+                sendspin.start();
+            }
+
+            @Override
+            public void stopSendspin() {
+                if (sendspin != null) {
+                    sendspin.stop();
+                    sendspin = null;
+                }
+            }
+
+            @Override
+            public void stopFCast() {
+                if (fcast != null) {
+                    fcast.stop();
+                    fcast = null;
                 }
             }
 

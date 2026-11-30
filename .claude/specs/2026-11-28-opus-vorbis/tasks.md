@@ -16,3 +16,6 @@ Rules as in the other specs: spec first, tests first for the pure parts, texts i
 - [ ] 5.1 Sendspin: Opus decode in the player, Opus encode in the hub on API 29+.
 ## Checks only the owner can do
 - A real snapserver with `codec=opus` and `codec=ogg`... (Snapcast's `ogg` is Vorbis) against the phone's client; the phone's server with `codec=opus` against a real snapclient; sound, sync, a phone below API 29.
+
+## Sendspin (branch `feat/sendspin-opus`, started from `feat/issue325`, 2026-11-28)
+- [x] 5.1 Player: Opus offered last at 48000 Hz, bit depth ignored, engine header from the negotiated format; hub: Opus produced on API 29+ (shared `de.yaacc.audio` encoder classes), one packet per chunk, no codec header, PCM only on the legacy protocol. Details in `.claude/specs/2026-11-24-issue325-sendspin/decisions.md` (2026-11-28).

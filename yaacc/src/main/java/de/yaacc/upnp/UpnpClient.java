@@ -80,8 +80,10 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -92,6 +94,14 @@ import de.yaacc.share.ShareLogRedactor;
 import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.browser.Position;
+import de.yaacc.fcast.discovery.FCastHub;
+import de.yaacc.fcast.discovery.FCastReceiverDevice;
+import de.yaacc.fcast.discovery.FCastReceiverId;
+import de.yaacc.fcast.discovery.FCastReceiverSource;
+import de.yaacc.sendspin.SendspinAddress;
+import de.yaacc.sendspin.SendspinHub;
+import de.yaacc.sendspin.SendspinReceiverDevice;
+import de.yaacc.sendspin.SendspinReceiverSource;
 import de.yaacc.multiroom.SnapcastGroupDevice;
 import de.yaacc.multiroom.SnapcastGroupSource;
 import de.yaacc.multiroom.SnapcastHub;
@@ -105,6 +115,7 @@ import de.yaacc.player.ShareLifetimeListener;
 import de.yaacc.player.YaaccMediaRouteProvider;
 import de.yaacc.share.HttpLinkTarget;
 import de.yaacc.share.LinkContentType;
+import de.yaacc.share.LiveStreamTarget;
 import de.yaacc.share.LinkTargetPolicy;
 import de.yaacc.share.ProxyAvailability;
 import de.yaacc.share.ReadinessWait;
@@ -115,6 +126,10 @@ import de.yaacc.share.ShareService;
 import de.yaacc.share.ShareRegistry;
 import de.yaacc.share.UnclaimedShares;
 import de.yaacc.upnp.callback.contentdirectory.Browse.Status;
+import de.yaacc.upnp.callback.contentdirectory.ContentDirectorySearchActionCallback;
+import de.yaacc.upnp.callback.contentdirectory.SearchCapabilitiesActionCallback;
+import de.yaacc.upnp.search.SearchCriteria;
+import de.yaacc.upnp.search.SearchPosition;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectoryBrowseActionCallback;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectoryBrowseResult;
 import de.yaacc.upnp.callback.renderingcontrol.GetMute;
@@ -172,6 +187,9 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     private Device<?, ?, ?> localDummyDevice;
     // The Snapcast groups: receivers that are not in Cling's registry (and never advertised). NONE until initialize().
     private SnapcastGroupSource snapcastGroups = SnapcastGroupSource.NONE;
+    // The FCast receivers: receivers that are not in Cling's registry either (found by mDNS, typed in or remembered). NONE until attach().
+    private FCastReceiverSource fcastReceivers = FCastReceiverSource.NONE;
+    private SendspinReceiverSource sendspinReceivers = SendspinReceiverSource.NONE;
     private YaaccUpnpServerService yaaccUpnpServerService;
     private YaaccMediaRouteProvider mediaRouteProvider;
 
@@ -209,6 +227,8 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
             this.context = context;
             this.preferences = PreferenceManager.getDefaultSharedPreferences(context);
             this.snapcastGroups = SnapcastHub.getShared(context);
+            this.fcastReceivers = FCastHub.getShared(context);
+            this.sendspinReceivers = SendspinHub.getShared(context);
             addPlayerListChangeListener(shareLifetimeListener);
 
             // Initialize MediaRouteProvider for UPnP devices
@@ -564,7 +584,25 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         for (SnapcastGroupDevice group : snapcastGroups.groups()) {
             result.add(group);
         }
+        // the FCast receivers come last, sorted by name already
+        for (FCastReceiverDevice receiver : fcastReceivers.receivers()) {
+            result.add(receiver);
+        }
+        // the Sendspin players (none unless the user switched Sendspin on), sorted by name already
+        for (SendspinReceiverDevice receiver : sendspinReceivers.receivers()) {
+            result.add(receiver);
+        }
         return result;
+    }
+
+    /** For tests: the source of the FCast receivers. */
+    void setFCastReceivers(FCastReceiverSource receivers) {
+        this.fcastReceivers = receivers == null ? FCastReceiverSource.NONE : receivers;
+    }
+
+    /** For tests: the source of the Sendspin players. */
+    void setSendspinReceivers(SendspinReceiverSource receivers) {
+        this.sendspinReceivers = receivers == null ? SendspinReceiverSource.NONE : receivers;
     }
 
     /** For tests: the source of the Snapcast groups. */
@@ -614,6 +652,14 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         if (SnapcastGroupDevice.isSnapcastId(identifier)) {
             // a Snapcast group is never in Cling's registry: null when it is not known (any more)
             return snapcastGroups.findGroup(identifier);
+        }
+        if (FCastReceiverId.isFCastId(identifier)) {
+            // nor is an FCast receiver: null when it is not known (any more)
+            return fcastReceivers.findReceiver(identifier);
+        }
+        if (SendspinAddress.isSendspinId(identifier) || SendspinAddress.isServerId(identifier) || SendspinAddress.isSelfId(identifier)) {
+            // nor is a Sendspin player: null when it is not known (any more) or Sendspin is switched off
+            return sendspinReceivers.findReceiver(identifier);
         }
         if (isInitialized()) {
             // Normalize UDN by stripping uuid: prefix if present
@@ -698,6 +744,10 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         if (getProviderDevice() == null) {
             return null;
         }
+        if (pos != null && SearchPosition.isSearch(pos.getObjectId())) {
+            // the results of a search from the root of the server (issue #336) are loaded and paged like a folder
+            return searchSync(getProviderDevice(), SearchPosition.text(pos.getObjectId()), firstResult == null ? 0L : firstResult, maxResult);
+        }
         if (pos == null || pos.getDeviceId() == null) {
             if (getProviderDevice() != null) {
                 return browseSync(getProviderDevice(), "0", BrowseFlag.DIRECT_CHILDREN, "*", firstResult, maxResult, orderBy);
@@ -771,6 +821,174 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
 
         if (preferences.getBoolean(getContext().getString(R.string.settings_browse_thumbnails_coverlookup_chkbx), false)) {
             enrichWithCover(result);
+        }
+        return result;
+    }
+
+    /** The message of the failure of a search that the server can not do (no search action, no property it can search). */
+    public static final String SEARCH_UNSUPPORTED = "Search not supported";
+
+    /** The properties a server can search, by device id, from {@code GetSearchCapabilities}; filled when a search or a check asked. */
+    private final Map<String, List<String>> searchPropertiesByDevice = new ConcurrentHashMap<>();
+
+    /** @return true if the failure of a search says that the server can not search */
+    public static boolean isSearchUnsupported(ContentDirectoryBrowseResult result) {
+        return result != null && result.getUpnpFailure() != null && SEARCH_UNSUPPORTED.equals(result.getUpnpFailure().getDefaultMsg());
+    }
+
+    /**
+     * Whether the server can search at all: it has the search action and lists at least one property that a free text is looked
+     * for in. Asks the server once per device (blocking: worker thread only).
+     */
+    public boolean supportsSearch(Device<?, ?, ?> device) {
+        Service<?, ?> service = device == null ? null : device.findService(new UDAServiceId("ContentDirectory"));
+        return service != null && service.getAction("Search") != null && !searchProperties(device, service).isEmpty();
+    }
+
+    private List<String> searchProperties(Device<?, ?, ?> device, Service<?, ?> service) {
+        String key = device.getIdentity().getUdn().getIdentifierString();
+        List<String> known = searchPropertiesByDevice.get(key);
+        if (known != null) {
+            return known;
+        }
+        HttpRequestSender sender = getHttpRequestSender();
+        if (service.getAction("GetSearchCapabilities") == null || sender == null) {
+            return Collections.emptyList();
+        }
+        SearchCapabilitiesActionCallback callback = new SearchCapabilitiesActionCallback(sender, service);
+        executorService.execute(() -> {
+            try {
+                callback.run();
+            } catch (RuntimeException e) {
+                YaaccLogger.e(getClass().getName(), "GetSearchCapabilities failed unexpectedly", e);
+            }
+        });
+        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(20);
+        while (!callback.isDone() && System.nanoTime() < deadline) {
+            try {
+                TimeUnit.MILLISECONDS.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                return Collections.emptyList();
+            }
+        }
+        if (callback.getCapabilities() == null) {
+            return Collections.emptyList(); // nothing arrived or it failed: not remembered, the next search asks again
+        }
+        List<String> properties = SearchCriteria.usableProperties(callback.getCapabilities());
+        searchPropertiesByDevice.put(key, properties);
+        return properties;
+    }
+
+    /**
+     * Searches the whole server from its root for the free text (issue #336): every word in at least one of the properties the
+     * server can search, see {@link SearchCriteria}. Blocking, like {@link #browseSync}; the result is paged the same way.
+     * A server that can not search gives the failure {@link #SEARCH_UNSUPPORTED}. If a server refuses the criteria with several
+     * properties, the first property alone is tried once.
+     */
+    public ContentDirectoryBrowseResult searchSync(Device<?, ?, ?> device, String freeText, long firstResult, Long maxResults) {
+        ContentDirectoryBrowseResult result = new ContentDirectoryBrowseResult();
+        if (device == null) {
+            result.setUpnpFailure(new UpnpFailure(null, null, "Device not available", true));
+            return result;
+        }
+        Service<?, ?> service = device.findService(new UDAServiceId("ContentDirectory"));
+        if (service == null) {
+            result.setUpnpFailure(new UpnpFailure(null, null, "Device has no ContentDirectory service", false));
+            return result;
+        }
+        HttpRequestSender httpRequestSender = getHttpRequestSender();
+        if (httpRequestSender == null) {
+            result.setUpnpFailure(new UpnpFailure(null, null, "No HTTP request sender available", true));
+            return result;
+        }
+        List<String> properties = service.getAction("Search") == null ? Collections.<String>emptyList() : searchProperties(device, service);
+        if (SearchCriteria.build(freeText, properties) == null) {
+            result.setUpnpFailure(new UpnpFailure(null, null, SEARCH_UNSUPPORTED, false));
+            return result;
+        }
+        // Servers differ in what "contains" means and in what they accept, and an answer without a result is not a refusal. So
+        // when nothing came back the search is tried again in simpler or wider forms (first page only): all the properties; the
+        // first one (the title) alone; the title in every spelling of the words (a server that compares case sensitive).
+        // The form that found something is remembered, so that the next pages ask the same.
+        final String searchKey = device.getIdentity().getUdn().getIdentifierString() + "\n" + SearchCriteria.normalized(freeText);
+        int level = firstResult == 0 ? 0 : searchLevels.getOrDefault(searchKey, 0);
+        ContentDirectoryBrowseResult answer = null;
+        for (; level < SEARCH_LEVELS; level++) {
+            String criteria = criteriaFor(level, freeText, properties);
+            if (criteria == null) {
+                continue;
+            }
+            YaaccLogger.d(getClass().getName(), "Search level " + level + ": " + criteria);
+            answer = runSearch(service, criteria, firstResult, maxResults, httpRequestSender);
+            UpnpFailure failure = answer.getUpnpFailure();
+            if (failure != null && failure.isTransportFailure()) {
+                break; // the server could not be reached: another form does not help
+            }
+            if (failure == null && !isEmpty(answer)) {
+                if (searchLevels.size() > 32) {
+                    searchLevels.clear();
+                }
+                searchLevels.put(searchKey, level);
+                break;
+            }
+            if (firstResult != 0) {
+                break; // a later page: the form of the first page, nothing else
+            }
+        }
+        if (answer == null) {
+            result.setUpnpFailure(new UpnpFailure(null, null, SEARCH_UNSUPPORTED, false));
+            return result;
+        }
+        if (preferences.getBoolean(getContext().getString(R.string.settings_browse_thumbnails_coverlookup_chkbx), false)) {
+            enrichWithCover(answer);
+        }
+        return answer;
+    }
+
+    private static final int SEARCH_LEVELS = 3;
+
+    /** The form of the search that found something, by device and text, for the next pages. */
+    private final Map<String, Integer> searchLevels = new ConcurrentHashMap<>();
+
+    /** @return the criteria of a form of the search, or null if the form is the same as an earlier one */
+    private static String criteriaFor(int level, String freeText, List<String> properties) {
+        switch (level) {
+            case 0:
+                return SearchCriteria.build(freeText, properties);
+            case 1:
+                return properties.size() > 1 ? SearchCriteria.build(freeText, properties.subList(0, 1)) : null;
+            default:
+                return SearchCriteria.buildAnyCase(freeText, properties.subList(0, 1));
+        }
+    }
+
+    private static boolean isEmpty(ContentDirectoryBrowseResult result) {
+        return result.getResult() == null
+                || (result.getResult().getContainers().isEmpty() && result.getResult().getItems().isEmpty());
+    }
+
+    private ContentDirectoryBrowseResult runSearch(Service<?, ?> service, String criteria, long firstResult, Long maxResults,
+                                                   HttpRequestSender httpRequestSender) {
+        ContentDirectoryBrowseResult result = new ContentDirectoryBrowseResult();
+        final ContentDirectorySearchActionCallback callback = new ContentDirectorySearchActionCallback(service, "0", criteria, "*",
+                firstResult, maxResults, result, httpRequestSender);
+        executorService.execute(() -> {
+            try {
+                callback.run();
+            } catch (RuntimeException e) {
+                YaaccLogger.e(getClass().getName(), "Search action failed unexpectedly", e);
+                result.setUpnpFailure(new UpnpFailure(callback.getActionInvocation(), null, String.valueOf(e), false));
+            }
+        });
+        while (callback.getStatus() == Status.LOADING && callback.getUpnpFailure() == null) {
+            try {
+                TimeUnit.MILLISECONDS.sleep(100);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                result.setUpnpFailure(new UpnpFailure(callback.getActionInvocation(), null, "Interrupted", false));
+                break;
+            }
         }
         return result;
     }
@@ -1295,6 +1513,9 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         prefEdit.apply();
         // the servers of the selected Snapcast groups are remembered across a restart (and forgotten again)
         snapcastGroups.selectionChanged(receiverDeviceIds);
+        // and so are the selected FCast receivers (found by mDNS they exist only while a scan runs)
+        fcastReceivers.selectionChanged(receiverDeviceIds);
+        sendspinReceivers.selectionChanged(receiverDeviceIds);
     }
 
     /**
@@ -2264,6 +2485,72 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         // a share no player takes within the claim window is removed by the sweeper
         getUnclaimedShares().registered(key, Yaacc.shareClockMillis());
         return ShareService.proxyUrl(ip, key);
+    }
+
+    /**
+     * Makes the live stream of this phone (device audio or screen) available to the chosen receivers as a share: the capture is
+     * started for it, a short-lived address under the media proxy path is registered and the item that plays it is returned. It
+     * needs neither the UPnP Server switch nor the media provider (like a shared file); the capture stops when the share ends,
+     * unless the stream setting of the server card keeps it. Null if no share could be made (no network address, the local
+     * server is not ready, the registry is full, the capture did not start: the permission of the system is missing).
+     * Worker thread only; nothing here logs the key.
+     */
+    public PlayableItem createLiveStreamShare(boolean audio, Set<String> receiverIds) {
+        String ip = InterfaceResolutionHelper.getIpAddress(getContext());
+        if (!ShareService.hasAddress(ip)) {
+            YaaccLogger.w(getClass().getName(), "No network address, the live stream is not shared");
+            return null;
+        }
+        if (!awaitHttpServer()) {
+            YaaccLogger.w(getClass().getName(), "The local server is not ready, the live stream is not shared");
+            return null;
+        }
+        final YaaccUpnpServerService service = getYaaccUpnpServerService();
+        if (service == null || !service.acquireLiveCapture(audio)) {
+            YaaccLogger.w(getClass().getName(), "The capture for the live stream did not start");
+            return null;
+        }
+        // from here the entry owns the capture: removing it releases it
+        LiveStreamTarget target = new LiveStreamTarget(audio, new LiveStreamTarget.Capture() {
+            @Override
+            public java.io.InputStream open() throws java.io.IOException {
+                return audio ? openAudioStream(service) : openVideoStream(service);
+            }
+
+            @Override
+            public void release() {
+                service.releaseLiveCapture(audio);
+            }
+        });
+        String mimeType = audio ? "audio/wav" : "video/mpeg";
+        ShareRegistry.Entry entry = new ShareRegistry.Entry(ShareRegistry.Kind.LIVE_STREAM, target, mimeType,
+                ShareAddressResolver.resolve(this, getContext(), receiverIds),
+                ShareLimits.IDLE_GRACE_MILLIS, ShareLimits.ABSOLUTE_MAX_MILLIS);
+        String key = getShareRegistry().registerOrEvict(entry);
+        if (key == null) {
+            target.close();
+            notifyRegistryFull();
+            return null;
+        }
+        getUnclaimedShares().registered(key, Yaacc.shareClockMillis());
+        String url = ShareService.proxyUrl(ip, key);
+        String name = getContext().getString(audio ? R.string.system_audio_stream : R.string.screen_cast_stream);
+        PlayableItem item = url == null ? null : SharedItemFactory.create(mimeType, name, Uri.parse(url), 0L, 0L, 0L);
+        if (item == null) {
+            getShareRegistry().remove(key);
+            getUnclaimedShares().released(key);
+        }
+        return item;
+    }
+
+    private static java.io.InputStream openAudioStream(YaaccUpnpServerService service) throws java.io.IOException {
+        de.yaacc.upnp.server.media.SystemAudioCaptureService capture = service.getAudioCapture();
+        return capture == null ? null : capture.getInputStream();
+    }
+
+    private static java.io.InputStream openVideoStream(YaaccUpnpServerService service) throws java.io.IOException {
+        de.yaacc.upnp.server.media.ScreenCastCaptureService capture = service.getVideoCapture();
+        return capture == null || !capture.isCapturing() ? null : capture.createInputStream();
     }
 
     /**

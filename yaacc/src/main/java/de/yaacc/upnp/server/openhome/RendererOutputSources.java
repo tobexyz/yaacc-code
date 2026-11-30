@@ -58,6 +58,7 @@ public final class RendererOutputSources implements OhSourceProvider {
     private final SnapcastRendererOutput.StringSource preferences;
     private final PrefWriter writer;
     private final Supplier<List<SnapcastRendererSources.GroupRef>> groups;
+    private final Supplier<List<SnapcastRendererSources.SendspinRef>> sendspin;
     private final SnapcastRendererSources.Labels labels;
     private final Consumer<Refusal> refusals;
     private final Object writeLock = new Object();
@@ -70,9 +71,18 @@ public final class RendererOutputSources implements OhSourceProvider {
     public RendererOutputSources(SnapcastRendererOutput.StringSource preferences, PrefWriter writer,
                                  Supplier<List<SnapcastRendererSources.GroupRef>> groups, SnapcastRendererSources.Labels labels,
                                  Consumer<Refusal> refusals) {
+        this(preferences, writer, groups, ArrayList::new, labels, refusals);
+    }
+
+    /** As above, with the Sendspin players and groups of this phone's hub (known now) as sources too. */
+    public RendererOutputSources(SnapcastRendererOutput.StringSource preferences, PrefWriter writer,
+                                 Supplier<List<SnapcastRendererSources.GroupRef>> groups,
+                                 Supplier<List<SnapcastRendererSources.SendspinRef>> sendspin, SnapcastRendererSources.Labels labels,
+                                 Consumer<Refusal> refusals) {
         this.preferences = preferences;
         this.writer = writer;
         this.groups = groups;
+        this.sendspin = sendspin;
         this.labels = labels;
         this.refusals = refusals;
     }
@@ -81,13 +91,15 @@ public final class RendererOutputSources implements OhSourceProvider {
     public SnapcastRendererSources.Snapshot snapshot() {
         SnapcastRendererOutput.Setting setting;
         List<SnapcastRendererSources.GroupRef> known;
+        List<SnapcastRendererSources.SendspinRef> knownSendspin;
         try {
             setting = SnapcastRendererOutput.read(preferences);
             known = groups.get();
+            knownSendspin = sendspin.get();
         } catch (RuntimeException unreadable) {
             return SnapcastRendererSources.build(null, null, labels); // this device alone: what a renderer without the groups says
         }
-        return SnapcastRendererSources.build(setting, known, labels);
+        return SnapcastRendererSources.build(setting, known, knownSendspin, labels);
     }
 
     @Override
@@ -102,9 +114,11 @@ public final class RendererOutputSources implements OhSourceProvider {
         synchronized (writeLock) {
             SnapcastRendererOutput.Setting now;
             List<SnapcastRendererSources.GroupRef> known;
+            List<SnapcastRendererSources.SendspinRef> knownSendspin;
             try {
                 now = SnapcastRendererOutput.read(preferences);
                 known = groups.get();
+                knownSendspin = sendspin.get();
             } catch (RuntimeException unreadable) {
                 return refuse(Refusal.NOT_SAVED);
             }
@@ -114,6 +128,15 @@ public final class RendererOutputSources implements OhSourceProvider {
                     return true; // already this device
                 }
                 values.put(SnapcastRendererOutput.KEY_OUTPUT, SnapcastRendererOutput.VALUE_DEVICE);
+            } else if (target.mode() == SnapcastRendererOutput.Mode.SENDSPIN) {
+                if (!isKnownSendspin(knownSendspin, target.receiverId())) {
+                    return refuse(Refusal.GROUP_GONE);
+                }
+                if (now.mode() == SnapcastRendererOutput.Mode.SENDSPIN && target.receiverId().equals(now.receiverId())) {
+                    return true; // already this player or group
+                }
+                values.put(SnapcastRendererOutput.KEY_OUTPUT, SnapcastRendererOutput.VALUE_SENDSPIN);
+                values.put(SnapcastRendererOutput.KEY_SENDSPIN, target.receiverId());
             } else {
                 if (!isKnown(known, target.receiverId())) {
                     return refuse(Refusal.GROUP_GONE);
@@ -139,6 +162,18 @@ public final class RendererOutputSources implements OhSourceProvider {
         }
         for (SnapcastRendererSources.GroupRef group : new ArrayList<>(known)) {
             if (group != null && receiverId.equals(group.receiverId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean isKnownSendspin(List<SnapcastRendererSources.SendspinRef> known, String receiverId) {
+        if (receiverId == null || known == null) {
+            return false;
+        }
+        for (SnapcastRendererSources.SendspinRef target : new ArrayList<>(known)) {
+            if (target != null && receiverId.equals(target.receiverId())) {
                 return true;
             }
         }

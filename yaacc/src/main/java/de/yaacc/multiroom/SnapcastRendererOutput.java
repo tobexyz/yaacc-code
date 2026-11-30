@@ -49,6 +49,11 @@ public final class SnapcastRendererOutput {
     public static final String VALUE_DEVICE = "device";
     /** A Snapcast group. */
     public static final String VALUE_GROUP = "group";
+    /** A Sendspin player, or a group of players that this phone's hub leads (owner, 2026-11-30). */
+    public static final String VALUE_SENDSPIN = "sendspin";
+    /** The preference that holds the receiver id of the chosen Sendspin player or group leader. */
+    public static final String KEY_SENDSPIN = "settings_renderer_output_sendspin";
+    private static final int MAX_SENDSPIN_ID = 200;
 
     /** How long a play waits for a server that is listed but not connected, and the length of one step. */
     public static final long DEFAULT_MAX_WAIT_MILLIS = 4_000L;
@@ -59,7 +64,7 @@ public final class SnapcastRendererOutput {
 
     /** What the renderer plays on. */
     public enum Mode {
-        THIS_DEVICE, GROUP
+        THIS_DEVICE, GROUP, SENDSPIN
     }
 
     /** The two preferences, validated. Immutable. */
@@ -113,6 +118,13 @@ public final class SnapcastRendererOutput {
             if (output == null || output.isEmpty() || VALUE_DEVICE.equals(output)) {
                 return new Setting(Mode.THIS_DEVICE, null, false);
             }
+            if (VALUE_SENDSPIN.equals(output)) {
+                String target = source.get(KEY_SENDSPIN);
+                if (target == null || target.trim().isEmpty()) {
+                    return new Setting(Mode.SENDSPIN, null, false);
+                }
+                return isValidSendspinTarget(target) ? new Setting(Mode.SENDSPIN, target, false) : damaged();
+            }
             if (!VALUE_GROUP.equals(output)) {
                 return damaged();
             }
@@ -128,6 +140,22 @@ public final class SnapcastRendererOutput {
 
     private static Setting damaged() {
         return new Setting(Mode.THIS_DEVICE, null, true);
+    }
+
+    /**
+     * True for the receiver id of a Sendspin player: it starts with {@code sendspin}, is at most 200 characters long and has no control
+     * character. The hub knows what is a player; this only keeps a damaged preference out.
+     */
+    public static boolean isValidSendspinTarget(String id) {
+        if (id == null || id.isEmpty() || id.length() > MAX_SENDSPIN_ID || !id.startsWith("sendspin")) {
+            return false;
+        }
+        for (int i = 0; i < id.length(); i++) {
+            if (Character.isISOControl(id.charAt(i))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     /** True for a receiver id that parses from the right and prints back to the same text. */
@@ -175,6 +203,8 @@ public final class SnapcastRendererOutput {
         LOCAL,
         /** The Snapcast group of the setting. */
         GROUP,
+        /** The Sendspin player or group of the setting. */
+        SENDSPIN,
         /** Nowhere: the play is refused with the problem. */
         NONE
     }
@@ -186,6 +216,10 @@ public final class SnapcastRendererOutput {
         DAMAGED_SETTING,
         /** Group mode but no group is chosen. */
         NO_GROUP_CHOSEN,
+        /** The Sendspin output but no player or group is chosen. */
+        NO_SENDSPIN_CHOSEN,
+        /** The chosen Sendspin player or group is not known to this phone any more. */
+        SENDSPIN_GONE,
         /** Video or images in group mode: the group plays music only, nothing is shown locally. */
         NOT_MUSIC,
         /** The server of the group is not in the server list (removed, or never found since the app started). */
@@ -254,7 +288,7 @@ public final class SnapcastRendererOutput {
             return problem;
         }
 
-        /** The group to play into when the output is {@link Output#GROUP}; else null. */
+        /** The group (or the Sendspin player) to play into when the output is {@link Output#GROUP} or {@link Output#SENDSPIN}; else null. */
         public String receiverId() {
             return receiverId;
         }
@@ -280,6 +314,18 @@ public final class SnapcastRendererOutput {
     public static Decision decide(Setting setting, Content content, GroupFacts facts) {
         if (setting == null || setting.mode == Mode.THIS_DEVICE) {
             return new Decision(Output.LOCAL, setting != null && setting.damaged ? Problem.DAMAGED_SETTING : Problem.NONE, null);
+        }
+        if (setting.mode == Mode.SENDSPIN) {
+            if (setting.receiverId == null) {
+                return refused(Problem.NO_SENDSPIN_CHOSEN);
+            }
+            if (content == Content.NOT_MUSIC) {
+                return refused(Problem.NOT_MUSIC);
+            }
+            if (content == Content.UNKNOWN_TYPE) {
+                return refused(Problem.UNKNOWN_TYPE);
+            }
+            return new Decision(Output.SENDSPIN, Problem.NONE, setting.receiverId); // the player is checked when it is made: nothing to wait for
         }
         if (setting.receiverId == null) {
             return refused(Problem.NO_GROUP_CHOSEN);
@@ -450,7 +496,7 @@ public final class SnapcastRendererOutput {
         if (setting == null || setting.mode == Mode.THIS_DEVICE) {
             return VALUE_DEVICE;
         }
-        return VALUE_GROUP + ":" + (setting.receiverId == null ? "" : setting.receiverId);
+        return (setting.mode == Mode.SENDSPIN ? VALUE_SENDSPIN : VALUE_GROUP) + ":" + (setting.receiverId == null ? "" : setting.receiverId);
     }
 
     /**

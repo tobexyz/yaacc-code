@@ -131,10 +131,10 @@
     <string name="settings_local_server_serve_screen_cast_chkbx" translatable="false">local_server_serve_screen_cast_chkbx</string>
     <string name="settings_local_server_name">network name for local server</string>
     <string name="settings_local_server_name_key" translatable="false">settings_local_server_name_key</string>
-    <string name="settings_local_server_autostart_title">autostart server on boot</string>
-    <string name="settings_local_server_autostart_deactivated">nothing starts after booting; the app closes itself when idle</string>
-    <string name="settings_local_server_autostart_activated">the services that are switched on start after booting; the app is then never closed automatically</string>
-    <string name="settings_local_server_autostart_chkbx" translatable="false">settings_local_server_autostart_chkbx</string>
+    <string name="settings_autostart_title">autostart on boot</string>
+    <string name="settings_autostart_deactivated">nothing starts after booting; the app closes itself when idle</string>
+    <string name="settings_autostart_activated">the services that are switched on start after booting; the app is then never closed automatically</string>
+    <string name="settings_autostart_chkbx" translatable="false">settings_autostart_chkbx</string>
     <string name="settings_sending_upnp_alive_interval">sending UPnP alive notifications</string>
     <string name="settings_sending_upnp_alive_interval_key" translatable="false">settings_sending_upnp_alive_interval_key</string>
     <string name="settings_category_playing">media playing behavior</string>
@@ -153,14 +153,14 @@
     <string name="settings_browse_swipe_on">Change tabs on swipe and touch</string>
     <string name="settings_browse_swipe_title">Swipe on browse</string>
     <string name="settings_upnp_if_filter_key" translatable="false">settings_upnp_if_filter_key</string>
-    <string name="settings_upnp_if_filter_names">blacklisted interfaces for UPnP network interface discovery</string>
+    <string name="settings_if_filter_names">blacklisted interfaces for network interface discovery</string>
     <string name="settings_upnp_if_filter_default" translatable="false">lo,dummy,rmnet,ccmni,tun</string>
-    <string name="settings_upnp_selected_interface_key" translatable="false">settings_upnp_selected_interface_key</string>
-    <string name="settings_upnp_selected_interface_title">UPnP network interface</string>
-    <string name="settings_upnp_selected_interface_summary">Select specific network interface for UPnP (empty = auto-detect)</string>
-    <string name="settings_upnp_selected_interface_none">Auto-detect (best effort)</string>
+    <string name="settings_selected_interface_key" translatable="false">settings_selected_interface_key</string>
+    <string name="settings_selected_interface_title">network interface</string>
+    <string name="settings_selected_interface_summary">Select specific network interface (empty = auto-detect)</string>
+    <string name="settings_selected_interface_none">Auto-detect (best effort)</string>
     <string name="settings_media_paths_pref_key" translatable="false">settings_media_paths_pref_key</string>
-    <string name="settings_upnp_selected_interface_blacklisted_warning">⚠️ Selected interface is blacklisted and to use it remove it from the list!</string>
+    <string name="settings_selected_interface_blacklisted_warning">⚠️ Selected interface is blacklisted and to use it remove it from the list!</string>
     <string name="settings_shutdown_timer" translatable="false">settings_local_server_shutdown_timer_chkbx</string>
     <string name="settings_saf_tree_uris_pref_key" translatable="false">settings_saf_tree_uris_pref_key</string>
     <string name="settings_saf_tree_uris_selected_pref_key" translatable="false">settings_saf_tree_uris_selected_pref_key</string>
@@ -179,20 +179,22 @@
     <string name="settings_snapcast_about_summary">YAACC plays into an existing Snapcast server; it needs one reachable on your network.</string>
     <string name="settings_snapcast_discovery" translatable="false">settings_snapcast_discovery</string>
     <string name="settings_snapcast_servers" translatable="false">settings_snapcast_servers</string>
-    <string name="settings_snapcast_client_spike_title">Snapcast client</string>
-    <string name="settings_snapcast_client_spike_summary">Lets this phone act as a Snapcast client: adds the Snapcast client switch to the first page and its card. Off by default. Audio and control are sent unencrypted.</string>
-    <string name="settings_snapcast_client_spike_open_title">Snapcast client details</string>
-    <string name="settings_snapcast_client_spike_open_summary">Shows the connection state, the sync values and the event trace of this client, for troubleshooting.</string>
+    <string name="settings_snapcast_client_title">Snapcast client</string>
+    <string name="settings_snapcast_client_summary">Lets this phone act as a Snapcast client: adds the Snapcast client switch to the first page and its card. Off by default. Audio and control are sent unencrypted.</string>
+    <string name="settings_snapcast_client_open_title">Snapcast client details</string>
+    <string name="settings_snapcast_client_open_summary">Shows the connection state, the sync values and the event trace of this client, for troubleshooting.</string>
     <string name="settings_snapcast_client_switched_on_title">Connected to the Snapcast server</string>
     <string name="settings_snapcast_client_switched_on_summary_on">This phone is connected to a Snapcast server and plays as a client.</string>
     <string name="settings_snapcast_client_switched_on_summary_off">This phone is not connected to a Snapcast server.</string>
+    <string name="settings_snapcast_client_switched_on_summary_waiting">Switched on, but not connected to a server right now. The client details say why.</string>
     <string name="settings_snapcast_client_switched_on" translatable="false">settings_snapcast_client_switched_on</string>
-    <string name="settings_snapcast_client_spike" translatable="false">settings_snapcast_client_spike</string>
-    <string name="settings_snapcast_client_spike_open" translatable="false">settings_snapcast_client_spike_open</string>
+    <string name="settings_snapcast_client" translatable="false">settings_snapcast_client</string>
+    <string name="settings_snapcast_client_open" translatable="false">settings_snapcast_client_open</string>
     <string name="settings_renderer_output_title">Output</string>
-    <string name="settings_renderer_output_summary">The audio is sent unencrypted to the server. Any device that can reach the receiver can change the volume and mute of the whole group. Snapcast group: only the group plays, this phone stays silent; volume and mute are the group\'s.</string>
+    <string name="settings_renderer_output_summary">Snapcast group: the receiver only feeds the group (audio only), this phone stays silent. The audio is sent unencrypted to the server. Any device that can reach the receiver can change the volume and mute of the whole group.</string>
+    <string name="settings_renderer_output_summary_device">This device plays audio, images and videos.</string>
     <string name="settings_renderer_output_device">This device</string>
-    <string name="settings_renderer_output_group_option">Snapcast group</string>
+    <string name="settings_renderer_output_group_option">Snapcast group (audio only)</string>
     <string name="settings_renderer_output_group_title">Snapcast group</string>
     <string name="settings_renderer_output_group_none">No group chosen. Tap to choose a server and a group.</string>
     <string name="settings_renderer_output_group_server">Group on server %1$s. Tap to change.</string>
@@ -200,8 +202,83 @@
     <string name="settings_renderer_output_group_damaged">The stored group is damaged; the receiver plays on this device. Tap to choose the group again.</string>
     <string name="settings_renderer_output" translatable="false">settings_renderer_output</string>
     <string name="settings_renderer_output_group" translatable="false">settings_renderer_output_group</string>
-    <string name="settings_sendspin_player_unpaired" translatable="false">settings_sendspin_player_unpaired</string>
-    <string name="settings_snapcast_server" translatable="false">settings_snapcast_server</string>
-    <string name="settings_snapcast_server_title">Snapcast server (this phone)</string>
-    <string name="settings_snapcast_server_summary">Off by default. Makes this phone a Snapcast server on the local network: Snapcast clients (snapclient, other phones) can join it, and the Snapcast pages of the app list it like any server. Anyone on your network can then join, change groups and volume and send audio to it: there is no password and nothing is encrypted. Needs Wi-Fi. The phone is kept awake only while something plays. Ports 1704 and 1705, and 4953 to 4962 for sources.</string>
+    <string name="settings_fcast_category">FCast</string>
+    <string name="settings_fcast_about_title">About FCast</string>
+    <string name="settings_fcast_about_summary">YAACC can play to FCast receivers on your network. This application is an independent community implementation of the FCast protocol. It is not affiliated with FUTO. FCast is a registered trademark of FUTO.</string>
+    <string name="settings_fcast_discovery" translatable="false">settings_fcast_discovery</string>
+    <string name="settings_fcast_discovery_title">Find FCast receivers</string>
+    <string name="settings_fcast_discovery_summary">Searches the local network for FCast receivers; on by default. It sends mDNS queries and lists every device that announces itself. Announcements are not authenticated: anyone on the network can announce a receiver. Nothing is played to a receiver before you choose it. Data is sent unencrypted with protocol version 3 and encrypted with version 4 (see below).</string>
+    <string name="settings_fcast_receivers" translatable="false">settings_fcast_receivers</string>
+    <string name="settings_fcast_receivers_title">FCast receivers</string>
+    <string name="settings_fcast_receivers_summary">Add a receiver by address, device name or connection link, or remove it</string>
+    <string name="settings_fcast_v4" translatable="false">settings_fcast_v4</string>
+    <string name="settings_fcast_v4_title">Use the encrypted version 4</string>
+    <string name="settings_fcast_v4_summary">On Android 10 or later, a receiver whose key is known (from its connection link or its announcement) is spoken to in the encrypted FCast version 4. A key that does not match is refused, never answered with the unencrypted version. Turn this off to always use the unencrypted version 3, for example if a receiver does not work with version 4. A receiver that was added only by its address is always spoken to in version 3.</string>
+    <string name="settings_sendspin_category">Sendspin</string>
+    <string name="settings_sendspin_about_title">About Sendspin</string>
+    <string name="settings_sendspin_about_summary">YAACC can play music to Sendspin players on your network (players are found on the network or added by address). A player that only accepts paired servers is paired with the pairing token that the player shows. This application implements the Sendspin protocol except pairing with a code, and is not affiliated with the Open Home Foundation. Sendspin is a trademark of the Open Home Foundation.</string>
+    <string name="settings_sendspin_enabled" translatable="false">settings_sendspin_enabled</string>
+    <string name="settings_sendspin_enabled_title">Sendspin support</string>
+    <string name="settings_sendspin_enabled_summary">Find Sendspin players and servers on your network, play music to them and control them. Sendspin is an open standard for multi-room audio, used for example by Music Assistant.</string>
+    <string name="settings_sendspin_players" translatable="false">settings_sendspin_players</string>
+    <string name="settings_sendspin_players_title">Sendspin players</string>
+    <string name="settings_sendspin_players_summary">Add a player by address or remove it</string>
+    <string name="sendspin_players_hint">Address, for example 192.168.0.7 or kitchen.local:8928</string>
+    <string name="sendspin_players_add">Add</string>
+    <string name="sendspin_players_remove">Remove %1$s</string>
+    <string name="sendspin_players_none">No players added yet</string>
+    <string name="sendspin_players_bad_address">That is not an address. Use a host name or IP address, with an optional port.</string>
+    <string name="sendspin_players_too_many">At most 16 players can be added.</string>
+    <string name="sendspin_players_already">This player is already in the list.</string>
+    <string name="settings_sendspin_unpaired_servers" translatable="false">settings_sendspin_unpaired_servers</string>
+    <string name="settings_sendspin_unpaired_servers_title">Allow unpaired servers</string>
+    <string name="settings_sendspin_unpaired_servers_summary">Servers that are not paired with this phone may play music on it, and this phone may control such servers. Anyone on your network could then play on this phone. Off: only paired servers.</string>
+    <string name="settings_sendspin_servers" translatable="false">settings_sendspin_servers</string>
+    <string name="settings_sendspin_servers_title">Sendspin servers</string>
+    <string name="settings_sendspin_servers_summary">Add a server by address or remove it</string>
+    <string name="settings_sendspin_legacy" translatable="false">settings_sendspin_legacy</string>
+    <string name="settings_sendspin_legacy_title">Allow unencrypted devices</string>
+    <string name="settings_sendspin_legacy_summary">Also accept older players that do not encrypt their connection. Others on your network could read what is sent. Off by default.</string>
+    <string name="settings_sendspin_advertise" translatable="false">settings_sendspin_advertise</string>
+    <string name="settings_sendspin_advertise_title">Allow remote control</string>
+    <string name="settings_sendspin_advertise_summary">Other devices can control what this phone plays, and players that look for a server (such as Kodi) can connect. This phone can always play to players without this. Needs Sendspin services.</string>
+    <string name="settings_sendspin_player" translatable="false">settings_sendspin_player</string>
+    <string name="settings_sendspin_player_title">Sendspin player</string>
+    <string name="settings_sendspin_player_summary">Other devices (a server such as Music Assistant, or another YAACC phone) can play music on this phone. Needs Sendspin services.</string>
+    <string name="settings_sendspin_player_pcm" translatable="false">settings_sendspin_player_pcm</string>
+    <string name="settings_sendspin_player_flac" translatable="false">settings_sendspin_player_flac</string>
+    <string name="settings_sendspin_player_opus" translatable="false">settings_sendspin_player_opus</string>
+    <string name="settings_sendspin_player_pcm_title">PCM support</string>
+    <string name="settings_sendspin_player_pcm_summary">Uncompressed audio, the most reliable. The servers get PCM, FLAC and Opus in this order; switch the others off to choose one. If all are off, PCM is used.</string>
+    <string name="settings_sendspin_player_flac_title">FLAC support</string>
+    <string name="settings_sendspin_player_flac_summary">Lossless compression: about half the network traffic of PCM. Turn off if the sound stutters or stops.</string>
+    <string name="settings_sendspin_player_opus_title">Opus support</string>
+    <string name="settings_sendspin_player_opus_summary">Lossy compression with the least network traffic, offered last. Not tried with a real server yet. Turn off if the sound stutters or stops.</string>
+    <string name="settings_sendspin_player_show_now_playing" translatable="false">settings_sendspin_player_show_now_playing</string>
+    <string name="settings_sendspin_player_show_cover" translatable="false">settings_sendspin_player_show_cover</string>
+    <string name="settings_sendspin_player_show_colors" translatable="false">settings_sendspin_player_show_colors</string>
+    <string name="settings_sendspin_player_show_now_playing_title">Metadata display</string>
+    <string name="settings_sendspin_player_show_now_playing_summary">Show title, artist, album and progress on this phone\'s display screen.</string>
+    <string name="settings_sendspin_player_show_cover_title">Cover display</string>
+    <string name="settings_sendspin_player_show_cover_summary">Show the album cover on this phone\'s display screen.</string>
+    <string name="settings_sendspin_player_show_colors_title">Color display</string>
+    <string name="settings_sendspin_player_show_colors_summary">Show colors that follow the music on this phone\'s display screen.</string>
+    <string name="settings_sendspin_player_color_brightness" translatable="false">settings_sendspin_player_color_brightness</string>
+    <string name="settings_sendspin_player_color_brightness_title">Display brightness</string>
+    <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows colors.</string>
+    <string name="settings_sendspin_services" translatable="false">settings_sendspin_services</string>
+    <string name="settings_sendspin_services_title">Sendspin services</string>
+    <string name="settings_sendspin_services_summary">Lets this phone work as a Sendspin player and/or server, as set below. The app then stays open in the background. This is also the switch on the first page.</string>
+    <string name="settings_sendspin_announce_title">Sendspin server sends advertisements</string>
+    <string name="settings_sendspin_announce_summary">The server announces itself on the network, so that players that look for a server (for example the Kodi add-on) and other YAACC phones find it without typing an address.</string>
+    <string name="settings_sendspin_announce" translatable="false">settings_sendspin_announce</string>
+    <string name="settings_sendspin_unpaired_players_title">Allow unpaired players</string>
+    <string name="settings_sendspin_unpaired_players_summary">Players and other YAACC phones that are not paired with this phone may connect to its server, to play music or to control it. Off: only paired devices.</string>
+    <string name="settings_sendspin_unpaired_players" translatable="false">settings_sendspin_unpaired_players</string>
+    <string name="settings_renderer_output_sendspin" translatable="false">settings_renderer_output_sendspin</string>
+    <string name="settings_renderer_output_sendspin_option">Sendspin (audio only)</string>
+    <string name="settings_renderer_output_sendspin_title">Sendspin player or group</string>
+    <string name="settings_renderer_output_sendspin_none">No Sendspin player is known. Switch on Sendspin support and open the list of receivers once.</string>
+    <string name="settings_renderer_output_sendspin_not_available">The stored player or group is not known now. Tap to choose another.</string>
+    <string name="settings_renderer_output_summary_sendspin">The receiver plays audio only into the chosen Sendspin player or group. This phone stays silent unless it is the chosen player. Pictures and videos are not played.</string>
 </resources>

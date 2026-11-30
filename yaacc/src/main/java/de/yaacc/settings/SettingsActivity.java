@@ -52,6 +52,11 @@ public class SettingsActivity extends AppCompatActivity {
         return new Intent(context, SettingsActivity.class).putExtra(SnapcastSettingsTarget.EXTRA_SCROLL_TO, SnapcastSettingsTarget.SNAPCAST_CLIENT);
     }
 
+    /** The intent that opens the settings scrolled to the Sendspin section (the gear of its row on the first page). */
+    public static Intent sendspinIntent(Context context) {
+        return new Intent(context, SettingsActivity.class).putExtra(SnapcastSettingsTarget.EXTRA_SCROLL_TO, SnapcastSettingsTarget.SENDSPIN);
+    }
+
     @Override
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);

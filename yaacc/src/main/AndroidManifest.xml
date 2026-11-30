@@ -74,6 +74,24 @@
         android:requestLegacyExternalStorage="true">
 
         <activity
+            android:name=".browser.FCastLinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/fcast_link_title"
+            android:launchMode="singleTop"
+            android:theme="@style/AppTheme.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="r"
+                    android:scheme="fcast" />
+            </intent-filter>
+        </activity>
+        <activity
             android:name=".LauncherActivity"
             android:exported="true"
             android:label="@string/title_activity_main"
@@ -107,6 +125,11 @@
             android:exported="true"
             android:label="@string/title_activity_main" />
         <activity
+            android:name=".browser.SendspinDisplayActivity"
+            android:exported="false"
+            android:label="@string/sendspin_display_title"
+            android:theme="@style/AppTheme" />
+        <activity
             android:name=".browser.BrowserActivity"
             android:exported="false"
             android:label="@string/title_activity_main" />
@@ -121,12 +144,12 @@
             </intent-filter>
         </service>
         <service
-            android:name=".multiroom.server.SnapcastServerService"
+            android:name=".multiroom.client.SnapcastClientService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <service
-            android:name=".multiroom.client.SnapcastClientService"
+            android:name=".sendspin.player.SendspinPlayerService"
             android:enabled="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
@@ -248,6 +271,12 @@
             </intent-filter>
         </activity>
 
+
+        <!-- the QR scanner of the library is landscape only by default; the phone is held upright to scan a pairing token -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
     </application>
 
 </manifest>

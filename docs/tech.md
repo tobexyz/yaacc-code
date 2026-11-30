@@ -3783,17 +3783,242 @@ Nothing new in the platform or the Snapcast protocol. What the code does, so tha
 - **Media proxy needs the master switch.** `ProxyAvailability.decide(master, proxyTicked)`: proxy ticked and master off refuses a shared link before any network work (`share_link_needs_server`); proxy not ticked hands the link to the receiver directly. The app's HTTP server can run with the master switch off (the service is bound for the life of the process and `stopService` does not end a bound service), so `ServerRequestGate` answers 403 to a proxied link (`HTTP_LINK` entry) and to the content paths while the switch is off; a shared file (`LOCAL_FILE`) is served either way. A narrow edge: a process created in the background whose service start was refused has no HTTP server until the switch is on; a file shared then is dropped (`share_open_failed`).
 - **Troubleshooting a feed that cannot connect.** `SnapcastFeedController.connectFeed` logs `connect failed: <exception simple class name> (port <n>)` (no address, no text) with kind `CONNECT_FAILED`; the usual cause is a firewall on the server (TCP 1704, 1705 and 4953-4962).
 
-## Opus and Vorbis for Snapcast (branch `feat/opus-vorbis`, 2026-11-28)
+## FCast (issue #327): protocol and receiver behavior notes
 
-Spec: `.claude/specs/2026-11-28-opus-vorbis/`. Facts read from the Snapcast sources (`client/decoder/opus_decoder.cpp`, `ogg_decoder.cpp`, `server/encoder/opus_encoder.cpp`, `common/endian.hpp`, `doc/binary_protocol.md`, master branch, 2026-11-28; own words):
+Verified 2026-11-20 by reading the sources of the FCast project (`https://github.com/futo-org/fcast`, MIT licence), shallow clone at commit `ea3982b31d751957e3cb6a114ee65504c7b91105` (2026-10-26; desktop receiver 3.0.4). Paths below are relative to that repository. The hosted documentation sites were not reachable from the sandbox; the markdown sources in `docs/docs/` were read instead. Nothing was run against a real receiver yet (that is the owner's gate, tasks 1.4 and 6.2). The longer research notes are in `.claude/specs/2026-11-17-issue327-fcast/notes.md`. "Verify" marks what is still unproven.
 
-- **`opus` header**: 12 bytes, little endian: the magic 0x4F505553, rate (u32), bits (u16), channels (u16). The encoder always writes 48000/16/2 and refuses a mono signal; a chunk is exactly one Opus packet of 10, 20, 40 or 60 ms; the decoder does not use FEC. `OpusHeader` accepts 48000 Hz, 16 bit and 1 or 2 channels only.
-- **`ogg` header**: the Ogg pages with the three Vorbis headers (identification, comment, setup); the chunks are Ogg pages and the reference decoder feeds a sync buffer with whatever arrives, so a chunk need not be a whole page; bits are 16 unless a comment `SAMPLE_FORMAT=` says otherwise (we always decode to 16 bit).
-- **Byte order**: the SWAP macros of Snapcast are the identity on a little-endian machine, so the wire is little endian everywhere (the protocol document says so).
+**Transport and framing (v1 to v3, `docs/docs/protocol/v3.md`).** TCP, default port 46899. Packet = `uint32` size (little endian; counts opcode plus body), `uint8` opcode, body (UTF-8 JSON, may be absent: size 1). Largest packet in v3: 32000 bytes (`MAXIMUM_PACKET_LENGTH = 32000` in `receivers/android/.../FCastSession.kt`; a longer packet is refused there). v4 raises the limit to 512 KiB and ends the connection on size 0.
 
-What the code does:
-- `OggPacketReader` (pure): capture pattern, version, CRC-32 (polynomial 0x04C11DB7, not reflected), lacing, packets across pages; a lost page (sequence jump) or a page that continues a packet nobody started drops that packet only; a start page adopts its serial number; pages of another serial are ignored; packets above 64 KB are dropped; the buffer holds at most two maximal pages. `VorbisHeaders` takes the three header packets out of the `ogg` CodecHeader (identification 30 bytes, version 0, framing bit, block sizes, 1 or 2 channels, rate 8000 to 192000). Tested with a file made by libvorbis (`yaacc/src/test/resources/.../vorbis-sample.ogg`, 4.9 KB, 0.3 s sine, made with `ffmpeg -f lavfi -i sine=... -c:a libvorbis`).
-- `MediaCodecDecoder` (the former `MediaCodecFlacDecoder`): `audio/flac` (csd-0 the header), `audio/opus` (csd-0 OpusHead built from the header, csd-1 pre-skip 0 ns, csd-2 pre-roll 80 ms, the three buffers the platform documents), `audio/vorbis` (csd-0 identification packet, csd-1 setup packet). Vorbis goes through `OggFrameDecoder` (pages to packets, header packets and empty packets skipped, PCM joined, bounded by the chunk limit). `DefaultDecoderFactory` hands every non-PCM codec to the platform factory.
-- The engine places FLAC by the positions in its frame headers (with the stall guard) or by counting decoded frames; Opus and Vorbis always count (`flacPositions = COUNT` at the header), so the guard is off and no frame header is looked for. The status text of the client shows the FLAC details for FLAC only.
-- Server: `OpusChunkEncoder` (header 48000/16/2, one packet per chunk of 960 frames) over the seam `OpusPacketEncoder`, made by an `OpusEncoderFactory` that the service sets only when `Build.VERSION.SDK_INT >= 29` (`OpusChunkEncoder.platformHasEncoder`) and the device has an `audio/opus` encoder (`MediaCodecOpusEncoder`: 128 kbit/s, synchronous, the configuration buffer is skipped, one chunk in and the first packet out per call). `Stream.AddStream` with `codec=opus` is refused with -32602 where there is no factory, and for another format than 48000:16:2. A chunk that the encoder gives no packet for is left out (`StreamPipeline` skips a null payload). The encoder is freed with its stream and with the server.
-- **Needs a device or a real peer**: that the platform decoders accept these csd buffers (Opus) and give 16 bit at the header's rate, how many chunks they hold back, whether the platform's Opus encoder gives one packet per 20 ms input and which bit rate it takes, and the sound against a real snapserver (`codec=opus`, `codec=ogg`) and snapclient.
+**Opcodes (v3).** 1 Play, 2 Pause, 3 Resume, 4 Stop, 5 Seek, 6 PlaybackUpdate, 7 VolumeUpdate, 8 SetVolume, 9 PlaybackError, 10 SetSpeed, 11 Version, 12 Ping, 13 Pong, 14 Initial, 15 PlayUpdate, 16 SetPlaylistItem, 17 SubscribeEvent, 18 UnsubscribeEvent, 19 Event. v4 only: 20 Flatbuf, 21 Resource.
+
+**Bodies we use.** `Play`: `container` (MIME, required), `url`, `time` (start, s), `volume` (0 to 1), `speed`, `headers`, `metadata {type:0, title, thumbnailUrl}`. `Seek {time}` (s), `SetVolume {volume}`, `SetSpeed {speed}`. Receiver to sender: `PlaybackUpdate {generationTime, state 0 idle / 1 playing / 2 paused, time, duration, speed, itemIndex}`, `VolumeUpdate {generationTime, volume}`, `PlaybackError {message}`, `PlayUpdate {generationTime, playData}`, `Initial {displayName, appName, appVersion, playData, experimentalCapabilities}`. Sender `Initial {displayName, appName, appVersion}`. There is **no mute and no receiver-settings message**.
+
+**Handshake as the two reference receivers do it (this decides the sender's order).**
+- The **Rust desktop receiver** writes `Version {4}` as soon as a session starts (`crates/receiver-core/src/fcast.rs`, session start) and waits for the sender's first packet. A first packet that is `Version`: 1, 2 or 3 selects that protocol version; **a `Version` of 4 or more makes the receiver switch the connection to TLS at once** (`crates/fcast-protocol/src/session.rs`, `handle_packet_uninit`: `UpgradeToTls`, 5 s upgrade timeout). Version 0 is an error. A first packet that is Play, Pause, Resume, Stop, Seek or SetVolume (no Version) makes it a **v1** session. For version 3 the receiver answers with `Initial` (and the current volume); for 1 and 2 only the volume.
+- The **Android receiver** (`receivers/android/.../NetworkService.kt` line 86, `FCastSession.kt`) also sends its `Version {3}` on connect; its session starts at **protocol version 2** and becomes 3 only when the sender's `Version {3}` arrives, which also triggers its `Initial` (only for version 3 or more). Without a sender `Version` it speaks v2 (no `Initial`).
+- So the sender must **send its own `Version` at once, without waiting** for the receiver's, must treat the receiver's number as an upper bound (use the smaller), and must **never send `Version {4}` unless it implements the TLS upgrade**. Then it sends its `Initial` and reads the receiver's.
+- Several senders may be connected; the receiver tells each of them about changes (`PlayUpdate`, `PlaybackUpdate`, `VolumeUpdate`, `PlaybackError`).
+
+**Heartbeat (observed in the receivers, the v3 document gives no numbers).**
+- Desktop receiver: counts one tick per second; after **3 s without any packet** it sends a `Ping`; if no packet follows within another 3 s (6 s of silence in total) it **ends the session** (`TICKS_BEFORE_PING = 3`, `session.rs`). Any packet resets the count.
+- Android receiver: `ConnectionMonitor` sends a `Ping` to every session of version 2 or more **every 2.5 s**, every `Ping` or `Pong` from the sender resets the retry count, and it **disconnects when more than 3 pings went unanswered** (the fifth tick without an answer, about 12.5 s).
+- Consequence: the sender must read continuously and answer each `Ping` with a `Pong` at once; a sender that is silent but alive is kept by answering pings. A dead receiver shows as silence (the receivers ping often, so 10 s without any packet is a safe dead limit for a receiver that pings; a receiver that does not ping must be pinged by us). The Android receiver pings sessions of version 2 and up only.
+
+**Discovery.** DNS-SD service type `_fcast._tcp`, port in the SRV record. TXT records: desktop receiver (v4 generation) `v` (highest version, "4") and `fp` (base64 SHA-256 of the certificate's public key info, `application.rs`); Android receiver `version`, `appName`, `appVersion` (`DiscoveryService.kt`). Default instance name of the desktop receiver `FCast-<hostname>`. All TXT data is unauthenticated. Manual connection: address and port 46899. v4 also defines a connection URL `fcast://r/<base64url JSON>`.
+
+**v4 (phase 2).** Same port; the plaintext `Version` exchange is followed by an in-place **TLS 1.3** upgrade (the sender is the TLS client); the receiver certificate is self-signed and pinned by SHA-256 of its SubjectPublicKeyInfo (`fp`); messages are **FlatBuffers** in opcode 20 with the schema in `docs/docs/protocol/v4.md`. Receivers still accept v3 (desktop: `SessionVersion::V3`).
+
+**What a sender can and cannot configure.** Remote control only (play, pause, resume, stop, seek, volume, speed; v4: tracks, subtitles, queue, progress interval, capabilities). Receiver configuration (`config.toml` of the desktop receiver, the Android receiver's own UI) is local; the protocol has no message for it.
+
+**Naming rules (`TRADEMARK.md`).** FCast is a registered trademark of FUTO: descriptive use only ("compatible with FCast"), no logo as the app icon, the disclaimer "This application is an independent community implementation of the FCast protocol. It is not affiliated with FUTO. FCast is a registered trademark of FUTO." in About or the README.
+
+**Official receiver downloads** (linked from `website/dist/index.html`): Android APK, Windows installer, macOS image, Linux Flatpak. The desktop receiver has a config file and a `headless` setting (`crates/receiver-core/config.example.toml`); there is no official container image (the build compiles a pinned GStreamer from source).
+
+**Rules of the receivers that matter to the sender (read in the sources, 2026-11-20).**
+- **Containers.** The desktop receiver takes any `container` string when a URL is given and only uses its prefix to choose the screen: `image/` an image, `audio/`, `video/`, DASH and HLS the player, anything else "unknown" (`crates/receiver-core/src/application.rs`, about line 3200). The Android receiver passes `container` as the MIME type of the ExoPlayer item (an empty value is allowed there) and has its lists in `models/MimeTypes.kt`. So a missing or wrong MIME type does not make a receiver refuse, it makes it guess: YAACC always sends the real MIME type of the item.
+- **URL schemes (desktop receiver).** An allow-list `REMOTE_SCHEMES` (`application.rs` line 728): http, https, data, fcomp, fcastwhep, fwebrtc, sabrump, srt, the rtsp and rtmp families; other schemes (file, content, ftp) are refused with an unsupported-format error. YAACC sends http or https URLs.
+- **Image and audio-only items** are played through the same `Play` (`image/` goes to the image path, audio to the player); how well a given receiver does it is for the owner's gate.
+- **Bad input ends the session (desktop receiver).** A body that is not valid JSON or has the wrong types, an opcode that is illegal in the state (a second `Version`, a `Ping` before `Version`, `Ping` in a version 1 session) and, below v4, an opcode it does not know: the session is ended (`session.rs` `handle_packet_*`, `fcast.rs` `on_invalid_opcode`, `handle_state_result`). The sender must therefore send exactly one `Version`, only opcodes of the negotiated version, and well-formed bodies.
+- **Limits.** The desktop receiver drops operations over a token bucket of 100 per second with a burst of 200 (`OpBudget`, `session.rs` line 1316; transport operations have their own budget so that a flood of other operations cannot starve a stop), allows 32 sender sessions (`MAX_FCAST_SESSIONS`, `application.rs` line 704) and clamps speed to 1/16 to 16 and volume to 0 to 1 (`MIN_RATE`, `MAX_RATE`, `sanitize_rate`). It reads packets up to 512 KiB even in a v3 session but writes v3 messages only up to the v3 limit and skips what does not fit.
+- **Receivers send each message only to sessions that have it:** `PlayUpdate`, `Initial` and events only to version 3, `Ping`, `Pong` and `PlaybackError` from version 2 (`SetSpeed` is a sender message that exists from version 2). A v1 or v2 receiver may also drop a `PlaybackUpdate` that has no `time`, so an "idle" update is not a safe signal on old receivers.
+
+**The end of an item (sources of both receivers, and the owner's real run of the desktop receiver 3.0.4 on 2026-11-20).**
+- **Desktop receiver: only the `MediaItemEnd` event.** At the end of a single item it sends **no** `PlaybackUpdate` at all in practice (the source has a "legacy ended update" with state Paused, `application.rs` lines 2902 and 5465 to 5520, but it did not appear on the wire): the regular updates (every 0.5 s) stop, and if the sender subscribed with `SubscribeEvent` (type 1, `MediaItemEnd`) it gets an `Event` about 0.1 s after the last update, carrying the item (`{"event":{"type":1,"item":{"container":...,"url":...}}}`). A sender that did not subscribe gets **nothing** and can not tell the end from a stall. It also sends an event of type 0 (`MediaItemStart`) right after the `PlayUpdate` to subscribers. A `Stop` after the end is not answered (nothing is playing, no idle update either).
+- **Android receiver:** `PlayerActivity.sendPlaybackUpdate` maps `ExoPlayer.STATE_ENDED` to **Paused** (line 816) with the position at the duration, and then sends the `MediaItemEnd` event (lines 1179 and 1191). It treats "duration minus position under 1000 ms" as ended (line 1092).
+- **Idle (state 0) means a stop, an error or no media**; the desktop receiver then sends all zeros (`time`, `duration`, `speed` 0, `broadcast_legacy_idle`).
+- **So a sender must subscribe to `MediaItemEnd` after the handshake** (the session does, for version 3 receivers) and treats as the end of the item: the event, or an update with state Paused and the position within 1 s of the duration. As a safety net for a receiver that sends neither (an unsubscribed or older one): the last Playing update was within 1 s of the duration and nothing came for 2 s.
+
+**Observed on a real desktop receiver (the owner's notebook, receiver 3.0.4 "FCast Receiver Desktop", `fcast_probe.py`).** mDNS: instance `FCast-<hostname>`, port 46899, TXT `v=4` and `fp`. On connect the receiver sends `Version 4`, then `Initial` with `appName` and `appVersion` but **no `displayName`** (so the name of a receiver is the mDNS instance name, not the `Initial`), then `VolumeUpdate` (the volume it had, it is kept between runs). A `Play` for a plain HTTP mp4 gets a `PlayUpdate`, a `MediaItemStart` event (to subscribers) and a `PlaybackUpdate` with state 1 **at once, with no Idle before it**, then one update every **0.5 s**. A `Ping` comes every 3 s of sender silence (also while the receiver itself keeps sending updates), answered with `Pong`. Pause and resume answer with one update each (state 2 then 1). `SetVolume` answers with `VolumeUpdate` (the float shows as 0.30000001192092896). **Seeking works** with `python3 -m http.server` as the source: the seek has no immediate reply, the next regular update shows the new position (about 0.3 s later); a seek to 30.0 of a 30.5 s clip is followed by the end of the item a moment later.
+
+**Still to verify (owner's gate or later tasks).** How well each receiver plays audio-only items, pictures and the video formats of the owner's library; what the receivers do when the sender stops while a seek is pending; that the desktop receiver on the owner's notebook answers a v3 `Play` for a plain HTTP URL of YAACC's server; the Android receiver's TXT key semantics (`version` there, `v` in the desktop receiver).
+
+### FCast v4 (phase 2, task 7.1): verified facts (2026-11-22)
+
+Sources: FCast repository clone at commit `ea3982b3` (see above): `docs/docs/protocol/v4.md`, `crates/fcast-protocol/flatbuffers/fcast.fbs`, `crates/fcast-protocol/src/v4_generated.rs` (the `VT_*` slot constants), `crates/fcast-protocol/src/spki.rs`, `crates/fcast-sender-sdk/src/sender.rs` (reference `CertVerifier`), `crates/receiver-core/src/application.rs` (certificate generation, rcgen, ECDSA P-256, TLS 1.3 only).
+- **Packets:** the same framing as v3 (`uint32` LE size of opcode plus body, `uint8` opcode); opcodes 11 `Version` (JSON `{"version":4}`), 12 `Ping`, 13 `Pong` (no body), **20 `Flatbuf`** (a serialized `FCast.V4.Packet`, binary), 21 `Resource` (companion, not used). Maximum packet 512 KiB (v3: 32000 bytes). After the `Version` exchange (both plaintext, both sides send at once) the stream is upgraded **in place** to TLS 1.3; the sender is the TLS client; only the server is authenticated; after the handshake each side sends its introduction (`SenderIntroduction`, `ReceiverIntroduction` with capabilities). Heartbeat: a `Ping` after 3 s without a packet, dead after 3 s more.
+- **Pin:** `fp` = standard base64 (padded) of SHA-256 over the DER `SubjectPublicKeyInfo` of the receiver's certificate; mDNS TXT `v` (highest version) and `fp`; also `txt.fp` in the `fcast://r/` link. The reference sender compares the digest of the presented SPKI and verifies handshake signatures with the provider's algorithms.
+- **Messages (union order = numbers):** 1 Load, 2 ProgressChanged, 3 VolumeChanged, 4 PlaybackStateChanged, 5 SpeedChanged, 6 SenderIntroduction, 7 ReceiverIntroduction, 8 StopPlayback, 9 StartMirroringSession, 10 MirroringSessionDescription, 11 QueueInsert, 12 QueueRemove, 13 TracksAvailable, 14 ChangeTrack, 15 QueueItemSelected, 16 AddSubtitleSource, 17 SetProgressUpdateInterval, 18 to 22 Companion*, 23 Error. `PlaybackState`: 0 Idle, 1 Buffering, 2 Playing, 3 Paused, 4 Ended. `Time` is a struct of one `uint64` (microseconds). There is **no Seek message: a sender seeks by sending `ProgressChanged`** (the duration is ignored); pause and resume are `PlaybackStateChanged(Paused/Playing)`; a stop is `StopPlayback`; the receiver echoes state changes to all senders (`Load`, `PlaybackStateChanged`, `SpeedChanged`, `VolumeChanged`, queue and track changes).
+- **Slots (vtable offsets; 4 = first field):** `Packet` payload_type 4, payload 6; `Load` source_type 4, source 6 (union `MediaSource`: Single 1, Queue 2); `MediaItem` container 4, source_url 6, start_time 8, volume 10, speed 12, headers 14, title 16, thumbnail_url 18, metadata_type 20, metadata 22, extra_metadata 24; `ProgressChanged` position 4, duration 6; `VolumeChanged` volume 4; `PlaybackStateChanged` state 4; `SpeedChanged` speed 4; `Error` kind 4, packet_num 6; `SenderIntroduction` device_info 4; `DeviceInfo` display_name 4, app_name 6, app_version 8; (the others are filled in by task 7.3 against `v4_generated.rs`). The `container` is a MIME type (v3 rule). Scalars with `= null` (`volume`, `speed`, `start_time`) are optional fields.
+- **Not verified yet (7.3):** exact behaviour of a v4 receiver when it is idle and a `PlaybackStateChanged` arrives; what it sends at the end of an item (`Ended` expected); how it reports a displayed picture.
+
+**flatbuffers-java 25.2.10** (Maven Central, uploaded 2025-02-11, Apache-2.0, 79 classes, 110881 bytes, `repo1.maven.org/maven2/com/google/flatbuffers/flatbuffers-java/25.2.10/`): `com.google.flatbuffers.Table` (accessors extend it; `__offset`, `__string`, `__vector`, `__union` are protected helpers), `FlatBufferBuilder` (`startTable(n)`, `addOffset(slot, off, 0)`, `addInt/addFloat/addByte/addBoolean(slot, v, default)`, `addStruct`, `createString`, `startVector(elemSize, n, align)`, `endVector`, `endTable`, `required(table, slot)`, `finish(root)`, `sizedByteArray()`) checked with `javap` on the downloaded jar. The Python package `flatbuffers` 25.12.19 (PyPI, for the rig) is the same format. An unofficial PyPI `flatc` was not used.
+
+**TLS 1.3 on Android:** `SSLContext` protocol "TLSv1.3" is supported from **API 29** (Android reference, `javax.net.ssl.SSLContext` table, read 2026-11-22); API 27 and 28 stay on v3 (no provider library). JDK 11 and later serve TLS 1.3, so the JVM tests can run a real handshake.
+
+### FCast v4 in YAACC: what was built and how it was checked (task 7.3, 2026-11-22)
+- **Where it plugs in** (D23): `FCastConnection` speaks `Flatbuf` packets (opcode 20, binary, up to 512 KiB) after the TLS upgrade; `FCastV4Translator` (package `de.yaacc.fcast.protocol`) turns what a v4 receiver sends into the `FCastMessages.Incoming` objects of v3 and the session's commands (built as v3 JSON bodies) into v4 messages, so the session, the player, the card and the sheet are unchanged. `v4/` holds the FlatBuffers layer: `FbTable` (read-only table view; **it must be initialised with `Table.__reset(position, buffer)`, which also reads the vtable the accessors use, setting `bb` and `bb_pos` alone reads nothing**), `V4Schema` (slots and enums), `V4Reader`, `V4Writer`, `V4In`.
+- **Mapping:** `ReceiverIntroduction` is `Initial`; `Load` (single item, or the item of a queue at its start index) is `PlayUpdate`; `PlaybackStateChanged` Playing and Buffering are state playing, Paused is paused, Idle and `StopPlayback` are idle; `ProgressChanged` and `SpeedChanged` make a complete `PlaybackUpdate` once the state is known; `Ended` is an update Paused at the duration followed by the end event of the item (what the Android v3 receiver does, so the rules of the player stay as tested); `VolumeChanged` is `VolumeUpdate`; `Error` is `PlaybackError` with the kind's name. Commands: Play is `Load` of one item (URL as given), Pause and Resume are `PlaybackStateChanged(Paused/Playing)`, Stop is `StopPlayback`, Seek is `ProgressChanged(position)`, volume and speed are `VolumeChanged` and `SpeedChanged`; the event subscriptions send nothing (a v4 receiver reports the end by itself).
+- **Connect sequence** as the reference receiver does it (`fcast.rs`, `finish_tls_upgrade`): after TLS it sends `ReceiverIntroduction`, then `VolumeChanged`, and, if something plays, `Load`, `PlaybackStateChanged`, `ProgressChanged`, `SpeedChanged` (not when 1.0) and the tracks. A receiver sends progress every 500 ms by default (`DEFAULT_PROGRESS_INTERVAL`). A sender's `Idle` or `Ended` state is a stop; a stop from another sender is relayed as `StopPlayback`; at the end of an item a receiver keeps the item (`Ended`) until a resume, seek or new load.
+- **How the hand-written layer was checked.** (1) 24 buffers made by the reference crate (`MessageBuilder`, a scratch program, kept in `tools/fcast-rig/v4check/`) are in `V4Golden.java`; `V4ReaderTest` reads every one and also cuts, mutates and randomises them (3000 rounds: only a `BAD_BODY` error may come out). (2) The 17 buffers that `V4Writer` makes were read with the reference's own verifier and accessors (`flatbuffers::root::<Packet>` with the generated code): all `ok` with the same values (`tools/fcast-rig/v4check/README.md`). (3) `FCastV4TranslatorTest` (18) and `FCastV4SessionTest` (6, a real TLS 1.3 loopback receiver that sends the reference's bytes) pin the behaviour above.
+- **The test rig speaks v4 too** (task 7.6, `tools/fcast-rig/fcast_v4.py`, `--speaks 4`): written in Python from the schema with `flatbuffers` 25.12.19 (PyPI 2025-12-19) and `cryptography` 50.0.2 (PyPI 2026-09-30); its 14 receiver-side buffers were read by the reference verifier (`v4check`), the 24 reference buffers are read by the rig's reader (`CodecTest`), and YAACC's Java session ran against it over real TLS 1.3 (`FCastRigV4ManualTest`, 2026-11-22: connect, introduction and capabilities, play, tracks, pause, resume, seek, volume, track change, subtitle file, stop; a wrong key refused). Python's `ssl` serves TLS 1.3 only with `minimum_version = maximum_version = TLSv1_3`; a TLS 1.2 client fails the handshake. **Not yet done: a run against the official desktop receiver** (it needs the owner's notebook).
+
+## Layouts on small screens (issues #324, #334)
+
+How a layout is checked without a slow emulator: (1) on a real phone, `adb shell wm size 480x800` and `adb shell wm density 240` make it look like a small phone (about 320dp wide), `adb shell settings put system font_scale 1.3` adds a bigger font; `adb shell wm size reset`, `adb shell wm density reset` and `adb shell settings put system font_scale 1.0` undo it. (2) In Android Studio the design preview shows a layout on any device size and font scale without an emulator. (3) `SmallScreenLayoutResourcesTest` reads the layout files and keeps the bottom lines of the classic server tab within 320dp and the folder screen scrollable. Rules the layouts follow: a line that holds several things has one part that gives way (`layout_width="0dp"` with a weight and `ellipsize="end"`) instead of views pinned to both edges of a `RelativeLayout`; fixed parts are in dp, texts are never fixed; a screen that can be taller than the display scrolls (`ScrollView`, a `RecyclerView` inside it with `nestedScrollingEnabled="false"`); touch targets keep 48dp.
+
+## Sendspin (issue #325): protocol notes, checked against the reference player
+
+Source: the Sendspin specification (`github.com/Sendspin/spec` at `2cfe197`, 2026-11-24, wire version 1), written here in our own
+words; section names are the specification's. Checked against the reference command line player `sendspin` 9.1.0 (Apache-2.0,
+on `aiosendspin` 10.2.2) in the rig of `tools/sendspin-rig/`. Code: `de.yaacc.sendspin.*`. Spec and decisions of the work:
+`.claude/specs/2026-11-24-issue325-sendspin/`.
+
+**Order on a connection (server role).** The server opens the WebSocket (`ws://host:port/path`, no `Origin` header); the *player*
+speaks first with the cleartext text message `client/init` (`client_id`, `version` 1, `suite`). The server answers `server/init`
+(`server_id`, `version`) and, without waiting, the first Noise message as `noise/handshake` (`data` = base64url). The player
+sends Noise message 2, both switch to transport mode: from then on every WebSocket *binary* message is one Noise transport message
+whose plaintext is `[id][body]` (id 0 JSON, 1 fragment, 4 audio chunk). Then `server/hello`, `client/hello`, `server/activate`.
+The reference player accepted all of it on the first try. A failure that follows from `client/init` alone is answered with
+`server/error` (`unsupported_version` before `unsupported_suite`, else `malformed`); every other failure closes silently.
+
+**Noise.** `Noise_KKpsk2_<suite>`, suites `25519_ChaChaPoly_SHA256` and `25519_AESGCM_SHA256` (the player picked ChaChaPoly). The
+server is the initiator. Both statics are known before the handshake: the `client_id` is the player's public key, the `server_id`
+ours. Prologue = the exact bytes of `client/init` followed by the exact bytes of `server/init` as sent on the wire. Pattern
+`-> e, es, ss` / `<- e, ee, se, psk`; with the `psk` modifier every `e` token also does `MixKey(e.public)` (Noise rev 34, 9.2). The PSK
+is mixed in by message 2, so message 1 can be read before the PSK is chosen. Nonce: 4 zero bytes and the 64 bit counter, little
+endian for ChaChaPoly and big endian for AESGCM. Message 1 payload: `{"psk_id": ..., "psk_category": "lt"|"pr"|"sn"}`; message 2
+payload: the two bytes `{}`. Our implementation reproduces vectors made by the Python `noiseprotocol` library byte for byte for both
+suites (`NoiseKkPsk2Test`), X25519 matches RFC 7748 and the Sentinel constants match the specification (`SendspinKeysTest`).
+`psk_id = base64url(SHA-256("sendspin-psk-id-v1" || PSK))`; Sentinel PSK = SHA-256 of `sendspin-sentinel-psk-v1`
+(`1b5e24db...67b9d3`). The server tries the referenced PSK, then the Sentinel: a message 2 that verifies only under the Sentinel is
+the *credential mismatch* signal (the player lost its record).
+
+**Platform crypto (checked on developer.android.com, 2026-11-24).** `XDH`/X25519 from API 33, `ChaCha20/Poly1305` from API 28,
+`AES/GCM/NoPadding` available at API 27. minSdk 27 therefore needs a library for X25519 always and for ChaCha20-Poly1305 on API 27:
+Bouncy Castle `bcprov-jdk18on` 1.87 (jar 7.3 MB, not minified, see `docs/adr/0001`), lightweight classes only. SHA-256 and
+HMAC-SHA256 are the platform's.
+
+**Activation and admission.** `server/activate` carries `activities` and `active_roles`. For a player that is neither paired nor
+approved the server sends empty sets. For an approved or paired player (an unpaired one only if its `client/hello` says
+`unpaired_access.enabled`) the connection is **idle** until something plays: activities empty, `active_roles ['player@v1']`
+(phase `AVAILABLE`: state and volume are known, no other server is displaced). `'playback'` is declared by
+`HubConnection.startPlayback()` when a YAACC player starts to play to the player and dropped by `stopPlayback()` when that player
+is destroyed (a pause keeps it; a track change does not drop it); the spec asks to declare it only while playing. A play request
+that comes **before** the first activation (the connection is made for playing) makes that first activation declare `'playback'`
+at once: a client with a single admitted connection compares an activation with the admitted one by the highest activity and, on a
+tie of empty activities, lets the activating server win only if it is the last-playback server, so an idle first activation would
+lose against another server's idle connection and YAACC could not get in to play. Verified with the reference player: a second
+server whose first activation declares `'playback'` took the player (`Switching to server ... (activities=['playback'])`) and the
+idle one received `another_server` (`HubRigTest`). The reference player logs `Admitted server ... (activities=[...])`.
+It admits one connection at a time. The player's first `client/state` says `available: false` and turns `true` after its time
+filter started (after two `client/time` messages in the runs): the server must not stream before `available: true` and a `player` state.
+
+**Time.** `client/time` (`client_transmitted`) is answered with `server/time` (`client_transmitted`, `server_received`,
+`server_transmitted`, microseconds of one monotonic server clock, here `System.nanoTime()/1000`). The server needs no filter; the
+Kalman filter is the player's.
+
+**Streaming.** `stream/start` with a `player` object (`codec: pcm`, `sample_rate`, `channels`, `bit_depth`); the format must be one
+of the player's `supported_formats` (the reference player lists what its device supports: 44.1 kHz PCM and FLAC only on the ALSA
+null name, 32 formats on a PulseAudio sink; we take the first PCM, 16 bit, stereo entry). Audio chunk (binary id 4): int64 BE
+timestamp (server clock, when the first sample plays), uint32 BE `send_ahead` (0 if late, 4294967295 if longer than ~71 min), the
+PCM; 15 to 150 ms per chunk (we send 20 ms). The first timestamp is at least `min_buffer_ms + output_delay_ms` after the start (we use
+what the player asked plus 250 ms); seeks and skips are `stream/clear`, pause and stop `stream/end` (a new `stream/start` follows),
+track changes send nothing. A player holds at most `buffer_capacity` bytes (13 byte header plus payload per chunk counts until it
+has played). `server/command` with a `player` object sets `volume` (0 to 100), `mute` or `set_output_delay`, only if listed in the
+player's `supported_commands`; the player answers with a new `client/state`.
+
+**Measured with the reference player (sandbox, PulseAudio null sink).** 40 seconds of PCM at 48 kHz from `HubConnection` and
+`PcmStreamer`: the player's own sync error started at about -60 to -130 ms, was corrected at its speed cap (99.8 percent) and
+reached 0 ms after about 25 seconds, then stayed within +-3 ms; no underrun; a `stream/clear`, a `stream/end` with a new
+`stream/start` and a volume command were taken without the connection breaking. This is the player's measure against our
+timestamps, not a listening test.
+
+**Pairing PSK flow (server side, verified against the reference player 2026-11-24).** Token: `"SP:" "0"` and the base32 (RFC 4648,
+no padding, every `2` written `9`) of `client_key (32) || pairing_psk (32)`; the spec's reference vector is a test
+(`PairingTokenTest`). Decoding is lenient with pasted text (case, white space, a missing `SP:`) and strict otherwise; extra payload
+bytes are ignored. A pasted token is stored for its `client_id` only after the key in it equals the id of the connected player
+(`SendspinPolicy.pairWithToken`). While a token is held the server references the Pairing PSK (`psk_category` `pr`) in the next
+handshake (a held token means "pair now"), else the long-term PSK of a paired player (`lt`), else the Sentinel. Under the Pairing PSK
+the server sends `server/hello`, reads `client/hello` (it must offer `pairing_psk`), sends `server/activate` with
+`activities ['pairing']`, no roles and `pairing {method: pairing_psk}`; the player answers with `client/pair-init`
+(`pairing_index`: 1 for the first pairing activation since the last handshake; lower is ignored as a leftover, higher is a protocol
+error) and `client/pair-finalize` with the 43 characters of its new long-term PSK. The server refuses the Sentinel and the pairing
+PSK itself as long-term PSK (cancelling `server/activate`, empty activities), stores the PSK (the token is used up and an
+approval is discarded), sends `server/pair-finalize {}` and **re-handshakes** to the long-term PSK. A message that does not
+follow the sequence is a protocol error; a player silent for 30 s, or one that sends `pair/abort`, ends the attempt with an empty
+`server/activate` (phase `PAIRING_FAILED`, the token is kept).
+**Re-handshake** (`ServerHandshake.rehandshake`): the server initiates inside the open channel; both Noise messages travel as
+encrypted `noise/handshake` JSON messages (message 2 still under the old keys); the prologue is the previous handshake hash `h`
+(`NoiseKkPsk2.handshakeHash()`); the send lock is held from message 1 until the new keys are in place, so no application message
+follows message 1; messages of the player that cross message 1 are kept and delivered afterwards; no Sentinel fallback here; the
+first message under the new keys is `server/activate`. Rig run: the reference player (unpaired access off, its Pairing PSK
+injected into its settings dir, token built independently in Python) logged `Admitted server ... (activities=['pairing'])`, `Paired
+with server ... via pairing_psk`, then admitted the next connection with `activities=['playback']` under the long-term PSK
+(`HubRigTest`, `-Dsendspin.rig.paired=host:port -Dsendspin.rig.token=SP:0...`). A token whose Pairing PSK the player does not know
+makes it answer with the Sentinel: shown as "refused the pairing token". Keys are in app-private preferences, not yet wrapped by
+the Keystore.
+
+**Controller client (issue #325, use cases C1 to C3).** The phone connects out (client-initiated mode) with the roles `controller@v1` and
+`metadata@v1`: `ClientHandshake` (the client's side of the opening: `client/init`, `server/init`, Noise message 1, PSK lookup with the
+Sentinel fallback, message 2), `ControllerMessages` (hello, state, time, command, goodbye, abort; parsers with limits for
+`server/hello`, `server/activate` with the admission table of the spec, `group/update`, `server/state` with the `controller` and
+`metadata` objects, `server/time`), `ServerClock` (offset of the server clock from the burst measurement with the lowest error, smoothed;
+not the Kalman filter, which comes with audio), `TrackPosition` (extrapolation of the track position and the current and pending
+metadata state), `ControllerSession` (one thread, phases, commands only if the server lists them, bursts of 8 `client/time`, a
+`client/state` after the first activation with roles, `client/goodbye` `user_request` on close) and `SendspinControllers` (one session
+per added server, retried after 15 s unless the end reason says not to). A pairing activation is answered with `pair/abort`
+`method_not_supported` and a `noise/handshake` in transport mode ends the session: pairing as a client and the re-handshake as responder
+are not built. **Artwork role:** the hello lists `artwork@v1` (no support object); when the role is active the client sends a `client/state` with the
+`artwork` object (one `album` channel, `jpeg`, 512 by 512; the server scales to fit and pads with black), reads `stream/start` with an
+`artwork` object (1 to 4 channels, source `album`, `artist` or `none`) and `stream/end`, and the binary messages of the types 8 to 11 (a
+cancel, an announce with a server timestamp and the size, then parts) in `ArtworkStream`: one transfer in flight for all channels,
+per channel a current and at most one pending image that becomes current at its timestamp, an image above 2 MiB is counted but not
+kept, a malformed message or sequence ends the connection (as the spec asks). The sheet decodes the image only if its pixel size is
+sane (the declared size is not trusted) and samples it down above one megapixel; nothing is fetched from `artwork_url`. The reference
+server's CLI sends no artwork, so the image path is tested against the fake server only.
+**Server search:** `_sendspin-server._tcp` with its own directory, its own `SendspinNsd` (the type is a constructor argument) and gate
+(controller on and *Find Sendspin servers* on); the reference server announces `<server id>._sendspin-server._tcp` on 8927 with the TXT
+keys `name` and `path` (checked with the Python `zeroconf` library); the directory prefers the TXT name over the instance name, which is the
+key of the server. A found server is listed like an added one (at most 16 together) and connected to when its card is listed.
+**Deviation:** the reference server (aiosendspin 10.2.2) sends a UUID as `group_id`; the specification says a value that
+is not 43 base64url characters is a protocol error. The id is accepted as an opaque text of 1 to 64 bytes. The reference server's CLI
+(`sendspin serve`) offers a controller only `switch`; the rig test (`ControllerRigTest`, `-Dsendspin.rig.server=host:port`) checks
+the handshake, the activation, the group and controller state, the clock estimate and the switch command against it.
+
+**Not yet done.** Pairing with a code (CPace), Keystore wrapping of the identity and PSKs, FLAC, groups and everything of the player
+role. See `tasks.md` of the spec.
+
+**mDNS announcement of a player (reference player, checked with the Python `zeroconf` library, 2026-11-24).** Service type
+`_sendspin._tcp.local.`, the **instance name is the player's `client_id`** (43 characters of its key, so it is no display name), port
+8928, TXT `name` (the friendly name, here `RigPlayer`) and `path` (`/sendspin`). The app therefore shows the TXT `name`, never an
+instance name that is a client id, and the address when there is none. The platform reports the type as `_sendspin._tcp.` (with a
+dot). Discovery in the app (`de.yaacc.sendspin.discovery`): `SendspinNsd` (NsdManager, one resolution at a time through the shared
+`SnapcastResolveQueue`, retries of `SnapcastResolveRetry`, a multicast lock only while it runs), `SendspinDirectory` (local network
+addresses only: `SnapcastAddressFilter.isAcceptedForDiscovery`, port 1024 or more, link-local IPv6 refused, a `path` that is
+`path-absolute` of RFC 3986 else the service is refused, at most 32, 30 s grace for a lost service, entries of an earlier scan that the
+new scan does not announce age out), started and stopped by the `SnapcastDiscoveryGate` while a receivers page is visible. The
+sandbox's own address is 192.0.2.2 (documentation range), which the filter would refuse: rig tests use added addresses, which are not
+filtered.
+
+### Sendspin: the older unencrypted wire and the listener (opt-in, both off by default)
+
+Code: `session/SendspinMessages` (`parseLegacyClientHello`, `parseLegacyClientState`, `audioChunkLegacy`, `legacyServerHello`),
+`session/SecureChannel.plain`, `session/ServerHandshake.perform(.., allowLegacy)`, `hub/HubConnection` (legacy branch),
+`hub/InboundServer`, `discovery/SendspinServerAdvert`, `SendspinHub` (`startInbound`, `acceptInbound`). Tests: `LegacyMessagesTest`,
+`LegacyHandshakeTest`, `HubLegacyTest`, `InboundServerTest`.
+
+* **Who speaks first decides.** The first WebSocket message of a client-initiated connection is `client/init` (encrypted, Noise) or
+  `client/hello` (legacy). `ServerHandshake.perform` dispatches on the first frame; `client/hello` is accepted only when `allowLegacy`
+  is true (the setting is read when the connection is made, not later). The legacy session is a `SecureChannel.plain`: JSON as text
+  messages, binary messages as `[id][body]`, nothing encrypted, no transport object. The result carries `legacy=true` and the hello;
+  the verified identity is the sentinel (unpaired), so the approval rules for unpaired players apply unchanged.
+* **Legacy wire** (from the add-on's code and the reference library, not from the pinned spec): `client/hello` has `client_id`, `name`,
+  `version: 1`, `supported_roles`, `device_info` and `player@v1_support` with `supported_formats`, `buffer_capacity` and
+  `supported_commands`; the answer `server/hello` has `server_id`, `name`, `version: 1`, `connection_reason` (`discovery`, or
+  `playback` when the operator plays) and `active_roles`. There is **no `server/activate`**: the roles in `server/hello` are the
+  activation, so a legacy connection is held without any message until the player is approved. `client/state.player` uses
+  `static_delay_ms` and carries no commands (they are in the hello); the audio chunk is `[4][int64 BE timestamp][pcm]` without the send-ahead
+  field of the current format. `stream/start`, `stream/clear`, `stream/end`, `server/command` (volume, mute), `client/time` and
+  `server/time` and `client/goodbye` are the same JSON as in the encrypted protocol. The `client_id` must be a plain non-empty
+  string of at most 64 bytes.
+* **Listener.** `InboundServer`: accept loop on a `ServerSocket` (8927, any free port as the fallback); the address filter
+  (`SnapcastAddressFilter.isAcceptedForDiscovery`) runs before any read; at most 8 connections held (the count goes down when the link
+  closes or the upgrade fails); 4 upgrade threads; `WsHandshake.accept` with Origin refused and the path required to be `/sendspin`;
+  a socket timeout. `close()` stops accepting and keeps the established connections. The announcement is an NsdManager service
+  `_sendspin-server._tcp` with the TXT keys `path` and `name`, plus a multicast lock for its lifetime. Listener and announcement are
+  started and stopped by a `SnapcastDiscoveryGate` (receivers page visible and *Let players find this phone* and the main switch).
+* **Inbound players are not endpoints you can dial.** They are keyed by a pseudo endpoint (host, port 0, path `/inbound`), id prefix
+  `sendspin-in:`. `SendspinHub.acquire` returns the existing connection or null for them; `SendspinPlayer.whenReady` turns null into
+  a "not ready" message. A player that comes back from the same address replaces the older connection.
+* **Not verified:** the add-on itself (running its harness was not allowed in the development session), Music Assistant and a phone.
+  The security review is open for these parts as for the whole client side (K10).

@@ -100,6 +100,19 @@ public final class ChunkScheduler {
         private long releaseLeadMicros = 250_000;
         private int maxQueuedChunks = DEFAULT_MAX_QUEUED_CHUNKS;
         private long maxQueuedBytes = DEFAULT_MAX_QUEUED_BYTES;
+        private long tooFarAheadMicros = TOO_FAR_AHEAD_MICROS;
+
+        /**
+         * How far after the corrected clock a chunk may be stamped (default 5 s, for Snapcast). A Sendspin server fills the buffer the player
+         * announced and stamps the chunks with the time they are heard, so the player takes much more.
+         */
+        public Config tooFarAheadMs(int value) {
+            if (value < 1) {
+                throw new IllegalArgumentException("at least one millisecond");
+            }
+            tooFarAheadMicros = value * 1000L;
+            return this;
+        }
 
         /** How late a chunk may be and still be played (default 0). */
         public Config lateToleranceMs(int value) {
@@ -165,6 +178,7 @@ public final class ChunkScheduler {
     private final long releaseLeadMicros;
     private final int maxQueuedChunks;
     private final long maxQueuedBytes;
+    private final long tooFarAheadMicros;
     private final PriorityQueue<Entry> queue = new PriorityQueue<>();
     private long queuedBytes;
     private long sequence;
@@ -184,6 +198,7 @@ public final class ChunkScheduler {
         this.releaseLeadMicros = config.releaseLeadMicros;
         this.maxQueuedChunks = config.maxQueuedChunks;
         this.maxQueuedBytes = config.maxQueuedBytes;
+        this.tooFarAheadMicros = config.tooFarAheadMicros;
         this.seenEpoch = offsets.epoch();
     }
 
@@ -271,7 +286,7 @@ public final class ChunkScheduler {
 
     private Decision classify(long timestamp, long clientNow, long offset) {
         long serverNow = add(clientNow, offset);
-        if (sub(timestamp, serverNow) > TOO_FAR_AHEAD_MICROS) {
+        if (sub(timestamp, serverNow) > tooFarAheadMicros) {
             return new Decision(Action.DROP_TOO_FAR_AHEAD, 0);
         }
         long playAtServer = sub(add(timestamp, bufferMicros), latencyMicros);

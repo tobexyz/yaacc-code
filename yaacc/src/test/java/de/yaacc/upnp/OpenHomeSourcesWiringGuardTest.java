@@ -92,10 +92,11 @@ public class OpenHomeSourcesWiringGuardTest {
         int found = 0;
         while (keys.find()) {
             String key = keys.group(1).trim();
-            assertTrue(key, key.equals("SnapcastRendererOutput.KEY_OUTPUT") || key.equals("SnapcastRendererOutput.KEY_GROUP"));
+            assertTrue(key, key.equals("SnapcastRendererOutput.KEY_OUTPUT") || key.equals("SnapcastRendererOutput.KEY_GROUP")
+                    || key.equals("SnapcastRendererOutput.KEY_SENDSPIN"));
             found++;
         }
-        assertEquals("the device case and the group case (two keys)", 3, found);
+        assertEquals("the device case (one key), the Sendspin case and the group case (two keys each)", 5, found);
         assertEquals("one write per choice", 1, count(provider, "writer.write("));
         assertEquals("one editor", 1, count(glue, "preferences.edit()"));
         assertEquals("one apply: the listeners read both values together", 1, count(glue, "editor.apply()"));
@@ -120,7 +121,10 @@ public class OpenHomeSourcesWiringGuardTest {
     public void theGlueNeverMakesTheHubOrAConnection() throws Exception {
         String glue = source("upnp/server/openhome/AndroidOutputSources.java");
 
-        assertFalse("the hub is made by others; the list shows what it knows", glue.contains("getShared("));
+        assertFalse("the Snapcast hub is made by others; the list shows what it knows", glue.contains("SnapcastHub.getShared("));
+        // the Sendspin hub is the one the phone's own services use; the list reaches it only while Sendspin is switched on
+        assertEquals("only the Sendspin hub (to follow it, and to stop following it)", count(glue, "getShared("), count(glue, "SendspinHub.getShared("));
+        assertTrue("it is reached for the list only while Sendspin is on", glue.indexOf("SendspinSettings.isEnabled(") < glue.lastIndexOf("SendspinHub.getShared("));
         for (String call : new String[]{"wake(", "wakeServer(", "pageStarted(", "retain(", "getLink(", "newFeedController("}) {
             assertFalse(call, glue.contains(call));
         }

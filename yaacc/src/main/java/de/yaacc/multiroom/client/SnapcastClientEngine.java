@@ -312,6 +312,7 @@ public final class SnapcastClientEngine {
         this.clock = clock;
         this.scheduler = new ChunkScheduler(offsets, clock,
                 new ChunkScheduler.Config().lateToleranceMs(cfg.lateToleranceMs)
+                        .tooFarAheadMs(cfg.chunkAheadLimitMs).maxQueuedChunks(cfg.maxQueuedChunks)
                         // the engine writes up to maxAheadMs before the play time: the audio must be released before that
                         .releaseLeadMs(Math.max(cfg.releaseLeadMs,
                                 (cfg.adaptiveWriteAhead ? Math.max(cfg.maxAheadMs, cfg.writeAheadMaxMs) : cfg.maxAheadMs) + 130)));
@@ -776,6 +777,13 @@ public final class SnapcastClientEngine {
             }
             if (!pcmCodec && anchorValid) {
                 recoverHole();
+            }
+            // a platform decoder that threw is often unusable until it is made anew (a burst of chunks after a stall of the
+            // source then failed 8 times in 70 ms and ended the session): start it afresh before the next chunk
+            try {
+                decoder.reset();
+            } catch (RuntimeException ignored) {
+                // the next chunk fails again and the limits below end the session
             }
             // an oversized chunk counts as a failure for the limit: it makes the platform decoder start anew, and a real
             // server never sends one (security review W5 of Group 8)

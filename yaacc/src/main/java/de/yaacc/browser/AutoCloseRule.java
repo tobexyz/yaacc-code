@@ -29,61 +29,72 @@ package de.yaacc.browser;
  */
 public final class AutoCloseRule {
 
-    /** What keeps the app open; {@link #NONE} when nothing does. */
+    /**
+     * What keeps the app open; {@link #NONE} when nothing does.
+     */
     public enum Keep {
-        NONE, PLAYER, LOCAL_SERVER, RENDERER, PROXY, SNAPCAST_CLIENT, SNAPCAST_FEED, SNAPCAST_SERVER, AUTOSTART
+        NONE, PLAYER, UPNP_SERVER, SNAPCAST_CLIENT, SNAPCAST_CLIENT_SESSION, SNAPCAST_FEED, SENDSPIN_SERVICES, AUTOSTART
     }
 
-    /** What is running, read when the timer fires. Mutable builder for the timer, read once by the rule. */
+    /**
+     * What is running, read when the timer fires. Mutable builder for the timer, read once by the rule.
+     */
     public static final class Facts {
         private boolean playersActive;
-        private boolean serverEnabled;
-        private boolean rendererEnabled;
-        private boolean proxyEnabled;
+        private boolean upnpServerEnabled;
+        private boolean snapcastClientEnabled;
         private boolean snapcastClientSessionActive;
         private boolean snapcastFeedActive;
-        private boolean snapcastServerEnabled;
         private boolean autostartEnabled;
+        private boolean sendspinServicesEnabled;
 
-        /** At least one player exists (of any kind). */
+        /**
+         * At least one player exists (of any kind).
+         */
         public Facts playersActive(boolean value) {
             this.playersActive = value;
             return this;
         }
 
-        /** The UPnP media server is switched on. */
-        public Facts serverEnabled(boolean value) {
-            this.serverEnabled = value;
+        /**
+         * The UPnP media server is switched on.
+         */
+        public Facts upnpServerEnabled(boolean value) {
+            this.upnpServerEnabled = value;
             return this;
         }
 
-        /** The UPnP renderer (receiver) is switched on. */
-        public Facts rendererEnabled(boolean value) {
-            this.rendererEnabled = value;
+        /**
+         * The snapcast client setting is switched on.
+         */
+        public Facts snapcastClientEnabled(boolean value) {
+            this.snapcastClientEnabled = value;
             return this;
         }
 
-        /** The media proxy is switched on. */
-        public Facts proxyEnabled(boolean value) {
-            this.proxyEnabled = value;
-            return this;
-        }
 
-        /** A Snapcast client session is starting or running (not an ended one). */
+        /**
+         * A Snapcast client session is starting or running (not an ended one).
+         */
         public Facts snapcastClientSessionActive(boolean value) {
             this.snapcastClientSessionActive = value;
             return this;
         }
 
-        /** A Snapcast feed (a player that plays into a Snapcast group) exists. */
+        /**
+         * A Snapcast feed (a player that plays into a Snapcast group) exists.
+         */
         public Facts snapcastFeedActive(boolean value) {
             this.snapcastFeedActive = value;
             return this;
         }
 
-        /** The built-in Snapcast server is switched on (issue #330): it serves clients on the network and must not be cut off. */
-        public Facts snapcastServerEnabled(boolean value) {
-            this.snapcastServerEnabled = value;
+        /**
+         * The Sendspin services are switched on (the switch on the first page): the player and the listening server wait for servers and
+         * players without a screen or a playing player, and the idle timer must not cut them off. Searching and controlling do not count.
+         */
+        public Facts sendspinServicesEnabled(boolean value) {
+            this.sendspinServicesEnabled = value;
             return this;
         }
 
@@ -108,7 +119,9 @@ public final class AutoCloseRule {
         return reasonToStay(facts) == Keep.NONE;
     }
 
-    /** @return the first thing that keeps the app open, {@link Keep#NONE} when nothing does; {@link Keep#PLAYER} for no facts */
+    /**
+     * @return the first thing that keeps the app open, {@link Keep#NONE} when nothing does; {@link Keep#PLAYER} for no facts
+     */
     public static Keep reasonToStay(Facts facts) {
         if (facts == null) {
             return Keep.PLAYER;
@@ -116,23 +129,20 @@ public final class AutoCloseRule {
         if (facts.playersActive) {
             return Keep.PLAYER;
         }
-        if (facts.serverEnabled) {
-            return Keep.LOCAL_SERVER;
+        if (facts.upnpServerEnabled) {
+            return Keep.UPNP_SERVER;
         }
-        if (facts.rendererEnabled) {
-            return Keep.RENDERER;
-        }
-        if (facts.proxyEnabled) {
-            return Keep.PROXY;
+        if (facts.snapcastClientEnabled) {
+            return Keep.SNAPCAST_CLIENT;
         }
         if (facts.snapcastClientSessionActive) {
-            return Keep.SNAPCAST_CLIENT;
+            return Keep.SNAPCAST_CLIENT_SESSION;
         }
         if (facts.snapcastFeedActive) {
             return Keep.SNAPCAST_FEED;
         }
-        if (facts.snapcastServerEnabled) {
-            return Keep.SNAPCAST_SERVER;
+        if (facts.sendspinServicesEnabled) {
+            return Keep.SENDSPIN_SERVICES;
         }
         // last: the log names a thing that runs before the setting that holds the app open anyway
         if (facts.autostartEnabled) {

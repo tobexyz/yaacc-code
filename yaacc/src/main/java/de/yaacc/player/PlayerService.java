@@ -50,11 +50,14 @@ import java.util.concurrent.ConcurrentHashMap;
 import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.browser.BrowserLauncher;
+import de.yaacc.fcast.discovery.FCastReceiverDevice;
 import de.yaacc.multiroom.SnapcastGroupDevice;
 import de.yaacc.multiroom.SnapcastHub;
 import de.yaacc.multiroom.SnapcastReceivers;
 import de.yaacc.multiroom.SnapcastSettings;
 import de.yaacc.multiroom.SnapcastRendererOutput;
+import de.yaacc.sendspin.SendspinHub;
+import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.share.ContentDuration;
 import de.yaacc.share.PickedQueue;
 import de.yaacc.share.QueueItems;
@@ -631,6 +634,9 @@ public class PlayerService extends MediaSessionService {
         if (decision.output() == SnapcastRendererOutput.Output.GROUP) {
             return createRendererGroupPlayer(upnpClient, decision.receiverId(), playable, outputKey, resultList);
         }
+        if (decision.output() == SnapcastRendererOutput.Output.SENDSPIN) {
+            return createRendererSendspinPlayer(upnpClient, decision.receiverId(), playable, outputKey, resultList);
+        }
 
         Device<?, ?, ?> localDevice = upnpClient.getDevice(UpnpClient.LOCAL_UID);
         if (localDevice != null) {
@@ -665,6 +671,33 @@ public class PlayerService extends MediaSessionService {
         YaaccLogger.d(getClass().getName(), "renderer output changed during the play: stopping the new renderer player");
         shutdown(player);
         return false;
+    }
+
+    /**
+     * The renderer plays into the chosen Sendspin player or group (owner, 2026-11-30): the Sendspin player of the target, made like the
+     * one of a card picked in the app (the rules of the player apply: the connection, the pairing or the approval, the rate). Music only.
+     */
+    private List<Player> createRendererSendspinPlayer(UpnpClient upnpClient, String receiverId, List<PlayableItem> playable,
+                                                      String outputKey, List<Player> resultList) {
+        Device<?, ?, ?> target = upnpClient.getDevice(receiverId);
+        if (!(target instanceof de.yaacc.sendspin.SendspinReceiverDevice)) {
+            notifyRendererOutputProblem(upnpClient, SnapcastRendererOutput.Problem.SENDSPIN_GONE); // gone between the check and now
+            return resultList;
+        }
+        if (playable.isEmpty()) {
+            notifyNothingPlayable(upnpClient);
+            return resultList;
+        }
+        Player result = createSendspinPlayer(upnpClient, (de.yaacc.sendspin.SendspinReceiverDevice) target, false, false, true);
+        if (result != null) {
+            rendererPlayers.tag(result, outputKey);
+            addPlayer(result);
+            result.setItems(playable.toArray(new PlayableItem[0]));
+            if (keepIfOutputIsCurrent(upnpClient, result, outputKey)) {
+                resultList.add(result);
+            }
+        }
+        return resultList;
     }
 
     /**
@@ -768,6 +801,10 @@ public class PlayerService extends MediaSessionService {
                 return R.string.renderer_output_error_unreachable;
             case GROUP_GONE:
                 return R.string.renderer_output_error_group_gone;
+            case NO_SENDSPIN_CHOSEN:
+                return R.string.renderer_output_error_no_sendspin;
+            case SENDSPIN_GONE:
+                return R.string.renderer_output_error_sendspin_gone;
             case UNKNOWN_TYPE:
                 return R.string.renderer_output_error_unknown_type;
             case NONE:
@@ -950,6 +987,140 @@ public class PlayerService extends MediaSessionService {
                 friendlyName, listener -> hub.newFeedController(device, listener));
     }
 
+    /**
+     * Makes the player of an FCast receiver (the seam of the tests). The name of the player shows the receiver like the names of the
+     * other remote players do.
+     */
+    Player newFCastPlayer(UpnpClient upnpClient, FCastReceiverDevice device) {
+        String friendlyName = device.getDetails().getFriendlyName();
+        return new FCastPlayer(upnpClient, device, upnpClient.getContext().getString(R.string.playerNameAvTransport)
+                + "-FCast@" + friendlyName, friendlyName);
+    }
+
+    /** The screens' own session to the receiver (an open sheet, a volume change on the card) closes: the player has its own. */
+    void releaseFCastLink(UpnpClient upnpClient, FCastReceiverDevice device) {
+        android.content.Context context = upnpClient.getContext();
+        if (context != null) {
+            de.yaacc.fcast.discovery.FCastHub.getShared(context).links().handOverToPlayer(device.getEndpoint());
+        }
+    }
+
+    /**
+     * One player per receiver: an earlier one for the same receiver ends first (it stops its item and closes its connection, so
+     * the receiver is not told two things at once).
+     */
+    Player createFCastPlayer(UpnpClient upnpClient, FCastReceiverDevice device) {
+        String receiverId = device.getReceiverId();
+        releaseFCastLink(upnpClient, device);
+        for (Player player : getCurrentPlayersOfType(FCastPlayer.class)) {
+            if (receiverId.equals(player.getDeviceId())) {
+                shutdown(player);
+            }
+        }
+        return newFCastPlayer(upnpClient, device);
+    }
+
+    /**
+     * Makes the player of a Sendspin player (the seam of the tests); {@code sampleRate} is the rate of its stream, which the audio
+     * tap of the player converts to.
+     */
+    @OptIn(markerClass = UnstableApi.class)
+    Player newSendspinPlayer(UpnpClient upnpClient, SendspinReceiverDevice device, int sampleRate) {
+        String friendlyName = device.getDetails().getFriendlyName();
+        return new SendspinPlayer(upnpClient, device, sampleRate, upnpClient.getContext().getString(R.string.playerNameMusic)
+                + "@" + friendlyName, friendlyName);
+    }
+
+    /**
+     * One player per Sendspin player: an earlier one for the same player ends first. Music only (the stream is audio). The player
+     * is made only when the rate of its stream is known (its hello was read): the audio tap of ExoPlayer converts to it and
+     * ExoPlayer is built later; the list of receivers started the connection, so this is the case unless the player was added a
+     * moment ago.
+     */
+    @OptIn(markerClass = UnstableApi.class)
+    Player createSendspinPlayer(UpnpClient upnpClient, SendspinReceiverDevice device, boolean video, boolean image, boolean music) {
+        final android.content.Context context = upnpClient.getContext();
+        SendspinHub hub = SendspinHub.getShared(context);
+        if (device.isServer()) {
+            if (!hub.offersSource(device.getEndpoint())) {
+                postToast(context, R.string.sendspin_server_not_a_target); // the card of a server controls it; nothing is played to it
+                return null;
+            }
+            if (video || image || !music) {
+                postToast(context, R.string.sendspin_audio_only);
+                return null;
+            }
+            // the server of another phone that allows remote control: the audio goes through it (the source role) into its own group
+            for (Player player : getCurrentPlayersOfType(SendspinSourcePlayer.class)) {
+                if (device.getReceiverId().equals(player.getDeviceId())) {
+                    shutdown(player);
+                }
+            }
+            String friendlyName = device.getDetails().getFriendlyName();
+            return new SendspinSourcePlayer(upnpClient, device, context.getString(R.string.playerNameMusic) + "@" + friendlyName,
+                    friendlyName);
+        }
+        if (video || image || !music) {
+            postToast(context, R.string.sendspin_audio_only);
+            return null;
+        }
+        // playing to a member plays to its group: the player belongs to the leader
+        String leaderId = hub.groups().leaderOf(device.getReceiverId());
+        if (leaderId != null) {
+            SendspinReceiverDevice leader = hub.findReceiver(leaderId);
+            if (leader != null) {
+                device = leader;
+            }
+        }
+        hub.acquire(device.getEndpoint(), true);
+        int sampleRate = sendspinRateOf(hub, device);
+        // a connection that was made a moment ago (after a pairing was removed, or after the player came back) has no format yet: wait
+        // for it to say what it is, up to 4 seconds, and never on the main thread
+        long giveUpAt = System.nanoTime() + 4_000_000_000L;
+        while (sampleRate <= 0 && !isMainThread() && System.nanoTime() < giveUpAt
+                && !SendspinPlayerLogic.decided(phaseOf(hub, device))) {
+            try {
+                Thread.sleep(100L);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            }
+            sampleRate = sendspinRateOf(hub, device);
+        }
+        if (sampleRate <= 0) {
+            de.yaacc.sendspin.hub.HubConnection connection = hub.connection(device.getEndpoint());
+            // the cause the connection reports: no pairing, a forgotten pairing, another server, a lost connection
+            postToast(context, SendspinPlayerLogic.textForStart(connection == null ? null : connection.phase(),
+                    connection == null ? null : connection.endReason()));
+            return null;
+        }
+        String deviceId = device.getReceiverId();
+        for (Player player : getCurrentPlayersOfType(SendspinPlayer.class)) {
+            if (deviceId.equals(player.getDeviceId())) {
+                shutdown(player);
+            }
+        }
+        return newSendspinPlayer(upnpClient, device, sampleRate);
+    }
+
+    private static int sendspinRateOf(SendspinHub hub, SendspinReceiverDevice device) {
+        return hub.groups().isLeader(device.getReceiverId()) ? hub.groupRateOf(device.getReceiverId())
+                : hub.sampleRateOf(device.getEndpoint());
+    }
+
+    private static de.yaacc.sendspin.hub.HubConnection.Phase phaseOf(SendspinHub hub, SendspinReceiverDevice device) {
+        de.yaacc.sendspin.hub.HubConnection connection = hub.connection(device.getEndpoint());
+        return connection == null ? null : connection.phase();
+    }
+
+    private static boolean isMainThread() {
+        return Looper.getMainLooper() != null && Looper.myLooper() == Looper.getMainLooper();
+    }
+
+    private static void postToast(final android.content.Context context, final int text) {
+        new android.os.Handler(Looper.getMainLooper()).post(() -> Toast.makeText(context, text, Toast.LENGTH_LONG).show());
+    }
+
     /** One player per group: an earlier one for the same group ends first. Music only. */
     @OptIn(markerClass = UnstableApi.class)
     private Player createSnapcastPlayer(UpnpClient upnpClient, SnapcastGroupDevice device,
@@ -991,6 +1162,13 @@ public class PlayerService extends MediaSessionService {
         }
         if (receiverDevice instanceof SnapcastGroupDevice) {
             return createSnapcastPlayer(upnpClient, (SnapcastGroupDevice) receiverDevice, video, image, music);
+        }
+        if (receiverDevice instanceof FCastReceiverDevice) {
+            // music, video and pictures all go to the receiver, which fetches the files itself
+            return createFCastPlayer(upnpClient, (FCastReceiverDevice) receiverDevice);
+        }
+        if (receiverDevice instanceof SendspinReceiverDevice) {
+            return createSendspinPlayer(upnpClient, (SendspinReceiverDevice) receiverDevice, video, image, music);
         }
 
         Player result;
@@ -1123,6 +1301,23 @@ public class PlayerService extends MediaSessionService {
             List<Player> chosen = new ArrayList<>();
             for (Player player : getCurrentPlayersOfType(SnapcastPlayer.class)) {
                 if (setting.receiverId().equals(player.getDeviceId())) {
+                    chosen.add(player);
+                }
+            }
+            return Collections.unmodifiableList(chosen);
+        }
+        if (typeClazz == LocalMediaSessionPlayer.class && setting.mode() == SnapcastRendererOutput.Mode.SENDSPIN
+                && setting.receiverId() != null) {
+            // the player of the chosen Sendspin target; a member of a group is played to through its leader
+            String targetId = setting.receiverId();
+            de.yaacc.sendspin.SendspinHub hub = de.yaacc.sendspin.SendspinHub.getShared(upnpClient.getContext());
+            String leader = hub.groups().leaderOf(targetId);
+            if (leader != null) {
+                targetId = leader;
+            }
+            List<Player> chosen = new ArrayList<>();
+            for (Player player : getCurrentPlayersOfType(SendspinPlayer.class)) {
+                if (targetId.equals(player.getDeviceId())) {
                     chosen.add(player);
                 }
             }

@@ -154,6 +154,27 @@ public class ChunkSchedulerTest {
     }
 
     @Test
+    public void aServerThatSendsFarAheadIsTakenWhenTheLimitIsRaised() {
+        // a Sendspin server fills the buffer the player announced (2 MB, about 10 s of PCM) and stamps the chunks with the time they are heard
+        ChunkScheduler far = new ChunkScheduler(offsets, clock, new ChunkScheduler.Config().tooFarAheadMs(30_000));
+        far.setBufferMs(0);
+        far.setLatencyMs(0);
+        far.codecHeaderAccepted();
+
+        assertEquals(ChunkScheduler.Action.WAIT, far.offer(chunkAt(SERVER_NOW + 10_000_000L)).getAction());
+        assertEquals(ChunkScheduler.Action.WAIT, far.offer(chunkAt(SERVER_NOW + 30_000_000L)).getAction());
+        assertEquals(ChunkScheduler.Action.DROP_TOO_FAR_AHEAD, far.offer(chunkAt(SERVER_NOW + 30_000_001L)).getAction());
+        assertEquals(2, far.queuedChunks());
+        // the default of Snapcast is not changed
+        assertEquals(ChunkScheduler.Action.DROP_TOO_FAR_AHEAD, scheduler.offer(chunkAt(SERVER_NOW + 10_000_000L)).getAction());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void theLimitOfTheLookAheadIsPositive() {
+        new ChunkScheduler.Config().tooFarAheadMs(0);
+    }
+
+    @Test
     public void theLimitFollowsTheBufferAndIsNotMovedByTheClientLatency() {
         scheduler.setBufferMs(10_000);
         scheduler.setLatencyMs(-10_000); // the user delays this client by 10 s: a fresh chunk must still be accepted

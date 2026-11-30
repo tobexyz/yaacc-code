@@ -167,7 +167,7 @@ public class OhRendererCoreSourcesTest {
 
         assertEquals(3, sourceCount());
         String xml = value(product.soap("SourceXml"), "Value");
-        assertTrue(xml, xml.indexOf("Playlist") < xml.indexOf("Attic") && xml.indexOf("Attic") < xml.indexOf("Kitchen"));
+        assertTrue(xml, xml.indexOf("This device") < xml.indexOf("Attic") && xml.indexOf("Attic") < xml.indexOf("Kitchen"));
         assertFalse("no id and no address in the list", xml.contains("g1") || xml.contains("192.168") || xml.contains("1705"));
         StreamResponseMessage first = product.soap("Source", "Index", "1");
         assertEquals("Attic", value(first, "Name"));
@@ -340,7 +340,7 @@ public class OhRendererCoreSourcesTest {
         java.util.List<de.yaacc.openhome.OhSources.Source> read = de.yaacc.openhome.OhSources.parse(xml);
 
         assertEquals("three sources, the name did not open a fourth: " + xml, 3, read.size());
-        assertEquals("Playlist", read.get(0).name);
+        assertEquals("This device", read.get(0).name);
         assertEquals("Playlist", de.yaacc.openhome.OhSources.findPlaylist(read).type);
         assertEquals("the first source of the type Playlist is this device", 0, de.yaacc.openhome.OhSources.findPlaylist(read).index);
         for (de.yaacc.openhome.OhSources.Source source : read) {
