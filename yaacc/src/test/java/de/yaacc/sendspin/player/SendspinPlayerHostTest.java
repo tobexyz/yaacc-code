@@ -362,4 +362,23 @@ public class SendspinPlayerHostTest {
         await("header1");
         assertTrue(host.isPlaying());
     }
+
+    @Test
+    public void opusIsOfferedLastAt48000HzOnly() {
+        for (boolean preferFlac : new boolean[]{false, true}) {
+            java.util.List<de.yaacc.sendspin.session.PlayerMessages.Offer> offers = SendspinPlayerHost.offers(preferFlac);
+            de.yaacc.sendspin.session.PlayerMessages.Offer last = offers.get(offers.size() - 1);
+            assertEquals("opus", last.codec);
+            assertEquals(48000, last.sampleRate);
+            assertEquals(2, last.channels);
+            int opus = 0;
+            for (de.yaacc.sendspin.session.PlayerMessages.Offer o : offers) {
+                if (o.codec.equals("opus")) {
+                    opus++;
+                }
+            }
+            assertEquals("one entry", 1, opus);
+            assertEquals(preferFlac ? "flac" : "pcm", offers.get(0).codec);
+        }
+    }
 }

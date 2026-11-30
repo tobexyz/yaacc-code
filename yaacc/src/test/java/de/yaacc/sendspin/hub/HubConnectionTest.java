@@ -68,7 +68,12 @@ public class HubConnectionTest {
     private static final String FLAC_FIRST = "[{\"codec\":\"flac\",\"channels\":2,\"sample_rate\":44100,\"bit_depth\":16},"
             + "{\"codec\":\"pcm\",\"channels\":2,\"sample_rate\":44100,\"bit_depth\":16}]";
     private static final String FLAC_ONLY = "[{\"codec\":\"flac\",\"channels\":2,\"sample_rate\":44100,\"bit_depth\":16}]";
-    /** A format the hub can not produce: Opus (dropped by the owner) and FLAC with 24 bits. */
+    /** Opus first (the hub produces it only with an encoder), PCM after it. */
+    private static final String OPUS_FIRST = "[{\"codec\":\"opus\",\"channels\":2,\"sample_rate\":48000,\"bit_depth\":16},"
+            + "{\"codec\":\"pcm\",\"channels\":2,\"sample_rate\":44100,\"bit_depth\":16}]";
+    private de.yaacc.audio.FakeOpusEncoder opusEncoder;
+    private int opusEncodersMade;
+    /** A format the hub can not produce without an Opus encoder: Opus, and FLAC with 24 bits. */
     private static final String UNPRODUCIBLE = "[{\"codec\":\"opus\",\"channels\":2,\"sample_rate\":48000,\"bit_depth\":16},"
             + "{\"codec\":\"flac\",\"channels\":2,\"sample_rate\":44100,\"bit_depth\":24}]";
 
@@ -89,6 +94,12 @@ public class HubConnectionTest {
         Connector connector = (endpoint, random) -> player.hubLink();
         hub = new HubConnection(new Endpoint("127.0.0.1", 8928, "/sendspin"), server, policy, connector, HubClock.SYSTEM,
                 new SecureRandom(), "YAACC test", null);
+        if (opusEncoder != null) {
+            hub.setOpusEncoderFactory(() -> {
+                opusEncodersMade++;
+                return opusEncoder;
+            });
+        }
         hub.start();
         peer = player.handshake();
         assertNotNull(peer);
@@ -421,6 +432,54 @@ public class HubConnectionTest {
         assertTrue("smaller than the PCM it carries: " + (body.length - 12), body.length - 12 < chunk.length / 2);
         streamer.end();
         assertEquals("stream/end", nextJson().type());
+    }
+
+    @Test
+    public void aPlayerThatListsOpusFirstGetsOpusPacketsWithoutACodecHeaderWhenTheHubHasAnEncoder() throws Exception {
+        opusEncoder = new de.yaacc.audio.FakeOpusEncoder();
+        becomeReady(OPUS_FIRST);
+        assertTrue(hub.supportedRates().contains(48000));
+        PcmStreamer streamer = hub.streamer();
+        byte[] chunk = new byte[960 * 4];
+        chunk[0] = 5;
+        assertTrue(streamer.write(chunk, 0, chunk.length));
+        Envelope start = nextJson();
+        assertEquals("stream/start", start.type());
+        JSONObject p = start.payload().getJSONObject("player");
+        assertEquals("opus", p.getString("codec"));
+        assertEquals(48000, p.getInt("sample_rate"));
+        assertEquals(2, p.getInt("channels"));
+        assertFalse("an opus stream has no codec header", p.has("codec_header"));
+        SecureChannel.Inbound audio = peer.receive();
+        assertEquals(SendspinMessages.AUDIO_CHUNK_ID, audio.id());
+        byte[] body = audio.body();
+        assertEquals("one packet: the 12 byte header and the packet", 12 + chunk.length + 1, body.length);
+        assertEquals((byte) 0xfc, body[12]);
+        assertEquals(5, body[13]);
+        assertEquals(1, opusEncodersMade);
+        streamer.end();
+        assertEquals("stream/end", nextJson().type());
+        assertTrue("the encoder is freed with the stream", opusEncoder.closed);
+    }
+
+    @Test
+    public void aChunkThatTheOpusEncoderGivesNoPacketForIsLeftOut() throws Exception {
+        opusEncoder = new de.yaacc.audio.FakeOpusEncoder();
+        opusEncoder.silent = true;
+        becomeReady(OPUS_FIRST);
+        PcmStreamer streamer = hub.streamer();
+        byte[] chunk = new byte[960 * 4];
+        assertTrue(streamer.write(chunk, 0, chunk.length));
+        assertEquals("stream/start", nextJson().type());
+        streamer.end();
+        assertEquals("no audio message between the start and the end", "stream/end", nextJson().type());
+    }
+
+    @Test
+    public void withoutAnOpusEncoderOpusIsNotProducedAndPcmComesNext() throws Exception {
+        becomeReady(OPUS_FIRST);
+        assertEquals(44100, hub.streamFormat().sampleRate);
+        assertEquals(java.util.Collections.singleton(44100), hub.supportedRates());
     }
 
     @Test

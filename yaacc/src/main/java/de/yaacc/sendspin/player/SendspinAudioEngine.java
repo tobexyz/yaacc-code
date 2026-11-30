@@ -22,6 +22,7 @@ import de.yaacc.multiroom.client.EngineHost;
 import de.yaacc.multiroom.client.SnapcastClientEngine;
 import de.yaacc.multiroom.protocol.Codec;
 import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.OpusHeader;
 import de.yaacc.multiroom.protocol.ServerSettingsMessage;
 import de.yaacc.multiroom.protocol.WireChunkMessage;
 import de.yaacc.sendspin.client.PlayerSession;
@@ -132,8 +133,10 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
 
     @Override
     public void start(String codec, int sampleRate, int channels, int bitDepth, byte[] codecHeader) {
-        // PCM: the engine reads the format from a RIFF header made here; FLAC: the header of the server (fLaC and the stream info)
+        // PCM: the engine reads the format from a RIFF header made here; FLAC: the header of the server (fLaC and the stream info);
+        // Opus: no header in the stream, the engine's header is made from the negotiated format (48000 Hz, the bit depth is ignored)
         CodecHeaderMessage made = "flac".equals(codec) ? CodecHeaderMessage.of(Codec.FLAC, codecHeader)
+                : "opus".equals(codec) ? CodecHeaderMessage.of(Codec.OPUS, OpusHeader.build(sampleRate, 16, channels))
                 : CodecHeaderMessage.of(Codec.PCM, wavHeader(sampleRate, channels, bitDepth));
         if (made.getSampleRate() != sampleRate || made.getChannels() != channels) {
             throw new IllegalArgumentException("the header does not match the stream");

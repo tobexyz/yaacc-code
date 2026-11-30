@@ -82,6 +82,12 @@ public final class SendspinHub implements SendspinReceiverSource {
 
     private static SendspinHub shared;
 
+    /** The Opus encoder of the platform (API 29 and newer); null on an older phone: the hub then sends PCM or FLAC only. */
+    private static de.yaacc.audio.OpusEncoderFactory opusFactory() {
+        return de.yaacc.audio.OpusSupport.platformHasEncoder(android.os.Build.VERSION.SDK_INT)
+                ? de.yaacc.audio.MediaCodecOpusEncoder.factory() : null;
+    }
+
     private final java.util.Map<String, java.util.function.Supplier<String>> liveReports = new java.util.concurrent.ConcurrentHashMap<>();
     private final java.util.Map<String, String> lastReports = new java.util.concurrent.ConcurrentHashMap<>();
 
@@ -425,6 +431,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             joinGroupRules(made, endpoint);
             made.setControllerHost(controllerHost());
             made.setSourceTarget(sourceTarget());
+            made.setOpusEncoderFactory(opusFactory());
             made.start();
         }
         fire();
@@ -640,6 +647,7 @@ public final class SendspinHub implements SendspinReceiverSource {
         connections.put(endpoint, made);
         joinGroupRules(made, endpoint);
         made.setControllerHost(controllerHost()); // a player that is a display too gets what plays (metadata, artwork, colour)
+        made.setOpusEncoderFactory(opusFactory());
         made.start();
         return made;
     }

@@ -18,6 +18,7 @@
  */
 package de.yaacc.sendspin.hub;
 
+import de.yaacc.audio.FlacEncoder;
 import de.yaacc.sendspin.secure.Identity;
 import de.yaacc.sendspin.secure.NoiseException;
 import de.yaacc.sendspin.secure.SendspinPsk;
@@ -176,6 +177,10 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     private Boolean lastAvailable;
     /** The encoder of the running stream when it is FLAC (written by the thread that sends audio and the stream messages), else null. */
     private volatile FlacEncoder flac;
+    /** The encoder of the running stream when it is Opus (as {@link #flac}), else null. */
+    private volatile de.yaacc.audio.OpusPacketEncoder opus;
+    /** Makes the Opus encoder of a stream; null where the device has none (Opus is then not produced). */
+    private volatile de.yaacc.audio.OpusEncoderFactory opusFactory;
     private PcmStreamer streamer;
     private Thread thread;
     /** The controller role of the server (K15): set before {@link #start()}; null: a client without a player role is not served. */
@@ -318,6 +323,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             current.end();
             current.awaitWrites(1000); // the stream/end goes out before the close frame
         }
+        closeOpus();
         SecureChannel c = channel;
         if (c != null) {
             c.close(WsConnection.CLOSE_NORMAL);
@@ -528,7 +534,16 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         });
     }
 
-    private static boolean producible(SendspinMessages.Format f, boolean legacy) {
+    /** The encoder for Opus streams (API 29 and newer); call before the connection starts. Null (the default): Opus is not produced. */
+    public void setOpusEncoderFactory(de.yaacc.audio.OpusEncoderFactory factory) {
+        this.opusFactory = factory;
+    }
+
+    private boolean producible(SendspinMessages.Format f, boolean legacy) {
+        if ("opus".equals(f.codec)) {
+            // 48000 Hz stereo (the format of the platform's encoder); the bit depth is ignored for opus; the older protocol carries PCM only
+            return !legacy && opusFactory != null && f.channels == 2 && f.sampleRate == de.yaacc.audio.OpusSupport.RATE;
+        }
         return f.bitDepth == 16 && f.channels == 2 && GroupFormat.usable(f.sampleRate)
                 && ("pcm".equals(f.codec) || (!legacy && "flac".equals(f.codec)));
     }
@@ -537,7 +552,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
      * The first entry the hub can produce, in the player's own order (the specification: the highest priority the server can produce),
      * or null.
      */
-    private static SendspinMessages.Format chooseFormat(SendspinMessages.ClientHello hello, boolean legacy) {
+    private SendspinMessages.Format chooseFormat(SendspinMessages.ClientHello hello, boolean legacy) {
         for (SendspinMessages.Format f : hello.playerFormats) {
             if (producible(f, legacy)) {
                 return f;
@@ -660,7 +675,19 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     }
 
     private void startStream(long serverTransmittedMicros, int sampleRate) throws IOException {
-        if ("flac".equals(codecAt(sampleRate))) {
+        closeOpus();
+        String codec = codecAt(sampleRate);
+        if ("opus".equals(codec)) {
+            de.yaacc.audio.OpusEncoderFactory factory = opusFactory;
+            if (factory == null) {
+                throw new IOException("no opus encoder"); // not chosen without one; the connection ends
+            }
+            opus = factory.create(); // a device that lost its encoder: IOException ends the connection like any failed write
+            flac = null;
+            channel.sendJson(SendspinMessages.streamStartOpus(serverTransmittedMicros, sampleRate, 2));
+            return;
+        }
+        if ("flac".equals(codec)) {
             // a new encoder at every start: the frame numbers begin again with the stream, as its header does
             flac = new FlacEncoder(sampleRate);
             channel.sendJson(SendspinMessages.streamStartFlac(serverTransmittedMicros, sampleRate, 2, 16,
@@ -696,7 +723,16 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     @Override
     public void streamEnd() throws IOException {
         synchronized (outputLock) {
+            closeOpus();
             channel.sendJson(SendspinMessages.streamEnd());
+        }
+    }
+
+    private void closeOpus() {
+        de.yaacc.audio.OpusPacketEncoder old = opus;
+        opus = null;
+        if (old != null) {
+            old.close();
         }
     }
 
@@ -708,6 +744,17 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     }
 
     private void sendAudio(long timestampMicros, long sendAheadMicros, byte[] pcm, int offset, int length) throws IOException {
+        de.yaacc.audio.OpusPacketEncoder opusEncoder = opus;
+        if (opusEncoder != null) {
+            // one chunk of 20 ms is one Opus packet (the specification: exactly one packet per chunk, no container)
+            byte[] chunk = offset == 0 && length == pcm.length ? pcm : java.util.Arrays.copyOfRange(pcm, offset, offset + length);
+            byte[] packet = length == de.yaacc.audio.OpusSupport.CHUNK_BYTES ? opusEncoder.encode(chunk) : null;
+            if (packet != null) { // the encoder holds nothing back for a chunk it gave no packet for: the chunk is left out
+                channel.sendMessage(SendspinMessages.AUDIO_CHUNK_ID,
+                        SendspinMessages.audioChunk(timestampMicros, sendAheadMicros, packet, 0, packet.length));
+            }
+            return;
+        }
         FlacEncoder encoder = flac;
         if (encoder != null) {
             // one chunk is one complete FLAC frame (the codec framing of the specification)
@@ -823,6 +870,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
             if (source != null) {
                 source.close();
             }
+            closeOpus();
             closeLink();
             if (phase != Phase.ENDED) {
                 end(endReason == EndReason.NONE ? EndReason.FAILED : endReason);

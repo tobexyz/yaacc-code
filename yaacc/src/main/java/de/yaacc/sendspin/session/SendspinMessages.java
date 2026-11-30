@@ -123,6 +123,12 @@ public final class SendspinMessages {
                         "codec_header", java.util.Base64.getEncoder().encodeToString(codecHeader))));
     }
 
+    /** {@code stream/start} for the player role in Opus: no codec header (the decoder is configured from the rate and the channels). */
+    public static String streamStartOpus(long serverTransmitted, int sampleRate, int channels) {
+        return message("stream/start", json("server_transmitted", serverTransmitted,
+                "player", json("codec", "opus", "sample_rate", sampleRate, "channels", channels, "bit_depth", 16)));
+    }
+
     /** {@code stream/clear} for the player role; {@code fromTimestamp} null clears everything buffered. */
     public static String streamClear(long serverTransmitted, Long fromTimestamp) {
         JSONObject payload = json("server_transmitted", serverTransmitted, "roles", new JSONArray(Collections.singletonList("player")));

@@ -16,7 +16,7 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.sendspin.hub;
+package de.yaacc.audio;
 
 /**
  * A FLAC encoder for the stream to a Sendspin player (issue #325, task 11.3): 16 bit stereo PCM in, one complete FLAC frame per
