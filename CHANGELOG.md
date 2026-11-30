@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **Sendspin: the sheet of a server card has icon buttons** (shuffle, previous, back 30 s, forward 30 s, next, repeat) with the icons of the player screen, in its order; shuffle and repeat are half transparent while off. *Switch group* and *Pairing* stay text buttons (the player screen has no icons for them).
 - **Sendspin: the volume and mute of a player card were disabled while the player showed what plays** (a player with a display role such as now playing, cover or colours tells the state of that role after its own, and the state without a player object replaced the volume and the supported commands): the hub keeps the player state of a client that is still available.
 - **Sendspin: the card of a server that takes your audio has its controls** (they were disabled): while another phone feeds audio into this phone's server, the server offers that as a group to the controllers, so the card shows the volume and mute of the group (the group of the own player of that phone), and *Play* / *Pause* / *Stop*: *Pause* and *Stop* hold the audio back (the other phone goes on playing on its own), *Play* takes it again. A start of the source that crossed the stop of the server closed the connection; it is tolerated now, as the specification asks.
 - **Renderer output: the first entry of the list is *This device* (was *Playlist*)**: the name a controller shows for the output on this phone. Its type and system name stay `Playlist`, so controllers that queue on playlists or remembered the old name still find it.

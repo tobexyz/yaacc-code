@@ -621,15 +621,6 @@
     <string name="sendspin_source_not_offered">De andere telefoon neemt geen audio aan (de afstandsbediening staat uit of zijn eigen Sendspin-speler draait niet).</string>
     <string name="sendspin_source_lost">De verbinding met de server van de andere telefoon is verbroken.</string>
     <string name="sendspin_server_not_a_target">Deze kaart bestuurt een Sendspin-server. Kies een speler om af te spelen.</string>
-    <string name="sendspin_server_previous">Vorige</string>
-    <string name="sendspin_server_next">Volgende</string>
-    <string name="sendspin_server_seek_back">-30 s</string>
-    <string name="sendspin_server_seek_forward">+30 s</string>
-    <string name="sendspin_server_shuffle_on">Willekeurig aan</string>
-    <string name="sendspin_server_shuffle_off">Willekeurig uit</string>
-    <string name="sendspin_server_repeat_off">Herhalen: uit</string>
-    <string name="sendspin_server_repeat_all">Herhalen: alles</string>
-    <string name="sendspin_server_repeat_one">Herhalen: een</string>
     <string name="sendspin_server_switch">Groep wisselen</string>
     <string name="sendspin_servers_hint">Adres, bijvoorbeeld music.local of 192.168.0.5:8927</string>
     <string name="sendspin_servers_none">Nog geen servers toegevoegd</string>

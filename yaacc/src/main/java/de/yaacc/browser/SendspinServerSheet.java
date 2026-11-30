@@ -29,6 +29,8 @@ import android.widget.TextView;
 import androidx.appcompat.app.AlertDialog;
 
 import de.yaacc.R;
+import de.yaacc.player.PlayMode;
+import de.yaacc.player.PlayModeControls;
 import de.yaacc.sendspin.SendspinHub;
 import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.sendspin.SendspinRowText;
@@ -37,8 +39,8 @@ import de.yaacc.sendspin.session.ControllerMessages;
 
 /**
  * The commands of a Sendspin server's card that do not fit in the card (issue #325, controller): what plays now (title, artist, album,
- * position), previous and next, shuffle, repeat, seek, and the switch to the next group of the server. Each button is enabled only if
- * the server lists the command. The texts come from the network and are cleaned. Plain views in an {@link AlertDialog}; the commands
+ * position), shuffle, previous, back, forward, next and repeat (icon buttons, as the player screen has them), and the switch to the next
+ * group of the server. Each button is enabled only if the server lists the command. The texts come from the network and are cleaned. Plain views in an {@link AlertDialog}; the commands
  * are the session's.
  */
 final class SendspinServerSheet {
@@ -88,32 +90,29 @@ final class SendspinServerSheet {
             }
         }
         ControllerMessages.ControllerState controller = session.controller();
-        LinearLayout transport = row(context);
-        transport.addView(button(context, R.string.sendspin_server_previous, controller != null && controller.supports("previous"),
-                () -> session.previous()));
-        transport.addView(button(context, R.string.sendspin_server_next, controller != null && controller.supports("next"),
-                () -> session.next()));
-        root.addView(transport);
-
-        LinearLayout seek = row(context);
-        seek.addView(button(context, R.string.sendspin_server_seek_back, controller != null && controller.supports("seek_relative"),
-                () -> session.seekRelative(-SEEK_STEP_MS)));
-        seek.addView(button(context, R.string.sendspin_server_seek_forward, controller != null && controller.supports("seek_relative"),
-                () -> session.seekRelative(SEEK_STEP_MS)));
-        root.addView(seek);
-
-        LinearLayout modes = row(context);
+        // the buttons of the player screen, in its order: shuffle, previous, back, forward, next, repeat
+        LinearLayout controls = row(context);
         final boolean shuffle = controller != null && controller.shuffle;
-        modes.addView(button(context, shuffle ? R.string.sendspin_server_shuffle_off : R.string.sendspin_server_shuffle_on,
-                controller != null && controller.supports(shuffle ? "unshuffle" : "shuffle"), () -> session.setShuffle(!shuffle)));
+        controls.addView(iconButton(context, PlayModeControls.shuffleIcon(), PlayModeControls.shuffleLabel(shuffle),
+                controller != null && controller.supports(shuffle ? "unshuffle" : "shuffle"), PlayModeControls.alpha(shuffle),
+                () -> session.setShuffle(!shuffle)));
+        controls.addView(iconButton(context, R.drawable.ic_baseline_skip_previous_32, R.string.previous,
+                controller != null && controller.supports("previous"), 1f, () -> session.previous()));
+        controls.addView(iconButton(context, R.drawable.ic_baseline_fast_rewind_32, R.string.fast_rewind,
+                controller != null && controller.supports("seek_relative"), 1f, () -> session.seekRelative(-SEEK_STEP_MS)));
+        controls.addView(iconButton(context, R.drawable.ic_baseline_fast_forward_32, R.string.fast_forward,
+                controller != null && controller.supports("seek_relative"), 1f, () -> session.seekRelative(SEEK_STEP_MS)));
+        controls.addView(iconButton(context, R.drawable.ic_baseline_skip_next_32, R.string.next,
+                controller != null && controller.supports("next"), 1f, () -> session.next()));
         final String repeat = controller == null ? "off" : controller.repeat;
         final String nextRepeat = "off".equals(repeat) ? "all" : "all".equals(repeat) ? "one" : "off";
-        int repeatText = "off".equals(repeat) ? R.string.sendspin_server_repeat_off : "all".equals(repeat)
-                ? R.string.sendspin_server_repeat_all : R.string.sendspin_server_repeat_one;
-        modes.addView(button(context, repeatText, controller != null && controller.supports(
-                "one".equals(nextRepeat) ? "repeat_one" : "all".equals(nextRepeat) ? "repeat_all" : "repeat_off"),
-                () -> session.setRepeat(nextRepeat)));
-        root.addView(modes);
+        PlayMode.RepeatMode mode = "one".equals(repeat) ? PlayMode.RepeatMode.ONE : "all".equals(repeat) ? PlayMode.RepeatMode.ALL
+                : PlayMode.RepeatMode.OFF;
+        controls.addView(iconButton(context, PlayModeControls.repeatIcon(mode), PlayModeControls.repeatLabel(mode),
+                controller != null && controller.supports(
+                        "one".equals(nextRepeat) ? "repeat_one" : "all".equals(nextRepeat) ? "repeat_all" : "repeat_off"),
+                PlayModeControls.alpha(mode != PlayMode.RepeatMode.OFF), () -> session.setRepeat(nextRepeat)));
+        root.addView(controls);
 
         LinearLayout group = row(context);
         group.addView(button(context, R.string.sendspin_server_switch, controller != null && controller.supports("switch"),
@@ -172,6 +171,22 @@ final class SendspinServerSheet {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER);
         return row;
+    }
+
+    /** An icon button as the player screen has them; an inactive mode (shuffle, repeat off) is drawn half transparent. */
+    private static android.widget.ImageButton iconButton(Context context, int icon, int description, boolean enabled, float alpha,
+                                                         final Runnable action) {
+        android.widget.ImageButton button = new android.widget.ImageButton(context);
+        button.setImageResource(icon);
+        button.setContentDescription(context.getString(description));
+        androidx.core.widget.ImageViewCompat.setImageTintList(button, android.content.res.ColorStateList.valueOf(
+                com.google.android.material.color.MaterialColors.getColor(context, androidx.appcompat.R.attr.colorControlNormal,
+                        android.graphics.Color.GRAY))); // the colour of the icons of the player screen
+        button.setEnabled(enabled);
+        button.setAlpha(enabled ? alpha : Math.min(alpha, 0.4f));
+        button.setOnClickListener(v -> action.run());
+        button.setLayoutParams(new LinearLayout.LayoutParams(0, (int) (48 * context.getResources().getDisplayMetrics().density), 1f));
+        return button;
     }
 
     private static Button button(Context context, int text, boolean enabled, final Runnable action) {

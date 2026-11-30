@@ -625,15 +625,6 @@
     <string name="sendspin_source_not_offered">O outro telefone não aceita áudio (o controle remoto está desligado ou o próprio player Sendspin não está em execução).</string>
     <string name="sendspin_source_lost">A ligação ao servidor do outro telefone foi perdida.</string>
     <string name="sendspin_server_not_a_target">Este cartão controla um servidor Sendspin. Escolha um player para reproduzir.</string>
-    <string name="sendspin_server_previous">Anterior</string>
-    <string name="sendspin_server_next">Próxima</string>
-    <string name="sendspin_server_seek_back">-30 s</string>
-    <string name="sendspin_server_seek_forward">+30 s</string>
-    <string name="sendspin_server_shuffle_on">Aleatório ligado</string>
-    <string name="sendspin_server_shuffle_off">Aleatório desligado</string>
-    <string name="sendspin_server_repeat_off">Repetir: não</string>
-    <string name="sendspin_server_repeat_all">Repetir: tudo</string>
-    <string name="sendspin_server_repeat_one">Repetir: um</string>
     <string name="sendspin_server_switch">Mudar de grupo</string>
     <string name="sendspin_servers_hint">Endereço, por exemplo music.local ou 192.168.0.5:8927</string>
     <string name="sendspin_servers_none">Nenhum servidor adicionado ainda</string>

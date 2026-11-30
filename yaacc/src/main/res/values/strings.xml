@@ -626,15 +626,6 @@
     <string name="sendspin_source_not_offered">The other phone does not take audio (its remote control is off, or its own Sendspin player is not running).</string>
     <string name="sendspin_source_lost">The connection to the other phone\'s server was lost.</string>
     <string name="sendspin_server_not_a_target">This card controls a Sendspin server. Choose a player to play on.</string>
-    <string name="sendspin_server_previous">Previous</string>
-    <string name="sendspin_server_next">Next</string>
-    <string name="sendspin_server_seek_back">-30 s</string>
-    <string name="sendspin_server_seek_forward">+30 s</string>
-    <string name="sendspin_server_shuffle_on">Shuffle on</string>
-    <string name="sendspin_server_shuffle_off">Shuffle off</string>
-    <string name="sendspin_server_repeat_off">Repeat: off</string>
-    <string name="sendspin_server_repeat_all">Repeat: all</string>
-    <string name="sendspin_server_repeat_one">Repeat: one</string>
     <string name="sendspin_server_switch">Switch group</string>
     <string name="sendspin_servers_hint">Address, for example music.local or 192.168.0.5:8927</string>
     <string name="sendspin_servers_none">No servers added yet</string>

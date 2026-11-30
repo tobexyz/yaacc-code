@@ -621,15 +621,6 @@
     <string name="sendspin_source_not_offered">Das andere Telefon nimmt kein Audio an (die Fernsteuerung ist aus oder sein eigener Sendspin-Player läuft nicht).</string>
     <string name="sendspin_source_lost">Die Verbindung zum Server des anderen Telefons ist abgebrochen.</string>
     <string name="sendspin_server_not_a_target">Diese Karte steuert einen Sendspin-Server. Wähle einen Player zum Abspielen.</string>
-    <string name="sendspin_server_previous">Zurück</string>
-    <string name="sendspin_server_next">Weiter</string>
-    <string name="sendspin_server_seek_back">-30 s</string>
-    <string name="sendspin_server_seek_forward">+30 s</string>
-    <string name="sendspin_server_shuffle_on">Zufall an</string>
-    <string name="sendspin_server_shuffle_off">Zufall aus</string>
-    <string name="sendspin_server_repeat_off">Wiederholen: aus</string>
-    <string name="sendspin_server_repeat_all">Wiederholen: alle</string>
-    <string name="sendspin_server_repeat_one">Wiederholen: einen</string>
     <string name="sendspin_server_switch">Gruppe wechseln</string>
     <string name="sendspin_servers_hint">Adresse, z. B. music.local oder 192.168.0.5:8927</string>
     <string name="sendspin_servers_none">Noch keine Server hinzugefügt</string>
