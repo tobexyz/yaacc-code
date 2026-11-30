@@ -61,6 +61,12 @@ public final class SendspinControllers {
     private final Map<Endpoint, Long> lastAttempt = new HashMap<>();
     private volatile Supplier<de.yaacc.sendspin.player.ClientCodePairing> codes;
     private volatile Supplier<String> clientName = () -> CLIENT_NAME;
+    private volatile java.util.function.BiPredicate<Endpoint, String> yieldCheck;
+
+    /** Tells whether a session with the server at this address (and with this id) must stay away from it (see {@link ControllerYield}). */
+    public void setYieldCheck(java.util.function.BiPredicate<Endpoint, String> check) {
+        this.yieldCheck = check;
+    }
 
     /** The name this app gives in the hello of its sessions (read when a session is made): "YAACC", or the shared network name if it is set. */
     public void setClientName(Supplier<String> clientName) {
@@ -152,6 +158,10 @@ public final class SendspinControllers {
         lastAttempt.put(endpoint, now);
         ControllerSession made = new ControllerSession(endpoint, identity.get(), unpairedAllowed.getAsBoolean(), connector, clock, random,
                 clientName.get(), changed::accept, credentials);
+        final java.util.function.BiPredicate<Endpoint, String> yielding = yieldCheck;
+        if (yielding != null) {
+            made.setYieldCheck(serverId -> yielding.test(endpoint, serverId));
+        }
         made.enableSource(SOURCE_RATE); // listed in the hello only when the server takes audio from a source
         Supplier<de.yaacc.sendspin.player.ClientCodePairing> offered = codes;
         de.yaacc.sendspin.player.ClientCodePairing pairing = offered == null ? null : offered.get();
@@ -170,6 +180,7 @@ public final class SendspinControllers {
             case UNPAIRED:
             case CLOSED_BY_APP:
             case PROTOCOL_ERROR:
+            case YIELDED: // the player of this phone is connected to the server; the user's own action tries again
                 return false;
             default:
                 return true;

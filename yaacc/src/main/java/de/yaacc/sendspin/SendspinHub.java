@@ -200,6 +200,7 @@ public final class SendspinHub implements SendspinReceiverSource {
                 () -> SendspinSettings.isUnpairedServersAllowed(preferences::getBoolean), serverDirectory::snapshot, connector, clock, random,
                 this::controllerChanged);
         this.controllers.setCodePairing(this::clientCodePairing);
+        this.controllers.setYieldCheck((endpoint, serverId) -> ControllerYield.shouldYield(serverId, isYaaccServer(endpoint), playerServerIds()));
         this.controllers.setClientName(() -> SendspinSettings.clientName(
                 preferences.getString(app.getString(de.yaacc.R.string.settings_local_server_name_key), null)));
         this.nsd = new SendspinNsd(app, directory);
@@ -1214,6 +1215,30 @@ public final class SendspinHub implements SendspinReceiverSource {
         }
         de.yaacc.sendspin.player.SendspinPlayerHost host = de.yaacc.sendspin.player.SendspinPlayerRuntime.host();
         return host == null ? null : YaaccPeers.serverWithId(host.playingServerId(), serverDirectory.snapshot());
+    }
+
+    /** The ids of the servers that are connected to this phone's player (not the app's own hub). */
+    private java.util.List<String> playerServerIds() {
+        java.util.List<String> ids = new ArrayList<>();
+        de.yaacc.sendspin.player.SendspinPlayerHost host = de.yaacc.sendspin.player.SendspinPlayerRuntime.host();
+        if (host != null) {
+            for (de.yaacc.sendspin.player.SendspinPlayerHost.SessionInfo info : host.sessionInfos()) {
+                if (!info.local && info.serverId != null) {
+                    ids.add(info.serverId);
+                }
+            }
+        }
+        return ids;
+    }
+
+    /** True if the server at this address announced the YAACC id (it is the server of another YAACC phone). */
+    private boolean isYaaccServer(Endpoint endpoint) {
+        for (SendspinDirectory.Entry entry : serverDirectory.snapshot()) {
+            if (entry.yaacc() != null && keyOf(entry.endpoint()).equals(keyOf(endpoint))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The connections of clients that feed audio into this phone's server (the source role). */

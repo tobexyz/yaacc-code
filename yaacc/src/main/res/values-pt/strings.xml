@@ -621,6 +621,7 @@
     <string name="sendspin_server_state_waiting">conectado, aguardando o servidor permitir o controle</string>
     <string name="sendspin_server_state_needs_pairing">requer pareamento: abra a engrenagem para o token</string>
     <string name="sendspin_server_state_refused">não permitido pelo servidor</string>
+    <string name="sendspin_server_state_used_by_player">o player deste telefone está ligado a este servidor</string>
     <string name="sendspin_source_not_ready">O servidor não aceitou a tempo o áudio deste telefone. Talvez precise primeiro permitir a entrada de áudio deste telefone (no Music Assistant: nas definições do player deste telefone, em segurança). Tente de novo depois.</string>
     <string name="sendspin_source_not_offered">O outro telefone não aceita áudio (o controle remoto está desligado ou o próprio player Sendspin não está em execução).</string>
     <string name="sendspin_source_lost">A ligação ao servidor do outro telefone foi perdida.</string>

@@ -66,7 +66,9 @@ public final class ControllerSession {
     }
 
     public enum EndReason {
-        NONE, CLOSED_BY_APP, FAILED, PROTOCOL_ERROR, PAIRING_REQUIRED, UNAUTHORIZED, UNPAIRED, SERVER_CLOSED
+        NONE, CLOSED_BY_APP, FAILED, PROTOCOL_ERROR, PAIRING_REQUIRED, UNAUTHORIZED, UNPAIRED, SERVER_CLOSED,
+        /** The player of this phone is connected to this server, which keeps one connection per client: the session did not connect. */
+        YIELDED
     }
 
     public interface Listener {
@@ -109,6 +111,8 @@ public final class ControllerSession {
     private Thread thread;
     /** The source role (the phone feeds audio into the server), or null: the role is not listed. Set before {@link #start()}. */
     private volatile SourceUplink uplink;
+    /** Asked with the id of the server before this session says hello: true if it must not connect (see {@code ControllerYield}). */
+    private volatile java.util.function.Predicate<String> yieldCheck;
     /** The server takes PCM from a source (its hello said so). */
     private boolean serverTakesSource;
     private volatile boolean serverOffersSource;
@@ -167,6 +171,14 @@ public final class ControllerSession {
      */
     public void setSource(SourceUplink source) {
         this.uplink = source;
+    }
+
+    /**
+     * Lets the session stay away from a server (call before {@link #start()}): the check gets the id of the server as soon as the handshake
+     * shows it, and a session for which it says true ends with {@link EndReason#YIELDED} without a hello.
+     */
+    public void setYieldCheck(java.util.function.Predicate<String> check) {
+        this.yieldCheck = check;
     }
 
     /** As {@link #setSource(SourceUplink)} with an uplink of this session (16 bit stereo at this rate, the clock of the server). */
@@ -494,6 +506,12 @@ public final class ControllerSession {
             if (!helloSeen) {
                 if (!"server/hello".equals(envelope.type())) {
                     throw new ProtocolException("server/hello expected");
+                }
+                java.util.function.Predicate<String> yielding = yieldCheck;
+                if (yielding != null && yielding.test(serverId)) {
+                    c.close(WsConnection.CLOSE_NORMAL); // no hello: the server keeps the connection it has with the player of this phone
+                    end(EndReason.YIELDED);
+                    return;
                 }
                 serverName = ControllerMessages.parseServerHello(envelope.payload());
                 helloSeen = true;

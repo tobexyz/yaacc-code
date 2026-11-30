@@ -40,6 +40,8 @@ public final class SendspinRowText {
         SERVER_NEEDS_PAIRING,
         /** The card of a server: it declared something this client is not allowed to accept. */
         SERVER_REFUSED,
+        /** The card of a server: the player of this phone is connected to it, and a server keeps one connection for this phone. */
+        SERVER_USED_BY_PLAYER,
         IN_USE_BY_ANOTHER_SERVER, UNREACHABLE, DISCONNECTED
     }
 
@@ -155,6 +157,9 @@ public final class SendspinRowText {
                 }
                 if (reason == de.yaacc.sendspin.client.ControllerSession.EndReason.UNAUTHORIZED) {
                     return State.SERVER_REFUSED;
+                }
+                if (reason == de.yaacc.sendspin.client.ControllerSession.EndReason.YIELDED) {
+                    return State.SERVER_USED_BY_PLAYER;
                 }
                 if (reason == de.yaacc.sendspin.client.ControllerSession.EndReason.FAILED) {
                     return State.UNREACHABLE;

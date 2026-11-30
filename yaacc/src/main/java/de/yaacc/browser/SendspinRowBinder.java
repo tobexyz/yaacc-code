@@ -96,6 +96,8 @@ final class SendspinRowBinder {
                         return context.getString(R.string.sendspin_server_state_needs_pairing);
                     case SERVER_REFUSED:
                         return context.getString(R.string.sendspin_server_state_refused);
+                    case SERVER_USED_BY_PLAYER:
+                        return context.getString(R.string.sendspin_server_state_used_by_player);
                     case UNUSABLE:
                         return context.getString(R.string.sendspin_state_unusable);
                     case READY:

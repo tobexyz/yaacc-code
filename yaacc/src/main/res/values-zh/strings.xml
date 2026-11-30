@@ -613,6 +613,7 @@
     <string name="sendspin_server_state_waiting">已连接，等待服务器允许控制</string>
     <string name="sendspin_server_state_needs_pairing">需要配对：打开齿轮查看令牌</string>
     <string name="sendspin_server_state_refused">服务器不允许</string>
+    <string name="sendspin_server_state_used_by_player">此手机的播放器已连接到该服务器</string>
     <string name="sendspin_source_not_ready">服务器没有及时接收此手机的音频。可能需要先允许此手机的音频输入（在 Music Assistant 中：在此手机播放器的设置里的安全部分）。之后请重试。</string>
     <string name="sendspin_source_not_offered">另一部手机不接收音频（其远程控制已关闭，或其自带的 Sendspin 播放器未运行）。</string>
     <string name="sendspin_source_lost">与另一部手机服务器的连接已断开。</string>

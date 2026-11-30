@@ -135,6 +135,8 @@ public class SourceRoleEndToEndTest {
 
     private HubConnection lastHub;
 
+    private java.util.function.Predicate<String> yieldCheck;
+
     private ControllerSession connect(SourceIngress.Target target, SourceUplink uplink) throws Exception {
         final FakePlayer fake = new FakePlayer().open();
         toClose.add(fake);
@@ -159,6 +161,9 @@ public class SourceRoleEndToEndTest {
         ControllerSession session = new ControllerSession(new Endpoint("127.0.0.1", 8927, "/sendspin"), clientKeys, true,
                 (endpoint, random) -> clientEnd, HubClock.SYSTEM, new SecureRandom(), "Remote", null);
         session.setSource(uplink);
+        if (yieldCheck != null) {
+            session.setYieldCheck(yieldCheck);
+        }
         toClose.add(session::close);
         hub.start();
         session.start();
@@ -231,6 +236,22 @@ public class SourceRoleEndToEndTest {
         waitFor("asked again", () -> uplink.isStreaming() && lastHub.isSourceStreaming());
         assertFalse(lastHub.isSourceHeld());
         assertEquals("the connection survived the stop that crossed the start", ControllerSession.Phase.ACTIVE, session.phase());
+    }
+
+    @Test(timeout = 60000)
+    public void aSessionThatYieldsToThePlayerSaysNoHelloAndEndsAsYielded() throws Exception {
+        final java.util.List<String> asked = new java.util.concurrent.CopyOnWriteArrayList<>();
+        yieldCheck = serverId -> {
+            asked.add(serverId);
+            return true; // the player of this phone is connected to this server
+        };
+        ControllerSession session = connect(new Recorder(), new SourceUplink(48000, () -> System.nanoTime() / 1000L));
+        waitFor("the session ended", () -> session.phase() == ControllerSession.Phase.ENDED);
+        assertEquals(ControllerSession.EndReason.YIELDED, session.endReason());
+        assertEquals("asked once, with the id of the server", 1, asked.size());
+        assertTrue(!asked.get(0).isEmpty());
+        assertFalse("no hello reached the server", lastHub.hello() != null);
+        assertFalse(lastHub.hasSource());
     }
 
     @Test(timeout = 60000)

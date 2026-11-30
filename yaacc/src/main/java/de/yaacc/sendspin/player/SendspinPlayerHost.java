@@ -422,9 +422,12 @@ public final class SendspinPlayerHost {
         public final boolean playing;
         /** The app's own hub (a connection over the loopback address), not a server of the network. */
         public final boolean local;
+        /** The id the server gave (null before its handshake). */
+        public final String serverId;
 
-        SessionInfo(String serverName, PlayerSession.Phase phase, boolean playing, boolean local) {
+        SessionInfo(String serverName, String serverId, PlayerSession.Phase phase, boolean playing, boolean local) {
             this.serverName = serverName;
+            this.serverId = serverId;
             this.phase = phase;
             this.playing = playing;
             this.local = local;
@@ -436,7 +439,7 @@ public final class SendspinPlayerHost {
         synchronized (lock) {
             for (Entry e : entries) {
                 if (e.session != null) {
-                    infos.add(new SessionInfo(e.session.serverName(), e.session.phase(), e == owner, e.local));
+                    infos.add(new SessionInfo(e.session.serverName(), e.session.serverId(), e.session.phase(), e == owner, e.local));
                 }
             }
         }

@@ -213,6 +213,8 @@ public class SendspinReceiverTest {
                 de.yaacc.sendspin.client.ControllerSession.EndReason.FAILED, false));
         assertEquals(SendspinRowText.State.DISCONNECTED, SendspinRowText.stateOfServer(ended,
                 de.yaacc.sendspin.client.ControllerSession.EndReason.SERVER_CLOSED, false));
+        assertEquals("the controller session yielded to the player of this phone", SendspinRowText.State.SERVER_USED_BY_PLAYER,
+                SendspinRowText.stateOfServer(ended, de.yaacc.sendspin.client.ControllerSession.EndReason.YIELDED, false));
         for (SendspinRowText.State state : SendspinRowText.State.values()) {
             assertFalse("a server card does not offer the entry of a pairing token (pairing as a client is not part of this version)",
                     state == SendspinRowText.State.SERVER_NEEDS_PAIRING && SendspinRowText.offersPairing(state));
