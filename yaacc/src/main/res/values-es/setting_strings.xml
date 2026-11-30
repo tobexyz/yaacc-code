@@ -206,4 +206,6 @@
     <string name="settings_renderer_output_sendspin_none">No se conoce ningún reproductor Sendspin. Activa la compatibilidad con Sendspin y abre una vez la lista de receptores.</string>
     <string name="settings_renderer_output_sendspin_not_available">El reproductor o grupo guardado no se conoce ahora. Toca para elegir otro.</string>
     <string name="settings_renderer_output_summary_sendspin">El receptor reproduce solo audio en el reproductor o grupo Sendspin elegido. Este teléfono permanece en silencio salvo que sea el reproductor elegido. No se reproducen imágenes ni vídeos.</string>
+    <string name="settings_snapcast_server_title">Servidor Snapcast (este teléfono)</string>
+    <string name="settings_snapcast_server_summary">Desactivado por defecto. Convierte este teléfono en un servidor Snapcast de la red local: los clientes Snapcast (snapclient, otros teléfonos) pueden unirse y las páginas Snapcast de la app lo muestran como cualquier servidor. Cualquiera en tu red podrá entonces unirse, cambiar grupos y volumen y enviarle audio: no hay contraseña y nada está cifrado. Necesita Wi-Fi. El teléfono solo se mantiene despierto mientras algo suena. Puertos 1704 y 1705, y 4953 a 4962 para fuentes.</string>
 </resources>

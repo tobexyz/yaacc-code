@@ -321,6 +321,7 @@ public class FlacEncoderTest {
     @Test
     public void aLoudNoisyBlockIsNeverLargerThanTheRawSamples() {
         // the report of the owner: a frame of 689182 bytes for 3840 bytes of pcm (the search of the Rice parameter found nothing to try for
+        // a frame of 689182 bytes for 3840 bytes of pcm was seen on a phone (the search of the Rice parameter found nothing to try for
         // a block whose residuals are large, and its cost overflowed, so the worst coding looked the cheapest)
         for (long seed = 1; seed <= 20; seed++) {
             Random r = new Random(seed);

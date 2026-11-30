@@ -41,12 +41,20 @@ final class IdleFacts {
      */
     static AutoCloseRule.Facts of(boolean upnpServerActive, boolean snapcastClientTicked, boolean playersActive,
                                   boolean snapcastClientActive, boolean snapcastFeedActive, boolean autostartTicked) {
+        return of(upnpServerActive, snapcastClientTicked, playersActive, snapcastClientActive, snapcastFeedActive, autostartTicked, false);
+    }
+
+    /** As above; {@code snapcastServerOn} is the switch of the built-in Snapcast server (issue #330). */
+    static AutoCloseRule.Facts of(boolean upnpServerActive, boolean snapcastClientTicked, boolean playersActive,
+                                  boolean snapcastClientActive, boolean snapcastFeedActive, boolean autostartTicked,
+                                  boolean snapcastServerOn) {
         return new AutoCloseRule.Facts()
                 .playersActive(playersActive)
                 .upnpServerEnabled(upnpServerActive)
                 .snapcastClientEnabled(snapcastClientTicked)
                 .snapcastClientSessionActive(snapcastClientActive)
                 .snapcastFeedActive(snapcastFeedActive)
+                .snapcastServerEnabled(snapcastServerOn)
                 .autostartEnabled(autostartTicked);
     }
 }

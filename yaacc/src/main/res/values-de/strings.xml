@@ -754,4 +754,7 @@
     <string name="search_not_supported">Dieser Server unterstützt keine Suche.</string>
     <string name="search_no_results">Nichts gefunden.</string>
     <string name="search_content">Auf diesem Server suchen</string>
+    <string name="snapcast_server_notification_title">Snapcast-Server</string>
+    <string name="snapcast_server_notification_text">Verbundene Clients: %1$d</string>
+    <string name="snapcast_server_stop">Stoppen</string>
 </resources>

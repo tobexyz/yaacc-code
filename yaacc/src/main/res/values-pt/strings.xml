@@ -758,4 +758,7 @@
     <string name="search_not_supported">Este servidor não suporta pesquisa.</string>
     <string name="search_no_results">Nada encontrado.</string>
     <string name="search_content">Pesquisar neste servidor</string>
+    <string name="snapcast_server_notification_title">Servidor Snapcast</string>
+    <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
+    <string name="snapcast_server_stop">Parar</string>
 </resources>

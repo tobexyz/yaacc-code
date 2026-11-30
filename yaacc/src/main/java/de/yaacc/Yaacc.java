@@ -176,6 +176,10 @@ public class Yaacc extends Application {
         // setting enables the boot receiver). Held back right after an exit; a start the system refuses is tried once more when a
         // screen starts (userStarted). Never throws.
         SnapcastClientPowers.restore(this, SnapcastClientRestore.Point.PROCESS_START, startDeferredAfterExit);
+        // the built-in Snapcast server comes back when it was switched on (off by default); not right after an exit
+        if (!startDeferredAfterExit) {
+            de.yaacc.multiroom.server.SnapcastServerService.sync(this);
+        }
         // A process without a screen (boot, restart by the system) closes itself after the idle time like one whose last screen
         // went away; the first screen cancels it. The autostart setting and the running services are read when it fires.
         BackgroundIdleTimer.processStarted(this);
@@ -204,6 +208,7 @@ public class Yaacc extends Application {
                 android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
             de.yaacc.sendspin.SendspinHub.getShared(this);
         }
+        de.yaacc.multiroom.server.SnapcastServerService.sync(this);
     }
 
     /**

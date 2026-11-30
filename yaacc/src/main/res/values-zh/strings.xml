@@ -750,4 +750,7 @@
     <string name="search_not_supported">此服务器不支持搜索。</string>
     <string name="search_no_results">未找到任何内容。</string>
     <string name="search_content">在此服务器上搜索</string>
+    <string name="snapcast_server_notification_title">Snapcast 服务器</string>
+    <string name="snapcast_server_notification_text">已连接的客户端：%1$d</string>
+    <string name="snapcast_server_stop">停止</string>
 </resources>

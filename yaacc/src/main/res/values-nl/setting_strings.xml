@@ -206,4 +206,6 @@
     <string name="settings_renderer_output_sendspin_none">Er is geen Sendspin-speler bekend. Zet de Sendspin-ondersteuning aan en open één keer de lijst met ontvangers.</string>
     <string name="settings_renderer_output_sendspin_not_available">De opgeslagen speler of groep is nu niet bekend. Tik om een andere te kiezen.</string>
     <string name="settings_renderer_output_summary_sendspin">De ontvanger speelt alleen audio af op de gekozen Sendspin-speler of -groep. Deze telefoon blijft stil, tenzij hij de gekozen speler is. Afbeeldingen en video\'s worden niet afgespeeld.</string>
+    <string name="settings_snapcast_server_title">Snapcast-server (deze telefoon)</string>
+    <string name="settings_snapcast_server_summary">Standaard uit. Maakt van deze telefoon een Snapcast-server op het lokale netwerk: Snapcast-clients (snapclient, andere telefoons) kunnen verbinden en de Snapcast-pagina\'s van de app tonen hem zoals elke server. Iedereen op je netwerk kan dan meedoen, groepen en volume wijzigen en audio sturen: er is geen wachtwoord en niets is versleuteld. Heeft wifi nodig. De telefoon blijft alleen wakker terwijl er iets speelt. Poorten 1704 en 1705, en 4953 tot 4962 voor bronnen.</string>
 </resources>
