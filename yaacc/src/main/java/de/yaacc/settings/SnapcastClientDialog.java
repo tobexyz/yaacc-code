@@ -239,7 +239,7 @@ final class SnapcastClientDialog {
         scroll.addView(status);
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        dialog = new AlertDialog.Builder(context)
+        dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_client_title)
                 .setView(root)
                 .setPositiveButton(R.string.snapcast_client_close, null)
@@ -447,7 +447,7 @@ final class SnapcastClientDialog {
 
     private void confirmMove(de.yaacc.snapcast.client.ServerSays says, de.yaacc.snapcast.client.ServerSays.Stream stream) {
         // what the server names is shown cleaned; the raw id goes back to the server and nowhere else
-        new AlertDialog.Builder(context)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_client_move_group)
                 .setMessage(context.getString(R.string.snapcast_client_move_group_confirm, stream.getDisplayName(),
                         says.getClientsInGroup()))

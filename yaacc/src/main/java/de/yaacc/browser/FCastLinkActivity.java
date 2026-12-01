@@ -136,7 +136,7 @@ public class FCastLinkActivity extends AppCompatActivity {
                 return context.getString(withKey ? R.string.fcast_link_note_v4 : R.string.fcast_link_note);
             }
         });
-        dialog = new AlertDialog.Builder(this)
+        dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.fcast_link_title)
                 .setMessage(message) // plain text: the name came from the link
                 .setPositiveButton(R.string.fcast_receivers_add, null) // set below: the dialog stays open while the receiver is tested

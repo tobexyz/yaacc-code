@@ -71,7 +71,7 @@ final class SendspinLinkSheet {
         if (leaderId != null) {
             SendspinReceiverDevice leader = hub.findReceiver(leaderId);
             addText(root, context.getString(R.string.sendspin_link_member_of, leader == null ? leaderId : nameOf(leader)));
-            new AlertDialog.Builder(context)
+            new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                     .setTitle(nameOf(device))
                     .setView(root)
                     .setPositiveButton(R.string.sendspin_link_leave, (d, w) -> hub.unlink(id))
@@ -107,7 +107,7 @@ final class SendspinLinkSheet {
         }
         ScrollView scroll = new ScrollView(context);
         scroll.addView(root);
-        new AlertDialog.Builder(context)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(context.getString(R.string.sendspin_link_title, nameOf(device)))
                 .setView(scroll)
                 .setPositiveButton(R.string.sendspin_link_apply, (d, w) -> apply(context, hub, id, boxes))

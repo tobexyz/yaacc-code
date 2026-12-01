@@ -85,7 +85,7 @@ final class SendspinServerSheet {
         refresh[0].run();
 
         String name = SendspinRowText.clean(session.serverName());
-        AlertDialog dialog = new AlertDialog.Builder(context)
+        AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(name.isEmpty() ? device.getName() : name)
                 .setView(root)
                 .setPositiveButton(android.R.string.ok, null)

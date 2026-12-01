@@ -113,7 +113,7 @@ final class SnapcastRendererGroupDialog {
             return;
         }
         if (servers.isEmpty()) {
-            current = new AlertDialog.Builder(context)
+            current = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.renderer_group_server_title)
                     .setMessage(R.string.renderer_group_no_servers)
                     .setPositiveButton(android.R.string.ok, null)
@@ -152,7 +152,7 @@ final class SnapcastRendererGroupDialog {
         }
         final SnapcastHub hub = SnapcastHub.getShared(context);
         hub.getReceivers().wakeServer(key); // connects; the link closes by itself after its grace period
-        final AlertDialog waiting = new AlertDialog.Builder(context)
+        final AlertDialog waiting = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.renderer_group_group_title)
                 .setMessage(R.string.renderer_group_reading)
                 .setNegativeButton(android.R.string.cancel, null)

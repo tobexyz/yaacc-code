@@ -157,7 +157,7 @@ final class FCastReceiversDialog {
         ScrollView scroll = new ScrollView(context);
         scroll.addView(content);
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        dialog = new AlertDialog.Builder(context)
+        dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.settings_fcast_receivers_title)
                 .setView(root)
                 .setPositiveButton(android.R.string.ok, null)
