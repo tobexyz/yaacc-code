@@ -122,22 +122,20 @@
     <string name="settings_selected_interface_none">Detecção automática (melhor esforço)</string>
     <string name="settings_selected_interface_blacklisted_warning">⚠️ A interface selecionada está na lista negra e pode não funcionar!</string>
     <string name="settings_snapcast_category">Snapcast</string>
-    <string name="settings_snapcast_play_experimental_title">Reproduzir em grupos do Snapcast</string>
-    <string name="settings_snapcast_play_experimental_summary">A música do leitor é enviada para um servidor Snapcast para que um grupo a reproduza. O áudio é enviado sem encriptação para o servidor.</string>
-    <string name="settings_snapcast_discovery_title">Procurar servidores Snapcast</string>
-    <string name="settings_snapcast_discovery_summary">Procura servidores Snapcast na rede local; ativada por predefinição. Envia consultas mDNS pela rede e contacta todos os servidores que se anunciam aí. Os anúncios não são autenticados: qualquer dispositivo da rede pode anunciar um servidor. Desmarque a opção em redes em que não confia. Desativada: só são usados os servidores da lista abaixo.</string>
+    <string name="settings_snapcast_enabled_title">Suporte do Snapcast</string>
+    <string name="settings_snapcast_enabled_summary">Encontra servidores Snapcast na sua rede, reproduz música nos grupos deles e controla-os. Ativada por predefinição. Enquanto uma página que mostra o Snapcast estiver aberta, o YAACC envia consultas mDNS pela rede e contacta todos os servidores que aí se anunciam; os anúncios não são autenticados, por isso desmarque a caixa em redes em que não confia. A música enviada a um servidor segue sem cifrar.</string>
+    <string name="settings_snapcast_enabled" translatable="false">settings_snapcast_enabled</string>
+    <string name="settings_snapcast_services_title">Serviços Snapcast</string>
+    <string name="settings_snapcast_services_summary">Permite que este telefone funcione como servidor e/ou cliente Snapcast, conforme definido abaixo. A aplicação fica então aberta em segundo plano. Este é também o interruptor da primeira página. Requer o suporte do Snapcast.</string>
+    <string name="settings_snapcast_services" translatable="false">settings_snapcast_services</string>
     <string name="settings_snapcast_servers_title">Servidores Snapcast</string>
     <string name="settings_snapcast_servers_summary">Adicionar servidores por endereço ou removê-los</string>
     <string name="settings_snapcast_about_title">O que o Snapcast precisa</string>
     <string name="settings_snapcast_about_summary">O YAACC reproduz num servidor Snapcast existente; precisa de um acessível na sua rede.</string>
     <string name="settings_snapcast_client_title">Cliente Snapcast</string>
-    <string name="settings_snapcast_client_summary">Permite que este telefone funcione como cliente Snapcast: acrescenta à primeira página o interruptor do cliente Snapcast e o seu cartão. Desativado por predefinição. O áudio e o controlo são enviados sem cifrar.</string>
+    <string name="settings_snapcast_client_summary">Permite que este telefone atue como cliente Snapcast: o seu cartão aparece entre os recetores e o botão de ligar do cartão liga-o e desliga-o. Volta a ligar-se com a aplicação (e após um reinício se o arranque com o sistema estiver ativo). Desativado por predefinição. O áudio e o controlo são enviados sem cifrar. Requer os serviços Snapcast.</string>
     <string name="settings_snapcast_client_open_title">Detalhes do cliente Snapcast</string>
     <string name="settings_snapcast_client_open_summary">Mostra o estado da ligação, os valores de sincronização e o registo de eventos deste cliente, para resolução de problemas.</string>
-    <string name="settings_snapcast_client_switched_on_title">Ligado ao servidor Snapcast</string>
-    <string name="settings_snapcast_client_switched_on_summary_on">Este telefone está ligado a um servidor Snapcast e reproduz como cliente.</string>
-    <string name="settings_snapcast_client_switched_on_summary_off">Este telefone não está ligado a um servidor Snapcast.</string>
-    <string name="settings_snapcast_client_switched_on_summary_waiting">Ligado, mas neste momento sem ligação a um servidor. Os detalhes do cliente dizem porquê.</string>
     <string name="settings_renderer_output_title">Saída</string>
     <string name="settings_renderer_output_summary">Grupo Snapcast: o recetor só alimenta o grupo (apenas áudio), este telemóvel fica em silêncio. O áudio é enviado sem encriptação para o servidor. Qualquer dispositivo que consiga alcançar o recetor pode alterar o volume e o silêncio de todo o grupo.</string>
     <string name="settings_renderer_output_summary_device">Este dispositivo reproduz áudio, imagens e vídeos.</string>
@@ -207,5 +205,5 @@
     <string name="settings_renderer_output_sendspin_not_available">O player ou grupo guardado não é conhecido agora. Toque para escolher outro.</string>
     <string name="settings_renderer_output_summary_sendspin">O receptor reproduz somente áudio no player ou grupo Sendspin escolhido. Este telefone fica em silêncio, a menos que seja o player escolhido. Imagens e vídeos não são reproduzidos.</string>
     <string name="settings_snapcast_server_title">Servidor Snapcast (este telefone)</string>
-    <string name="settings_snapcast_server_summary">Desativado por padrão. Torna este telefone um servidor Snapcast da rede local: clientes Snapcast (snapclient, outros telefones) podem entrar e as páginas Snapcast do app o listam como qualquer servidor. Qualquer pessoa na sua rede poderá então entrar, mudar grupos e volume e enviar áudio: não há senha e nada é criptografado. Precisa de Wi-Fi. O telefone só fica acordado enquanto algo toca. Portas 1704 e 1705, e 4953 a 4962 para fontes.</string>
+    <string name="settings_snapcast_server_summary">Desativado por padrão. Torna este telefone um servidor Snapcast da rede local: clientes Snapcast (snapclient, outros telefones) podem entrar e as páginas Snapcast do app o listam como qualquer servidor. Qualquer pessoa na sua rede poderá então entrar, mudar grupos e volume e enviar áudio: não há senha e nada é criptografado. Precisa de Wi-Fi. O telefone só fica acordado enquanto algo toca. Portas 1704 e 1705, e 4953 a 4962 para fontes. Requer os serviços Snapcast.</string>
 </resources>

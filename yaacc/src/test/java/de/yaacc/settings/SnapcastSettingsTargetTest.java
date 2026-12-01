@@ -29,8 +29,8 @@ import de.yaacc.sendspin.SendspinSettings;
 public class SnapcastSettingsTargetTest {
 
     @Test
-    public void theSnapcastClientSectionIsAccepted() {
-        assertEquals(SnapcastSettingsTarget.SNAPCAST_CLIENT, SnapcastSettingsTarget.scrollKey(SnapcastSettingsTarget.SNAPCAST_CLIENT));
+    public void theSnapcastSectionIsAccepted() {
+        assertEquals(SnapcastSettingsTarget.SNAPCAST, SnapcastSettingsTarget.scrollKey(SnapcastSettingsTarget.SNAPCAST));
     }
 
     @Test

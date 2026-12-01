@@ -61,7 +61,7 @@ import de.yaacc.multiroom.ui.SnapcastServerListModel;
  *
  * <p>Below the list is the discovery report (task 11.6, {@link de.yaacc.multiroom.discovery.SnapcastDiscoveryReport}): what the
  * scan browses, what the system reported, the state of the switch, Wi-Fi, permission and multicast lock, with a button that
- * copies it. While the dialog is open the scan runs if the switch "Find Snapcast servers" is on (the dialog counts as a page of
+ * copies it. While the dialog is open the scan runs if the switch "Snapcast support" is on (the dialog counts as a page of
  * the discovery, not of the connections), so the report is live; the text is refreshed every second. The report is for the
  * screen and the clipboard only: it names the servers found and their addresses, which the note beside the button says.
  */

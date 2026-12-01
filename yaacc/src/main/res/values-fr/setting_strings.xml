@@ -122,22 +122,20 @@
     <string name="settings_selected_interface_none">Détection automatique (au mieux)</string>
     <string name="settings_selected_interface_blacklisted_warning">⚠️ L\'interface sélectionnée figure sur la liste noire ; pour l\'utiliser, retirez-la de la liste!</string>
     <string name="settings_snapcast_category">Snapcast</string>
-    <string name="settings_snapcast_play_experimental_title">Lire sur des groupes Snapcast</string>
-    <string name="settings_snapcast_play_experimental_summary">La musique du lecteur est envoyée à un serveur Snapcast pour qu\'un groupe la joue. L\'audio est envoyé non chiffré au serveur.</string>
-    <string name="settings_snapcast_discovery_title">Rechercher des serveurs Snapcast</string>
-    <string name="settings_snapcast_discovery_summary">Recherche des serveurs Snapcast sur le réseau local ; activée par défaut. Elle envoie des requêtes mDNS sur le réseau et contacte tous les serveurs qui s\'y annoncent. Les annonces ne sont pas authentifiées : n\'importe quel appareil du réseau peut annoncer un serveur. Décochez la case sur les réseaux auxquels vous ne faites pas confiance. Désactivée : seuls les serveurs listés ci-dessous sont utilisés.</string>
+    <string name="settings_snapcast_enabled_title">Prise en charge de Snapcast</string>
+    <string name="settings_snapcast_enabled_summary">Trouve les serveurs Snapcast de votre réseau, y lit de la musique sur leurs groupes et les contrôle. Activée par défaut. Tant qu’une page qui affiche Snapcast est ouverte, YAACC envoie des requêtes mDNS sur le réseau et contacte tous les serveurs qui s’y annoncent ; les annonces ne sont pas authentifiées, décochez donc la case sur les réseaux auxquels vous ne faites pas confiance. La musique envoyée à un serveur est non chiffrée.</string>
+    <string name="settings_snapcast_enabled" translatable="false">settings_snapcast_enabled</string>
+    <string name="settings_snapcast_services_title">Services Snapcast</string>
+    <string name="settings_snapcast_services_summary">Permet à ce téléphone de fonctionner comme serveur et/ou client Snapcast, selon les réglages ci-dessous. L’application reste alors ouverte en arrière-plan. C’est aussi l’interrupteur de la première page. Nécessite la prise en charge de Snapcast.</string>
+    <string name="settings_snapcast_services" translatable="false">settings_snapcast_services</string>
     <string name="settings_snapcast_servers_title">Serveurs Snapcast</string>
     <string name="settings_snapcast_servers_summary">Ajouter des serveurs par adresse, ou les retirer</string>
     <string name="settings_snapcast_about_title">Ce dont Snapcast a besoin</string>
     <string name="settings_snapcast_about_summary">YAACC joue vers un serveur Snapcast existant ; il lui en faut un accessible sur votre réseau.</string>
     <string name="settings_snapcast_client_title">Client Snapcast</string>
-    <string name="settings_snapcast_client_summary">Permet à ce téléphone de fonctionner comme client Snapcast : ajoute l\'interrupteur du client Snapcast à la première page et sa carte. Désactivé par défaut. L\'audio et le contrôle sont envoyés sans chiffrement.</string>
+    <string name="settings_snapcast_client_summary">Permet à ce téléphone d’agir comme client Snapcast : sa carte apparaît parmi les récepteurs et le bouton marche/arrêt de la carte le connecte et le déconnecte. Il se reconnecte avec l’application (et après un redémarrage si le démarrage au boot est activé). Désactivé par défaut. L’audio et le contrôle sont envoyés non chiffrés. Nécessite les services Snapcast.</string>
     <string name="settings_snapcast_client_open_title">Détails du client Snapcast</string>
     <string name="settings_snapcast_client_open_summary">Affiche l\'état de la connexion, les valeurs de synchronisation et la trace des événements de ce client, pour le dépannage.</string>
-    <string name="settings_snapcast_client_switched_on_title">Connecté au serveur Snapcast</string>
-    <string name="settings_snapcast_client_switched_on_summary_on">Ce téléphone est connecté à un serveur Snapcast et joue comme client.</string>
-    <string name="settings_snapcast_client_switched_on_summary_off">Ce téléphone n\'est pas connecté à un serveur Snapcast.</string>
-    <string name="settings_snapcast_client_switched_on_summary_waiting">Activé, mais pas connecté à un serveur pour le moment. Les détails du client en donnent la raison.</string>
     <string name="settings_renderer_output_title">Sortie</string>
     <string name="settings_renderer_output_summary">Groupe Snapcast : le récepteur n\'alimente que le groupe (audio uniquement), ce téléphone se tait. L\'audio est envoyé non chiffré au serveur. Tout appareil qui peut joindre le récepteur peut modifier le volume et la sourdine de tout le groupe.</string>
     <string name="settings_renderer_output_summary_device">Cet appareil lit l\'audio, les images et les vidéos.</string>
@@ -207,5 +205,5 @@
     <string name="settings_renderer_output_sendspin_not_available">Le lecteur ou groupe enregistré n\'est pas connu actuellement. Touchez pour en choisir un autre.</string>
     <string name="settings_renderer_output_summary_sendspin">Le récepteur ne lit que de l\'audio dans le lecteur ou groupe Sendspin choisi. Ce téléphone reste muet, sauf s\'il est le lecteur choisi. Les images et les vidéos ne sont pas lues.</string>
     <string name="settings_snapcast_server_title">Serveur Snapcast (ce téléphone)</string>
-    <string name="settings_snapcast_server_summary">Désactivé par défaut. Fait de ce téléphone un serveur Snapcast du réseau local : des clients Snapcast (snapclient, autres téléphones) peuvent le rejoindre et les pages Snapcast de l\'application le listent comme n\'importe quel serveur. Toute personne de votre réseau peut alors le rejoindre, changer les groupes et le volume et lui envoyer de l\'audio : il n\'y a pas de mot de passe et rien n\'est chiffré. Nécessite le Wi-Fi. Le téléphone ne reste éveillé que pendant une lecture. Ports 1704 et 1705, et 4953 à 4962 pour les sources.</string>
+    <string name="settings_snapcast_server_summary">Désactivé par défaut. Fait de ce téléphone un serveur Snapcast du réseau local : des clients Snapcast (snapclient, autres téléphones) peuvent le rejoindre et les pages Snapcast de l\'application le listent comme n\'importe quel serveur. Toute personne de votre réseau peut alors le rejoindre, changer les groupes et le volume et lui envoyer de l\'audio : il n\'y a pas de mot de passe et rien n\'est chiffré. Nécessite le Wi-Fi. Le téléphone ne reste éveillé que pendant une lecture. Ports 1704 et 1705, et 4953 à 4962 pour les sources. Nécessite les services Snapcast.</string>
 </resources>

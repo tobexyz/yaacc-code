@@ -177,7 +177,7 @@ public class SnapcastDiscoveryReportTest {
         String report = SnapcastDiscoveryReport.of(healthy(), log.snapshot());
 
         assertTrue(report, report.contains("Pixel / API 34"));
-        assertTrue(report, report.contains("switch \"Find Snapcast servers\": on"));
+        assertTrue(report, report.contains("switch \"Snapcast support\": on"));
         assertTrue(report, report.contains("scan running now: yes"));
         assertTrue(report, report.contains("Wi-Fi: connected"));
         assertTrue(report, report.contains("multicast permission: granted"));
@@ -191,7 +191,7 @@ public class SnapcastDiscoveryReportTest {
         assertTrue(report, report.contains("Wi-Fi: unknown"));
         assertTrue(report, report.contains("multicast permission: unknown"));
         assertTrue(report, report.contains("multicast lock: not held"));
-        assertTrue(report, report.contains("switch \"Find Snapcast servers\": off"));
+        assertTrue(report, report.contains("switch \"Snapcast support\": off"));
     }
 
     @Test

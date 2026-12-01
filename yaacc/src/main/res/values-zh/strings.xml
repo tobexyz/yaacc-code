@@ -417,7 +417,7 @@
     <string name="snapcast_client_notification_reconnecting">连接已断开，正在重试…</string>
     <string name="snapcast_client_warning_public">此地址不在你的本地网络中。音频和控制在传输途中未加密也未经身份验证。</string>
     <string name="snapcast_client_busy">上一个会话仍在停止中。请稍后再点按“开始”。</string>
-    <string name="snapcast_client_switch_label">Snapcast 客户端</string>
+    <string name="snapcast_switch_label">Snapcast</string>
     <string name="snapcast_client_switch_settings">Snapcast 客户端设置</string>
     <string name="snapcast_client_state_off">已关闭</string>
     <string name="snapcast_client_state_stopped">已停止</string>

@@ -52,7 +52,7 @@ import de.yaacc.multiroom.ui.SnapcastServerListModel;
  * The app-wide Snapcast part, the counterpart of {@code YxcMonitor.getShared()}: the directory of servers, the manual
  * server list, the mDNS discovery, and the receivers that join them. It holds the application context only, and it
  * does nothing until a page tells it to: {@link #pageStarted()} (the receivers page is visible) opens the connections to
- * the listed servers and, <b>only when the setting {@link SnapcastSettings#KEY_DISCOVERY} is on</b> (default on), starts
+ * the listed servers and, <b>only when the setting {@link SnapcastSettings#KEY_SUPPORT} is on</b> (default on), starts
  * the discovery (and with it the multicast lock); {@link #pageStopped()} stops the discovery at once and closes the
  * connections after a grace period. The setting is read live ({@link SnapcastDiscoveryGate}): switching it off stops the
  * scan and drops the servers that only the scan knew, so with it off only the typed-in and the remembered servers are
@@ -117,7 +117,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
         selectedServers.restore();
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this.context);
         lastSelection = new HashSet<>(readSelection(preferences));
-        this.gate = new SnapcastDiscoveryGate(() -> SnapcastSettings.isDiscoveryEnabled(preferences::getBoolean),
+        this.gate = new SnapcastDiscoveryGate(() -> SnapcastSettings.isSearchEnabled(preferences::getBoolean),
                 new SnapcastDiscoveryGate.Discovery() {
                     @Override
                     public void start() {
@@ -130,7 +130,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
                     }
                 }, directory::discoveryStopped);
         this.settingListener = (changed, key) -> {
-            if (SnapcastSettings.isDiscoveryKey(key)) {
+            if (SnapcastSettings.isSearchKey(key)) {
                 gate.settingChanged();
             }
             if (SnapcastRendererOutput.KEY_OUTPUT.equals(key) || SnapcastRendererOutput.KEY_GROUP.equals(key)) {
@@ -264,7 +264,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
         }
         SnapcastDiscoveryReport.Facts facts = new SnapcastDiscoveryReport.Facts()
                 .device(android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " / API " + android.os.Build.VERSION.SDK_INT)
-                .switchOn(SnapcastSettings.isDiscoveryEnabled(preferences::getBoolean))
+                .switchOn(SnapcastSettings.isSearchEnabled(preferences::getBoolean))
                 .scanRunning(nsd.isStarted())
                 .wifi(wifiState())
                 .multicastPermission(multicastPermission())

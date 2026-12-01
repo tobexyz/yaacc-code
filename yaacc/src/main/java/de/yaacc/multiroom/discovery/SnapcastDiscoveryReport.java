@@ -68,7 +68,7 @@ public final class SnapcastDiscoveryReport {
 
     /** What the facts say; the first that applies. */
     public enum Reading {
-        SWITCH_OFF("The discovery switch is off, so nothing is browsed. Switch on \"Find Snapcast servers\"."),
+        SWITCH_OFF("Snapcast support is off, so nothing is browsed. Switch on \"Snapcast support\"."),
         NOT_SCANNED("No scan has run since the app started. A scan runs while this screen or the receivers page is open and the switch is on."),
         NO_WIFI("The phone is not connected to Wi-Fi. mDNS does not cross mobile data; connect to the network of the server."),
         NO_PERMISSION("The multicast permission is missing, so the phone can not receive announcements."),
@@ -125,7 +125,7 @@ public final class SnapcastDiscoveryReport {
             return this;
         }
 
-        /** The setting "Find Snapcast servers". */
+        /** The setting "Snapcast support" (it also decides whether the app searches). */
         public Facts switchOn(boolean value) {
             this.switchOn = value;
             return this;
@@ -227,7 +227,7 @@ public final class SnapcastDiscoveryReport {
         StringBuilder out = new StringBuilder(2048);
         out.append("YAACC Snapcast discovery report\n");
         out.append("device: ").append(facts.device).append('\n');
-        out.append("switch \"Find Snapcast servers\": ").append(facts.switchOn ? "on" : "off").append('\n');
+        out.append("switch \"Snapcast support\": ").append(facts.switchOn ? "on" : "off").append('\n');
         out.append("scan running now: ").append(facts.scanRunning ? "yes" : "no").append('\n');
         out.append("Wi-Fi: ").append(triText(facts.wifi, "connected", "not connected")).append('\n');
         out.append("multicast permission: ").append(triText(facts.multicastPermission, "granted", "missing")).append('\n');

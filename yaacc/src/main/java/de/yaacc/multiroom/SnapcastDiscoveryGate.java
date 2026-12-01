@@ -22,7 +22,7 @@ import java.util.function.BooleanSupplier;
 
 /**
  * Decides when mDNS discovery runs: only while at least one receivers page is visible <b>and</b> the setting
- * {@link SnapcastSettings#KEY_DISCOVERY} is on. The setting is read each time (not once at start), so a change shows
+ * {@link SnapcastSettings#KEY_SUPPORT} is on. The setting is read each time (not once at start), so a change shows
  * live: switching it on while a page is open starts the scan, switching it off stops it at once and tells the directory to
  * drop the servers that only the scan knew. Pure; the scan and the directory are behind small interfaces.
  *

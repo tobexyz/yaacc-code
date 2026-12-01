@@ -121,25 +121,25 @@ public class PlayerServiceSnapcastPlayTest {
         SharedPreferences preferences = mock(SharedPreferences.class);
         when(context.getSharedPreferences(anyString(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(preferences);
         when(client.getContext()).thenReturn(context);
-        when(preferences.getBoolean("settings_snapcast_play_experimental", true)).thenReturn(false, true);
+        when(preferences.getBoolean("settings_snapcast_enabled", true)).thenReturn(false, true);
         PlayerService plain = new PlayerService();
 
         assertFalse(plain.snapcastPlayEnabled(client));
         assertTrue("read again at every call", plain.snapcastPlayEnabled(client));
-        verify(preferences, times(2)).getBoolean("settings_snapcast_play_experimental", true);
+        verify(preferences, times(2)).getBoolean("settings_snapcast_enabled", true);
     }
 
     @Test
-    public void thePreferenceIsDeclaredOnByDefaultInTheSettingsScreen() throws Exception {
+    public void theSupportPreferenceIsDeclaredOnByDefaultInTheSettingsScreen() throws Exception {
         String xml = new String(Files.readAllBytes(new File("src/main/res/xml/preference.xml").toPath()), StandardCharsets.UTF_8);
-        int at = xml.indexOf("android:key=\"@string/settings_snapcast_play_experimental\"");
+        int at = xml.indexOf("android:key=\"@string/settings_snapcast_enabled\"");
         assertTrue(at > 0);
         int start = xml.lastIndexOf("<CheckBoxPreference", at);
         int end = xml.indexOf("/>", at);
         String element = xml.substring(start, end);
         assertTrue(element, element.contains("android:defaultValue=\"true\""));
-        assertTrue(element, element.contains("@string/settings_snapcast_play_experimental_summary"));
-        assertTrue(element, element.contains("@string/settings_snapcast_play_experimental_title"));
+        assertTrue(element, element.contains("@string/settings_snapcast_enabled_summary"));
+        assertTrue(element, element.contains("@string/settings_snapcast_enabled_title"));
         assertEquals("a category with a clear name", 1, xml.split("@string/settings_snapcast_category", -1).length - 1);
     }
 
@@ -148,13 +148,13 @@ public class PlayerServiceSnapcastPlayTest {
         for (String locale : new String[]{"values", "values-de", "values-es", "values-fr", "values-nl", "values-pt", "values-zh"}) {
             String xml = new String(Files.readAllBytes(new File("src/main/res/" + locale + "/setting_strings.xml").toPath()),
                     StandardCharsets.UTF_8);
-            for (String name : new String[]{"settings_snapcast_category", "settings_snapcast_play_experimental_title",
-                    "settings_snapcast_play_experimental_summary"}) {
+            for (String name : new String[]{"settings_snapcast_category", "settings_snapcast_enabled_title",
+                    "settings_snapcast_enabled_summary"}) {
                 assertTrue(locale + " lacks " + name, xml.contains("<string name=\"" + name + "\">"));
             }
         }
         String english = new String(Files.readAllBytes(new File("src/main/res/values/setting_strings.xml").toPath()), StandardCharsets.UTF_8);
-        assertTrue(english.contains("<string name=\"settings_snapcast_play_experimental\" translatable=\"false\">settings_snapcast_play_experimental</string>"));
+        assertTrue(english.contains("<string name=\"settings_snapcast_enabled\" translatable=\"false\">settings_snapcast_enabled</string>"));
         assertTrue(english.contains("unencrypted"));
         assertFalse(english.contains("Not tested on a device yet"));
         assertFalse(english.contains("Snapcast (experimental)"));

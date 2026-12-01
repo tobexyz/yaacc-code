@@ -208,6 +208,73 @@ public class SnapcastClientPowerTest {
         assertEquals("snapcast_client_last_ending_seen", SnapcastClient.KEY_LAST_ENDING_SEEN);
     }
 
+    // ---- the services or the support went off or on (issue #330): the client follows the rule, the intent of the card stays ----------
+
+    @Test
+    public void whenTheClientIsNotAllowedAnyMoreARunningSessionEndsAndTheIntentStays() {
+        store.on = true;
+        session.active = true;
+        store.option = false; // support, services or the client switch went off
+
+        power.applyOption();
+
+        assertEquals("the session ends", 1, session.stops);
+        assertTrue("what the user chose on the card is not touched", store.on);
+        assertTrue("no write of the state", store.writes.isEmpty());
+    }
+
+    @Test
+    public void whenTheClientIsNotAllowedAnyMoreAWaitingRestartIsCancelled() {
+        store.on = true;
+        session.pending = true;
+        store.option = false;
+
+        power.applyOption();
+
+        assertEquals(1, session.stops);
+        assertFalse(session.pending);
+    }
+
+    @Test
+    public void whenTheClientIsAllowedAgainAndWasSwitchedOnItConnects() {
+        store.on = true;
+
+        assertEquals(SnapcastClientPower.Outcome.STARTED, power.applyOption());
+
+        assertEquals(java.util.Collections.singletonList(HOST + "|30|200|true"), session.starts);
+    }
+
+    @Test
+    public void whenTheClientIsAllowedAndWasNotSwitchedOnNothingStarts() {
+        store.on = false;
+
+        power.applyOption();
+
+        assertTrue(session.starts.isEmpty());
+        assertEquals(0, session.stops);
+    }
+
+    @Test
+    public void aSessionThatRunsIsLeftAloneWhenTheClientIsAllowed() {
+        store.on = true;
+        session.active = true;
+
+        assertEquals(SnapcastClientPower.Outcome.ALREADY_ACTIVE, power.applyOption());
+
+        assertEquals(0, session.stops);
+        assertTrue(session.starts.isEmpty());
+    }
+
+    @Test
+    public void nothingRunsAndNothingIsStoppedWhenNotAllowedAndIdle() {
+        store.option = false;
+
+        power.applyOption();
+
+        assertEquals(0, session.stops);
+        assertTrue(session.starts.isEmpty());
+    }
+
     // ---- switched on --------------------------------------------------------------------------------------------------
 
     @Test

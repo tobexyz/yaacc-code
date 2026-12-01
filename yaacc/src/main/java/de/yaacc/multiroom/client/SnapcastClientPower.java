@@ -50,7 +50,7 @@ public final class SnapcastClientPower {
         void writeSwitchedOn(boolean on);
 
         /**
-         * The experimental option of the client ({@link SnapcastClient#isEnabled}).
+         * Whether the client is allowed to connect: support, services and the client switch ({@link de.yaacc.multiroom.SnapcastSettings#clientAllowed}).
          */
         boolean optionEnabled();
 
@@ -250,6 +250,29 @@ public final class SnapcastClientPower {
             return Outcome.STOPPED;
         }
         return startSession();
+    }
+
+    /**
+     * The rule for the client changed (support, services or the client switch went off or on, issue #330): a session that runs while the
+     * client is not allowed any more ends, and the client connects when it is allowed again and was switched on. What the user chose on
+     * the card is the intent and is never written here. Idempotent.
+     */
+    public synchronized Outcome applyOption() {
+        if (!store.optionEnabled()) {
+            startRequestedAt = 0;
+            if (session.isActive() || session.restartPending()) {
+                try {
+                    session.stop();
+                } catch (RuntimeException notRunning) {
+                    // a service that can not be reached has nothing to stop
+                }
+            }
+            return Outcome.OPTION_OFF;
+        }
+        if (store.readSwitchedOn()) {
+            return startSession();
+        }
+        return Outcome.STOPPED;
     }
 
     /**

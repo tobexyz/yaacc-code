@@ -131,7 +131,6 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         setUpSnapcastClient();
-        setUpSnapcastServer();
         setUpRendererOutput();
         scrollToRequestedSection();
 
@@ -241,13 +240,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onStart() {
         super.onStart();
-        clientSummaryHandler.post(clientSummaryLoop);
         PreferenceManager.getDefaultSharedPreferences(requireContext()).registerOnSharedPreferenceChangeListener(rendererOutputListener);
     }
 
     @Override
     public void onStop() {
-        clientSummaryHandler.removeCallbacks(clientSummaryLoop);
         PreferenceManager.getDefaultSharedPreferences(requireContext()).unregisterOnSharedPreferenceChangeListener(rendererOutputListener);
         super.onStop();
     }
@@ -325,85 +322,21 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
     }
 
-    private void setUpSnapcastServer() {
-        androidx.preference.CheckBoxPreference server = findPreference(getString(R.string.settings_snapcast_server));
-        if (server == null) {
-            return;
-        }
-        server.setOnPreferenceChangeListener((preference, newValue) -> {
-            // the value is stored by the preference after this returns: the service reads it, so it is written first
-            androidx.preference.PreferenceManager.getDefaultSharedPreferences(requireContext()).edit()
-                    .putBoolean(de.yaacc.multiroom.server.SnapcastServerSettings.KEY_ENABLED, Boolean.TRUE.equals(newValue)).apply();
-            de.yaacc.multiroom.server.SnapcastServerService.sync(requireContext());
-            return true;
-        });
-    }
-
     /**
-     * The experimental client: the entries below the option (the checkbox "Snapcast client" and the test screen) are visible
-     * only while the option is on, and switching the option off ends a running session. The checkbox goes through the one power API
-     * of the client (the same state as the switch on the first page and the test screen).
+     * The "Snapcast client details" entry opens the test screen. The services follow the switches by themselves
+     * ({@link de.yaacc.multiroom.SnapcastServices}): the server and the client start and end by the rules of
+     * {@link de.yaacc.multiroom.SnapcastSettings}, and the dependencies of the screen grey out what the switches above do not allow.
+     * The client is connected and disconnected with the power button of its card.
      */
     private void setUpSnapcastClient() {
-        androidx.preference.CheckBoxPreference client = findPreference(getString(R.string.settings_snapcast_client));
-        androidx.preference.CheckBoxPreference switchedOn = findPreference(getString(R.string.settings_snapcast_client_switched_on));
         androidx.preference.Preference open = findPreference(getString(R.string.settings_snapcast_client_open));
-        if (client == null || open == null) {
+        if (open == null) {
             return;
         }
-        open.setVisible(client.isChecked());
-        if (switchedOn != null) {
-            switchedOn.setVisible(client.isChecked());
-            switchedOn.setChecked(SnapcastClientPowers.of(requireContext()).isOn());
-            showClientSwitchSummary(switchedOn);
-            switchedOn.setOnPreferenceChangeListener((preference, newValue) -> {
-                SnapcastClientPower.Outcome outcome = SnapcastClientPowers.of(requireContext()).setOn(Boolean.TRUE.equals(newValue));
-                clientSummaryHandler.postDelayed(() -> showClientSwitchSummary(switchedOn), 1500L);
-                String reason = SnapcastClientPowerTexts.refusalText(requireContext(), outcome);
-                if (reason != null) {
-                    // the state stays on (the intent); the reason is shown, the first page and the test screen show "stopped"
-                    android.widget.Toast.makeText(requireContext(), reason, android.widget.Toast.LENGTH_LONG).show();
-                }
-                return true;
-            });
-        }
-        client.setOnPreferenceChangeListener((preference, newValue) -> {
-            boolean on = Boolean.TRUE.equals(newValue);
-            open.setVisible(on);
-            if (switchedOn != null) {
-                switchedOn.setVisible(on);
-            }
-            if (!on && SnapcastClientRuntime.isActive()) {
-                SnapcastClientService.stop(requireContext());
-            }
-            return true;
-        });
         open.setOnPreferenceClickListener(preference -> {
             SnapcastClientDialog.show(requireContext());
             return true;
         });
-    }
-
-    // The switch is the owner's intent and stays on when a session ends by a failure; its text must not say "connected" then.
-    private final android.os.Handler clientSummaryHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable clientSummaryLoop = new Runnable() {
-        @Override
-        public void run() {
-            if (!isAdded()) {
-                return;
-            }
-            showClientSwitchSummary(findPreference(getString(R.string.settings_snapcast_client_switched_on)));
-            clientSummaryHandler.postDelayed(this, 2000L);
-        }
-    };
-
-    private void showClientSwitchSummary(androidx.preference.CheckBoxPreference switchedOn) {
-        if (switchedOn == null || !isAdded() || getContext() == null) {
-            return;
-        }
-        boolean connected = SnapcastClientRuntime.get().phase == SnapcastClientRuntime.Phase.RUNNING;
-        switchedOn.setSummaryOn(getString(connected ? R.string.settings_snapcast_client_switched_on_summary_on
-                : R.string.settings_snapcast_client_switched_on_summary_waiting));
     }
 
     private void populateNetworkInterfaceList() {

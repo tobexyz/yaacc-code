@@ -85,7 +85,7 @@ public class ServerListFragment extends Fragment implements
     private MiniPlayerBar playersBar;
     private SectionHeaderAdapter playersHeader;
     // top-level layout only: the switch of the phone's own Snapcast client (task 12.17), null in the classic layout
-    private SnapcastClientSwitchBar snapcastBar;
+    private SnapcastSwitchBar snapcastBar;
     private SendspinSwitchBar sendspinBar;
 
 
@@ -140,15 +140,12 @@ public class ServerListFragment extends Fragment implements
             playersBar.bind();
         }
         if (snapcastBar != null) {
-            snapcastBar.start();
+            snapcastBar.bind();
         }
     }
 
     @Override
     public void onStop() {
-        if (snapcastBar != null) {
-            snapcastBar.stop();
-        }
         if (playersBar != null) {
             playersBar.unbind();
         }
@@ -166,10 +163,7 @@ public class ServerListFragment extends Fragment implements
     public void onDestroyView() {
         // the display lambda holds this view hierarchy; the fragment instance can outlive it
         shutdownTimerDisplay = null;
-        if (snapcastBar != null) {
-            snapcastBar.stop();
-            snapcastBar = null;
-        }
+        snapcastBar = null;
         sendspinBar = null;
         if (playersBar != null) {
             playersBar.unbind();
@@ -354,7 +348,7 @@ public class ServerListFragment extends Fragment implements
         thread.start();
         setLocalServerState(getView());
         if (snapcastBar != null) {
-            snapcastBar.bind(); // the settings may have changed the option, the server or the state
+            snapcastBar.bind(); // the settings may have switched Snapcast or its services on or off
         }
         if (sendspinBar != null) {
             sendspinBar.bind(); // the settings may have switched Sendspin or the player on or off
@@ -406,7 +400,7 @@ public class ServerListFragment extends Fragment implements
             });
             // started by onStart, which always follows the creation of the view
         }
-        snapcastBar = SnapcastClientSwitchBar.of(requireContext(), view);
+        snapcastBar = SnapcastSwitchBar.of(requireContext(), view);
         sendspinBar = SendspinSwitchBar.of(requireContext(), view);
         if (sendspinBar != null) {
             sendspinBar.bind();

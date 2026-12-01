@@ -78,12 +78,12 @@ public final class SnapcastServerService extends Service {
     private WifiManager.WifiLock wifiLock;
     private String lastText;
 
-    /** Starts the service if the switch is on, stops it if it is off. Call from the main thread (an action of the user or the app start). */
+    /** Starts the service if the server runs (support, services and its switch, {@link de.yaacc.multiroom.SnapcastSettings#serverRuns}), stops it if not. Call from the main thread (an action of the user or the app start). */
     public static void sync(Context context) {
         Context app = context.getApplicationContext();
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(app);
         try {
-            if (SnapcastServerSettings.isEnabled(preferences::getBoolean)) {
+            if (de.yaacc.multiroom.SnapcastSettings.serverRuns(preferences::getBoolean)) {
                 ContextCompat.startForegroundService(app, new Intent(app, SnapcastServerService.class).setAction(ACTION_START));
             } else if (SnapcastServerRuntime.isRunning()) {
                 app.startService(new Intent(app, SnapcastServerService.class).setAction(ACTION_STOP));
@@ -117,7 +117,7 @@ public final class SnapcastServerService extends Service {
             return START_NOT_STICKY;
         }
         showForeground(getString(R.string.snapcast_server_notification_text, 0));
-        if (!SnapcastServerSettings.isEnabled(PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
+        if (!de.yaacc.multiroom.SnapcastSettings.serverRuns(PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
             shutDown();
             stopSelf();
             return START_NOT_STICKY;

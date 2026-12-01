@@ -932,7 +932,7 @@ public class PlayerService extends MediaSessionService {
             return false;
         }
         android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return SnapcastSettings.isPlayEnabled(preferences == null ? null : preferences::getBoolean);
+        return SnapcastSettings.isSupportEnabled(preferences == null ? null : preferences::getBoolean);
     }
 
     /**

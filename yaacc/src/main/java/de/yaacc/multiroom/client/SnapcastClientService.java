@@ -232,7 +232,7 @@ public final class SnapcastClientService extends Service {
             if (!sessionStarted.compareAndSet(false, true)) {
                 return START_NOT_STICKY; // a session runs already
             }
-            if (!SnapcastClient.isEnabled(PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
+            if (!de.yaacc.multiroom.SnapcastSettings.clientAllowed(PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
                 endSession(SnapcastClientRuntime.Ending.DISABLED); // "default off" holds for every caller, not only the dialog
                 return START_NOT_STICKY;
             }
@@ -559,7 +559,7 @@ public final class SnapcastClientService extends Service {
     private boolean isSwitchedOn() {
         try {
             android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-            return SnapcastClient.isEnabled(preferences::getBoolean) && SnapcastClient.isSwitchedOn(preferences::getBoolean);
+            return de.yaacc.multiroom.SnapcastSettings.clientAllowed(preferences::getBoolean) && SnapcastClient.isSwitchedOn(preferences::getBoolean);
         } catch (RuntimeException unreadable) {
             return false;
         }

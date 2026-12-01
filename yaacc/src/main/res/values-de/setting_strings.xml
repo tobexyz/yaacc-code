@@ -122,22 +122,20 @@
     <string name="settings_selected_interface_none">Automatische Erkennung (bestmögliche Annäherung)</string>
     <string name="settings_selected_interface_blacklisted_warning">⚠️ Die ausgewählte Schnittstelle steht auf der Blacklist. Um sie zu verwenden, müssen Sie sie von der Liste entfernen!</string>
     <string name="settings_snapcast_category">Snapcast</string>
-    <string name="settings_snapcast_play_experimental_title">Auf Snapcast-Gruppen abspielen</string>
-    <string name="settings_snapcast_play_experimental_summary">Die Musik des Players wird an einen Snapcast-Server gesendet, damit eine Gruppe sie abspielt. Das Audio wird unverschlüsselt an den Server gesendet.</string>
-    <string name="settings_snapcast_discovery_title">Snapcast-Server suchen</string>
-    <string name="settings_snapcast_discovery_summary">Sucht im lokalen Netzwerk nach Snapcast-Servern; standardmäßig an. Dabei werden im Netzwerk mDNS-Anfragen gesendet und jeder Server kontaktiert, der sich dort meldet. Die Meldungen sind nicht authentifiziert: Jedes Gerät im Netzwerk kann einen Server melden. In Netzwerken, denen Sie nicht trauen, entfernen Sie das Häkchen. Aus: Es werden nur die unten aufgeführten Server verwendet.</string>
+    <string name="settings_snapcast_enabled_title">Snapcast-Unterstützung</string>
+    <string name="settings_snapcast_enabled_summary">Findet Snapcast-Server in Ihrem Netzwerk, spielt Musik auf ihren Gruppen ab und steuert sie. Standardmäßig an. Solange eine Seite mit Snapcast geöffnet ist, sendet YAACC im Netzwerk mDNS-Anfragen, und jeder Server, der sich dort meldet, wird kontaktiert; Meldungen sind nicht authentifiziert, deshalb das Häkchen in Netzwerken entfernen, denen Sie nicht vertrauen. An einen Server gesendete Musik ist unverschlüsselt.</string>
+    <string name="settings_snapcast_enabled" translatable="false">settings_snapcast_enabled</string>
+    <string name="settings_snapcast_services_title">Snapcast-Dienste</string>
+    <string name="settings_snapcast_services_summary">Lässt dieses Telefon als Snapcast-Server und/oder -Client arbeiten, wie unten eingestellt. Die App bleibt dann im Hintergrund geöffnet. Das ist auch der Schalter auf der ersten Seite. Benötigt die Snapcast-Unterstützung.</string>
+    <string name="settings_snapcast_services" translatable="false">settings_snapcast_services</string>
     <string name="settings_snapcast_servers_title">Snapcast-Server</string>
     <string name="settings_snapcast_servers_summary">Server per Adresse hinzufügen oder entfernen</string>
     <string name="settings_snapcast_about_title">Was Snapcast braucht</string>
     <string name="settings_snapcast_about_summary">YAACC spielt auf einen vorhandenen Snapcast-Server; ein Server muss in Ihrem Netzwerk erreichbar sein.</string>
     <string name="settings_snapcast_client_title">Snapcast-Client</string>
-    <string name="settings_snapcast_client_summary">Lässt dieses Telefon als Snapcast-Client arbeiten: fügt der ersten Seite den Schalter für den Snapcast-Client und seine Karte hinzu. Standardmäßig aus. Audio und Steuerung werden unverschlüsselt übertragen.</string>
+    <string name="settings_snapcast_client_summary">Lässt dieses Telefon als Snapcast-Client arbeiten: seine Karte erscheint bei den Empfängern, und der Ein/Aus-Knopf der Karte verbindet und trennt es. Es verbindet sich mit der App wieder (und nach einem Neustart, wenn der Start beim Hochfahren an ist). Standardmäßig aus. Audio und Steuerung werden unverschlüsselt gesendet. Benötigt die Snapcast-Dienste.</string>
     <string name="settings_snapcast_client_open_title">Snapcast-Client-Details</string>
     <string name="settings_snapcast_client_open_summary">Zeigt den Verbindungszustand, die Sync-Werte und den Ereignisverlauf dieses Clients zur Fehlersuche.</string>
-    <string name="settings_snapcast_client_switched_on_title">Mit dem Snapcast-Server verbunden</string>
-    <string name="settings_snapcast_client_switched_on_summary_on">Dieses Telefon ist mit einem Snapcast-Server verbunden und spielt als Client.</string>
-    <string name="settings_snapcast_client_switched_on_summary_off">Dieses Telefon ist nicht mit einem Snapcast-Server verbunden.</string>
-    <string name="settings_snapcast_client_switched_on_summary_waiting">Eingeschaltet, aber im Moment nicht mit einem Server verbunden. Die Client-Details sagen warum.</string>
     <string name="settings_renderer_output_title">Ausgabe</string>
     <string name="settings_renderer_output_summary">Snapcast-Gruppe: Der Empfänger speist nur die Gruppe (nur Audio), dieses Telefon bleibt still. Das Audio wird unverschlüsselt an den Server gesendet. Jedes Gerät, das den Empfänger erreicht, kann Lautstärke und Stumm der ganzen Gruppe ändern.</string>
     <string name="settings_renderer_output_summary_device">Dieses Gerät spielt Audio, Bilder und Videos.</string>
@@ -207,5 +205,5 @@
     <string name="settings_renderer_output_sendspin_not_available">Der gespeicherte Player oder die Gruppe ist gerade nicht bekannt. Tippe, um eine andere zu wählen.</string>
     <string name="settings_renderer_output_summary_sendspin">Der Empfänger spielt nur Audio in den gewählten Sendspin-Player oder die gewählte Gruppe. Dieses Telefon bleibt stumm, außer es ist der gewählte Player. Bilder und Videos werden nicht abgespielt.</string>
     <string name="settings_snapcast_server_title">Snapcast-Server (dieses Telefon)</string>
-    <string name="settings_snapcast_server_summary">Standardmäßig aus. Macht dieses Telefon zu einem Snapcast-Server im lokalen Netzwerk: Snapcast-Clients (snapclient, andere Telefone) können sich verbinden, und die Snapcast-Seiten der App zeigen ihn wie jeden Server. Jeder in deinem Netzwerk kann dann beitreten, Gruppen und Lautstärke ändern und Audio an ihn senden: Es gibt kein Passwort und nichts ist verschlüsselt. Braucht WLAN. Das Telefon bleibt nur wach, solange etwas spielt. Ports 1704 und 1705, sowie 4953 bis 4962 für Quellen.</string>
+    <string name="settings_snapcast_server_summary">Standardmäßig aus. Macht dieses Telefon zu einem Snapcast-Server im lokalen Netzwerk: Snapcast-Clients (snapclient, andere Telefone) können sich verbinden, und die Snapcast-Seiten der App zeigen ihn wie jeden Server. Jeder in deinem Netzwerk kann dann beitreten, Gruppen und Lautstärke ändern und Audio an ihn senden: Es gibt kein Passwort und nichts ist verschlüsselt. Braucht WLAN. Das Telefon bleibt nur wach, solange etwas spielt. Ports 1704 und 1705, sowie 4953 bis 4962 für Quellen. Benötigt die Snapcast-Dienste.</string>
 </resources>

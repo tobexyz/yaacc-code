@@ -172,6 +172,9 @@ public class Yaacc extends Application {
             }
             upnpClient = new UpnpClient(this);
         }
+        // an install with the older Snapcast switches is moved to the structure (support, services, server, client), and the services follow
+        // the settings from now on; before they are restored
+        de.yaacc.multiroom.SnapcastServices.install(this);
         // The phone's own Snapcast client comes back when it was switched on (also in a process that a reboot created: the autostart
         // setting enables the boot receiver). Held back right after an exit; a start the system refuses is tried once more when a
         // screen starts (userStarted). Never throws.

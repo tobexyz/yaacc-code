@@ -125,7 +125,7 @@ public final class SnapcastClientPowers {
 
             @Override
             public boolean optionEnabled() {
-                return SnapcastClient.isEnabled(preferences::getBoolean);
+                return de.yaacc.multiroom.SnapcastSettings.clientAllowed(preferences::getBoolean); // support, services and the client switch
             }
 
             @Override

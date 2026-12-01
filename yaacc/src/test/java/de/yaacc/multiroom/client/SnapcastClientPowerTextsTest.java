@@ -104,9 +104,10 @@ public class SnapcastClientPowerTextsTest {
 
     @Test
     public void onlyTheSnapcastSectionIsAValidTargetOfTheSettingsScroll() {
-        assertEquals(SnapcastClient.KEY_SWITCHED_ON, SnapcastSettingsTarget.scrollKey(SnapcastClient.KEY_SWITCHED_ON));
-        assertEquals(SnapcastClient.KEY_SWITCHED_ON, SnapcastSettingsTarget.SNAPCAST_CLIENT);
-        for (String other : new String[]{null, "", " ", "settings_theme_key", "../x", SnapcastClient.KEY_SWITCHED_ON + "x",
+        String key = de.yaacc.multiroom.SnapcastSettings.KEY_SUPPORT;
+        assertEquals(key, SnapcastSettingsTarget.scrollKey(key));
+        assertEquals(key, SnapcastSettingsTarget.SNAPCAST);
+        for (String other : new String[]{null, "", " ", "settings_theme_key", "../x", key + "x",
                 new String(new char[5000]).replace('\0', 'a')}) {
             assertEquals(String.valueOf(other), null, SnapcastSettingsTarget.scrollKey(other));
         }

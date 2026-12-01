@@ -20,3 +20,15 @@
 ## Related work on another branch
 
 - The FLAC encoder written for the Sendspin hub (`feat/issue325`, `de.yaacc.sendspin.hub.FlacEncoder`, pure Java, checked by ffmpeg) does what this server needs (one FLAC frame per chunk, codec header). It is not on this branch. See `design.md`, "FLAC", for how the two are brought together.
+
+## 2026-12-01 - The Snapcast settings get the structure of the Sendspin settings (owner)
+
+Owner: introduce for Snapcast the clean structure that Sendspin has. Decided with the owner:
+- **Snapcast support** (`settings_snapcast_enabled`, on by default: the decisions of 2026-11-14 and 2026-11-16 stand) is the one switch. It replaces `settings_snapcast_discovery` and `settings_snapcast_play_experimental`: if support is on, the search is active (the same as Sendspin and UPnP, which have no switch for searching); the manual list of servers stays. A server or a client without the announcement or the search does not make sense, so no separate discovery switch.
+- **Snapcast services** (`settings_snapcast_services`, off by default) is the general switch and also the switch on the first page, offered only while the support is on. The two services depend on it (the dependency attribute of the screen).
+- **Rules**: the server runs if support and services and the server switch are on; the client may connect if support and services and the client switch are on (`SnapcastSettings.serverRuns`, `clientAllowed`, pure and tested; `SnapcastClientPower.applyOption` ends or starts the client when they change; `SnapcastServices` is the one listener that follows the settings). Searching and playing to groups need only the support.
+- **The client connected or not** is the power button of its card (`settings_snapcast_client_switched_on` is no entry of the screen any more, its key stays as the stored intent). It is the intent: after the services were off and are on again, the client connects again if the card was on.
+- **Reconnect**: the services switch is stored, so the allowed services come back with the app; after a reboot only if the existing start on boot setting is on (the process start of the restore is the one a reboot creates).
+- **Migration** (once, `SnapcastSettings.migration`): support := the value of the old play option (on by default); services := the server or the client was on (they keep running as before).
+- Not done, not asked: an *announce on the network* switch for the server and a buffer setting (the buffer of 1000 ms, the mDNS name and the ports 1704, 1705 are constants).
+
