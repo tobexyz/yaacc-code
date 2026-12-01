@@ -150,7 +150,7 @@ public class SnapcastMessageCodecTest {
         assertEquals(48000, header.getSampleRate());
         assertEquals(2, header.getChannels());
         assertEquals(16, header.getBitsPerSample());
-        assertNotNull(header.getPcmFormat());
+        assertNotNull(header.getWaveFormat());
         assertNull(header.getFlacStreamInfo());
         assertArrayEquals(Bytes.WAVE_48000_STEREO_16, header.getPayload());
     }

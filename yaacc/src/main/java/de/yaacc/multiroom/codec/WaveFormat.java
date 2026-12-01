@@ -25,7 +25,7 @@ import java.nio.charset.StandardCharsets;
  * is read and checked; the lengths in the header (the RIFF size and the length of the data chunk, which a streaming
  * header can not know) are not trusted and not used.
  */
-public final class PcmFormat {
+public final class WaveFormat {
 
     private static final int MAX_CHUNKS = 16;
 
@@ -33,7 +33,7 @@ public final class PcmFormat {
     private final int channels;
     private final int bitsPerSample;
 
-    private PcmFormat(int sampleRate, int channels, int bitsPerSample) {
+    private WaveFormat(int sampleRate, int channels, int bitsPerSample) {
         this.sampleRate = sampleRate;
         this.channels = channels;
         this.bitsPerSample = bitsPerSample;
@@ -60,7 +60,7 @@ public final class PcmFormat {
      * @throws StreamFormatException MALFORMED for a header that is no RIFF WAVE header, BAD_LENGTH for a chunk that
      *                                   does not fit, UNSUPPORTED_FORMAT for values the engine does not support
      */
-    public static PcmFormat parse(byte[] header) throws StreamFormatException {
+    public static WaveFormat parse(byte[] header) throws StreamFormatException {
         if (header == null || header.length < 12 || !tag(header, 0, "RIFF") || !tag(header, 8, "WAVE")) {
             throw malformed("not a RIFF WAVE header");
         }
@@ -109,7 +109,7 @@ public final class PcmFormat {
         throw malformed("too many chunks before the data chunk");
     }
 
-    private static PcmFormat check(int formatTag, int channels, int rate, int bits, int blockAlign)
+    private static WaveFormat check(int formatTag, int channels, int rate, int bits, int blockAlign)
             throws StreamFormatException {
         if (formatTag != 1) {
             throw unsupported("not integer PCM");
@@ -126,7 +126,7 @@ public final class PcmFormat {
         if (blockAlign != channels * bits / 8) {
             throw unsupported("block alignment does not match");
         }
-        return new PcmFormat(rate, channels, bits);
+        return new WaveFormat(rate, channels, bits);
     }
 
     private static boolean tag(byte[] data, int offset, String tag) {
@@ -161,10 +161,10 @@ public final class PcmFormat {
 
     @Override
     public boolean equals(Object other) {
-        if (!(other instanceof PcmFormat)) {
+        if (!(other instanceof WaveFormat)) {
             return false;
         }
-        PcmFormat that = (PcmFormat) other;
+        WaveFormat that = (WaveFormat) other;
         return sampleRate == that.sampleRate && channels == that.channels && bitsPerSample == that.bitsPerSample;
     }
 

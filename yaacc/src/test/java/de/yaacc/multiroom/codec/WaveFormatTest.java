@@ -26,7 +26,7 @@ import org.junit.Test;
 import java.util.Arrays;
 
 /** The RIFF WAVE header of the pcm codec: what is read, what is not trusted, what is refused. */
-public class PcmFormatTest {
+public class WaveFormatTest {
 
     /** A 44 byte header with the given fields; the data length is whatever the test passes. */
     private static byte[] wave(int formatTag, int channels, long sampleRate, int bits, int blockAlign, long dataLength) {
@@ -42,7 +42,7 @@ public class PcmFormatTest {
 
     private static void assertRejected(StreamFormatException.Kind kind, byte[] header) {
         try {
-            PcmFormat.parse(header);
+            WaveFormat.parse(header);
             fail("expected " + kind);
         } catch (StreamFormatException e) {
             assertEquals(kind, e.getKind());
@@ -51,7 +51,7 @@ public class PcmFormatTest {
 
     @Test
     public void readsTheHandWrittenHeader() throws Exception {
-        PcmFormat format = PcmFormat.parse(Bytes.WAVE_48000_STEREO_16);
+        WaveFormat format = WaveFormat.parse(Bytes.WAVE_48000_STEREO_16);
 
         assertEquals(48000, format.getSampleRate());
         assertEquals(2, format.getChannels());
@@ -61,24 +61,24 @@ public class PcmFormatTest {
 
     @Test
     public void readsTheSupportedRanges() throws Exception {
-        assertEquals(1, PcmFormat.parse(wave(1, 8000, 16)).getChannels());
-        assertEquals(8, PcmFormat.parse(wave(8, 192000, 32)).getChannels());
-        assertEquals(24, PcmFormat.parse(wave(2, 44100, 24)).getBitsPerSample());
-        assertEquals(6, PcmFormat.parse(wave(2, 44100, 24)).getFrameBytes());
-        assertEquals(32, PcmFormat.parse(wave(2, 96000, 32)).getBitsPerSample());
+        assertEquals(1, WaveFormat.parse(wave(1, 8000, 16)).getChannels());
+        assertEquals(8, WaveFormat.parse(wave(8, 192000, 32)).getChannels());
+        assertEquals(24, WaveFormat.parse(wave(2, 44100, 24)).getBitsPerSample());
+        assertEquals(6, WaveFormat.parse(wave(2, 44100, 24)).getFrameBytes());
+        assertEquals(32, WaveFormat.parse(wave(2, 96000, 32)).getBitsPerSample());
     }
 
     @Test
     public void theLengthsInTheHeaderAreNotTrusted() throws Exception {
         for (long dataLength : new long[]{0, 0xffffffffL, 0x7fffffffL, 12345}) {
-            assertEquals(48000, PcmFormat.parse(wave(1, 2, 48000, 16, 4, dataLength)).getSampleRate());
+            assertEquals(48000, WaveFormat.parse(wave(1, 2, 48000, 16, 4, dataLength)).getSampleRate());
         }
         byte[] header = wave(2, 48000, 16);
         header[4] = (byte) 0xff; // the RIFF size
         header[5] = (byte) 0xff;
         header[6] = (byte) 0xff;
         header[7] = (byte) 0xff;
-        assertEquals(48000, PcmFormat.parse(header).getSampleRate());
+        assertEquals(48000, WaveFormat.parse(header).getSampleRate());
     }
 
     @Test
@@ -88,7 +88,7 @@ public class PcmFormatTest {
                 Bytes.of(0), // the pad byte of an odd length
                 Arrays.copyOfRange(plain, 36, 44));
 
-        assertEquals(48000, PcmFormat.parse(withList).getSampleRate());
+        assertEquals(48000, WaveFormat.parse(withList).getSampleRate());
     }
 
     @Test
@@ -97,7 +97,7 @@ public class PcmFormatTest {
         byte[] longFmt = Bytes.concat(Arrays.copyOf(plain, 16), Bytes.u32(18), Arrays.copyOfRange(plain, 20, 36),
                 Bytes.of(0, 0), Arrays.copyOfRange(plain, 36, 44));
 
-        assertEquals(2, PcmFormat.parse(longFmt).getChannels());
+        assertEquals(2, WaveFormat.parse(longFmt).getChannels());
     }
 
     @Test

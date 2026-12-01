@@ -29,12 +29,12 @@ public class CodecHeader {
 
     private final Codec codec;
     private final byte[] payload;
-    private final PcmFormat pcmFormat;
+    private final WaveFormat pcmFormat;
     private final FlacStreamInfo flacStreamInfo;
     private final OpusHeader opusHeader;
     private final VorbisHeaders vorbisHeaders;
 
-    protected CodecHeader(Codec codec, byte[] payload, PcmFormat pcmFormat, FlacStreamInfo flacStreamInfo,
+    protected CodecHeader(Codec codec, byte[] payload, WaveFormat pcmFormat, FlacStreamInfo flacStreamInfo,
                                OpusHeader opusHeader, VorbisHeaders vorbisHeaders) {
         this.codec = codec;
         this.payload = payload;
@@ -67,7 +67,7 @@ public class CodecHeader {
         byte[] copy = header.clone();
         switch (codec) {
             case PCM:
-                return new CodecHeader(codec, copy, PcmFormat.parse(copy), null, null, null);
+                return new CodecHeader(codec, copy, WaveFormat.parse(copy), null, null, null);
             case FLAC:
                 return new CodecHeader(codec, copy, null, FlacStreamInfo.parse(copy), null, null);
             case OPUS:
@@ -87,7 +87,7 @@ public class CodecHeader {
     }
 
     /** The parsed WAVE header; null for another codec. */
-    public PcmFormat getPcmFormat() {
+    public WaveFormat getWaveFormat() {
         return pcmFormat;
     }
 

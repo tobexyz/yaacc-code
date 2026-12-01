@@ -28,8 +28,8 @@ import org.junit.Test;
 
 public class PcmFrameDecoderTest {
 
-    private static PcmFormat format(int rate, int channels, int bits) throws Exception {
-        return PcmFormat.parse(ClientFixtures.wav(rate, channels, bits));
+    private static WaveFormat format(int rate, int channels, int bits) throws Exception {
+        return WaveFormat.parse(ClientFixtures.wav(rate, channels, bits));
     }
 
     @Test

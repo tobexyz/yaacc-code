@@ -22,7 +22,7 @@ import static org.junit.Assert.assertEquals;
 
 import de.yaacc.multiroom.codec.Codec;
 import de.yaacc.snapcast.protocol.CodecHeaderMessage;
-import de.yaacc.multiroom.codec.PcmFormat;
+import de.yaacc.multiroom.codec.WaveFormat;
 
 import org.junit.Test;
 
@@ -33,7 +33,7 @@ public class PcmWaveHeaderTest {
     public void theHeaderIs44BytesAndReadsBackAsTheFormatItWasMadeFrom() throws Exception {
         byte[] header = PcmWaveHeader.build(48000, 2, 16);
         assertEquals(44, header.length);
-        PcmFormat format = PcmFormat.parse(header);
+        WaveFormat format = WaveFormat.parse(header);
         assertEquals(48000, format.getSampleRate());
         assertEquals(2, format.getChannels());
         assertEquals(16, format.getBitsPerSample());

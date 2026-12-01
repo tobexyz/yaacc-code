@@ -34,7 +34,7 @@ public final class PcmFrameDecoder implements FrameDecoder {
     private final int maxFrames;
     private long droppedPartialBytes;
 
-    public PcmFrameDecoder(PcmFormat format, int maxFramesPerChunk) {
+    public PcmFrameDecoder(WaveFormat format, int maxFramesPerChunk) {
         this.encoding = PcmConverter.Encoding.ofBits(format.getBitsPerSample());
         if (encoding == null) {
             throw new IllegalArgumentException("bit depth not supported");

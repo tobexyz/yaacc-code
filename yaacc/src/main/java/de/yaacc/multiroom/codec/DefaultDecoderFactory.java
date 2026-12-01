@@ -35,7 +35,7 @@ public final class DefaultDecoderFactory implements DecoderFactory {
     @Override
     public FrameDecoder create(CodecHeader header, int maxFramesPerChunk) throws DecoderException {
         if (header.getCodec() == Codec.PCM) {
-            return new PcmFrameDecoder(header.getPcmFormat(), maxFramesPerChunk);
+            return new PcmFrameDecoder(header.getWaveFormat(), maxFramesPerChunk);
         }
         if (header.getCodec() != Codec.PCM && platform != null) {
             return platform.create(header, maxFramesPerChunk);
