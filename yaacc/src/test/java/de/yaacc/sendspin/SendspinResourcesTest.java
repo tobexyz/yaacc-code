@@ -192,14 +192,14 @@ public class SendspinResourcesTest {
 
     @Test
     public void theControllerNeedsOnlyTheSupportAndTheServerSearchFollowsIt() {
-        assertFalse("everything at its default: Sendspin is off", SendspinSettings.isControllerEnabled((key, def) -> def));
-        assertTrue(SendspinSettings.isControllerEnabled((key, def) -> SendspinSettings.KEY_ENABLED.equals(key) || def));
+        assertTrue("everything at its default: Sendspin is on (owner, release test)", SendspinSettings.isControllerEnabled((key, def) -> def));
+        assertFalse("cleared: off", SendspinSettings.isControllerEnabled((key, def) -> !SendspinSettings.KEY_ENABLED.equals(key) && def));
         assertFalse(SendspinSettings.isControllerEnabled(null));
         assertFalse(SendspinSettings.isControllerEnabled((key, def) -> {
             throw new ClassCastException();
         }));
-        assertFalse(SendspinSettings.isServerDiscoveryEnabled((key, def) -> def));
-        assertTrue(SendspinSettings.isServerDiscoveryEnabled((key, def) -> SendspinSettings.KEY_ENABLED.equals(key) || def));
+        assertTrue(SendspinSettings.isServerDiscoveryEnabled((key, def) -> def));
+        assertFalse(SendspinSettings.isServerDiscoveryEnabled((key, def) -> !SendspinSettings.KEY_ENABLED.equals(key) && def));
         assertFalse(SendspinSettings.isServerDiscoveryEnabled(null));
         assertTrue(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_ENABLED));
         assertFalse(SendspinSettings.isServerDiscoveryRelevantKey(SendspinSettings.KEY_PLAYER));

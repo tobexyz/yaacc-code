@@ -159,7 +159,7 @@
     <string name="settings_sendspin_about_title">Über Sendspin</string>
     <string name="settings_sendspin_about_summary">YAACC kann Musik an Sendspin-Player in deinem Netzwerk senden (Player werden im Netzwerk gefunden oder per Adresse hinzugefügt). Ein Player, der nur gekoppelte Server akzeptiert, wird mit dem Kopplungs-Token gekoppelt, das der Player anzeigt. Diese Anwendung setzt das Sendspin-Protokoll um, mit Ausnahme der Kopplung per Code, und steht in keiner Verbindung zur Open Home Foundation. Sendspin ist eine Marke der Open Home Foundation.</string>
     <string name="settings_sendspin_enabled_title">Sendspin-Unterstützung</string>
-    <string name="settings_sendspin_enabled_summary">Sendspin-Player und -Server im Netzwerk finden, Musik darauf abspielen und sie steuern. Sendspin ist ein offener Standard für Multiroom-Audio, den zum Beispiel Music Assistant nutzt.</string>
+    <string name="settings_sendspin_enabled_summary">Sendspin-Player und -Server im Netzwerk finden, Musik darauf abspielen und sie steuern. Sendspin ist ein offener Standard für Multiroom-Audio, den zum Beispiel Music Assistant nutzt. Standardmäßig an. Solange eine Seite mit Sendspin geöffnet ist, sendet YAACC im Netzwerk mDNS-Anfragen und listet jeden Player und Server auf, der sich meldet; Meldungen sind nicht authentifiziert, deshalb das Häkchen in Netzwerken entfernen, denen du nicht vertraust. Auf einem Player wird nichts abgespielt, bevor du ihn auswählst.</string>
     <string name="settings_sendspin_players_title">Sendspin-Player</string>
     <string name="settings_sendspin_players_summary">Player per Adresse hinzufügen oder entfernen</string>
     <string name="sendspin_players_hint">Adresse, z. B. 192.168.0.7 oder kueche.local:8928</string>

@@ -41,7 +41,7 @@ YAACC speaks several protocols. Each has a category in the settings; the table s
 | [OpenHome](#openhome) | controller and renderer | play on players that keep the playlist, let OpenHome control points play on the phone | on |
 | [MusicCast](#musiccast-devices) | controller | link devices into a group, group volume, their own sources, presets and settings | on |
 | [Snapcast](#snapcast) | controller, feeder, client and server | control a snapserver's groups, play music to a group, play as a client, be a small snapserver | support on, services off |
-| [Sendspin](#sendspin) | server (sender), controller and player | play to players in sync, control servers such as Music Assistant, play as a player | off |
+| [Sendspin](#sendspin) | server (sender), controller and player | play to players in sync, control servers such as Music Assistant, play as a player | support on, services off |
 | [FCast](#fcast) | sender | play music, video and pictures on FCast receivers | on |
 
 All of them work inside your local network and none of them is encrypted end to end except where the section says so (FCast version 4, Sendspin): use YAACC in a network you trust.
@@ -730,7 +730,7 @@ This application is an independent community implementation of the FCast protoco
 
 ### Switching it on and adding players
 
-* *Settings* > *Sendspin* > *Sendspin support* (**off by default**) lists the players you added and the ones found on the network as receivers and lets YAACC connect to them. YAACC only connects out; nothing listens on the phone.
+* *Settings* > *Sendspin* > *Sendspin support* (**on by default**; *Sendspin services*, which lets the phone run a player and a server, is off) lists the players you added and the ones found on the network as receivers and lets YAACC connect to them. YAACC only connects out; nothing listens on the phone.
 * With *Sendspin support* on, YAACC searches the local network for players by mDNS (there is no switch of its own for it) (`_sendspin._tcp`) **while a page with the receivers is open** and lists every player that announces itself; nothing runs in the background. It sends mDNS queries and the announcements are not authenticated: anyone on the network can announce a player, so a look-alike name is possible (the card shows the address too). Only addresses of the local network are accepted (private ranges, no loopback, no public address), ports from 1024, and a WebSocket path that is valid (the announcement's `path`, `/sendspin` if it has none). A player that disappears stays listed for 30 seconds; a player you selected stays listed after a restart until it is announced again. At most 32 players are listed and connected to.
 * *Settings* > *Sendspin* > *Sendspin players*: type the **address** of a player (`host` or `host:port`, port 8928 by default, for example `192.168.0.7` or `kitchen.local:8928`) and add it, or remove it. Use this for a player that does not announce itself or when the network does not pass multicast (Docker's bridge network does not).
 

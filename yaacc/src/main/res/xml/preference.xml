@@ -162,7 +162,7 @@
             android:summary="@string/settings_sendspin_about_summary"
             android:title="@string/settings_sendspin_about_title" />
         <CheckBoxPreference
-            android:defaultValue="false"
+            android:defaultValue="true"
             android:key="@string/settings_sendspin_enabled"
             android:summary="@string/settings_sendspin_enabled_summary"
             android:title="@string/settings_sendspin_enabled_title" />

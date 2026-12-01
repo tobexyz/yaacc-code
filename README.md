@@ -27,7 +27,7 @@ height="80">](https://f-droid.org/packages/de.yaacc/)
 | [OpenHome](#openhome-and-musiccast) | controller and renderer | play on OpenHome players that keep the playlist, let OpenHome control points play on the phone | on |
 | [Yamaha MusicCast](#openhome-and-musiccast) | controller | link devices into a group, group volume, their own sources, presets and settings | on |
 | [Snapcast](#snapcast) | controller, feeder, client and server | control the groups of a snapserver, play music to a group, play as a client, be a small snapserver | support on, services off |
-| [Sendspin](#sendspin) | server (sender), controller and player | play to Sendspin players in sync, control servers such as Music Assistant, play as a player | off |
+| [Sendspin](#sendspin) | server (sender), controller and player | play to Sendspin players in sync, control servers such as Music Assistant, play as a player | support on, services off |
 | [FCast](#fcast) | sender | play music, video and pictures on FCast receivers | on |
 
 ## Features
@@ -81,7 +81,7 @@ Snapcast is free software under the GNU General Public License version 3 or late
 
 ## Sendspin
 
-[Sendspin](https://www.sendspin-audio.com/) is an open multi-room audio protocol of the Open Home Foundation, used by Music Assistant, ESPHome and small players. In *Settings* > *Sendspin* (off by default) YAACC can:
+[Sendspin](https://www.sendspin-audio.com/) is an open multi-room audio protocol of the Open Home Foundation, used by Music Assistant, ESPHome and small players. In *Settings* > *Sendspin* (support on by default, the services this phone runs itself off) YAACC can:
 
 * **Be a server.** Play the music of your queue to Sendspin players, in FLAC or PCM (Opus on Android 10+); link several players into a group that plays in sync.
 * **Control a server.** Show what a Sendspin server such as Music Assistant plays and send it commands (play, pause, seek, volume, next group); play the phone's music through such a server.

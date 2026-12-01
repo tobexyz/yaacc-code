@@ -25,7 +25,7 @@ package de.yaacc.sendspin;
 public final class SendspinSettings {
     /** The key of the switch that makes the app list and use Sendspin players. */
     public static final String KEY_ENABLED = "settings_sendspin_enabled";
-    public static final boolean ENABLED_DEFAULT = false;
+    public static final boolean ENABLED_DEFAULT = true;
     /** The key of the switch that allows players of the older, unencrypted wire (a protocol that the specification does not define). */
     public static final String KEY_LEGACY = "settings_sendspin_legacy";
     /** Off: only the encrypted protocol of the specification is spoken. */

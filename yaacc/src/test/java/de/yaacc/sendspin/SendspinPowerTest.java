@@ -47,7 +47,7 @@ public class SendspinPowerTest {
 
     @Test
     public void theSwitchIsOfferedOnlyWhileSendspinIsOn() {
-        assertFalse(SendspinPower.offered(source(values())));
+        assertTrue("support is on by default", SendspinPower.offered(source(values())));
         assertFalse(SendspinPower.offered(source(values(SendspinSettings.KEY_ENABLED, false))));
         assertTrue(SendspinPower.offered(source(values(SendspinSettings.KEY_ENABLED, true))));
         assertFalse(SendspinPower.offered(null));
@@ -63,7 +63,8 @@ public class SendspinPowerTest {
     public void theSwitchIsTheSettingOfTheServices() {
         assertTrue(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_SERVICES, true))));
         assertFalse(SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, true, SendspinSettings.KEY_SERVICES, false))));
-        assertFalse("without the support nothing runs", SendspinPower.isOn(source(values(SendspinSettings.KEY_SERVICES, true))));
+        assertFalse("without the support nothing runs", SendspinPower.isOn(source(values(SendspinSettings.KEY_ENABLED, false, SendspinSettings.KEY_SERVICES, true))));
+        assertFalse("the services are off by default", SendspinPower.isOn(source(values())));
         assertFalse(SendspinPower.isOn(null));
     }
 

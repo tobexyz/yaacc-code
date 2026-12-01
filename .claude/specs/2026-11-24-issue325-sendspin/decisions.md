@@ -236,3 +236,6 @@ Owner: "if music assistant is offering a source role then yes implement feeding 
 
 Owner: yes, connect the buttons of the phone's own card to Music Assistant. `SendspinPlayerHost.activeControl()` gives the controller role of the server that plays to this phone (else any connected server, not the app's own hub, that activated the role on the player's connection). `SendspinRowBinder.controlRemote` uses it first for the card of this phone and falls back to the server of another YAACC phone found by its announcement; the cover of the card comes from the same place when no other source has one. JVM-tested (host test with a scripted server); not yet tried on a phone. Still open: the visualizer role.
 
+## 2026-12-01 - Sendspin support is on by default (owner, release test)
+
+- *Sendspin support* (`settings_sendspin_enabled`, `SendspinSettings.ENABLED_DEFAULT`) is on by default, like *Snapcast support*; *Sendspin services* and everything that listens or runs in the background (player, remote control, legacy, unpaired) stay off. The search by mDNS therefore runs while a receivers page is open on a fresh install and on an install that never stored the choice; an install that stored it keeps it. The summary of the switch carries the same hint as Snapcast's (announcements are not authenticated, clear the checkbox on networks you do not trust).
