@@ -76,7 +76,7 @@ public class PlayerServiceSnapcastPlayTest {
         SnapcastClient member = new SnapcastClient("m-" + id, "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup(id, name, false, "Default", Collections.singletonList(member));
         return SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group, false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
     }
 
     private static PlayableItem item(String mime) {

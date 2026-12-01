@@ -58,8 +58,9 @@ import de.yaacc.snapcast.discovery.ServerKey;
  * into a device, so a hostile server can not forge an ambiguous id.
  *
  * <p><b>The name</b> is the group's name, else the first member's name (its set name, else its host name; never its
- * id, which is a MAC address), else the generic label, cut at 64 characters, plus " (Snapcast)" (the product name) and
- * a marker when the server is offline. Names come from the server: they are display text and are cleaned with
+ * id, which is a MAC address), else the generic label, cut at 64 characters, plus " (Snapcast)" (the product name), a
+ * marker when the server is offline, and {@code @<server>}: the name of the server, so that the same client on two servers is two
+ * different entries of the lists. Names come from the server: they are display text and are cleaned with
  * {@link SnapcastDisplayText} before they get here; they are never an identity.
  */
 @SuppressWarnings({"unchecked", "rawtypes"})
@@ -123,20 +124,22 @@ public final class SnapcastGroupDevice extends Device {
      * Makes the device of a group.
      *
      * @param offline true while the control connection to the server is down (the group is the last one known)
+     * @param serverName the name of the server as the list shows it (the name from the network, else its address); the same client on two
+     *                   servers is told apart by it. Null or blank: the name has no server part.
      * @return the device, or null when the group's id is not safe to put into a receiver id
      */
-    public static SnapcastGroupDevice of(ServerKey serverKey, SnapcastGroup group, boolean offline, Labels labels) {
+    public static SnapcastGroupDevice of(ServerKey serverKey, SnapcastGroup group, boolean offline, Labels labels, String serverName) {
         if (serverKey == null || group == null || !isSafeGroupId(group.getId())) {
             return null;
         }
         try {
-            return new SnapcastGroupDevice(serverKey, group, offline, nameOf(group, offline, labels));
+            return new SnapcastGroupDevice(serverKey, group, offline, nameOf(group, offline, labels, serverName));
         } catch (ValidationException e) {
             return null; // not expected: a device without a type is not validated
         }
     }
 
-    static String nameOf(SnapcastGroup group, boolean offline, Labels labels) {
+    static String nameOf(SnapcastGroup group, boolean offline, Labels labels, String serverName) {
         String base = clean(group.getName());
         if (base.isEmpty()) {
             for (SnapcastClient client : group.getClients()) {
@@ -147,10 +150,12 @@ public final class SnapcastGroupDevice extends Device {
                 break; // the first member decides
             }
         }
+        String server = clean(serverName);
+        String at = server.isEmpty() ? "" : "@" + server;
         if (base.isEmpty()) {
-            return labels.groupLabel + (offline ? " (" + labels.offlineLabel + ")" : "");
+            return labels.groupLabel + (offline ? " (" + labels.offlineLabel + ")" : "") + at;
         }
-        return base + (offline ? " (Snapcast, " + labels.offlineLabel + ")" : PRODUCT_SUFFIX);
+        return base + (offline ? " (Snapcast, " + labels.offlineLabel + ")" : PRODUCT_SUFFIX) + at;
     }
 
     private static String clean(String text) {

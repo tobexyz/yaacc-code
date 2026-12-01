@@ -215,7 +215,7 @@ public class SnapcastFeedSessionsTest {
         directory.serviceFound("S2", InetAddress.getByAddress(new byte[]{10, 0, 0, 2}), 1705);
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(40, false), 0);
         SnapcastGroup group = new SnapcastGroup("g1", "Room", false, "Default", Collections.singletonList(member));
-        device = SnapcastGroupDevice.of(SnapcastEndpoints.parse("10.0.0.2").toKey(), group, false, LABELS);
+        device = SnapcastGroupDevice.of(SnapcastEndpoints.parse("10.0.0.2").toKey(), group, false, LABELS, null);
     }
 
     private SnapcastFeedController controller(Events events) {

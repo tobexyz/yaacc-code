@@ -104,7 +104,7 @@ public class PlayerServiceRendererOutputTest {
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(50, false), 0);
         groupDevice = SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(),
                 new SnapcastGroup("g-1", "Kitchen", false, "Default", Collections.singletonList(member)), false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
         localDevice = mock(Device.class);
         localPlayer = mock(Player.class);
         snapcastPlayer = mock(SnapcastPlayer.class);

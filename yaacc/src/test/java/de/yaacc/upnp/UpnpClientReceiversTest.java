@@ -126,7 +126,7 @@ public class UpnpClientReceiversTest {
     private static SnapcastGroupDevice group(String id, String name) {
         SnapcastClient member = new SnapcastClient("m-" + id, "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup(id, name, false, "Default", Collections.singletonList(member));
-        return SnapcastGroupDevice.of(SERVER, group, false, new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+        return SnapcastGroupDevice.of(SERVER, group, false, new SnapcastGroupDevice.Labels("Snapcast group", "offline"), "Server");
     }
 
     @Before

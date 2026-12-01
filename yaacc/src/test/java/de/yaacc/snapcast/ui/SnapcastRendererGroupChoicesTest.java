@@ -57,7 +57,7 @@ public class SnapcastRendererGroupChoicesTest {
         }
         SnapcastGroup group = new SnapcastGroup(groupId, name, false, "Default", members);
         return SnapcastGroupDevice.of(SnapcastEndpoints.parse(endpoint).toKey(), group, false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
     }
 
     @Test

@@ -59,7 +59,7 @@ public class SnapcastGroupDeviceTest {
     }
 
     private static SnapcastGroupDevice device(SnapcastGroup group, boolean offline) {
-        SnapcastGroupDevice device = SnapcastGroupDevice.of(KEY, group, offline, LABELS);
+        SnapcastGroupDevice device = SnapcastGroupDevice.of(KEY, group, offline, LABELS, "Server");
         assertNotNull(device);
         return device;
     }
@@ -131,10 +131,10 @@ public class SnapcastGroupDeviceTest {
     @Test
     public void aGroupIdThatCouldBreakTheIdIsNotMadeIntoADevice() {
         for (String bad : new String[]{"a:b", "a b", "a\nb", "", repeat("x", 65), "grün", "../x", "a/b"}) {
-            assertNull("refused: " + bad, SnapcastGroupDevice.of(KEY, group(bad, "n", client("c", "k", "")), false, LABELS));
+            assertNull("refused: " + bad, SnapcastGroupDevice.of(KEY, group(bad, "n", client("c", "k", "")), false, LABELS, "Server"));
         }
-        assertNotNull(SnapcastGroupDevice.of(KEY, group(repeat("x", 64), "n", client("c", "k", "")), false, LABELS));
-        assertNotNull(SnapcastGroupDevice.of(KEY, group("A_b-9", "n", client("c", "k", "")), false, LABELS));
+        assertNotNull(SnapcastGroupDevice.of(KEY, group(repeat("x", 64), "n", client("c", "k", "")), false, LABELS, "Server"));
+        assertNotNull(SnapcastGroupDevice.of(KEY, group("A_b-9", "n", client("c", "k", "")), false, LABELS, "Server"));
     }
 
     // ---- names
@@ -143,29 +143,29 @@ public class SnapcastGroupDeviceTest {
     public void theFriendlyNameIsTheGroupNameWithTheProductName() {
         SnapcastGroupDevice device = device(group(GROUP_ID, "Ground floor", client("c", "Kitchen", "")), false);
 
-        assertEquals("Ground floor (Snapcast)", device.getDetails().getFriendlyName());
-        assertEquals("Ground floor (Snapcast)", device.getDisplayString());
+        assertEquals("Ground floor (Snapcast)@Server", device.getDetails().getFriendlyName());
+        assertEquals("Ground floor (Snapcast)@Server", device.getDisplayString());
     }
 
     @Test
     public void withoutAGroupNameTheFirstMembersNameIsUsed() {
         SnapcastGroupDevice device = device(group(GROUP_ID, "", client("c1", "Bedroom", "h1"), client("c2", "Study", "h2")), false);
 
-        assertEquals("Bedroom (Snapcast)", device.getDetails().getFriendlyName());
+        assertEquals("Bedroom (Snapcast)@Server", device.getDetails().getFriendlyName());
     }
 
     @Test
     public void aMemberWithoutANameUsesItsHostNameAndNeverItsId() {
         SnapcastGroupDevice device = device(group(GROUP_ID, "", client("02:00:00:00:00:09", "", "TEST-HOST"), client("c2", "Study", "")), false);
 
-        assertEquals("TEST-HOST (Snapcast)", device.getDetails().getFriendlyName());
+        assertEquals("TEST-HOST (Snapcast)@Server", device.getDetails().getFriendlyName());
     }
 
     @Test
     public void withNoNameAtAllTheGenericLabelIsUsed() {
         SnapcastGroupDevice device = device(group(GROUP_ID, "", client("02:00:00:00:00:09", "", "")), false);
 
-        assertEquals("Snapcast group", device.getDetails().getFriendlyName());
+        assertEquals("Snapcast group@Server", device.getDetails().getFriendlyName());
         assertFalse(device.getDetails().getFriendlyName().contains("02:00"));
     }
 
@@ -173,7 +173,7 @@ public class SnapcastGroupDeviceTest {
     public void anOfflineServerIsMarkedInTheName() {
         SnapcastGroupDevice device = device(group(GROUP_ID, "Ground floor", client("c", "Kitchen", "")), true);
 
-        assertEquals("Ground floor (Snapcast, offline)", device.getDetails().getFriendlyName());
+        assertEquals("Ground floor (Snapcast, offline)@Server", device.getDetails().getFriendlyName());
         assertTrue(device.isOffline());
     }
 
@@ -185,8 +185,39 @@ public class SnapcastGroupDeviceTest {
         assertFalse(name.contains("\n"));
         assertFalse(name.contains("‮"));
         assertFalse(name.contains("\u001b"));
-        assertTrue(name.endsWith(" (Snapcast)"));
-        assertTrue("cut at 64 characters before the suffix", name.length() <= 64 + " (Snapcast)".length());
+        assertTrue(name.endsWith(" (Snapcast)@Server"));
+        assertTrue("cut at 64 characters before the suffix", name.length() <= 64 + " (Snapcast)@Server".length());
+    }
+
+    @Test
+    public void theSameClientNameOnTwoServersGivesTwoNamesThatTellTheServers() {
+        SnapcastGroup group = group(GROUP_ID, "", client("c", "Kitchen", ""));
+        SnapcastGroupDevice one = SnapcastGroupDevice.of(KEY, group, false, LABELS, "Living room");
+        SnapcastGroupDevice two = SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.6:1705").toKey(), group, false, LABELS, "Basement");
+
+        assertEquals("Kitchen (Snapcast)@Living room", one.getDetails().getFriendlyName());
+        assertEquals("Kitchen (Snapcast)@Basement", two.getDetails().getFriendlyName());
+    }
+
+    @Test
+    public void withoutAServerNameThereIsNoAtPart() {
+        for (String missing : new String[]{null, "", "   "}) {
+            SnapcastGroupDevice device = SnapcastGroupDevice.of(KEY, group(GROUP_ID, "Hall", client("c", "k", "")), false, LABELS, missing);
+            assertEquals("Hall (Snapcast)", device.getDetails().getFriendlyName());
+        }
+    }
+
+    @Test
+    public void theServerNameIsCleanedAndCutLikeTheOtherNames() {
+        SnapcastGroupDevice device = SnapcastGroupDevice.of(KEY, group(GROUP_ID, "Hall", client("c", "k", "")), false, LABELS,
+                "Base\nment‮\u001b[31m" + repeat("z", 200));
+
+        String name = device.getDetails().getFriendlyName();
+        assertFalse(name.contains("\n"));
+        assertFalse(name.contains("‮"));
+        assertFalse(name.contains("\u001b"));
+        assertTrue(name.startsWith("Hall (Snapcast)@Base"));
+        assertTrue(name.length() <= "Hall (Snapcast)@".length() + 64);
     }
 
     @Test

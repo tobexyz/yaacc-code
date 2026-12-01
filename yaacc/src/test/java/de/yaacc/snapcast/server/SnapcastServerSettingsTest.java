@@ -57,11 +57,13 @@ public class SnapcastServerSettingsTest {
     }
 
     @Test
-    public void theServiceNameTellsThatItIsAPhoneAndIsCleaned() {
-        assertEquals("YAACC Pixel 8", SnapcastServerSettings.serviceName("Pixel 8"));
+    public void theServiceNameIsTheNameOfTheServerFromTheSettingsAndYaaccIfThereIsNone() {
+        // the same rule as the Sendspin client name (owner, 2026-12-01): the shared name, else "YAACC"; no prefix
+        assertEquals("Pixel 8", SnapcastServerSettings.serviceName("Pixel 8"));
+        assertEquals("yaaccTst", SnapcastServerSettings.serviceName("yaaccTst"));
         assertEquals("YAACC", SnapcastServerSettings.serviceName("  "));
         assertEquals("YAACC", SnapcastServerSettings.serviceName(null));
-        assertEquals("YAACC a b", SnapcastServerSettings.serviceName("a\nb"));
-        assertTrue(SnapcastServerSettings.serviceName("x".repeat(200)).length() <= 63);
+        assertEquals("a b", SnapcastServerSettings.serviceName("a\nb"));
+        assertEquals(63, SnapcastServerSettings.serviceName("x".repeat(200)).length());
     }
 }

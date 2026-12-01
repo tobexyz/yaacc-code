@@ -59,7 +59,7 @@ public class SnapcastReceiverRowGuardsTest {
         SnapcastClient member = new SnapcastClient("m", "Kitchen", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup("g-a", "Ground floor", false, "Default", Collections.singletonList(member));
         return SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5").toKey(), group, false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), "Server");
     }
 
     @Test

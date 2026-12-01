@@ -206,6 +206,67 @@ public class SnapcastReceiversTest {
         return null;
     }
 
+    // ---- clients that are offline do not appear (owner, 2026-12-01)
+
+    private static SnapcastGroup groupWith(String id, SnapcastClient... clients) {
+        return new SnapcastGroup(id, "", false, "Default", Arrays.asList(clients));
+    }
+
+    private static SnapcastClient offlineClient(String id, String name) {
+        return new SnapcastClient(id, name, "", false, new SnapcastVolume(50, false), 0);
+    }
+
+    @Test
+    public void aGroupWhoseClientsAreAllOfflineIsNotListed() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Gone")), groupWith("g2", client("c2", "Here"))), true);
+
+        List<SnapcastGroupDevice> groups = receivers.groups();
+
+        assertEquals(1, groups.size());
+        assertTrue(groups.get(0).getDetails().getFriendlyName().startsWith("Here (Snapcast)"));
+    }
+
+    @Test
+    public void aGroupWithOneClientOnlineIsListedAndNamedByItsFirstMember() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Gone"), client("c2", "Here"))), true);
+
+        assertEquals(1, receivers.groups().size());
+    }
+
+    @Test
+    public void aClientThatGoesOfflineTakesItsGroupOutOfTheListAndComesBack() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
+        assertEquals(1, receivers.groups().size());
+
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Kitchen"))), true);
+        assertTrue(receivers.groups().isEmpty());
+
+        linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
+        assertEquals(1, receivers.groups().size());
+    }
+
+    @Test
+    public void theNameTellsTheServerSoTheSameClientOnTwoServersCanBeTold() throws Exception {
+        server(2);
+        server(3);
+        receivers.pageStarted();
+        linkOf(2).update(status(group("g1", "", "Kitchen")), true);
+        linkOf(3).update(status(group("g1", "", "Kitchen")), true);
+
+        List<String> names = new ArrayList<>();
+        for (SnapcastGroupDevice device : receivers.groups()) {
+            names.add(device.getDetails().getFriendlyName());
+        }
+
+        assertEquals(Arrays.asList("Kitchen (Snapcast)@S2", "Kitchen (Snapcast)@S3"), names);
+    }
+
     // ---- lazy connections
 
     @Test
@@ -415,9 +476,9 @@ public class SnapcastReceiversTest {
         List<SnapcastGroupDevice> groups = receivers.groupsOf(key(2));
 
         assertEquals(2, groups.size());
-        assertEquals("Attic (Snapcast)", groups.get(0).getDetails().getFriendlyName());
+        assertEquals("Attic (Snapcast)@S2", groups.get(0).getDetails().getFriendlyName());
         assertEquals("g-a", groups.get(0).getGroupId());
-        assertEquals("bedroom (Snapcast)", groups.get(1).getDetails().getFriendlyName());
+        assertEquals("bedroom (Snapcast)@S2", groups.get(1).getDetails().getFriendlyName());
         assertEquals(1, receivers.groupsOf(key(3)).size());
     }
 
@@ -451,9 +512,9 @@ public class SnapcastReceiversTest {
         List<SnapcastGroupDevice> groups = receivers.groups();
 
         assertEquals(3, groups.size());
-        assertEquals("Attic (Snapcast)", groups.get(0).getDetails().getFriendlyName());
-        assertEquals("bedroom (Snapcast)", groups.get(1).getDetails().getFriendlyName());
-        assertEquals("Cellar (Snapcast)", groups.get(2).getDetails().getFriendlyName());
+        assertEquals("Attic (Snapcast)@S2", groups.get(0).getDetails().getFriendlyName());
+        assertEquals("bedroom (Snapcast)@S2", groups.get(1).getDetails().getFriendlyName());
+        assertEquals("Cellar (Snapcast)@S3", groups.get(2).getDetails().getFriendlyName());
     }
 
     @Test
@@ -465,7 +526,7 @@ public class SnapcastReceiversTest {
         SnapcastGroupDevice found = receivers.findGroup(SnapcastGroupDevice.idOf(key(2), "g-a"));
 
         assertNotNull(found);
-        assertEquals("Attic (Snapcast)", found.getDetails().getFriendlyName());
+        assertEquals("Attic (Snapcast)@S2", found.getDetails().getFriendlyName());
         assertNull(receivers.findGroup(SnapcastGroupDevice.idOf(key(2), "g-zzz")));
         assertNull(receivers.findGroup(SnapcastGroupDevice.idOf(key(9), "g-a")));
         assertNull(receivers.findGroup("snapcast:garbage"));
@@ -497,7 +558,7 @@ public class SnapcastReceiversTest {
 
         assertEquals(1, receivers.groups().size());
         assertTrue(receivers.groups().get(0).isOffline());
-        assertEquals("Attic (Snapcast, offline)", receivers.groups().get(0).getDetails().getFriendlyName());
+        assertEquals("Attic (Snapcast, offline)@S2", receivers.groups().get(0).getDetails().getFriendlyName());
     }
 
     @Test
@@ -548,7 +609,7 @@ public class SnapcastReceiversTest {
         linkOf(2).update(status(group("g:evil", "Evil", "y"), group("g-ok", "Good", "z")), true);
 
         assertEquals(1, receivers.groups().size());
-        assertEquals("Good (Snapcast)", receivers.groups().get(0).getDetails().getFriendlyName());
+        assertEquals("Good (Snapcast)@S2", receivers.groups().get(0).getDetails().getFriendlyName());
     }
 
     @Test
@@ -788,7 +849,7 @@ public class SnapcastReceiversTest {
         linkOf(2).update(status(group("g-a", "Loft", "y")), true);
         SnapcastGroupDevice renamed = receivers.groups().get(0);
         assertNotSame(first, renamed);
-        assertEquals("Loft (Snapcast)", renamed.getDetails().getFriendlyName());
+        assertEquals("Loft (Snapcast)@S2", renamed.getDetails().getFriendlyName());
 
         linkOf(2).update(linkOf(2).status, false);
         SnapcastGroupDevice offline = receivers.groups().get(0);
@@ -844,7 +905,7 @@ public class SnapcastReceiversTest {
 
         SnapcastGroupDevice german = localized.groups().get(0);
         assertNotSame(english, german);
-        assertEquals("Attic (Snapcast, abgeschaltet)", german.getDetails().getFriendlyName());
+        assertEquals("Attic (Snapcast, abgeschaltet)@S2", german.getDetails().getFriendlyName());
     }
 
     @Test
@@ -1225,7 +1286,7 @@ public class SnapcastReceiversTest {
             }
         }
 
-        assertEquals("Desk (Snapcast)", title);
+        assertEquals("Desk (Snapcast)@S3", title);
     }
 
     @Test

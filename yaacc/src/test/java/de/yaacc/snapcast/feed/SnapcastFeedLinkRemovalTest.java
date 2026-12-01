@@ -141,7 +141,7 @@ public class SnapcastFeedLinkRemovalTest {
         }, (task, delay) -> timers.add(task), PcmFeederOutput.FACTORY);
         SnapcastClient member = new SnapcastClient("c1", "member", "", true, new SnapcastVolume(40, false), 0);
         device = SnapcastGroupDevice.of(endpoint.toKey(),
-                new SnapcastGroup("g1", "Room", false, "Default", Collections.singletonList(member)), false, LABELS);
+                new SnapcastGroup("g1", "Room", false, "Default", Collections.singletonList(member)), false, LABELS, null);
     }
 
     @After
@@ -211,7 +211,7 @@ public class SnapcastFeedLinkRemovalTest {
         assertTrue(directory.serviceFound("Snapcast", announced, control.port()));
         SnapcastClient member = new SnapcastClient("c1", "member", "", true, new SnapcastVolume(40, false), 0);
         SnapcastGroupDevice discovered = SnapcastGroupDevice.of(ServerEndpoint.fromAddress(announced, control.port()).toKey(),
-                new SnapcastGroup("g1", "Room", false, "Default", Collections.singletonList(member)), false, LABELS);
+                new SnapcastGroup("g1", "Room", false, "Default", Collections.singletonList(member)), false, LABELS, null);
         Events events = new Events();
         SnapcastFeedController controller = feedSessions.newController(discovered, "Phone", events);
         Socket accepted = startFeed(controller);

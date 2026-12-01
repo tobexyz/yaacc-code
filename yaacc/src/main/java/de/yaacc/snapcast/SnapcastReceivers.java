@@ -33,6 +33,7 @@ import java.util.function.Supplier;
 
 import de.yaacc.snapcast.client.SnapcastOwnIds;
 import de.yaacc.snapcast.control.RetryScheduler;
+import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
@@ -521,7 +522,10 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
                     if (shown == null) {
                         continue; // every member is shown on another server: no card here
                     }
-                    SnapcastGroupDevice device = deviceLocked(entry.getKey(), shown, !view.online, texts);
+                    if (!hasClientOnline(shown)) {
+                        continue; // every client of the group is offline: nothing to play to
+                    }
+                    SnapcastGroupDevice device = deviceLocked(entry.getKey(), shown, !view.online, texts, serverNameOf(entry));
                     if (device != null) {
                         result.add(device);
                         seen.add(device.getIdentity().getUdn().getIdentifierString());
@@ -542,22 +546,41 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
         return result;
     }
 
+    /** A group with no client at all is kept (the server decides what it holds); a group of clients is listed while one of them is online. */
+    private static boolean hasClientOnline(SnapcastGroup group) {
+        if (group.getClients().isEmpty()) {
+            return true;
+        }
+        for (SnapcastClient client : group.getClients()) {
+            if (client.isConnected()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** What the lists call a server: the name it announced or the user gave, else its address. */
+    private static String serverNameOf(SnapcastDirectory.Entry entry) {
+        String name = entry.getDisplayName();
+        return name == null || name.trim().isEmpty() ? entry.getKey().asString() : name;
+    }
+
     /**
      * The device of a group: the one made before while nothing visible changed (name, offline flag, stream and number
      * of members), so that the lists, which compare devices by identity, see the same row; else a new one.
      */
     private SnapcastGroupDevice deviceLocked(ServerKey key, SnapcastGroup group, boolean offline,
-                                             SnapcastGroupDevice.Labels texts) {
+                                             SnapcastGroupDevice.Labels texts, String serverName) {
         if (!SnapcastGroupDevice.isSafeGroupId(group.getId())) {
             return null;
         }
         String id = SnapcastGroupDevice.idOf(key, group.getId());
         SnapcastGroupDevice known = cache.get(id);
-        if (known != null && known.showsSame(SnapcastGroupDevice.nameOf(group, offline, texts), offline, group.getStreamId(),
+        if (known != null && known.showsSame(SnapcastGroupDevice.nameOf(group, offline, texts, serverName), offline, group.getStreamId(),
                 group.getClients().size())) {
             return known;
         }
-        SnapcastGroupDevice device = SnapcastGroupDevice.of(key, group, offline, texts);
+        SnapcastGroupDevice device = SnapcastGroupDevice.of(key, group, offline, texts, serverName);
         if (device != null) {
             cache.put(id, device);
         }
@@ -581,7 +604,8 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
     @Override
     public SnapcastGroupDevice findGroup(String receiverId) {
         SnapcastGroupDevice.Id id = SnapcastGroupDevice.parseId(receiverId);
-        if (id == null || directory.find(id.getServerKey()) == null) {
+        SnapcastDirectory.Entry serverEntry = id == null ? null : directory.find(id.getServerKey());
+        if (serverEntry == null) {
             return null;
         }
         List<SnapcastDirectory.Entry> entries = directory.snapshot();
@@ -597,7 +621,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             // the same view as the list, so that the list and a stored selection get the same device; a group whose members are all
             // shown elsewhere is not listed but still exists on its server (a stored selection or output keeps working)
             SnapcastGroup shown = mergedLocked(entries).visible(id.getServerKey(), group);
-            return deviceLocked(id.getServerKey(), shown == null ? group : shown, !view.online, labels.get());
+            return deviceLocked(id.getServerKey(), shown == null ? group : shown, !view.online, labels.get(), serverNameOf(serverEntry));
         }
     }
 
@@ -676,7 +700,8 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
      */
     public GroupState stateOf(String receiverId) {
         SnapcastGroupDevice.Id id = SnapcastGroupDevice.parseId(receiverId);
-        if (id == null || directory.find(id.getServerKey()) == null) {
+        SnapcastDirectory.Entry serverEntry = id == null ? null : directory.find(id.getServerKey());
+        if (serverEntry == null) {
             return null;
         }
         List<SnapcastDirectory.Entry> entries = directory.snapshot();

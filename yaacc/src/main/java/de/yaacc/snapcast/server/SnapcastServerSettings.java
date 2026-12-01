@@ -32,6 +32,8 @@ public final class SnapcastServerSettings {
     private static final int MAX_BUFFER_MS = 5000;
     /** An mDNS service name is at most 63 bytes. */
     private static final int MAX_SERVICE_NAME = 63;
+    /** The announced name when the server has no name in the settings. */
+    public static final String DEFAULT_SERVICE_NAME = "YAACC";
 
     /** Reads a boolean preference. */
     public interface BooleanSource {
@@ -60,9 +62,11 @@ public final class SnapcastServerSettings {
         return Math.max(MIN_BUFFER_MS, requested);
     }
 
-    /** The name of the announcement: {@code YAACC <name of the phone>}, cleaned and short. */
+    /**
+     * The name of the announcement: the network name of the YAACC server from the settings (cleaned, at most 63 bytes), else "YAACC": the
+     * same rule as the name of the Sendspin client.
+     */
     public static String serviceName(String phoneName) {
-        StringBuilder sb = new StringBuilder("YAACC");
         String clean = "";
         if (phoneName != null) {
             StringBuilder c = new StringBuilder();
@@ -72,9 +76,7 @@ public final class SnapcastServerSettings {
             }
             clean = c.toString().trim();
         }
-        if (!clean.isEmpty()) {
-            sb.append(' ').append(clean);
-        }
-        return sb.length() > MAX_SERVICE_NAME ? sb.substring(0, MAX_SERVICE_NAME) : sb.toString();
+        String name = clean.isEmpty() ? DEFAULT_SERVICE_NAME : clean;
+        return name.length() > MAX_SERVICE_NAME ? name.substring(0, MAX_SERVICE_NAME).trim() : name;
     }
 }
