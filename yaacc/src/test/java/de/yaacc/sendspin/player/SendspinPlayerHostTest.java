@@ -23,10 +23,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import de.yaacc.multiroom.protocol.CodecHeader;
-import de.yaacc.multiroom.protocol.MicroClock;
-import de.yaacc.multiroom.protocol.StreamSettings;
-import de.yaacc.multiroom.protocol.StreamChunk;
+import de.yaacc.multiroom.codec.CodecHeader;
+import de.yaacc.multiroom.engine.MicroClock;
+import de.yaacc.multiroom.engine.StreamSettings;
+import de.yaacc.multiroom.engine.StreamChunk;
 import de.yaacc.sendspin.SendspinClientPairings;
 import de.yaacc.sendspin.StringSetStore;
 import de.yaacc.sendspin.secure.Identity;
@@ -60,7 +60,7 @@ public class SendspinPlayerHostTest {
         int closedCount;
 
         @Override
-        public SendspinPlayerHost.Engine open(de.yaacc.multiroom.protocol.OffsetSource offsets, MicroClock clock) {
+        public SendspinPlayerHost.Engine open(de.yaacc.multiroom.engine.OffsetSource offsets, MicroClock clock) {
             final int number = ++opened;
             return new SendspinPlayerHost.Engine() {
                 @Override

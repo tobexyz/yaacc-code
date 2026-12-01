@@ -445,7 +445,7 @@ public class FCastDirectoryTest {
 
     // ---- stored lists
 
-    private static final class MemoryStorage implements de.yaacc.multiroom.discovery.SnapcastManualServers.Storage {
+    private static final class MemoryStorage implements de.yaacc.multiroom.discovery.ManualServers.Storage {
         String text;
         boolean failReading;
 

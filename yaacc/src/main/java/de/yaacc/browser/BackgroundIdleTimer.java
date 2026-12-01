@@ -28,7 +28,7 @@ import androidx.preference.PreferenceManager;
 
 import de.yaacc.R;
 import de.yaacc.Yaacc;
-import de.yaacc.multiroom.client.SnapcastClientRuntime;
+import de.yaacc.snapcast.client.SnapcastClientRuntime;
 import de.yaacc.player.SnapcastPlayer;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.util.YaaccLogger;
@@ -98,12 +98,12 @@ public final class BackgroundIdleTimer {
         // the renderer and proxy checkboxes count only with the master switch ("UPnP Server"), see IdleFacts
         AutoCloseRule.Facts facts = IdleFacts.of(
                 preferences.getBoolean(appContext.getString(R.string.settings_local_server_chkbx), false),
-                de.yaacc.multiroom.SnapcastSettings.clientAllowed(preferences::getBoolean),
+                de.yaacc.snapcast.SnapcastSettings.clientAllowed(preferences::getBoolean),
                 playersActive,
                 SnapcastClientRuntime.isActive(),
                 feedActive,
                 preferences.getBoolean(appContext.getString(R.string.settings_autostart_chkbx), false),
-                de.yaacc.multiroom.SnapcastSettings.serverRuns(preferences::getBoolean));
+                de.yaacc.snapcast.SnapcastSettings.serverRuns(preferences::getBoolean));
         // the Sendspin services (the switch on the first page): the player and the listening server; searching and controlling do not count
         facts.sendspinServicesEnabled(de.yaacc.sendspin.SendspinSettings.isServicesEnabled(preferences::getBoolean));
         AutoCloseRule.Keep keep = AutoCloseRule.reasonToStay(facts);

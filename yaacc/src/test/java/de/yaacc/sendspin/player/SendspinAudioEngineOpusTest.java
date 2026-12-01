@@ -21,10 +21,10 @@ package de.yaacc.sendspin.player;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
-import de.yaacc.multiroom.protocol.Codec;
-import de.yaacc.multiroom.protocol.CodecHeader;
-import de.yaacc.multiroom.protocol.StreamSettings;
-import de.yaacc.multiroom.protocol.StreamChunk;
+import de.yaacc.multiroom.codec.Codec;
+import de.yaacc.multiroom.codec.CodecHeader;
+import de.yaacc.multiroom.engine.StreamSettings;
+import de.yaacc.multiroom.engine.StreamChunk;
 
 import org.junit.Test;
 

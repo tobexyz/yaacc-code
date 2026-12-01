@@ -40,7 +40,7 @@ import java.util.concurrent.TimeUnit;
 
 import de.yaacc.fcast.FakeFCastReceiver;
 import de.yaacc.fcast.FakeFCastReceiver.Op;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * Tasks 2.3 and 2.4: the connection against {@link FakeFCastReceiver} (a loopback server on a free port): handshake order,

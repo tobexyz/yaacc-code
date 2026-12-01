@@ -45,7 +45,7 @@ import de.yaacc.fcast.protocol.FCastMessages;
 import de.yaacc.fcast.protocol.FCastReceiverState;
 import de.yaacc.fcast.protocol.FCastSecurityException;
 import de.yaacc.fcast.protocol.FCastSession;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.util.YaaccLogger;
 import de.yaacc.util.image.IconDownloadCacheHandler;

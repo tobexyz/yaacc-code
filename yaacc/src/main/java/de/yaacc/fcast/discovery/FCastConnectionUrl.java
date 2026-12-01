@@ -38,7 +38,7 @@ import java.util.Map;
 import java.util.Set;
 
 import de.yaacc.fcast.protocol.FCastText;
-import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
+import de.yaacc.multiroom.discovery.AddressFilter;
 
 /**
  * The connection URL of an FCast receiver (task 5.5): {@code fcast://r/<base64url of a JSON>}, the text of the QR code that both
@@ -265,7 +265,7 @@ public final class FCastConnectionUrl {
             return null;
         }
         InetAddress inet = endpoint.getAddress();
-        if (inet == null || !SnapcastAddressFilter.isAcceptedForDiscovery(inet)) {
+        if (inet == null || !AddressFilter.isAcceptedForDiscovery(inet)) {
             return null;
         }
         if (inet instanceof Inet6Address && inet.isLinkLocalAddress()) {

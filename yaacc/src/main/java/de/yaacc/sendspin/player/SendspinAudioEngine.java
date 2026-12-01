@@ -18,13 +18,13 @@
  */
 package de.yaacc.sendspin.player;
 
-import de.yaacc.multiroom.client.EngineHost;
-import de.yaacc.multiroom.client.SnapcastClientEngine;
-import de.yaacc.multiroom.protocol.Codec;
-import de.yaacc.multiroom.protocol.CodecHeader;
-import de.yaacc.multiroom.protocol.OpusHeader;
-import de.yaacc.multiroom.protocol.StreamSettings;
-import de.yaacc.multiroom.protocol.StreamChunk;
+import de.yaacc.multiroom.engine.EngineHost;
+import de.yaacc.multiroom.engine.ClientEngine;
+import de.yaacc.multiroom.codec.Codec;
+import de.yaacc.multiroom.codec.CodecHeader;
+import de.yaacc.multiroom.codec.OpusHeader;
+import de.yaacc.multiroom.engine.StreamSettings;
+import de.yaacc.multiroom.engine.StreamChunk;
 import de.yaacc.sendspin.client.PlayerSession;
 
 import java.nio.ByteBuffer;
@@ -32,7 +32,7 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Plays the stream of a Sendspin server with the engine that already plays a Snapcast stream in sync ({@link SnapcastClientEngine}: exact
+ * Plays the stream of a Sendspin server with the engine that already plays a Snapcast stream in sync ({@link ClientEngine}: exact
  * start, drift correction by dropping or repeating single frames, the output's own position reports). This class only translates: a
  * Sendspin stream start is a PCM header, a chunk's timestamp is the time it must be heard on the server's clock (the Snapcast
  * "buffer" is 0, so the engine plays it at {@code timestamp - offset}), volume and mute are the settings, the output delay of the
@@ -86,7 +86,7 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
     }
 
     /** A target that calls the engine itself (tests, and a caller that is the engine's one thread). */
-    public static Target direct(final SnapcastClientEngine engine) {
+    public static Target direct(final ClientEngine engine) {
         return new Target() {
             @Override
             public void onServerSettings(StreamSettings settings) {

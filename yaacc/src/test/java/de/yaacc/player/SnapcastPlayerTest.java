@@ -43,14 +43,14 @@ import java.util.List;
 import java.util.function.Function;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.control.SnapcastVolume;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 import de.yaacc.multiroom.feed.FeedError;
 import de.yaacc.multiroom.feed.PcmSink;
-import de.yaacc.multiroom.feed.SnapcastFeedController;
+import de.yaacc.snapcast.feed.SnapcastFeedController;
 import de.yaacc.upnp.UpnpClient;
 
 /**
@@ -119,7 +119,7 @@ public class SnapcastPlayerTest {
         when(controller.sink()).thenReturn(controllerSink);
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup("g-a", "Attic", false, "Default", Collections.singletonList(member));
-        device = SnapcastGroupDevice.of(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
+        device = SnapcastGroupDevice.of(ServerEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
                 new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
     }
 

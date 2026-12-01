@@ -32,12 +32,12 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererSources;
-import de.yaacc.multiroom.SnapcastRendererSources.Entry;
-import de.yaacc.multiroom.SnapcastRendererSources.GroupRef;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererSources;
+import de.yaacc.snapcast.SnapcastRendererSources.Entry;
+import de.yaacc.snapcast.SnapcastRendererSources.GroupRef;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 
 /**
  * The source list of the OpenHome renderer as one way into the output setting of the renderer (task 12.5): the list is built from the
@@ -50,7 +50,7 @@ public class RendererOutputSourcesTest {
     private static final SnapcastRendererSources.Labels LABELS = new SnapcastRendererSources.Labels("Snapcast group", "Snapcast group (not available)");
 
     private static String id(String group) {
-        return SnapcastGroupDevice.idOf(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), group);
+        return SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), group);
     }
 
     private final Map<String, String> stored = new HashMap<>();

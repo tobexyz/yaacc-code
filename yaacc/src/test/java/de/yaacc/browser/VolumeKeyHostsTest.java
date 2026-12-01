@@ -30,7 +30,7 @@ import org.junit.Test;
 import java.util.ArrayList;
 import java.util.List;
 
-import de.yaacc.multiroom.ui.SnapcastVolumeKeys;
+import de.yaacc.snapcast.ui.SnapcastVolumeKeys;
 
 /**
  * The hardware volume keys reach the hosts of receiver rows that are on screen (the Receiver tab, the device sheet), the one that

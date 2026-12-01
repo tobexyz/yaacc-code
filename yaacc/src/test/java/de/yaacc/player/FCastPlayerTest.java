@@ -50,7 +50,7 @@ import de.yaacc.fcast.discovery.FCastReceiverDevice;
 import de.yaacc.fcast.protocol.FCastConnection;
 import de.yaacc.fcast.protocol.FCastReceiverState;
 import de.yaacc.fcast.protocol.FCastSession;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.upnp.UpnpClient;
 
 /**

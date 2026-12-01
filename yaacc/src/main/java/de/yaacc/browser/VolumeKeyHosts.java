@@ -27,7 +27,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import de.yaacc.multiroom.ui.SnapcastVolumeKeys;
+import de.yaacc.snapcast.ui.SnapcastVolumeKeys;
 import de.yaacc.util.YaaccLogger;
 
 /**

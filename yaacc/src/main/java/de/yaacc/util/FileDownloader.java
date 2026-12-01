@@ -23,7 +23,7 @@ import android.content.Context;
 import android.os.AsyncTask;
 import android.os.Environment;
 import de.yaacc.share.ShareLogRedactor;
-import de.yaacc.util.YaaccLogger;
+
 import android.webkit.MimeTypeMap;
 
 import androidx.core.app.NotificationCompat;

@@ -25,8 +25,8 @@ import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererSources;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererSources;
 
 /**
  * The source list of the OpenHome renderer as one way into the renderer's output setting (task 12.5). The list is built at every

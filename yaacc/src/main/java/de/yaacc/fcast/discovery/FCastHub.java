@@ -39,11 +39,11 @@ import java.util.Set;
 import de.yaacc.R;
 import de.yaacc.fcast.FCastAppSessions;
 import de.yaacc.fcast.FCastReceiverLinks;
-import de.yaacc.multiroom.SnapcastDiscoveryGate;
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
-import de.yaacc.multiroom.discovery.SnapcastPreferencesStorage;
-import de.yaacc.multiroom.discovery.SnapcastResolver;
+import de.yaacc.multiroom.discovery.DiscoveryGate;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
+import de.yaacc.multiroom.discovery.PreferencesStorage;
+import de.yaacc.multiroom.discovery.Resolver;
 
 /**
  * The app-wide FCast part, the counterpart of the Snapcast hub: the directory of receivers, the receivers added by hand, the
@@ -65,25 +65,25 @@ public final class FCastHub implements FCastReceiverSource {
     private final FCastStoredReceivers manualReceivers;
     private final FCastPins pins;
     private final FCastReceivers receivers;
-    private final SnapcastDiscoveryGate gate;
+    private final DiscoveryGate gate;
     private final SharedPreferences.OnSharedPreferenceChangeListener settingListener;
 
     private FCastHub(Context context) {
         this.context = context.getApplicationContext();
-        this.manualReceivers = new FCastStoredReceivers(new SnapcastPreferencesStorage(this.context, FCastSettings.KEY_MANUAL_RECEIVERS),
+        this.manualReceivers = new FCastStoredReceivers(new PreferencesStorage(this.context, FCastSettings.KEY_MANUAL_RECEIVERS),
                 FCastStoredReceivers.MAX_MANUAL);
         final SharedPreferences pinPreferences = PreferenceManager.getDefaultSharedPreferences(this.context);
-        this.pins = new FCastPins(new FCastPinStore(new SnapcastPreferencesStorage(this.context, FCastSettings.KEY_RECEIVER_PINS)),
+        this.pins = new FCastPins(new FCastPinStore(new PreferencesStorage(this.context, FCastSettings.KEY_RECEIVER_PINS)),
                 directory::find, () -> FCastSettings.isV4Enabled(pinPreferences::getBoolean));
         FCastStoredReceivers remembered = new FCastStoredReceivers(
-                new SnapcastPreferencesStorage(this.context, FCastSettings.KEY_REMEMBERED_RECEIVERS), FCastStoredReceivers.MAX_REMEMBERED);
+                new PreferencesStorage(this.context, FCastSettings.KEY_REMEMBERED_RECEIVERS), FCastStoredReceivers.MAX_REMEMBERED);
         this.nsd = new FCastNsd(this.context, directory, discoveryLog);
         this.receivers = new FCastReceivers(directory, () -> new FCastReceiverDevice.Labels(this.context.getString(R.string.fcast_offline)), remembered);
         directory.setManual(manualReceivers.list());
         receivers.restore();
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this.context);
-        this.gate = new SnapcastDiscoveryGate(() -> FCastSettings.isDiscoveryEnabled(preferences::getBoolean),
-                new SnapcastDiscoveryGate.Discovery() {
+        this.gate = new DiscoveryGate(() -> FCastSettings.isDiscoveryEnabled(preferences::getBoolean),
+                new DiscoveryGate.Discovery() {
                     @Override
                     public void start() {
                         nsd.start();
@@ -122,7 +122,7 @@ public final class FCastHub implements FCastReceiverSource {
     }
 
     /** For a window that wants the scan while it is open (the receivers list of the settings): give the lease back with {@code close()}. */
-    public SnapcastDiscoveryGate.Lease diagnosticsOpened() {
+    public DiscoveryGate.Lease diagnosticsOpened() {
         return gate.pageLease();
     }
 
@@ -224,7 +224,7 @@ public final class FCastHub implements FCastReceiverSource {
 
     /** The input "Add receiver" with the network of the app behind it (task 5.4). Its calls block: run them on a worker. */
     public FCastAddReceiver newAddReceiver() {
-        final SnapcastResolver resolver = SnapcastResolver.system();
+        final Resolver resolver = Resolver.system();
         return new FCastAddReceiver(new FCastAddReceiver.Environment() {
             @Override
             public List<FCastDirectory.Entry> receivers() {
@@ -297,7 +297,7 @@ public final class FCastHub implements FCastReceiverSource {
 
             @Override
             public InetAddress lookup(String host) throws IOException {
-                SnapcastEndpoint endpoint = SnapcastEndpoint.parse(host, FCastEndpoint.DEFAULT_PORT);
+                ServerEndpoint endpoint = ServerEndpoint.parse(host, FCastEndpoint.DEFAULT_PORT);
                 if (endpoint == null) {
                     throw new IOException("not a name");
                 }

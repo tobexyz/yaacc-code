@@ -33,13 +33,13 @@ import java.util.UUID;
 import java.util.function.Function;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.multiroom.feed.FeedError;
 import de.yaacc.multiroom.feed.FeedTapChain;
 import de.yaacc.multiroom.feed.PcmOnlyAudioSink;
 import de.yaacc.multiroom.feed.PcmSink;
-import de.yaacc.multiroom.feed.SnapcastFeedController;
-import de.yaacc.multiroom.feed.SnapcastStreams;
+import de.yaacc.snapcast.feed.SnapcastFeedController;
+import de.yaacc.snapcast.feed.SnapcastStreams;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.util.YaaccLogger;
 

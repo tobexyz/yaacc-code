@@ -55,9 +55,9 @@ import java.util.concurrent.Executors;
 
 import de.yaacc.R;
 import de.yaacc.browser.DeviceSessionGrouper.PlayerRef;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.ui.SnapcastRowText;
-import de.yaacc.multiroom.ui.SnapcastVolumeKeys;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.ui.SnapcastRowText;
+import de.yaacc.snapcast.ui.SnapcastVolumeKeys;
 import de.yaacc.player.Player;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.upnp.callback.avtransport.Pause;

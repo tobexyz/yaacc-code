@@ -20,7 +20,7 @@ package de.yaacc.fcast.discovery;
 
 import java.util.List;
 
-import de.yaacc.multiroom.discovery.SnapcastNsdErrors;
+import de.yaacc.multiroom.discovery.NsdErrors;
 
 /**
  * The text of the discovery report (what was browsed, what the system reported, the state of the switch, Wi-Fi and the multicast
@@ -91,7 +91,7 @@ public final class FCastDiscoveryReport {
                 sb.append(" \"").append(event.getName()).append('"');
             }
             if (event.getCode() != 0) {
-                sb.append(" ").append(SnapcastNsdErrors.describe(event.getCode()));
+                sb.append(" ").append(NsdErrors.describe(event.getCode()));
             }
             if (!event.getDetail().isEmpty()) {
                 sb.append(" ").append(event.getDetail());

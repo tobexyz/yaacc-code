@@ -27,17 +27,17 @@ import android.os.Looper;
 
 import java.net.InetAddress;
 
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.discovery.SnapcastBrowseHandle;
-import de.yaacc.multiroom.discovery.SnapcastResolveQueue;
-import de.yaacc.multiroom.discovery.SnapcastResolveRetry;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.multiroom.discovery.BrowseHandle;
+import de.yaacc.multiroom.discovery.ResolveQueue;
+import de.yaacc.multiroom.discovery.ResolveRetry;
 import de.yaacc.util.YaaccLogger;
 
 /**
  * The Android side of the receiver discovery: browses {@value FCastServiceType#TYPE} with {@link NsdManager} and gives every resolved
  * service to the {@link FCastDirectory}. Thin on purpose: what to accept (address ranges, ports, caps, names) is decided by the
- * directory, the order of the resolutions by {@link SnapcastResolveQueue} and which failures are retried by
- * {@link SnapcastResolveRetry} (both of the Snapcast discovery, used as they are, decision D15). This class can not be tested on
+ * directory, the order of the resolutions by {@link ResolveQueue} and which failures are retried by
+ * {@link ResolveRetry} (both of the Snapcast discovery, used as they are, decision D15). This class can not be tested on
  * the JVM; everything it does is written to the {@link FCastDiscoveryLog} for the report the user can read.
  *
  * <p><b>Lifetime.</b> Nothing runs until {@link #start()}, which the receivers page calls (through the gate) when it becomes visible;
@@ -54,15 +54,15 @@ public final class FCastNsd {
     private final Context context;
     private final FCastDirectory directory;
     private final FCastDiscoveryLog log;
-    private final SnapcastResolveQueue<NsdServiceInfo> queue;
-    private final SnapcastResolveRetry retry = new SnapcastResolveRetry();
+    private final ResolveQueue<NsdServiceInfo> queue;
+    private final ResolveRetry retry = new ResolveRetry();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable pump = this::pump;
 
     private NsdManager nsdManager;
     private WifiManager.MulticastLock multicastLock;
     private FCastDiscoveryReport.LockState lockState = FCastDiscoveryReport.LockState.NOT_HELD;
-    private SnapcastBrowseHandle handle;
+    private BrowseHandle handle;
     private NsdManager.DiscoveryListener listener;
     private boolean started;
     private int generation;
@@ -72,7 +72,7 @@ public final class FCastNsd {
         this.context = context.getApplicationContext();
         this.directory = directory;
         this.log = log;
-        this.queue = new SnapcastResolveQueue<>(MonotonicClock.SYSTEM, RESOLVE_TIMEOUT_MILLIS, QUEUE_CAPACITY);
+        this.queue = new ResolveQueue<>(MonotonicClock.SYSTEM, RESOLVE_TIMEOUT_MILLIS, QUEUE_CAPACITY);
     }
 
     public synchronized boolean isStarted() {
@@ -107,7 +107,7 @@ public final class FCastNsd {
         }
         acquireMulticastLock();
         final int myGeneration = ++generation;
-        handle = new SnapcastBrowseHandle();
+        handle = new BrowseHandle();
         listener = newListener(handle, myGeneration, scanId);
         log.record(scanId, FCastDiscoveryLog.Kind.BROWSE_REQUESTED, FCastServiceType.TYPE, 0, "");
         try {
@@ -123,7 +123,7 @@ public final class FCastNsd {
         started = true;
     }
 
-    private NsdManager.DiscoveryListener newListener(final SnapcastBrowseHandle browse, final int myGeneration, final int myScan) {
+    private NsdManager.DiscoveryListener newListener(final BrowseHandle browse, final int myGeneration, final int myScan) {
         return new NsdManager.DiscoveryListener() {
             @Override
             public void onStartDiscoveryFailed(String serviceType, int errorCode) {
@@ -239,7 +239,7 @@ public final class FCastNsd {
             myGeneration = generation;
             myScan = scanId;
         }
-        final SnapcastResolveQueue.Pending<NsdServiceInfo> queued = queue.next();
+        final ResolveQueue.Pending<NsdServiceInfo> queued = queue.next();
         if (queued == null) {
             return;
         }
@@ -255,7 +255,7 @@ public final class FCastNsd {
                             if (retry.takePending(queued.getName()) && isCurrent(myGeneration) && queue.offer(queued.getName(), asked)) {
                                 pump();
                             }
-                        }, SnapcastResolveRetry.DELAY_MILLIS);
+                        }, ResolveRetry.DELAY_MILLIS);
                     }
                     pump();
                 }

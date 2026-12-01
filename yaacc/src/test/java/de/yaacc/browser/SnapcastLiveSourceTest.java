@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-import de.yaacc.multiroom.SnapcastReceivers;
+import de.yaacc.snapcast.SnapcastReceivers;
 
 /**
  * The live source of the Snapcast groups: changes are coalesced at 300 ms, the source starts and stops with the page,

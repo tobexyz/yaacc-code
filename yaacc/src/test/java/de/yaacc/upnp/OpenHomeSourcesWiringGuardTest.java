@@ -128,7 +128,7 @@ public class OpenHomeSourcesWiringGuardTest {
         for (String call : new String[]{"wake(", "wakeServer(", "pageStarted(", "retain(", "getLink(", "newFeedController("}) {
             assertFalse(call, glue.contains(call));
         }
-        assertTrue(source("multiroom/SnapcastHub.java").contains("public static synchronized void whenCreated("));
+        assertTrue(source("snapcast/SnapcastHub.java").contains("public static synchronized void whenCreated("));
     }
 
     @Test
@@ -149,7 +149,7 @@ public class OpenHomeSourcesWiringGuardTest {
     @Test
     public void nothingOfTheSourceListIsLogged() throws Exception {
         for (String file : new String[]{"upnp/server/openhome/RendererOutputSources.java", "upnp/server/openhome/AndroidOutputSources.java",
-                "multiroom/SnapcastRendererSources.java", "upnp/server/openhome/OhSourceProvider.java"}) {
+                "snapcast/SnapcastRendererSources.java", "upnp/server/openhome/OhSourceProvider.java"}) {
             String text = source(file);
             assertFalse(file, text.contains("YaaccLogger") || text.contains("android.util.Log") || text.contains("System.out"));
         }

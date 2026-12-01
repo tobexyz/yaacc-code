@@ -53,7 +53,7 @@ import de.yaacc.fcast.discovery.FCastAddReceiverText;
 import de.yaacc.fcast.discovery.FCastHub;
 import de.yaacc.fcast.discovery.FCastReceiverAdmin;
 import de.yaacc.fcast.discovery.FCastReceiverRows;
-import de.yaacc.multiroom.SnapcastDiscoveryGate;
+import de.yaacc.multiroom.discovery.DiscoveryGate;
 
 /**
  * The list of FCast receivers of the settings (tasks 5.4, 5.5, 5.7), the counterpart of {@link SnapcastServersDialog}: one input that
@@ -89,7 +89,7 @@ final class FCastReceiversDialog {
     private String drawnRows;
     private String reportText = "";
     /** The scan of the discovery, leased while the dialog shows; given back once, on every path that ends the dialog. */
-    private SnapcastDiscoveryGate.Lease lease;
+    private DiscoveryGate.Lease lease;
     private Lifecycle observedLifecycle;
     private LifecycleEventObserver lifecycleObserver;
 

@@ -39,7 +39,7 @@ import de.yaacc.fcast.discovery.FCastAddReceiverText;
 import de.yaacc.fcast.discovery.FCastHub;
 import de.yaacc.fcast.discovery.FCastLinkIntake;
 import de.yaacc.fcast.discovery.FCastLinkText;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * Opens {@code fcast://r/...} links (task 5.6): the QR code that an FCast receiver shows, scanned with the device's own camera or

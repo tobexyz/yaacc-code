@@ -34,7 +34,7 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import de.yaacc.multiroom.client.SnapcastClient;
+import de.yaacc.snapcast.client.SnapcastClient;
 
 /**
  * The resources of the phone's Snapcast client (the option, its state and the details sheet): its texts exist in the seven locales with the same format arguments, the switch is
@@ -131,7 +131,7 @@ public class SnapcastClientResourcesTest {
     @Test
     public void theServiceIsDeclaredAsAMediaPlaybackServiceThatIsNotExported() throws Exception {
         String manifest = read("src/main/AndroidManifest.xml");
-        int at = manifest.indexOf(".multiroom.client.SnapcastClientService");
+        int at = manifest.indexOf(".snapcast.client.SnapcastClientService");
         assertTrue(at > 0);
         String declaration = manifest.substring(manifest.lastIndexOf("<service", at), manifest.indexOf("/>", at));
         assertTrue(declaration.contains("android:foregroundServiceType=\"mediaPlayback\""));

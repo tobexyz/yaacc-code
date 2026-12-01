@@ -28,7 +28,7 @@ import java.util.List;
  * sleeping for the pacing. {@link #advance} releases the sleepers that are due before it returns, so
  * {@link #awaitSleepers} after an advance can not see the old sleeper by mistake.
  */
-final class ManualFeedClock implements FeedClock {
+public final class ManualFeedClock implements FeedClock {
 
     private static final class Sleeper {
         final long target;
@@ -45,7 +45,7 @@ final class ManualFeedClock implements FeedClock {
     private final java.util.Set<Thread> permits = new java.util.HashSet<>();
     private long now;
 
-    ManualFeedClock() {
+    public ManualFeedClock() {
         this(1_000_000_000L); // not zero: a clock that starts at 0 hides "unset" bugs
     }
 
@@ -100,7 +100,7 @@ final class ManualFeedClock implements FeedClock {
     }
 
     /** Moves the clock and releases every sleeper whose time has come. */
-    void advance(long nanos) {
+    public void advance(long nanos) {
         synchronized (lock) {
             now += nanos;
             for (Iterator<Sleeper> it = sleepers.iterator(); it.hasNext(); ) {
@@ -114,7 +114,7 @@ final class ManualFeedClock implements FeedClock {
         }
     }
 
-    void advanceMillis(long millis) {
+    public void advanceMillis(long millis) {
         advance(millis * 1_000_000L);
     }
 
@@ -132,7 +132,7 @@ final class ManualFeedClock implements FeedClock {
     }
 
     /** Moves the clock to the earliest wake-up time; false if nobody sleeps. */
-    boolean advanceToNextWake() {
+    public boolean advanceToNextWake() {
         synchronized (lock) {
             long target = nextWakeTarget();
             if (target < 0) {
@@ -144,7 +144,7 @@ final class ManualFeedClock implements FeedClock {
     }
 
     /** Waits (in real time, at most {@code timeoutMillis}) until at least {@code count} threads sleep on this clock. */
-    boolean awaitSleepers(int count, long timeoutMillis) {
+    public boolean awaitSleepers(int count, long timeoutMillis) {
         long end = System.nanoTime() + timeoutMillis * 1_000_000L;
         synchronized (lock) {
             while (sleepers.size() < count) {

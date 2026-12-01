@@ -31,14 +31,14 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 import de.yaacc.browser.SnapcastUi;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.control.GroupVolume;
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.ui.SnapcastToastGate;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.control.GroupVolume;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.ui.SnapcastToastGate;
 import de.yaacc.player.PlayerService;
 
 /**

@@ -54,13 +54,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastGroupSource;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastGroupSource;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.control.SnapcastVolume;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
+import de.yaacc.multiroom.discovery.ServerKey;
 import de.yaacc.upnp.registry.Registry;
 
 /**
@@ -72,7 +72,7 @@ import de.yaacc.upnp.registry.Registry;
 public class UpnpClientReceiversTest {
 
     private static final String KEY = "selected_receivers";
-    private static final SnapcastServerKey SERVER = SnapcastEndpoint.parse("192.168.1.5:1705").toKey();
+    private static final ServerKey SERVER = ServerEndpoint.parse("192.168.1.5:1705").toKey();
 
     private static final class FakeGroups implements SnapcastGroupSource {
         final Map<String, SnapcastGroupDevice> byId = new HashMap<>();

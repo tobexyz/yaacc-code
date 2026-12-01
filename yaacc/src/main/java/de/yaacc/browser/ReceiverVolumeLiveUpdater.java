@@ -33,7 +33,7 @@ import java.util.Map;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
-import de.yaacc.multiroom.ui.SnapcastVolumeKeys;
+import de.yaacc.snapcast.ui.SnapcastVolumeKeys;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.upnp.callback.renderingcontrol.GetMute;
 import de.yaacc.upnp.callback.renderingcontrol.GetVolume;
@@ -182,8 +182,8 @@ final class ReceiverVolumeLiveUpdater implements VolumeKeyHosts.Host {
      */
     private void showSnapcastRows(Map<Device<?, ?, ?>, ReceiverRowBinder.RowViews> visible) {
         for (Map.Entry<Device<?, ?, ?>, ReceiverRowBinder.RowViews> row : visible.entrySet()) {
-            if (row.getKey() instanceof de.yaacc.multiroom.SnapcastGroupDevice) {
-                binder.showSnapcast(row.getValue(), (de.yaacc.multiroom.SnapcastGroupDevice) row.getKey());
+            if (row.getKey() instanceof de.yaacc.snapcast.SnapcastGroupDevice) {
+                binder.showSnapcast(row.getValue(), (de.yaacc.snapcast.SnapcastGroupDevice) row.getKey());
             }
         }
     }

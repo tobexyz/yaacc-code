@@ -48,25 +48,25 @@ import java.util.Arrays;
 import java.util.List;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastMarkerStore;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.client.SnapcastClientPower;
-import de.yaacc.multiroom.client.SnapcastClientPowerTexts;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastDisplayText;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
-import de.yaacc.multiroom.ui.SnapcastClientRemoval;
-import de.yaacc.multiroom.ui.SnapcastControls;
-import de.yaacc.multiroom.ui.SnapcastInputs;
-import de.yaacc.multiroom.ui.SnapcastLegacyCleanup;
-import de.yaacc.multiroom.ui.SnapcastMemberRows;
-import de.yaacc.multiroom.ui.SnapcastRowText;
-import de.yaacc.multiroom.ui.SnapcastServerChoices;
-import de.yaacc.multiroom.ui.SnapcastStreamChoices;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastMarkerStore;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPowerTexts;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastDisplayText;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.ui.SnapcastClientRemoval;
+import de.yaacc.snapcast.ui.SnapcastControls;
+import de.yaacc.snapcast.ui.SnapcastInputs;
+import de.yaacc.snapcast.ui.SnapcastLegacyCleanup;
+import de.yaacc.snapcast.ui.SnapcastMemberRows;
+import de.yaacc.snapcast.ui.SnapcastRowText;
+import de.yaacc.snapcast.ui.SnapcastServerChoices;
+import de.yaacc.snapcast.ui.SnapcastStreamChoices;
 
 /**
  * The sheet of a Snapcast group, in a bottom sheet like the other receiver sheets: the group's name, the <b>endpoint of its
@@ -87,7 +87,7 @@ final class SnapcastGroupSheet {
 
     private final Context context;
     private final String receiverId;
-    private final SnapcastServerKey serverKey;
+    private final ServerKey serverKey;
     private final String groupId;
     private final String fallbackTitle;
     private final SnapcastReceivers receivers;

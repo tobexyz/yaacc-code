@@ -37,13 +37,13 @@ import java.util.Collection;
 import java.util.List;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.client.SnapcastClientPower;
-import de.yaacc.multiroom.client.SnapcastClientPowerTexts;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.client.SnapcastClientRuntime;
-import de.yaacc.multiroom.client.SnapcastClientService;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPowerTexts;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.client.SnapcastClientRuntime;
+import de.yaacc.snapcast.client.SnapcastClientService;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.upnp.server.ServerAutostart;
 import de.yaacc.util.NetworkInterfaceManager;
@@ -300,8 +300,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             group.setSummary(R.string.settings_renderer_output_group_damaged);
         } else {
             // the name is display text of the server (already cleaned), the server is shown by its address; never the id
-            de.yaacc.multiroom.SnapcastGroupDevice known = SnapcastHub.getShared(requireContext()).findGroup(stored);
-            String endpoint = de.yaacc.multiroom.ui.SnapcastRowText.endpointOf(stored);
+            de.yaacc.snapcast.SnapcastGroupDevice known = SnapcastHub.getShared(requireContext()).findGroup(stored);
+            String endpoint = de.yaacc.snapcast.ui.SnapcastRowText.endpointOf(stored);
             group.setSummary(known == null
                     ? getString(R.string.settings_renderer_output_group_server, endpoint)
                     : getString(R.string.settings_renderer_output_group_named, known.getDisplayString(), endpoint));
@@ -324,8 +324,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
 
     /**
      * The "Snapcast client details" entry opens the test screen. The services follow the switches by themselves
-     * ({@link de.yaacc.multiroom.SnapcastServices}): the server and the client start and end by the rules of
-     * {@link de.yaacc.multiroom.SnapcastSettings}, and the dependencies of the screen grey out what the switches above do not allow.
+     * ({@link de.yaacc.snapcast.SnapcastServices}): the server and the client start and end by the rules of
+     * {@link de.yaacc.snapcast.SnapcastSettings}, and the dependencies of the screen grey out what the switches above do not allow.
      * The client is connected and disconnected with the power button of its card.
      */
     private void setUpSnapcastClient() {

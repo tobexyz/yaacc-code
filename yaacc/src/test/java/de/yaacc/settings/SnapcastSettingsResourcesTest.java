@@ -37,8 +37,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import de.yaacc.multiroom.SnapcastSettings;
-import de.yaacc.multiroom.ui.SnapcastServerListModel;
+import de.yaacc.snapcast.SnapcastSettings;
+import de.yaacc.snapcast.ui.SnapcastServerListModel;
 
 /**
  * The resources of the Snapcast rows, sheet and settings (task 5.1 and 5.2): every new text exists in the seven locales

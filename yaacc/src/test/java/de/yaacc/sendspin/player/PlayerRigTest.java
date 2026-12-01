@@ -20,11 +20,11 @@ package de.yaacc.sendspin.player;
 
 import static org.junit.Assert.assertTrue;
 
-import de.yaacc.multiroom.protocol.CodecHeader;
-import de.yaacc.multiroom.protocol.MicroClock;
-import de.yaacc.multiroom.protocol.OffsetSource;
-import de.yaacc.multiroom.protocol.StreamSettings;
-import de.yaacc.multiroom.protocol.StreamChunk;
+import de.yaacc.multiroom.codec.CodecHeader;
+import de.yaacc.multiroom.engine.MicroClock;
+import de.yaacc.multiroom.engine.OffsetSource;
+import de.yaacc.multiroom.engine.StreamSettings;
+import de.yaacc.multiroom.engine.StreamChunk;
 import de.yaacc.sendspin.SendspinClientPairings;
 import de.yaacc.sendspin.StringSetStore;
 import de.yaacc.sendspin.hub.InboundServer;

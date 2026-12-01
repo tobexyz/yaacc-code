@@ -18,7 +18,7 @@
  */
 package de.yaacc.fcast.discovery;
 
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * What the activity that opens {@code fcast://r/} links accepts and does (task 5.6). The link can come from any app or web page, not

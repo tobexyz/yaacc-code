@@ -28,7 +28,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.ui.SnapcastControls;
+import de.yaacc.snapcast.ui.SnapcastControls;
 
 /**
  * The words for a failed change on a Snapcast server: every kind has a text, a refusal shows only the cleaned reason in

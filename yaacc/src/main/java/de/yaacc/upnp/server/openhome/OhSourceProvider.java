@@ -18,7 +18,7 @@
  */
 package de.yaacc.upnp.server.openhome;
 
-import de.yaacc.multiroom.SnapcastRendererSources;
+import de.yaacc.snapcast.SnapcastRendererSources;
 
 /**
  * Where the Product service of the renderer gets its sources from and where a choice goes (task 12.5): the app's side of the

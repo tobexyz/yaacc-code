@@ -36,12 +36,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererSources;
-import de.yaacc.multiroom.ui.SnapcastRendererGroupChoices;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererSources;
+import de.yaacc.snapcast.ui.SnapcastRendererGroupChoices;
 
 /**
  * The Android side of the source list of the OpenHome renderer (task 12.5): the preferences of the app, the groups the Snapcast hub

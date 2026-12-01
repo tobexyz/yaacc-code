@@ -31,7 +31,7 @@ import com.google.android.material.switchmaterial.SwitchMaterial;
 import java.util.Map;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastPower;
+import de.yaacc.snapcast.SnapcastPower;
 import de.yaacc.settings.SettingsActivity;
 
 /**

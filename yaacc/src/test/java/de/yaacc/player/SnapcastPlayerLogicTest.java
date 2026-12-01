@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
 
 import de.yaacc.R;
 import de.yaacc.multiroom.feed.FeedError;
-import de.yaacc.multiroom.feed.SnapcastStreams;
+import de.yaacc.snapcast.feed.SnapcastStreams;
 
 import org.junit.Test;
 

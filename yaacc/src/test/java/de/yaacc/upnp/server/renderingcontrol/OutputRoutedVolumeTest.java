@@ -30,11 +30,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executor;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererOutput.GroupFacts;
-import de.yaacc.multiroom.SnapcastRendererOutput.Problem;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererOutput.GroupFacts;
+import de.yaacc.snapcast.SnapcastRendererOutput.Problem;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 
 /**
  * The volume and mute of the renderer follow the output (task 9.1): this device = the system volume as before; Snapcast
@@ -43,8 +43,8 @@ import de.yaacc.multiroom.discovery.SnapcastEndpoint;
  */
 public class OutputRoutedVolumeTest {
 
-    private static final String ID = SnapcastGroupDevice.idOf(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), "g-1");
-    private static final String OTHER_ID = SnapcastGroupDevice.idOf(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), "g-2");
+    private static final String ID = SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g-1");
+    private static final String OTHER_ID = SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g-2");
 
     private final Map<String, String> prefs = new HashMap<>();
     private final FakeLocal local = new FakeLocal();

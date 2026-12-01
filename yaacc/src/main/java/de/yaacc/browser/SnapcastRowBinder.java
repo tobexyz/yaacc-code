@@ -30,16 +30,16 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.control.SnapcastDisplayText;
-import de.yaacc.multiroom.ui.SnapcastControls;
-import de.yaacc.multiroom.ui.SnapcastKeyFocus;
-import de.yaacc.multiroom.ui.SnapcastOwnClient;
-import de.yaacc.multiroom.ui.SnapcastRowText;
-import de.yaacc.multiroom.ui.SnapcastVolumeKeys;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.control.SnapcastDisplayText;
+import de.yaacc.snapcast.ui.SnapcastControls;
+import de.yaacc.snapcast.ui.SnapcastKeyFocus;
+import de.yaacc.snapcast.ui.SnapcastOwnClient;
+import de.yaacc.snapcast.ui.SnapcastRowText;
+import de.yaacc.snapcast.ui.SnapcastVolumeKeys;
 
 /**
  * The Snapcast part of a receiver row (thin Android glue; the text and the decisions are in

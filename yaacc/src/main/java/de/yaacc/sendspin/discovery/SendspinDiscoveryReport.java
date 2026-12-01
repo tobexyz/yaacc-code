@@ -18,7 +18,7 @@
  */
 package de.yaacc.sendspin.discovery;
 
-import de.yaacc.multiroom.discovery.SnapcastNsdErrors;
+import de.yaacc.multiroom.discovery.NsdErrors;
 import de.yaacc.sendspin.SendspinAddress;
 
 import java.util.List;
@@ -111,7 +111,7 @@ public final class SendspinDiscoveryReport {
                 sb.append(" \"").append(event.getName()).append('"');
             }
             if (event.getCode() != 0) {
-                sb.append(' ').append(SnapcastNsdErrors.describe(event.getCode()));
+                sb.append(' ').append(NsdErrors.describe(event.getCode()));
             }
             if (!event.getDetail().isEmpty()) {
                 sb.append(' ').append(event.getDetail());

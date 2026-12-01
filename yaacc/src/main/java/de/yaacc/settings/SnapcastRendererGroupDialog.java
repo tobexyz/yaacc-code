@@ -39,12 +39,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
-import de.yaacc.multiroom.ui.SnapcastRendererGroupChoices;
-import de.yaacc.multiroom.ui.SnapcastServerListModel;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.ui.SnapcastRendererGroupChoices;
+import de.yaacc.snapcast.ui.SnapcastServerListModel;
 
 /**
  * The chooser of the Snapcast group the YAACC renderer plays into (task 9.1), opened from the renderer settings. Two steps:
@@ -151,7 +151,7 @@ final class SnapcastRendererGroupDialog {
 
     // ---- step 2: the group, from a status of the server
 
-    private void readGroups(final SnapcastServerKey key) {
+    private void readGroups(final ServerKey key) {
         if (!canShow()) {
             return;
         }

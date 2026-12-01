@@ -20,11 +20,11 @@ package de.yaacc.fcast.discovery;
 
 import java.net.InetAddress;
 
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 
 /**
  * The address of an FCast receiver: a host (a name or an IP literal) and a TCP port, default {@value #DEFAULT_PORT}. Immutable.
- * A thin wrapper of the checked parser that the Snapcast discovery already has ({@link SnapcastEndpoint}, decision D15): strict
+ * A thin wrapper of the checked parser that the Snapcast discovery already has ({@link ServerEndpoint}, decision D15): strict
  * {@code host[:port]} (no scheme, path, white space, zone id or non-ASCII character), nothing is resolved while parsing, an IP
  * literal has one canonical form so that the same receiver found by mDNS and typed in by hand is one receiver. The text of an
  * endpoint is an address of the user's network: show it, never log it.
@@ -33,17 +33,17 @@ public final class FCastEndpoint {
     /** The TCP port of FCast. */
     public static final int DEFAULT_PORT = 46899;
 
-    private final SnapcastEndpoint inner;
+    private final ServerEndpoint inner;
     private final String text;
 
-    private FCastEndpoint(SnapcastEndpoint inner) {
+    private FCastEndpoint(ServerEndpoint inner) {
         this.inner = inner;
         this.text = inner.toString();
     }
 
     /** @return the endpoint of {@code host[:port]} (the port defaults to {@value #DEFAULT_PORT}), or null if the text is not valid */
     public static FCastEndpoint parse(String text) {
-        SnapcastEndpoint endpoint = SnapcastEndpoint.parse(text, DEFAULT_PORT);
+        ServerEndpoint endpoint = ServerEndpoint.parse(text, DEFAULT_PORT);
         return endpoint == null ? null : new FCastEndpoint(endpoint);
     }
 
@@ -58,7 +58,7 @@ public final class FCastEndpoint {
         if (address == null || port < 1 || port > 65535) {
             return null;
         }
-        SnapcastEndpoint endpoint = SnapcastEndpoint.fromAddress(address, port);
+        ServerEndpoint endpoint = ServerEndpoint.fromAddress(address, port);
         return endpoint == null ? null : new FCastEndpoint(endpoint);
     }
 

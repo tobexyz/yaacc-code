@@ -25,7 +25,7 @@ import de.yaacc.fcast.discovery.FCastEndpoint;
 import de.yaacc.fcast.protocol.FCastConnection;
 import de.yaacc.fcast.protocol.FCastPin;
 import de.yaacc.fcast.protocol.FCastSession;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /** Makes the session of the app for a receiver: TCP to its address, the default times. The name is looked up on the session's thread. */
 public final class FCastAppSessions {

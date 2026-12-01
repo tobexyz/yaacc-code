@@ -82,7 +82,7 @@ public class SnapcastClientRemovalWiringTest {
 
     @Test
     public void theControlDecidesFromAFreshReadAndTheOwnClientAndNeverFromTheModel() throws Exception {
-        String controls = source("multiroom/ui/SnapcastControls.java");
+        String controls = source("snapcast/ui/SnapcastControls.java");
         String body = methodBody(controls, "public void deleteOfflineClient(");
 
         assertTrue(body.contains("operations.getStatus()"));
@@ -96,18 +96,18 @@ public class SnapcastClientRemovalWiringTest {
 
     @Test
     public void theRemovalIsOnlyInTheOperationsAndNothingOfItIsLogged() throws Exception {
-        for (String file : new String[]{"multiroom/ui/SnapcastControls.java", "multiroom/ui/SnapcastClientRemoval.java"}) {
+        for (String file : new String[]{"snapcast/ui/SnapcastControls.java", "snapcast/ui/SnapcastClientRemoval.java"}) {
             String text = source(file);
             assertFalse(file, text.contains("YaaccLogger") || text.contains("android.util.Log") || text.contains("System.out"));
         }
-        assertTrue(source("multiroom/control/SnapcastOperations.java").contains("\"Server.DeleteClient\""));
-        assertEquals("the method name is in one place", 0, source("multiroom/ui/SnapcastControls.java").split("Server\\.DeleteClient", -1).length - 1);
+        assertTrue(source("snapcast/control/SnapcastOperations.java").contains("\"Server.DeleteClient\""));
+        assertEquals("the method name is in one place", 0, source("snapcast/ui/SnapcastControls.java").split("Server\\.DeleteClient", -1).length - 1);
     }
 
     @Test
     public void theAppTellsTheControlsWhichClientIsItsOwn() throws Exception {
         String ui = source("browser/SnapcastUi.java");
-        String service = source("multiroom/client/SnapcastClientService.java");
+        String service = source("snapcast/client/SnapcastClientService.java");
 
         // task 12.11: the own id is the one id of all servers, derived from the install secret: known without a session
         assertTrue(methodBody(ui, "static SnapcastClientRemoval.Own ownClient(Context context)").contains(

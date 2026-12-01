@@ -18,8 +18,8 @@
  */
 package de.yaacc.sendspin.player;
 
-import de.yaacc.multiroom.protocol.MicroClock;
-import de.yaacc.multiroom.protocol.OffsetSource;
+import de.yaacc.multiroom.engine.MicroClock;
+import de.yaacc.multiroom.engine.OffsetSource;
 import de.yaacc.sendspin.SendspinClientPairings;
 import de.yaacc.sendspin.hub.Connector;
 import de.yaacc.sendspin.hub.HubClock;

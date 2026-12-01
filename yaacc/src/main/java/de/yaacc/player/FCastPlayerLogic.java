@@ -23,7 +23,7 @@ import java.util.Locale;
 import de.yaacc.fcast.protocol.FCastMessages;
 import de.yaacc.fcast.protocol.FCastReceiverState;
 import de.yaacc.fcast.protocol.FCastText;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * The decisions of the FCast player that need no Android (task 4.2, design.md section 5). Pure; the player feeds it what the

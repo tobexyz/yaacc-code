@@ -34,7 +34,7 @@ public final class SnapcastSettingsTarget {
     /**
      * The first entry of the Snapcast section (the checkbox that switches the Snapcast support on).
      */
-    public static final String SNAPCAST = de.yaacc.multiroom.SnapcastSettings.KEY_SUPPORT;
+    public static final String SNAPCAST = de.yaacc.snapcast.SnapcastSettings.KEY_SUPPORT;
 
     /**
      * The first entry of the Sendspin section (the checkbox that switches Sendspin on).

@@ -21,8 +21,8 @@ package de.yaacc.browser;
 import java.util.function.IntFunction;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.control.SnapcastDisplayText;
-import de.yaacc.multiroom.ui.SnapcastControls;
+import de.yaacc.snapcast.control.SnapcastDisplayText;
+import de.yaacc.snapcast.ui.SnapcastControls;
 
 /**
  * The words for a change that failed on a Snapcast server, the counterpart of {@code SnapcastPlayerLogic.errorMessage} for

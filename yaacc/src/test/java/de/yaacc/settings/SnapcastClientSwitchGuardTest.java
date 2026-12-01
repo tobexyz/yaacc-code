@@ -240,8 +240,8 @@ public class SnapcastClientSwitchGuardTest {
         // the application object (exit, timers) never touches the state; only the power API writes it, and only setOn(false) clears it
         assertFalse(code("Yaacc.java").contains("KEY_SWITCHED_ON"));
         assertFalse(code("browser/BackgroundIdleTimer.java").contains("KEY_SWITCHED_ON"));
-        assertFalse(code("multiroom/client/SnapcastClientService.java").contains("KEY_SWITCHED_ON"));
-        String power = code("multiroom/client/SnapcastClientPower.java");
+        assertFalse(code("snapcast/client/SnapcastClientService.java").contains("KEY_SWITCHED_ON"));
+        String power = code("snapcast/client/SnapcastClientPower.java");
         assertEquals("one place writes the state", 1, count(power, "store.writeSwitchedOn("));
     }
 
@@ -255,13 +255,13 @@ public class SnapcastClientSwitchGuardTest {
 
     @Test
     public void theServiceWritesTheEndingAsUnseenAndTellsARefusedBackgroundStartApart() throws Exception {
-        String service = code("multiroom/client/SnapcastClientService.java");
+        String service = code("snapcast/client/SnapcastClientService.java");
         assertTrue("every ending is unseen until it was shown", body(service, "private void recordEnding(").contains("KEY_LAST_ENDING_SEEN"));
         assertTrue(service.contains("SnapcastClientPower.isBackgroundStartRefusal("));
         assertTrue(service.contains("Ending.START_NOT_ALLOWED"));
         // no address, no host in any log line of the new classes
-        for (String file : new String[]{"multiroom/client/SnapcastClientPower.java", "multiroom/client/SnapcastClientPowers.java",
-                "multiroom/SnapcastServices.java"}) {
+        for (String file : new String[]{"snapcast/client/SnapcastClientPower.java", "snapcast/client/SnapcastClientPowers.java",
+                "snapcast/SnapcastServices.java"}) {
             String source = code(file);
             assertFalse(file + " logs no exception message", Pattern.compile("YaaccLogger\\.\\w+\\([^;]*getMessage\\(\\)").matcher(source).find());
         }
@@ -273,7 +273,7 @@ public class SnapcastClientSwitchGuardTest {
         assertFalse("no new component of the switch", manifest.contains("SnapcastClientSwitch"));
         assertFalse(manifest.contains("SnapcastClientPower"));
         // the one service is still not exported
-        int at = manifest.indexOf(".multiroom.client.SnapcastClientService");
+        int at = manifest.indexOf(".snapcast.client.SnapcastClientService");
         String declaration = manifest.substring(manifest.lastIndexOf("<service", at), manifest.indexOf("/>", at));
         assertTrue(declaration.contains("android:exported=\"false\""));
     }

@@ -19,9 +19,9 @@
 package de.yaacc.player;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.control.SnapcastDisplayText;
+import de.yaacc.snapcast.control.SnapcastDisplayText;
 import de.yaacc.multiroom.feed.FeedError;
-import de.yaacc.multiroom.feed.SnapcastStreams;
+import de.yaacc.snapcast.feed.SnapcastStreams;
 
 /**
  * The decisions of {@link SnapcastPlayer} that need no Android and no ExoPlayer, so that they are tested on the JVM:

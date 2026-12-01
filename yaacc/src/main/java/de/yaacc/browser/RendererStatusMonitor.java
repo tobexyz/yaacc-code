@@ -113,7 +113,7 @@ public class RendererStatusMonitor {
      * either, and its state comes from its player's own connection. A Sendspin player has no UPnP service as well; its state comes from the hub's connection.
      */
     static boolean isPolled(Device device) {
-        return !(device instanceof de.yaacc.multiroom.SnapcastGroupDevice) && !(device instanceof de.yaacc.fcast.discovery.FCastReceiverDevice)
+        return !(device instanceof de.yaacc.snapcast.SnapcastGroupDevice) && !(device instanceof de.yaacc.fcast.discovery.FCastReceiverDevice)
                 && !(device instanceof de.yaacc.sendspin.SendspinReceiverDevice);
     }
 

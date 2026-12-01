@@ -48,10 +48,10 @@ import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastDiscoveryGate;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastServerAdmin;
-import de.yaacc.multiroom.ui.SnapcastServerListModel;
+import de.yaacc.multiroom.discovery.DiscoveryGate;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastServerAdmin;
+import de.yaacc.snapcast.ui.SnapcastServerListModel;
 
 /**
  * The list of Snapcast servers of the settings: a field to add a server by address (validated strictly by
@@ -59,7 +59,7 @@ import de.yaacc.multiroom.ui.SnapcastServerListModel;
  * user typed it in or it was remembered. Thin Android glue; every decision is in the model. The model's calls run on a
  * worker (removing a server closes its connection), and the result is posted back to the main thread.
  *
- * <p>Below the list is the discovery report (task 11.6, {@link de.yaacc.multiroom.discovery.SnapcastDiscoveryReport}): what the
+ * <p>Below the list is the discovery report (task 11.6, {@link de.yaacc.snapcast.discovery.SnapcastDiscoveryReport}): what the
  * scan browses, what the system reported, the state of the switch, Wi-Fi, permission and multicast lock, with a button that
  * copies it. While the dialog is open the scan runs if the switch "Snapcast support" is on (the dialog counts as a page of
  * the discovery, not of the connections), so the report is live; the text is refreshed every second. The report is for the
@@ -86,7 +86,7 @@ final class SnapcastServersDialog {
     private String drawnRows;
     private String reportText = "";
     /** The scan of the discovery, leased while the dialog shows; given back once, on every path that ends the dialog. */
-    private SnapcastDiscoveryGate.Lease lease;
+    private DiscoveryGate.Lease lease;
     private Lifecycle observedLifecycle;
     private LifecycleEventObserver lifecycleObserver;
 

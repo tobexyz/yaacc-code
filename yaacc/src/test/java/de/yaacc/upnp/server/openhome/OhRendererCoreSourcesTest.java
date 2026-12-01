@@ -36,12 +36,12 @@ import java.util.function.BooleanSupplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererSources;
-import de.yaacc.multiroom.SnapcastRendererSources.Entry;
-import de.yaacc.multiroom.SnapcastRendererSources.GroupRef;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererSources;
+import de.yaacc.snapcast.SnapcastRendererSources.Entry;
+import de.yaacc.snapcast.SnapcastRendererSources.GroupRef;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 import de.yaacc.upnp.server.ServiceHarness;
 
 /**
@@ -54,7 +54,7 @@ public class OhRendererCoreSourcesTest {
     private static final SnapcastRendererSources.Labels LABELS = new SnapcastRendererSources.Labels("Snapcast group", "Snapcast group (not available)");
 
     private static String id(String group) {
-        return SnapcastGroupDevice.idOf(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), group);
+        return SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), group);
     }
 
     /** A provider that the test moves by hand; choosing moves its current source like the real one writes the setting. */

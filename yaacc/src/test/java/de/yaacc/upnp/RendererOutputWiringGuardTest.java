@@ -186,7 +186,7 @@ public class RendererOutputWiringGuardTest {
 
     @Test
     public void theOutputDecisionOpensNoConnectionOfItsOwn() throws Exception {
-        String decision = source("multiroom/SnapcastRendererOutput.java");
+        String decision = source("snapcast/SnapcastRendererOutput.java");
 
         for (String forbidden : new String[]{"java.net", "Socket", "SnapcastFeedController", "PcmFeeder", "newFeedController"}) {
             assertFalse(forbidden, decision.contains(forbidden));
@@ -241,13 +241,13 @@ public class RendererOutputWiringGuardTest {
             assertTrue(method, body.contains("ContentTypes.normalize("));
             assertFalse(method + " compares a raw type", body.contains("getMimeType().startsWith(") || body.contains("mimeType.startsWith("));
         }
-        assertTrue(source("multiroom/SnapcastRendererOutput.java").contains("ContentTypes.normalize("));
+        assertTrue(source("snapcast/SnapcastRendererOutput.java").contains("ContentTypes.normalize("));
     }
 
     @Test
     public void theRenderersMuteGoesThroughTheCoalescedControlsAndNeverAroundThem() throws Exception {
         String volumes = source("upnp/server/renderingcontrol/RendererVolumes.java");
-        String controls = source("multiroom/ui/SnapcastControls.java");
+        String controls = source("snapcast/ui/SnapcastControls.java");
 
         assertTrue(methodBody(volumes, "public void setMuted(String receiverId, boolean muted)").contains("setGroupMuted("));
         assertTrue(methodBody(controls, "public void setGroupMuted(").contains("wantedGroupMute.put("));
