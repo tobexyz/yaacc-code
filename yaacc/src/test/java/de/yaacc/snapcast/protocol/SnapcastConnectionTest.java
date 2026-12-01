@@ -672,6 +672,29 @@ public class SnapcastConnectionTest {
     }
 
     @Test
+    public void aServerWithoutAStreamKeepsTheConnectionItSentTheSettingsButNoHeader() throws Exception {
+        // a YAACC server with no stream (and a snapserver with none) answers the Hello with the settings and has no header to send;
+        // the client used to give it up after the handshake time and come back (the card flapped between online and offline)
+        FakeServer server = serve(connection -> {
+            connection.readMessage(HelloMessage.class);
+            connection.send(SETTINGS);
+            connection.awaitClientClose();
+        });
+        Recorder recorder = new Recorder();
+        SnapcastConnection connection = connect(new SnapcastTransportHolder(server, 0),
+                quick().handshakeTimeoutMs(200).idleTimeoutMs(600_000), MicroClock.monotonic(), new ManualScheduler(), recorder);
+
+        connection.start();
+
+        assertEquals(SETTINGS, recorder.next(ServerSettingsMessage.class));
+        Thread.sleep(800); // four times the handshake time
+        assertEquals(SnapcastConnection.State.CONNECTED, connection.getState());
+        for (Object event : recorder.drain()) {
+            assertFalse("no loss was reported: " + event, event instanceof SnapcastConnection.Loss);
+        }
+    }
+
+    @Test
     public void aServerThatGoesSilentAfterTheHandshakeIsGivenUp() throws Exception {
         SnapcastConnection.Loss loss = lostAfterHostile(connection -> {
             handshake(connection);

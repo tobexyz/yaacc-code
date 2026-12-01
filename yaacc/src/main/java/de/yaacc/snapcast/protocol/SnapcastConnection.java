@@ -65,7 +65,8 @@ import java.util.function.Consumer;
  * window) Time requests {@code timeSyncBurstIntervalMs} (100 ms) apart, then one every {@code timeSyncIntervalMs} (1 s,
  * the interval of the reference client); the answers feed the {@link ClockOffsetFilter}. A message must be complete
  * {@code messageDeadlineMs} (10 s) after its first byte, the
- * settings and the header must be there {@code handshakeTimeoutMs} (10 s) after the Hello, and a connection that
+ * settings must be there {@code handshakeTimeoutMs} (10 s) after the Hello (the header may be missing for good: a server with no stream
+ * sends none, and the connection stays until the stream comes), and a connection that
  * delivers nothing at all for {@code idleTimeoutMs} (10 s) is dropped.
  *
  * <p><b>Threads.</b> One reader thread per connection attempt reads and decodes, and decides when a Time request is due;
@@ -1024,7 +1025,9 @@ public final class SnapcastConnection implements Closeable {
                     if (settingsSeen && now >= nextTimeSyncAt && !sendTimeRequest(writer, now)) {
                         return new Loss(LossReason.TIMEOUT, "the server does not read");
                     }
-                    if (!handshaked && now - startedAt > config.handshakeTimeoutMs * 1000L) {
+                    // a server that has sent its settings is there and may have no stream (so no header) to send: it stays, kept alive by the
+                    // time sync and the idle limit; a server that has said nothing is given up
+                    if (!settingsSeen && now - startedAt > config.handshakeTimeoutMs * 1000L) {
                         return new Loss(LossReason.TIMEOUT, "handshake");
                     }
                     if (now - lastReceivedAt > config.idleTimeoutMs * 1000L) {
@@ -1154,7 +1157,7 @@ public final class SnapcastConnection implements Closeable {
             if (headerSeenAt >= 0 && lastChunkAtMicros < 0 && noChunkProbes.get() < config.maxNoChunkProbes) {
                 millis = Math.min(millis, untilMillis(headerSeenAt + config.noChunkProbeMs * 1000L, now));
             }
-            if (!handshaked) {
+            if (!settingsSeen) {
                 millis = Math.min(millis, untilMillis(startedAt + config.handshakeTimeoutMs * 1000L, now));
             }
             return (int) Math.max(1, Math.min(Integer.MAX_VALUE, millis));
