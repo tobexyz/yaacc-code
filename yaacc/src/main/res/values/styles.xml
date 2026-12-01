@@ -90,6 +90,9 @@
         <item name="actionBarTheme">@style/ThemeOverlay.App.ActionBar</item>
         <!-- Headlines of the settings sections stand out from the entries -->
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.App</item>
+        <!-- Every AlertDialog of the app (also those of the preferences) has the Material 3 dialog look with the container color of
+             this scheme; the plain AppCompat dialog would take the library's #424242 for a floating window. -->
+        <item name="alertDialogTheme">@style/ThemeOverlay.Material3.MaterialAlertDialog</item>
     </style>
 
     <!-- The window of the activity that opens fcast:// links: nothing but the confirmation dialog on top of what was on screen. -->

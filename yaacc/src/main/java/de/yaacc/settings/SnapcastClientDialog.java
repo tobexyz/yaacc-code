@@ -319,17 +319,13 @@ final class SnapcastClientDialog {
             Toast.makeText(context, R.string.snapcast_client_choose_none, Toast.LENGTH_LONG).show();
             return;
         }
-        String[] items = new String[choices.size()];
-        for (int i = 0; i < items.length; i++) {
-            SnapcastServerChoices.Choice choice = choices.get(i);
+        List<de.yaacc.browser.ChoiceSheet.Choice> items = new java.util.ArrayList<>(choices.size());
+        for (SnapcastServerChoices.Choice choice : choices) {
             // the label has the name from the network cleaned by the model; plain text in the list
-            items[i] = choice.label() + "\n" + sourceText(choice);
+            items.add(new de.yaacc.browser.ChoiceSheet.Choice(choice.label(), sourceText(choice)));
         }
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.snapcast_client_choose_title)
-                .setItems(items, (d, which) -> host.setText(choices.get(which).hostText()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        de.yaacc.browser.ChoiceSheet.show(context, context.getString(R.string.snapcast_client_choose_title), items,
+                which -> host.setText(choices.get(which).hostText()));
     }
 
     private String sourceText(SnapcastServerChoices.Choice choice) {
@@ -441,15 +437,12 @@ final class SnapcastClientDialog {
             return;
         }
         final List<de.yaacc.snapcast.client.ServerSays.Stream> streams = says.getStreams();
-        String[] names = new String[streams.size()];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = streams.get(i).getDisplayName() + " (" + streams.get(i).getStatus() + ")"; // cleaned for display
+        List<de.yaacc.browser.ChoiceSheet.Choice> names = new java.util.ArrayList<>(streams.size());
+        for (de.yaacc.snapcast.client.ServerSays.Stream stream : streams) {
+            names.add(new de.yaacc.browser.ChoiceSheet.Choice(stream.getDisplayName(), stream.getStatus())); // cleaned for display
         }
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.snapcast_client_move_group_title)
-                .setItems(names, (d, which) -> confirmMove(says, streams.get(which)))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        de.yaacc.browser.ChoiceSheet.show(context, context.getString(R.string.snapcast_client_move_group_title), names,
+                which -> confirmMove(says, streams.get(which)));
     }
 
     private void confirmMove(de.yaacc.snapcast.client.ServerSays says, de.yaacc.snapcast.client.ServerSays.Stream stream) {
