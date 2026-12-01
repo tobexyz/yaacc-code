@@ -73,6 +73,11 @@ public final class SnapcastSession implements SnapcastServerLink {
     /** How often in a row a failed read is requested again. */
     static final int MAX_READ_RETRIES = 5;
     private static final long TICK_MILLIS = 1_000L;
+    /**
+     * How often an idle link says something: a server may close a control connection that is silent for long (the YAACC server of a
+     * phone did after 10 minutes), and a player that feeds a server sends nothing on it while the music plays.
+     */
+    static final long KEEPALIVE_MILLIS = 60_000L;
 
     private final ServerKey key;
     private final SnapcastRpc rpc;
@@ -85,6 +90,9 @@ public final class SnapcastSession implements SnapcastServerLink {
     private final CopyOnWriteArrayList<Listener> listeners = new CopyOnWriteArrayList<>();
     private final AtomicBoolean readQueued = new AtomicBoolean();
     private final SnapcastTickGate tickGate;
+    private final MonotonicClock clock;
+    private final AtomicBoolean keepAliveQueued = new AtomicBoolean();
+    private volatile long lastKeepAliveMillis;
     private final AtomicBoolean started = new AtomicBoolean();
     private final AtomicInteger readFailures = new AtomicInteger();
     private final AtomicBoolean closing = new AtomicBoolean();
@@ -103,6 +111,8 @@ public final class SnapcastSession implements SnapcastServerLink {
     public SnapcastSession(ServerKey key, SnapcastTransport transport, SnapcastRpc.Config config,
                            MonotonicClock clock, RetryScheduler scheduler) {
         this.key = key;
+        this.clock = clock;
+        this.lastKeepAliveMillis = clock.nowMillis();
         this.worker = Executors.newSingleThreadExecutor(daemon("snapcast-session-worker"));
         this.listenerExecutor = Executors.newSingleThreadExecutor(daemon("snapcast-session-listener"));
         if (scheduler == null) {
@@ -370,7 +380,32 @@ public final class SnapcastSession implements SnapcastServerLink {
     }
 
     private void scheduleTick() {
-        scheduler.schedule(() -> tickGate.run(() -> !closed && online, updater::poll), TICK_MILLIS);
+        scheduler.schedule(() -> tickGate.run(() -> !closed && online, () -> {
+            updater.poll();
+            keepAlive();
+        }), TICK_MILLIS);
+    }
+
+    /** A tick: when the link has been quiet for the keepalive time, a small call keeps it from being closed as idle. */
+    private void keepAlive() {
+        long now = clock.nowMillis();
+        if (now - lastKeepAliveMillis < KEEPALIVE_MILLIS || !keepAliveQueued.compareAndSet(false, true)) {
+            return;
+        }
+        lastKeepAliveMillis = now;
+        try {
+            worker.execute(() -> {
+                try {
+                    rpc.call("Server.GetRPCVersion", new JSONObject());
+                } catch (SnapcastException | RuntimeException failed) {
+                    // a connection that is gone says so by itself (the link goes offline and comes back)
+                } finally {
+                    keepAliveQueued.set(false);
+                }
+            });
+        } catch (RejectedExecutionException closedMeanwhile) {
+            keepAliveQueued.set(false);
+        }
     }
 
     private void fireChanged() {

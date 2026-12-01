@@ -228,6 +228,39 @@ public class SnapcastSessionTest {
     }
 
     @Test
+    public void anIdleControlLinkSaysSomethingEveryMinuteSoThatAServerDoesNotCloseIt() throws Exception {
+        // the YAACC server (and a proxy in between) closes a control connection that is silent for long; the feed of a player depends on
+        // this link, and a playing player sends nothing (the report of the owner: the music stopped after two songs, the playlist was reset)
+        open();
+        assertTrue(await(() -> session.getStatus() != null));
+        int before = countOf("Server.GetRPCVersion");
+
+        now.addAndGet(SnapcastSession.KEEPALIVE_MILLIS - 1_000);
+        scheduler.runAll();
+        Thread.sleep(50);
+        assertEquals("not yet", before, countOf("Server.GetRPCVersion"));
+
+        now.addAndGet(2_000);
+        scheduler.runAll();
+
+        assertTrue(await(() -> countOf("Server.GetRPCVersion") == before + 1));
+        now.addAndGet(1_000);
+        scheduler.runAll();
+        Thread.sleep(50);
+        assertEquals("once, not every second", before + 1, countOf("Server.GetRPCVersion"));
+    }
+
+    private int countOf(String method) {
+        int count = 0;
+        for (String called : server.methods()) {
+            if (method.equals(called)) {
+                count++;
+            }
+        }
+        return count;
+    }
+
+    @Test
     public void aServerErrorIsNotRepeated() {
         server.queueModes(SessionFakeServer.Mode.UNAUTHORIZED);
 

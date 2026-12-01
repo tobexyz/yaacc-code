@@ -57,7 +57,8 @@ public final class ControlSession implements Runnable, Closeable {
     public static final int MAX_NESTING = 32;
     public static final int MAX_QUEUE_LINES = 256;
     public static final long MAX_QUEUE_BYTES = 1024L * 1024L;
-    public static final long IDLE_LIMIT_MILLIS = 10L * 60L * 1000L;
+    /** A snapserver never closes a silent control connection; one that is abandoned (a half-open one) is let go after an hour. The app says something every minute. */
+    public static final long IDLE_LIMIT_MILLIS = 60L * 60L * 1000L;
     private static final long LINE_DEADLINE_MILLIS = 10_000L;
     private static final long WRITE_STALL_MILLIS = 10_000L;
 
