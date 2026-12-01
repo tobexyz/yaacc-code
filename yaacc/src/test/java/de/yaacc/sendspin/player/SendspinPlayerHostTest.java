@@ -23,10 +23,10 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.CodecHeader;
 import de.yaacc.multiroom.protocol.MicroClock;
-import de.yaacc.multiroom.protocol.ServerSettingsMessage;
-import de.yaacc.multiroom.protocol.WireChunkMessage;
+import de.yaacc.multiroom.protocol.StreamSettings;
+import de.yaacc.multiroom.protocol.StreamChunk;
 import de.yaacc.sendspin.SendspinClientPairings;
 import de.yaacc.sendspin.StringSetStore;
 import de.yaacc.sendspin.secure.Identity;
@@ -67,17 +67,17 @@ public class SendspinPlayerHostTest {
                 public SendspinAudioEngine.Target target() {
                     return new SendspinAudioEngine.Target() {
                         @Override
-                        public void onServerSettings(ServerSettingsMessage s) {
+                        public void onServerSettings(StreamSettings s) {
                             log.add("settings" + number + " v" + s.getVolume() + (s.isMuted() ? " muted" : ""));
                         }
 
                         @Override
-                        public void onCodecHeader(CodecHeaderMessage h) {
+                        public void onCodecHeader(CodecHeader h) {
                             log.add("header" + number);
                         }
 
                         @Override
-                        public void onChunk(WireChunkMessage c) {
+                        public void onChunk(StreamChunk c) {
                             log.add("chunk" + number);
                         }
 

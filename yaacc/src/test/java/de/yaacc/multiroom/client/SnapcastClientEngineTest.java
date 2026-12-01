@@ -18,6 +18,7 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.LossReason;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -309,7 +310,7 @@ public class SnapcastClientEngineTest {
         EngineRig rig = EngineRig.typical();
         rig.connect();
         rig.run(2000);
-        rig.engine.onConnectionLost(de.yaacc.multiroom.protocol.SnapcastConnection.LossReason.TIMEOUT.ordinal(), 3);
+        rig.engine.onConnectionLost(LossReason.TIMEOUT.ordinal(), 3);
         String text = rig.engine.trace().text();
         assertTrue(text, text.contains("connection lost  why=timeout  own limit=writer queue full"));
         assertTrue(text, text.contains("reason=connection_lost"));

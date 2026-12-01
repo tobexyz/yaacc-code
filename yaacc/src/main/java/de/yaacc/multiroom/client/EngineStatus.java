@@ -18,6 +18,8 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.ConnectionStats;
+
 /**
  * A snapshot of the engine for the status screen and the tests: plain numbers and typed values, nothing from the
  * server except the numbers it influenced. The fields are public on purpose (a data holder); by convention nobody changes
@@ -135,7 +137,7 @@ public final class EngineStatus implements Cloneable {
     public long lastResumeGapMs;
     public long lastResumeToAudioMs = -1;
     /** The connection's counters (null before there is one): frames by type, bytes, the server's settings. */
-    public de.yaacc.multiroom.protocol.SnapcastConnection.Stats connection;
+    public ConnectionStats connection;
     /** Milliseconds since the engine received the last chunk, -1 when none yet. */
     public long lastChunkAgoMs = -1;
     public long underrunsCorroborated;

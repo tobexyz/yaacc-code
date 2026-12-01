@@ -60,7 +60,7 @@ import de.yaacc.multiroom.control.SnapcastDisplayText;
 public final class SnapcastDirectory {
 
     /** The most servers listed (discovered and manual together). */
-    public static final int MAX_SERVERS = 16;
+    public static final int MAX_SERVERS = SnapcastManualServers.MAX_SERVERS;
     /** The most service names remembered, so that a flood of names does not grow the directory. */
     public static final int MAX_SERVICE_NAMES = 32;
     /** How long a lost server stays listed. */

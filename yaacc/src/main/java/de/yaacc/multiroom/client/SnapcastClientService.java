@@ -350,7 +350,7 @@ public final class SnapcastClientService extends Service {
                 newHost.setManualLatencyMs(latencyAsked); // Apply was tapped while the session was still being built
             }
             newHost.start();
-            newConnection.addListener(newHost);
+            newConnection.addListener(new SnapcastEngineListener(newHost));
             newConnection.addListener(new Lifecycle());
             newConnection.start();
             main.post(() -> {

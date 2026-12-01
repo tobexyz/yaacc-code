@@ -69,7 +69,7 @@ public final class TimeMessage implements SnapcastBinaryMessage {
         return ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN).putInt(latencySec).putInt(latencyUsec).array();
     }
 
-    static TimeMessage decode(ByteReader reader) throws SnapcastProtocolException {
+    static TimeMessage decode(ByteReader reader) throws StreamFormatException {
         int sec = reader.i32();
         return new TimeMessage(sec, reader.i32());
     }

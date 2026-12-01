@@ -18,6 +18,7 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.LossReason;
 import java.util.Locale;
 
 /**
@@ -178,6 +179,14 @@ public final class EventTrace {
         out.append('\n');
     }
 
+    /** The names of the endings of a session, by ordinal (a protocol registers its own; without them a session end shows as "?"). */
+    private static volatile String[] sessionEndNames = new String[0];
+
+    /** Registers the names (lower case) that the ordinals of {@code SESSION_END} entries stand for. */
+    public static void setSessionEndNames(String[] names) {
+        sessionEndNames = names.clone();
+    }
+
     private static String value(TraceKind kind, int field, long v) {
         if (kind == TraceKind.FLUSH && field == 0) {
             FlushReason[] reasons = FlushReason.values();
@@ -187,13 +196,13 @@ public final class EventTrace {
             return v == 1 ? "output dry (position stalled or empty): flush" : v == 2 ? "thin cushion (position fine): write-ahead raised" : "?";
         }
         if (kind == TraceKind.SESSION_END) {
-            SnapcastClientRuntime.Ending[] endings = SnapcastClientRuntime.Ending.values();
-            return v >= 0 && v < endings.length ? endings[(int) v].name().toLowerCase(Locale.ROOT) : "?";
+            String[] names = sessionEndNames;
+            return v >= 0 && v < names.length ? names[(int) v] : "?";
         }
         if (kind == TraceKind.CONNECTION_LOST) {
             if (field == 0) {
-                de.yaacc.multiroom.protocol.SnapcastConnection.LossReason[] reasons =
-                        de.yaacc.multiroom.protocol.SnapcastConnection.LossReason.values();
+                LossReason[] reasons =
+                        LossReason.values();
                 return v >= 0 && v < reasons.length ? reasons[(int) v].name().toLowerCase(Locale.ROOT) : "?";
             }
             switch ((int) v) {

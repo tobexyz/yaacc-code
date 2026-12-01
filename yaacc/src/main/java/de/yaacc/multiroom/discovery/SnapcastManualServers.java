@@ -30,7 +30,7 @@ import java.util.List;
 public final class SnapcastManualServers {
 
     /** The most manual servers; the same cap as the directory. */
-    public static final int MAX_SERVERS = SnapcastDirectory.MAX_SERVERS;
+    public static final int MAX_SERVERS = 16;
 
     /** Where the list lives; a string in the preferences. */
     public interface Storage {

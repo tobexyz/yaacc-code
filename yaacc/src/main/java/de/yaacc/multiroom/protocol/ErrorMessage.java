@@ -81,7 +81,7 @@ public final class ErrorMessage implements SnapcastBinaryMessage {
                 .putInt(text.length).put(text).putInt(more.length).put(more).array();
     }
 
-    static ErrorMessage decode(ByteReader reader) throws SnapcastProtocolException {
+    static ErrorMessage decode(ByteReader reader) throws StreamFormatException {
         long code = reader.u32();
         String message = reader.text();
         return new ErrorMessage(code, message, reader.text());

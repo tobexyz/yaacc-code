@@ -31,24 +31,24 @@ public final class SnapcastProtocolLimits {
     /** The largest typed message of every other type, known or not. */
     public static final int MAX_SMALL_BODY = 64 * 1024;
     /** Bytes of a codec name; a longer one can not be on the allow-list. */
-    public static final int MAX_CODEC_NAME_BYTES = 32;
+    public static final int MAX_CODEC_NAME_BYTES = StreamLimits.MAX_CODEC_NAME_BYTES;
     /** Bytes of the header payload of an allowed codec (a WAVE header is 44, a FLAC header about 42 bytes). */
-    public static final int MAX_CODEC_HEADER_PAYLOAD = 64 * 1024;
+    public static final int MAX_CODEC_HEADER_PAYLOAD = StreamLimits.MAX_CODEC_HEADER_PAYLOAD;
     /** Characters of any text of the server that is kept (error text); longer text is cut. */
     public static final int MAX_TEXT_LENGTH = 1024;
 
-    public static final int MIN_SAMPLE_RATE = 8000;
-    public static final int MAX_SAMPLE_RATE = 192_000;
-    public static final int MIN_CHANNELS = 1;
-    public static final int MAX_CHANNELS = 8;
+    public static final int MIN_SAMPLE_RATE = StreamLimits.MIN_SAMPLE_RATE;
+    public static final int MAX_SAMPLE_RATE = StreamLimits.MAX_SAMPLE_RATE;
+    public static final int MIN_CHANNELS = StreamLimits.MIN_CHANNELS;
+    public static final int MAX_CHANNELS = StreamLimits.MAX_CHANNELS;
 
-    public static final int MIN_BUFFER_MS = 0;
-    public static final int MAX_BUFFER_MS = 10_000;
-    public static final int DEFAULT_BUFFER_MS = 1000;
-    public static final int MIN_LATENCY_MS = -10_000;
-    public static final int MAX_LATENCY_MS = 10_000;
-    public static final int MIN_VOLUME = 0;
-    public static final int MAX_VOLUME = 100;
+    public static final int MIN_BUFFER_MS = StreamLimits.MIN_BUFFER_MS;
+    public static final int MAX_BUFFER_MS = StreamLimits.MAX_BUFFER_MS;
+    public static final int DEFAULT_BUFFER_MS = StreamLimits.DEFAULT_BUFFER_MS;
+    public static final int MIN_LATENCY_MS = StreamLimits.MIN_LATENCY_MS;
+    public static final int MAX_LATENCY_MS = StreamLimits.MAX_LATENCY_MS;
+    public static final int MIN_VOLUME = StreamLimits.MIN_VOLUME;
+    public static final int MAX_VOLUME = StreamLimits.MAX_VOLUME;
 
     /** The largest typed message of a CodecHeader: a name of at most 32 bytes, the header, and two lengths. */
     public static final int MAX_CODEC_HEADER_BODY = MAX_CODEC_HEADER_PAYLOAD + 64;

@@ -18,7 +18,7 @@
  */
 package de.yaacc.multiroom.client;
 
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.CodecHeader;
 
 /** Makes the decoder for an accepted codec header. */
 public interface DecoderFactory {
@@ -27,5 +27,5 @@ public interface DecoderFactory {
      * @param maxFramesPerChunk the most frames one chunk may decode to (derived from the validated rate by the engine)
      * @throws DecoderException UNAVAILABLE when the device has no decoder, BAD_HEADER when the header is refused
      */
-    FrameDecoder create(CodecHeaderMessage header, int maxFramesPerChunk) throws DecoderException;
+    FrameDecoder create(CodecHeader header, int maxFramesPerChunk) throws DecoderException;
 }

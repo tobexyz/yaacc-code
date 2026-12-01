@@ -24,7 +24,7 @@ package de.yaacc.multiroom.protocol;
  * {@code NegativeArraySizeException}, not an {@code OutOfMemoryError} from a size taken on trust. The message is a fixed
  * text of ours (it may name the kind of problem, never the bytes or the text that caused it).
  */
-public final class SnapcastProtocolException extends Exception {
+public final class StreamFormatException extends Exception {
 
     private static final long serialVersionUID = 1L;
 
@@ -52,7 +52,7 @@ public final class SnapcastProtocolException extends Exception {
 
     private final Kind kind;
 
-    public SnapcastProtocolException(Kind kind, String message) {
+    public StreamFormatException(Kind kind, String message) {
         super(message);
         this.kind = kind;
     }

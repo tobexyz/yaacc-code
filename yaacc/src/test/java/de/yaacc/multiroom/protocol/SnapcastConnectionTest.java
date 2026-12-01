@@ -372,12 +372,12 @@ public class SnapcastConnectionTest {
         assertEquals(0, connection.stats().framesChunk);
         clock.advanceMillis(5_000); // the probe time after the header
         SnapcastConnection.Loss loss = recorder.nextOf(SnapcastConnection.Loss.class);
-        assertEquals(SnapcastConnection.LossReason.NO_CHUNKS, loss.getReason());
+        assertEquals(LossReason.NO_CHUNKS, loss.getReason());
         scheduler.runNext();
         recorder.nextOf(CodecHeaderMessage.class);
         assertEquals(1, recorder.nextOf(WireChunkMessage.class).getTimestampSec());
         assertEquals(2, index.get());
-        SnapcastConnection.Stats stats = connection.stats();
+        ConnectionStats stats = connection.stats();
         assertEquals(0, stats.noChunkProbes); // a chunk came: the allowance is back
         assertEquals(2, stats.attempts);
         assertTrue(stats.connected);
@@ -401,7 +401,7 @@ public class SnapcastConnectionTest {
         for (int probe = 1; probe <= 3; probe++) {
             recorder.nextOf(CodecHeaderMessage.class);
             clock.advanceMillis(5_000);
-            assertEquals(SnapcastConnection.LossReason.NO_CHUNKS, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
+            assertEquals(LossReason.NO_CHUNKS, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
             assertEquals(probe, connection.stats().noChunkProbes);
             scheduler.runNext();
         }
@@ -434,7 +434,7 @@ public class SnapcastConnectionTest {
         recorder.nextOf(WireChunkMessage.class);
         recorder.nextOf(WireChunkMessage.class);
         clock.advanceMillis(1_500);
-        SnapcastConnection.Stats stats = connection.stats();
+        ConnectionStats stats = connection.stats();
         assertEquals(1, stats.framesSettings);
         assertEquals(1, stats.framesHeader);
         assertEquals(3, stats.framesChunk);
@@ -569,7 +569,7 @@ public class SnapcastConnectionTest {
             closed.countDown();
         }, quick(), scheduler);
 
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, loss.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, loss.getReason());
         assertTrue("the client hung up", closed.await(ConnectionFixtures.WAIT_SECONDS, TimeUnit.SECONDS));
         assertEquals("it will try again later", 1, scheduler.pending());
     }
@@ -589,8 +589,8 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick(), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, ones.getReason());
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, text.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, ones.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, text.getReason());
     }
 
     @Test
@@ -601,7 +601,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick().readTimeoutMs(100).messageDeadlineMs(300).idleTimeoutMs(60_000), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.TIMEOUT, loss.getReason());
+        assertEquals(LossReason.TIMEOUT, loss.getReason());
     }
 
     @Test
@@ -637,7 +637,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, new SnapcastConnection.Config().readTimeoutMs(5_000).messageDeadlineMs(300).idleTimeoutMs(60_000), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.TIMEOUT, loss.getReason());
+        assertEquals(LossReason.TIMEOUT, loss.getReason());
     }
 
     @Test
@@ -652,7 +652,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick().readTimeoutMs(1_000).messageDeadlineMs(300).idleTimeoutMs(60_000), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.TIMEOUT, loss.getReason());
+        assertEquals(LossReason.TIMEOUT, loss.getReason());
     }
 
     @Test
@@ -662,7 +662,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick().handshakeTimeoutMs(200), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.TIMEOUT, loss.getReason());
+        assertEquals(LossReason.TIMEOUT, loss.getReason());
     }
 
     @Test
@@ -672,7 +672,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick().idleTimeoutMs(300), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.TIMEOUT, loss.getReason());
+        assertEquals(LossReason.TIMEOUT, loss.getReason());
     }
 
     @Test
@@ -684,7 +684,7 @@ public class SnapcastConnectionTest {
             }
             connection.awaitClientClose();
         }, quick(), new ManualScheduler());
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, loss.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, loss.getReason());
 
         FakeServer server = serve(connection -> {
             handshake(connection);
@@ -709,7 +709,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick(), new ManualScheduler());
 
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, loss.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, loss.getReason());
     }
 
     @Test
@@ -730,9 +730,9 @@ public class SnapcastConnectionTest {
         recorder.next(ServerSettingsMessage.class);
         SnapcastConnection.Loss lost = recorder.next(SnapcastConnection.Loss.class);
         GaveUp gaveUp = recorder.next(GaveUp.class);
-        assertEquals(SnapcastConnection.LossReason.UNSUPPORTED_CODEC, lost.getReason());
+        assertEquals(LossReason.UNSUPPORTED_CODEC, lost.getReason());
         assertTrue(lost.isPermanent());
-        assertEquals(SnapcastConnection.LossReason.UNSUPPORTED_CODEC, gaveUp.loss.getReason());
+        assertEquals(LossReason.UNSUPPORTED_CODEC, gaveUp.loss.getReason());
         assertEquals(SnapcastConnection.State.GAVE_UP, connection.getState());
         assertEquals("a retry would meet the same codec", 0, scheduler.pending());
     }
@@ -752,7 +752,7 @@ public class SnapcastConnectionTest {
 
         SnapcastConnection.Loss lost = recorder.next(SnapcastConnection.Loss.class);
         recorder.next(GaveUp.class);
-        assertEquals(SnapcastConnection.LossReason.UNAUTHORIZED, lost.getReason());
+        assertEquals(LossReason.UNAUTHORIZED, lost.getReason());
         assertTrue(lost.isPermanent());
         assertFalse(lost.getDetail().contains("\n"));
         assertEquals(SnapcastConnection.State.GAVE_UP, connection.getState());
@@ -768,7 +768,7 @@ public class SnapcastConnectionTest {
             connection.awaitClientClose();
         }, quick(), scheduler);
 
-        assertEquals(SnapcastConnection.LossReason.SERVER_ERROR, loss.getReason());
+        assertEquals(LossReason.SERVER_ERROR, loss.getReason());
         assertFalse(loss.isPermanent());
         assertEquals(1, scheduler.pending());
     }
@@ -872,7 +872,7 @@ public class SnapcastConnectionTest {
 
         connection.start();
 
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
         assertTrue("frames handled " + connection.framesHandled(), connection.framesHandled() <= 2 + 100);
     }
 
@@ -892,7 +892,7 @@ public class SnapcastConnectionTest {
 
         connection.start();
 
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
         assertTrue("frames handled " + connection.framesHandled(), connection.framesHandled() <= 2 + 2000);
     }
 
@@ -968,7 +968,7 @@ public class SnapcastConnectionTest {
             connection.send(new WireChunkMessage(1, 0, new byte[20_000]), 0, 0, 0);
             connection.awaitClientClose();
         }, config, new ManualScheduler());
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, loss.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, loss.getReason());
 
         FakeServer server = serve(connection -> {
             handshake(connection);
@@ -1158,7 +1158,7 @@ public class SnapcastConnectionTest {
             }
         }
 
-        assertEquals(SnapcastConnection.LossReason.TIMEOUT, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
+        assertEquals(LossReason.TIMEOUT, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
     }
 
     @Test
@@ -1209,7 +1209,7 @@ public class SnapcastConnectionTest {
 
             connection.start();
 
-            assertEquals(SnapcastConnection.LossReason.INTERNAL, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
+            assertEquals(LossReason.INTERNAL, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
             assertTrue("uncaught: " + uncaught, uncaught.isEmpty());
         } finally {
             Thread.setDefaultUncaughtExceptionHandler(previous);
@@ -1259,7 +1259,7 @@ public class SnapcastConnectionTest {
         recorder.next(ServerSettingsMessage.class);
         recorder.next(CodecHeaderMessage.class);
         SnapcastConnection.Loss first = recorder.next(SnapcastConnection.Loss.class);
-        assertEquals(SnapcastConnection.LossReason.SERVER_CLOSED, first.getReason());
+        assertEquals(LossReason.SERVER_CLOSED, first.getReason());
 
         // from now on every attempt fails to connect: no second report of the loss, only the final give up
         holder.transport.failFromNow(100);
@@ -1268,7 +1268,7 @@ public class SnapcastConnectionTest {
         }
         GaveUp gaveUp = recorder.next(GaveUp.class);
 
-        assertEquals(SnapcastConnection.LossReason.CONNECT_FAILED, gaveUp.loss.getReason());
+        assertEquals(LossReason.CONNECT_FAILED, gaveUp.loss.getReason());
         assertEquals(java.util.Arrays.asList(1000L, 2000L, 4000L, 8000L), scheduler.delays);
         assertEquals(SnapcastConnection.State.GAVE_UP, connection.getState());
         assertEquals(0, scheduler.pending());
@@ -1323,12 +1323,12 @@ public class SnapcastConnectionTest {
         connection.start();
         recorder.next(ServerSettingsMessage.class);
         recorder.next(CodecHeaderMessage.class);
-        assertEquals(SnapcastConnection.LossReason.SERVER_CLOSED, recorder.next(SnapcastConnection.Loss.class).getReason());
+        assertEquals(LossReason.SERVER_CLOSED, recorder.next(SnapcastConnection.Loss.class).getReason());
 
         scheduler.runNext();
         recorder.next(ServerSettingsMessage.class);
         recorder.next(CodecHeaderMessage.class);
-        assertEquals(SnapcastConnection.LossReason.SERVER_CLOSED, recorder.next(SnapcastConnection.Loss.class).getReason());
+        assertEquals(LossReason.SERVER_CLOSED, recorder.next(SnapcastConnection.Loss.class).getReason());
         assertEquals(2, server.accepted());
     }
 
@@ -1346,8 +1346,8 @@ public class SnapcastConnectionTest {
         }
         GaveUp gaveUp = recorder.next(GaveUp.class);
 
-        assertEquals(SnapcastConnection.LossReason.CONNECT_FAILED, lost.getReason());
-        assertEquals(SnapcastConnection.LossReason.CONNECT_FAILED, gaveUp.loss.getReason());
+        assertEquals(LossReason.CONNECT_FAILED, lost.getReason());
+        assertEquals(LossReason.CONNECT_FAILED, gaveUp.loss.getReason());
         assertNull(recorder.events.poll());
     }
 
@@ -1371,7 +1371,7 @@ public class SnapcastConnectionTest {
         recorder.next(ServerSettingsMessage.class);
         SnapcastConnection.Loss lost = recorder.next(SnapcastConnection.Loss.class);
         recorder.next(GaveUp.class);
-        assertEquals(SnapcastConnection.LossReason.UNSUPPORTED_FORMAT, lost.getReason());
+        assertEquals(LossReason.UNSUPPORTED_FORMAT, lost.getReason());
         assertTrue(lost.isPermanent());
         assertEquals(SnapcastConnection.State.GAVE_UP, connection.getState());
         assertEquals(0, scheduler.pending());
@@ -1499,7 +1499,7 @@ public class SnapcastConnectionTest {
         finish.countDown();
         recorder.release.countDown();
         SnapcastConnection.Loss loss = recorder.nextOf(SnapcastConnection.Loss.class);
-        assertEquals(SnapcastConnection.LossReason.PROTOCOL_ERROR, loss.getReason());
+        assertEquals(LossReason.PROTOCOL_ERROR, loss.getReason());
         assertEquals("the bound of pending headers", 8, recorder.delivered.size());
     }
 
@@ -1566,7 +1566,7 @@ public class SnapcastConnectionTest {
         scheduler.take(); // a retry is set up: the failure was counted from zero, so one failure is below the maximum of two
 
         assertEquals(SnapcastConnection.State.WAITING_RETRY, connection.getState());
-        assertEquals(SnapcastConnection.LossReason.SERVER_CLOSED, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
+        assertEquals(LossReason.SERVER_CLOSED, recorder.nextOf(SnapcastConnection.Loss.class).getReason());
     }
 
     @Test

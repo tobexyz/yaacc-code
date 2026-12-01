@@ -27,41 +27,10 @@ import org.json.JSONObject;
  * The settings the server pushes to this client. The values are clamped on the way in (the server is not trusted):
  * {@code bufferMs} 0 to 10 000, {@code latency} -10 000 to 10 000, {@code volume} 0 to 100.
  */
-public final class ServerSettingsMessage implements SnapcastBinaryMessage {
-
-    private final int bufferMs;
-    private final int latencyMs;
-    private final boolean muted;
-    private final int volume;
+public final class ServerSettingsMessage extends StreamSettings implements SnapcastBinaryMessage {
 
     public ServerSettingsMessage(int bufferMs, int latencyMs, boolean muted, int volume) {
-        this.bufferMs = clamp(bufferMs, SnapcastProtocolLimits.MIN_BUFFER_MS, SnapcastProtocolLimits.MAX_BUFFER_MS);
-        this.latencyMs = clamp(latencyMs, SnapcastProtocolLimits.MIN_LATENCY_MS, SnapcastProtocolLimits.MAX_LATENCY_MS);
-        this.muted = muted;
-        this.volume = clamp(volume, SnapcastProtocolLimits.MIN_VOLUME, SnapcastProtocolLimits.MAX_VOLUME);
-    }
-
-    static int clamp(int value, int min, int max) {
-        return Math.max(min, Math.min(max, value));
-    }
-
-    /** How long the server buffers: a chunk is played this long after it was recorded. */
-    public int getBufferMs() {
-        return bufferMs;
-    }
-
-    /** The latency setting of this client in milliseconds: positive values play earlier. */
-    public int getLatencyMs() {
-        return latencyMs;
-    }
-
-    public boolean isMuted() {
-        return muted;
-    }
-
-    /** 0 to 100. */
-    public int getVolume() {
-        return volume;
+        super(bufferMs, latencyMs, muted, volume);
     }
 
     @Override
@@ -72,17 +41,17 @@ public final class ServerSettingsMessage implements SnapcastBinaryMessage {
     byte[] encodeBody() {
         try {
             JSONObject json = new JSONObject();
-            json.put("bufferMs", bufferMs);
-            json.put("latency", latencyMs);
-            json.put("muted", muted);
-            json.put("volume", volume);
+            json.put("bufferMs", getBufferMs());
+            json.put("latency", getLatencyMs());
+            json.put("muted", isMuted());
+            json.put("volume", getVolume());
             return JsonBodies.write(json.toString());
         } catch (JSONException e) {
             throw new IllegalStateException("could not write the settings", e);
         }
     }
 
-    static ServerSettingsMessage decode(ByteReader reader) throws SnapcastProtocolException {
+    static ServerSettingsMessage decode(ByteReader reader) throws StreamFormatException {
         JSONObject json = JsonBodies.read(reader);
         return new ServerSettingsMessage(
                 SnapcastJson.integer(json, "bufferMs", SnapcastProtocolLimits.MIN_BUFFER_MS,
@@ -92,19 +61,5 @@ public final class ServerSettingsMessage implements SnapcastBinaryMessage {
                 SnapcastJson.bool(json, "muted", false),
                 SnapcastJson.integer(json, "volume", SnapcastProtocolLimits.MIN_VOLUME, SnapcastProtocolLimits.MAX_VOLUME,
                         SnapcastProtocolLimits.MAX_VOLUME));
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (!(other instanceof ServerSettingsMessage)) {
-            return false;
-        }
-        ServerSettingsMessage that = (ServerSettingsMessage) other;
-        return bufferMs == that.bufferMs && latencyMs == that.latencyMs && muted == that.muted && volume == that.volume;
-    }
-
-    @Override
-    public int hashCode() {
-        return ((bufferMs * 31 + latencyMs) * 31 + (muted ? 1 : 0)) * 31 + volume;
     }
 }

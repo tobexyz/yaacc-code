@@ -20,57 +20,23 @@ package de.yaacc.multiroom.protocol;
 
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
-import java.util.Arrays;
 
 /**
  * A piece of the audio stream and the server time at which it was recorded. The payload is encoded audio (pcm or
  * flac); it is kept as a private copy.
  */
-public final class WireChunkMessage implements SnapcastBinaryMessage {
+public final class WireChunkMessage extends StreamChunk implements SnapcastBinaryMessage {
 
     /** The payload that fits into a message of the largest allowed size (8 bytes of timestamp and 4 of length). */
-    public static final int MAX_PAYLOAD = SnapcastProtocolLimits.MAX_BULK_BODY - 12;
-
-    private final int timestampSec;
-    private final int timestampUsec;
-    private final byte[] payload;
+    public static final int MAX_PAYLOAD = StreamChunk.MAX_PAYLOAD;
 
     public WireChunkMessage(int timestampSec, int timestampUsec, byte[] payload) {
-        if (payload == null || payload.length > MAX_PAYLOAD) {
-            throw new IllegalArgumentException("payload missing or larger than a message may be");
-        }
-        this.timestampSec = timestampSec;
-        this.timestampUsec = timestampUsec;
-        this.payload = payload.clone();
+        super(timestampSec, timestampUsec, payload);
     }
 
     /** Takes over a payload that nobody else holds (it was just cut out of a message): no second copy. */
     private WireChunkMessage(int timestampSec, int timestampUsec, byte[] ownedPayload, boolean owned) {
-        this.timestampSec = timestampSec;
-        this.timestampUsec = timestampUsec;
-        this.payload = ownedPayload;
-    }
-
-    public int getTimestampSec() {
-        return timestampSec;
-    }
-
-    public int getTimestampUsec() {
-        return timestampUsec;
-    }
-
-    /** The server time of the recording in microseconds. */
-    public long timestampMicros() {
-        return timestampSec * 1_000_000L + timestampUsec;
-    }
-
-    /** A copy of the payload. */
-    public byte[] getPayload() {
-        return payload.clone();
-    }
-
-    public int getPayloadLength() {
-        return payload.length;
+        super(timestampSec, timestampUsec, ownedPayload, owned);
     }
 
     @Override
@@ -79,32 +45,18 @@ public final class WireChunkMessage implements SnapcastBinaryMessage {
     }
 
     byte[] encodeBody() {
-        return ByteBuffer.allocate(12 + payload.length).order(ByteOrder.LITTLE_ENDIAN).putInt(timestampSec)
-                .putInt(timestampUsec).putInt(payload.length).put(payload).array();
+        byte[] payload = payloadView();
+        return ByteBuffer.allocate(12 + payload.length).order(ByteOrder.LITTLE_ENDIAN).putInt(getTimestampSec())
+                .putInt(getTimestampUsec()).putInt(payload.length).put(payload).array();
     }
 
-    static WireChunkMessage decode(ByteReader reader) throws SnapcastProtocolException {
+    static WireChunkMessage decode(ByteReader reader) throws StreamFormatException {
         int sec = reader.i32();
         int usec = reader.i32();
         byte[] payload = reader.lengthPrefixed();
         if (payload.length > MAX_PAYLOAD) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TOO_LARGE, "payload larger than a message may be");
+            throw new StreamFormatException(StreamFormatException.Kind.TOO_LARGE, "payload larger than a message may be");
         }
         return new WireChunkMessage(sec, usec, payload, true);
-    }
-
-    @Override
-    public boolean equals(Object other) {
-        if (!(other instanceof WireChunkMessage)) {
-            return false;
-        }
-        WireChunkMessage that = (WireChunkMessage) other;
-        return timestampSec == that.timestampSec && timestampUsec == that.timestampUsec
-                && Arrays.equals(payload, that.payload);
-    }
-
-    @Override
-    public int hashCode() {
-        return (timestampSec * 31 + timestampUsec) * 31 + Arrays.hashCode(payload);
     }
 }

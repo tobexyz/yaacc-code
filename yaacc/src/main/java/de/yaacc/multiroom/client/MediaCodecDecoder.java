@@ -26,7 +26,7 @@ import android.media.MediaFormat;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.CodecHeader;
 import de.yaacc.multiroom.protocol.OpusHeader;
 
 /**
@@ -75,7 +75,7 @@ final class MediaCodecDecoder implements FrameDecoder {
     }
 
     /** The decoder for the header of a stream of the codec flac, opus or ogg. */
-    static MediaCodecDecoder create(CodecHeaderMessage message, int maxFrames) throws DecoderException {
+    static MediaCodecDecoder create(CodecHeader message, int maxFrames) throws DecoderException {
         MediaCodecDecoder decoder;
         switch (message.getCodec()) {
             case FLAC:

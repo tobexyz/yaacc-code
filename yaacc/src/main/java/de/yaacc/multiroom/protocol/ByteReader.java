@@ -38,13 +38,13 @@ final class ByteReader {
         return data.length - position;
     }
 
-    private void need(int count) throws SnapcastProtocolException {
+    private void need(int count) throws StreamFormatException {
         if (data.length - position < count) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TRUNCATED, "message cut short");
+            throw new StreamFormatException(StreamFormatException.Kind.TRUNCATED, "message cut short");
         }
     }
 
-    int i32() throws SnapcastProtocolException {
+    int i32() throws StreamFormatException {
         need(4);
         int value = (data[position] & 0xff) | ((data[position + 1] & 0xff) << 8) | ((data[position + 2] & 0xff) << 16)
                 | ((data[position + 3] & 0xff) << 24);
@@ -53,14 +53,14 @@ final class ByteReader {
     }
 
     /** An unsigned 32 bit value. */
-    long u32() throws SnapcastProtocolException {
+    long u32() throws StreamFormatException {
         return i32() & 0xffffffffL;
     }
 
     /** The next {@code length} bytes; BAD_LENGTH when that is more than is left. */
-    byte[] bytes(long length) throws SnapcastProtocolException {
+    byte[] bytes(long length) throws StreamFormatException {
         if (length < 0 || length > data.length - position) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.BAD_LENGTH, "length beyond the message");
+            throw new StreamFormatException(StreamFormatException.Kind.BAD_LENGTH, "length beyond the message");
         }
         byte[] out = new byte[(int) length];
         System.arraycopy(data, position, out, 0, out.length);
@@ -69,12 +69,12 @@ final class ByteReader {
     }
 
     /** A u32 length and that many bytes. */
-    byte[] lengthPrefixed() throws SnapcastProtocolException {
+    byte[] lengthPrefixed() throws StreamFormatException {
         return bytes(u32());
     }
 
     /** A u32 length and that many bytes of UTF-8 text (malformed sequences become U+FFFD). */
-    String text() throws SnapcastProtocolException {
+    String text() throws StreamFormatException {
         return new String(lengthPrefixed(), StandardCharsets.UTF_8);
     }
 }

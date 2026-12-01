@@ -18,10 +18,10 @@
  */
 package de.yaacc.multiroom.client;
 
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
-import de.yaacc.multiroom.protocol.ServerSettingsMessage;
-import de.yaacc.multiroom.protocol.SnapcastConnection;
-import de.yaacc.multiroom.protocol.WireChunkMessage;
+import de.yaacc.multiroom.protocol.ConnectionStats;
+import de.yaacc.multiroom.protocol.CodecHeader;
+import de.yaacc.multiroom.protocol.StreamSettings;
+import de.yaacc.multiroom.protocol.StreamChunk;
 
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
@@ -32,7 +32,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.LongSupplier;
 
 /**
- * Runs a {@link SnapcastClientEngine} on its own thread and connects it to a {@link SnapcastConnection}: it is the
+ * Runs a {@link SnapcastClientEngine} on its own thread and is fed by a connection of a protocol (for Snapcast see {@code SnapcastEngineListener}): it is the
  * connection's listener, hands every event to the engine thread through a bounded queue (the connection's listener
  * thread never waits for the audio), and cycles the engine. The engine is touched by that one thread only.
  *
@@ -40,7 +40,7 @@ import java.util.function.LongSupplier;
  * and a loss always find room. A chunk that finds no room is dropped and counted. A watchdog ({@link #isStalled}) tells
  * the owner when the thread has not come round for too long (a stuck decoder or output).
  */
-public final class EngineHost implements SnapcastConnection.Listener {
+public final class EngineHost {
 
     /** Receives the status; called on the engine thread. */
     public interface Observer {
@@ -81,7 +81,7 @@ public final class EngineHost implements SnapcastConnection.Listener {
     /** True when a chunk was refused and no chunk was accepted since: the next one carries the news to the engine. */
     private final java.util.concurrent.atomic.AtomicBoolean lossBeforeNextChunk = new java.util.concurrent.atomic.AtomicBoolean();
     private volatile boolean closed;
-    private volatile java.util.function.Supplier<SnapcastConnection.Stats> connectionStats;
+    private volatile java.util.function.Supplier<ConnectionStats> connectionStats;
     private volatile long helloIdHash;
     private final AtomicReference<EngineStatus> latest = new AtomicReference<>();
     private final AtomicLong droppedForLackOfRoom = new AtomicLong();
@@ -223,17 +223,15 @@ public final class EngineHost implements SnapcastConnection.Listener {
     }
 
     /** Where the counters of the connection come from, and a number that stands for the Hello id (not the id). */
-    public void setConnectionSource(java.util.function.Supplier<SnapcastConnection.Stats> stats, long idHash) {
+    public void setConnectionSource(java.util.function.Supplier<ConnectionStats> stats, long idHash) {
         this.connectionStats = stats;
         this.helloIdHash = idHash;
     }
 
-    @Override
     public void onAttempt(int number) {
         post(() -> engine.noteConnection(TraceKind.ATTEMPT, number, 0, 0));
     }
 
-    @Override
     public void onConnected() {
         long hash = helloIdHash;
         post(() -> engine.noteConnection(TraceKind.CONNECTED, hash, 0, 0));
@@ -253,20 +251,17 @@ public final class EngineHost implements SnapcastConnection.Listener {
         post(() -> engine.setManualLatencyMs(milliseconds));
     }
 
-    // ---- SnapcastConnection.Listener
+    // ---- what the source gives the engine
 
-    @Override
-    public void onServerSettings(ServerSettingsMessage settings) {
+    public void onServerSettings(StreamSettings settings) {
         post(() -> engine.onServerSettings(settings));
     }
 
-    @Override
-    public void onCodecHeader(CodecHeaderMessage header) {
+    public void onCodecHeader(CodecHeader header) {
         post(() -> engine.onCodecHeader(header));
     }
 
-    @Override
-    public void onChunk(WireChunkMessage chunk) {
+    public void onChunk(StreamChunk chunk) {
         if (closed) {
             return;
         }
@@ -301,23 +296,13 @@ public final class EngineHost implements SnapcastConnection.Listener {
         lossBeforeNextChunk.set(true);
     }
 
-    @Override
     public void onOffsetUpdate(long offsetMicros, long jitterMicros) {
         post(() -> engine.onOffsetUpdate(offsetMicros, jitterMicros));
     }
 
-    @Override
-    public void onLost(SnapcastConnection.Loss loss) {
-        int reason = loss == null ? -1 : loss.getReason().ordinal();
-        int limit = loss == null ? 0 : loss.getOwnLimitCode();
-        post(() -> engine.onConnectionLost(reason, limit));
-    }
-
-    @Override
-    public void onGaveUp(SnapcastConnection.Loss loss) {
-        int reason = loss == null ? -1 : loss.getReason().ordinal();
-        int limit = loss == null ? 0 : loss.getOwnLimitCode();
-        post(() -> engine.onConnectionLost(reason, limit));
+    /** The connection to the source was lost (a {@code LossReason} ordinal, -1 if unknown, and our own limit code, 0 if none). */
+    public void onConnectionLost(int reasonOrdinal, int limitCode) {
+        post(() -> engine.onConnectionLost(reasonOrdinal, limitCode));
     }
 
     // ---- the thread
@@ -382,7 +367,7 @@ public final class EngineHost implements SnapcastConnection.Listener {
         if (abandoned) {
             return; // the end was reported already; a late status must not replace it
         }
-        java.util.function.Supplier<SnapcastConnection.Stats> source = connectionStats;
+        java.util.function.Supplier<ConnectionStats> source = connectionStats;
         if (source != null) {
             engine.setConnectionStats(source.get());
         }

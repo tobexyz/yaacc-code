@@ -31,7 +31,7 @@ import java.util.Arrays;
  * checked against its cap before a body is read ({@link MessageHeader#parse}), every length inside a message is checked
  * against what is left of the message before anything is reserved for it, JSON goes through the depth and token
  * pre-scan of the control client, and the only failure that leaves this class is a
- * {@link SnapcastProtocolException}. Types this client does not handle (and the base type 0) are skipped by size, with
+ * {@link StreamFormatException}. Types this client does not handle (and the base type 0) are skipped by size, with
  * no message.
  */
 public final class SnapcastMessageCodec {
@@ -96,9 +96,9 @@ public final class SnapcastMessageCodec {
     /**
      * Reads the base header and checks its size against the cap of the type. Nothing is read or reserved for the body.
      *
-     * @throws SnapcastProtocolException TRUNCATED, NEGATIVE_SIZE or TOO_LARGE
+     * @throws StreamFormatException TRUNCATED, NEGATIVE_SIZE or TOO_LARGE
      */
-    static MessageHeader parseHeader(byte[] header) throws SnapcastProtocolException {
+    static MessageHeader parseHeader(byte[] header) throws StreamFormatException {
         return MessageHeader.parse(header);
     }
 
@@ -106,9 +106,9 @@ public final class SnapcastMessageCodec {
      * Decodes a body of exactly {@code header.getSize()} bytes.
      *
      * @return the message, or null for a type that is skipped
-     * @throws SnapcastProtocolException for anything the server got wrong
+     * @throws StreamFormatException for anything the server got wrong
      */
-    static SnapcastBinaryMessage decodeBody(MessageHeader header, byte[] body) throws SnapcastProtocolException {
+    static SnapcastBinaryMessage decodeBody(MessageHeader header, byte[] body) throws StreamFormatException {
         MessageType type = MessageType.of(header.getType());
         if (type == null) {
             return null;
@@ -133,28 +133,28 @@ public final class SnapcastMessageCodec {
                 default:
                     return null;
             }
-        } catch (SnapcastProtocolException e) {
+        } catch (StreamFormatException e) {
             throw e;
         } catch (RuntimeException e) {
             // no cause: nothing of the message goes into an exception that may be logged
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, "message could not be read");
+            throw new StreamFormatException(StreamFormatException.Kind.MALFORMED, "message could not be read");
         }
     }
 
     /**
      * Decodes one complete frame held in a byte array.
      *
-     * @throws SnapcastProtocolException TRUNCATED when the array ends early, MALFORMED when there are bytes after the
+     * @throws StreamFormatException TRUNCATED when the array ends early, MALFORMED when there are bytes after the
      *                                   frame, and the errors of the header and the body
      */
-    public static Frame decode(byte[] frame) throws SnapcastProtocolException {
+    public static Frame decode(byte[] frame) throws StreamFormatException {
         MessageHeader header = parseHeader(frame);
         int available = frame.length - SnapcastProtocolLimits.HEADER_SIZE;
         if (available < header.getSize()) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TRUNCATED, "message cut short");
+            throw new StreamFormatException(StreamFormatException.Kind.TRUNCATED, "message cut short");
         }
         if (available > header.getSize()) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, "bytes after the message");
+            throw new StreamFormatException(StreamFormatException.Kind.MALFORMED, "bytes after the message");
         }
         byte[] body = Arrays.copyOfRange(frame, SnapcastProtocolLimits.HEADER_SIZE,
                 SnapcastProtocolLimits.HEADER_SIZE + header.getSize());

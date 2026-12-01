@@ -53,11 +53,11 @@ public class VorbisHeadersTest {
         return rest.length == 0 ? first : Bytes.concat(first, OggPages.page(0, 3, 1, rest));
     }
 
-    private static void assertRejected(SnapcastProtocolException.Kind kind, byte[] header) {
+    private static void assertRejected(StreamFormatException.Kind kind, byte[] header) {
         try {
             VorbisHeaders.parse(header);
             fail("expected " + kind);
-        } catch (SnapcastProtocolException e) {
+        } catch (StreamFormatException e) {
             assertEquals(kind, e.getKind());
         }
     }
@@ -97,27 +97,27 @@ public class VorbisHeadersTest {
     public void aMissingOrMisplacedHeaderIsRefused() {
         byte[] ident = identification(0, 2, 48000, 0xb8, 1);
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, new byte[0]);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, null);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(ident));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(ident, comment()));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(ident, setup(), comment()));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(comment(), ident, setup()));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(Bytes.ascii("not vorbis at all, no"), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.ascii("this is no Ogg stream"));
+        assertRejected(StreamFormatException.Kind.MALFORMED, new byte[0]);
+        assertRejected(StreamFormatException.Kind.MALFORMED, null);
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(ident));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(ident, comment()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(ident, setup(), comment()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(comment(), ident, setup()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(Bytes.ascii("not vorbis at all, no"), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.ascii("this is no Ogg stream"));
     }
 
     @Test
     public void theIdentificationHeaderIsChecked() {
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(identification(1, 2, 48000, 0xb8, 1), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(identification(0, 2, 48000, 0xb8, 0), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, header(Arrays.copyOf(identification(0, 2, 48000, 0xb8, 1), 29), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 0, 48000, 0xb8, 1), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 3, 48000, 0xb8, 1), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 0, 0xb8, 1), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 7999, 0xb8, 1), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 0xffffffffL, 0xb8, 1), comment(), setup()));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 192001, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(identification(1, 2, 48000, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(identification(0, 2, 48000, 0xb8, 0), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.MALFORMED, header(Arrays.copyOf(identification(0, 2, 48000, 0xb8, 1), 29), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 0, 48000, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 3, 48000, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 0, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 7999, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 0xffffffffL, 0xb8, 1), comment(), setup()));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, header(identification(0, 2, 192001, 0xb8, 1), comment(), setup()));
     }
 
     @Test

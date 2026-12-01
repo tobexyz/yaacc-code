@@ -18,6 +18,7 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.ConnectionStats;
 import java.util.Locale;
 
 /**
@@ -182,7 +183,7 @@ public final class SnapcastClientStatusText {
      * What the connection saw: frames by type, bytes, the last chunk, the server's settings, and a word when nothing came.
      */
     private static void appendConnection(StringBuilder text, EngineStatus s) {
-        de.yaacc.multiroom.protocol.SnapcastConnection.Stats c = s.connection;
+        ConnectionStats c = s.connection;
         if (c == null) {
             return;
         }

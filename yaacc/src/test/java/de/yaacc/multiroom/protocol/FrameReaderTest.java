@@ -153,8 +153,8 @@ public class FrameReaderTest {
         try {
             readerOf(stream).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.TOO_LARGE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.TOO_LARGE, e.getKind());
         }
         assertEquals("only the header was consumed", 26, stream.consumed);
     }
@@ -167,8 +167,8 @@ public class FrameReaderTest {
         try {
             readerOf(stream).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.TOO_LARGE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.TOO_LARGE, e.getKind());
         }
         assertEquals(26, stream.consumed);
     }
@@ -187,8 +187,8 @@ public class FrameReaderTest {
         try {
             readerOf(new ByteArrayInputStream(garbageHello)).read(); // the plain reader still decodes (a server reads Hellos)
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.MALFORMED, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.MALFORMED, e.getKind());
         }
     }
 
@@ -213,8 +213,8 @@ public class FrameReaderTest {
         try {
             FrameReader.forServer(stream, new ManualClock(0), 10_000, null).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.TOO_LARGE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.TOO_LARGE, e.getKind());
         }
         assertEquals(26, stream.consumed);
     }
@@ -227,8 +227,8 @@ public class FrameReaderTest {
         try {
             FrameReader.forClient(stream, new ManualClock(0), 10_000, null, 10_000).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.TOO_LARGE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.TOO_LARGE, e.getKind());
         }
         assertEquals(26, stream.consumed);
     }
@@ -241,8 +241,8 @@ public class FrameReaderTest {
         try {
             readerOf(stream).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.NEGATIVE_SIZE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.NEGATIVE_SIZE, e.getKind());
         }
         assertEquals(26, stream.consumed);
     }
@@ -255,8 +255,8 @@ public class FrameReaderTest {
         try {
             readerOf(stream).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.TRUNCATED, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.TRUNCATED, e.getKind());
         }
         assertTrue("the body buffer grows with the bytes that arrive: " + stream.maxBuffer, stream.maxBuffer <= 64 * 1024);
     }
@@ -268,8 +268,8 @@ public class FrameReaderTest {
             try {
                 readerOf(new ByteArrayInputStream(Arrays.copyOf(frame, cut))).read();
                 fail("cut at " + cut);
-            } catch (SnapcastProtocolException e) {
-                assertEquals(SnapcastProtocolException.Kind.TRUNCATED, e.getKind());
+            } catch (StreamFormatException e) {
+                assertEquals(StreamFormatException.Kind.TRUNCATED, e.getKind());
             }
         }
     }
@@ -303,8 +303,8 @@ public class FrameReaderTest {
         try {
             reader.read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.DEADLINE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.DEADLINE, e.getKind());
         }
 
         // not asked before the first byte (the caller's wait), then the time left of the 10 s from the first byte
@@ -320,8 +320,8 @@ public class FrameReaderTest {
             try {
                 readerOf(stream).read();
                 fail("cut at " + cut);
-            } catch (SnapcastProtocolException e) {
-                assertEquals(SnapcastProtocolException.Kind.TIMEOUT, e.getKind());
+            } catch (StreamFormatException e) {
+                assertEquals(StreamFormatException.Kind.TIMEOUT, e.getKind());
             }
         }
     }
@@ -337,8 +337,8 @@ public class FrameReaderTest {
         try {
             reader.read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.DEADLINE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.DEADLINE, e.getKind());
         }
         assertTrue("stopped after about 11 bytes, not the whole frame: " + stream.consumed, stream.consumed <= 12);
     }
@@ -383,8 +383,8 @@ public class FrameReaderTest {
         try {
             readerOf(stream).read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.TOO_LARGE, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.TOO_LARGE, e.getKind());
         }
         assertEquals(26, stream.consumed);
     }
@@ -398,8 +398,8 @@ public class FrameReaderTest {
         try {
             reader.read();
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.BAD_LENGTH, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.BAD_LENGTH, e.getKind());
         }
         // the whole bad frame was consumed, so a caller that wants to go on is at the next header
         assertEquals(new TimeMessage(3, 4), reader.read().getMessage());
@@ -421,7 +421,7 @@ public class FrameReaderTest {
         try {
             readerOf(silent).read();
             fail();
-        } catch (IOException | SnapcastProtocolException expected) {
+        } catch (IOException | StreamFormatException expected) {
             // no endless loop on a stream that makes no progress
         }
     }

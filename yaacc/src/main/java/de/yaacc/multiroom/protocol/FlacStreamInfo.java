@@ -71,10 +71,10 @@ public final class FlacStreamInfo {
     }
 
     /**
-     * @throws SnapcastProtocolException MALFORMED for a header that is no FLAC header, BAD_LENGTH for a block that does
+     * @throws StreamFormatException MALFORMED for a header that is no FLAC header, BAD_LENGTH for a block that does
      *                                   not fit, UNSUPPORTED_FORMAT for values the engine does not support
      */
-    public static FlacStreamInfo parse(byte[] header) throws SnapcastProtocolException {
+    public static FlacStreamInfo parse(byte[] header) throws StreamFormatException {
         if (header == null || header.length < 4 || header[0] != 'f' || header[1] != 'L' || header[2] != 'a'
                 || header[3] != 'C') {
             throw malformed("not a FLAC header");
@@ -101,7 +101,7 @@ public final class FlacStreamInfo {
                 throw malformed("the first block is not a STREAMINFO block of 34 bytes");
             }
             if (length > header.length - position) {
-                throw new SnapcastProtocolException(SnapcastProtocolException.Kind.BAD_LENGTH, "block beyond the header");
+                throw new StreamFormatException(StreamFormatException.Kind.BAD_LENGTH, "block beyond the header");
             }
             if (info == null) {
                 info = streamInfo(header, position);
@@ -117,7 +117,7 @@ public final class FlacStreamInfo {
         throw malformed("too many metadata blocks");
     }
 
-    private static FlacStreamInfo streamInfo(byte[] data, int start) throws SnapcastProtocolException {
+    private static FlacStreamInfo streamInfo(byte[] data, int start) throws StreamFormatException {
         int minBlock = ((data[start] & 0xff) << 8) | (data[start + 1] & 0xff);
         int maxBlock = ((data[start + 2] & 0xff) << 8) | (data[start + 3] & 0xff);
         long packed = 0;
@@ -128,7 +128,7 @@ public final class FlacStreamInfo {
         int channels = (int) ((packed >>> 41) & 0x7) + 1;
         int bits = (int) ((packed >>> 36) & 0x1f) + 1;
         long samples = packed & 0xfffffffffL;
-        if (rate < SnapcastProtocolLimits.MIN_SAMPLE_RATE || rate > SnapcastProtocolLimits.MAX_SAMPLE_RATE) {
+        if (rate < StreamLimits.MIN_SAMPLE_RATE || rate > StreamLimits.MAX_SAMPLE_RATE) {
             throw unsupported("sample rate not supported");
         }
         if (bits != 16 && bits != 24) {
@@ -137,12 +137,12 @@ public final class FlacStreamInfo {
         return new FlacStreamInfo(minBlock, maxBlock, rate, channels, bits, samples);
     }
 
-    private static SnapcastProtocolException malformed(String text) {
-        return new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, text);
+    private static StreamFormatException malformed(String text) {
+        return new StreamFormatException(StreamFormatException.Kind.MALFORMED, text);
     }
 
-    private static SnapcastProtocolException unsupported(String text) {
-        return new SnapcastProtocolException(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, text);
+    private static StreamFormatException unsupported(String text) {
+        return new StreamFormatException(StreamFormatException.Kind.UNSUPPORTED_FORMAT, text);
     }
 
     @Override

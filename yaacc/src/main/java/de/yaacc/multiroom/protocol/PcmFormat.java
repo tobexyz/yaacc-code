@@ -57,10 +57,10 @@ public final class PcmFormat {
     }
 
     /**
-     * @throws SnapcastProtocolException MALFORMED for a header that is no RIFF WAVE header, BAD_LENGTH for a chunk that
+     * @throws StreamFormatException MALFORMED for a header that is no RIFF WAVE header, BAD_LENGTH for a chunk that
      *                                   does not fit, UNSUPPORTED_FORMAT for values the engine does not support
      */
-    public static PcmFormat parse(byte[] header) throws SnapcastProtocolException {
+    public static PcmFormat parse(byte[] header) throws StreamFormatException {
         if (header == null || header.length < 12 || !tag(header, 0, "RIFF") || !tag(header, 8, "WAVE")) {
             throw malformed("not a RIFF WAVE header");
         }
@@ -86,7 +86,7 @@ public final class PcmFormat {
                 return check(formatTag, channels, rate, bits, blockAlign);
             }
             if (length > header.length - position) {
-                throw new SnapcastProtocolException(SnapcastProtocolException.Kind.BAD_LENGTH, "chunk beyond the header");
+                throw new StreamFormatException(StreamFormatException.Kind.BAD_LENGTH, "chunk beyond the header");
             }
             if (format) {
                 if (length < 16) {
@@ -110,14 +110,14 @@ public final class PcmFormat {
     }
 
     private static PcmFormat check(int formatTag, int channels, int rate, int bits, int blockAlign)
-            throws SnapcastProtocolException {
+            throws StreamFormatException {
         if (formatTag != 1) {
             throw unsupported("not integer PCM");
         }
-        if (channels < SnapcastProtocolLimits.MIN_CHANNELS || channels > SnapcastProtocolLimits.MAX_CHANNELS) {
+        if (channels < StreamLimits.MIN_CHANNELS || channels > StreamLimits.MAX_CHANNELS) {
             throw unsupported("channel count not supported");
         }
-        if (rate < SnapcastProtocolLimits.MIN_SAMPLE_RATE || rate > SnapcastProtocolLimits.MAX_SAMPLE_RATE) {
+        if (rate < StreamLimits.MIN_SAMPLE_RATE || rate > StreamLimits.MAX_SAMPLE_RATE) {
             throw unsupported("sample rate not supported");
         }
         if (bits != 16 && bits != 24 && bits != 32) {
@@ -151,12 +151,12 @@ public final class PcmFormat {
                 | ((data[offset + 3] & 0xffL) << 24);
     }
 
-    private static SnapcastProtocolException malformed(String text) {
-        return new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, text);
+    private static StreamFormatException malformed(String text) {
+        return new StreamFormatException(StreamFormatException.Kind.MALFORMED, text);
     }
 
-    private static SnapcastProtocolException unsupported(String text) {
-        return new SnapcastProtocolException(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, text);
+    private static StreamFormatException unsupported(String text) {
+        return new StreamFormatException(StreamFormatException.Kind.UNSUPPORTED_FORMAT, text);
     }
 
     @Override

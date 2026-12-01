@@ -293,7 +293,7 @@ public class EngineHostTest {
         }
 
         @Override
-        public FrameDecoder create(de.yaacc.multiroom.protocol.CodecHeaderMessage header, int maxFrames) {
+        public FrameDecoder create(de.yaacc.multiroom.protocol.CodecHeader header, int maxFrames) {
             return new SnapcastClientEngineTest.PassThroughDecoder() {
                 @Override
                 public byte[] decode(byte[] payload) throws DecoderException {
@@ -452,7 +452,7 @@ public class EngineHostTest {
         }
 
         @Override
-        public FrameDecoder create(de.yaacc.multiroom.protocol.CodecHeaderMessage header, int maxFrames) {
+        public FrameDecoder create(de.yaacc.multiroom.protocol.CodecHeader header, int maxFrames) {
             return new SnapcastClientEngineTest.PassThroughDecoder() {
                 @Override
                 public byte[] decode(byte[] payload) throws DecoderException {
@@ -636,7 +636,7 @@ public class EngineHostTest {
         long refused = host.droppedForLackOfRoom();
         host.onServerSettings(new ServerSettingsMessage(0, 0, false, 37));
         host.onCodecHeader(ClientFixtures.flacHeaderMessage(44100, 2, 16));
-        host.onLost(null);
+        host.onConnectionLost(-1, 0);
         assertEquals("settings, header and loss found room; only chunks were refused", refused, host.droppedForLackOfRoom());
         assertEquals("1495 of the 1500 chunks did not fit", 1495, refused);
         release.countDown();

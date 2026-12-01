@@ -21,10 +21,10 @@ package de.yaacc.sendspin.player;
 import de.yaacc.multiroom.client.EngineHost;
 import de.yaacc.multiroom.client.SnapcastClientEngine;
 import de.yaacc.multiroom.protocol.Codec;
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.CodecHeader;
 import de.yaacc.multiroom.protocol.OpusHeader;
-import de.yaacc.multiroom.protocol.ServerSettingsMessage;
-import de.yaacc.multiroom.protocol.WireChunkMessage;
+import de.yaacc.multiroom.protocol.StreamSettings;
+import de.yaacc.multiroom.protocol.StreamChunk;
 import de.yaacc.sendspin.client.PlayerSession;
 
 import java.nio.ByteBuffer;
@@ -43,11 +43,11 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
 
     /** What the engine side takes; the production one is an {@link EngineHost}, the tests drive the engine by hand. */
     public interface Target {
-        void onServerSettings(ServerSettingsMessage settings);
+        void onServerSettings(StreamSettings settings);
 
-        void onCodecHeader(CodecHeaderMessage header);
+        void onCodecHeader(CodecHeader header);
 
-        void onChunk(WireChunkMessage chunk);
+        void onChunk(StreamChunk chunk);
 
         /** Drops what is buffered and silences the output; the stream goes on with the next header. */
         void flush();
@@ -59,23 +59,23 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
     public static Target onHost(final EngineHost host) {
         return new Target() {
             @Override
-            public void onServerSettings(ServerSettingsMessage settings) {
+            public void onServerSettings(StreamSettings settings) {
                 host.onServerSettings(settings);
             }
 
             @Override
-            public void onCodecHeader(CodecHeaderMessage header) {
+            public void onCodecHeader(CodecHeader header) {
                 host.onCodecHeader(header);
             }
 
             @Override
-            public void onChunk(WireChunkMessage chunk) {
+            public void onChunk(StreamChunk chunk) {
                 host.onChunk(chunk);
             }
 
             @Override
             public void flush() {
-                host.onLost(null);
+                host.onConnectionLost(-1, 0);
             }
 
             @Override
@@ -89,17 +89,17 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
     public static Target direct(final SnapcastClientEngine engine) {
         return new Target() {
             @Override
-            public void onServerSettings(ServerSettingsMessage settings) {
+            public void onServerSettings(StreamSettings settings) {
                 engine.onServerSettings(settings);
             }
 
             @Override
-            public void onCodecHeader(CodecHeaderMessage header) {
+            public void onCodecHeader(CodecHeader header) {
                 engine.onCodecHeader(header);
             }
 
             @Override
-            public void onChunk(WireChunkMessage chunk) {
+            public void onChunk(StreamChunk chunk) {
                 engine.onChunk(chunk);
             }
 
@@ -118,7 +118,7 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
     private final Target target;
     private volatile int volume = 100;
     private volatile boolean muted;
-    private CodecHeaderMessage header;
+    private CodecHeader header;
 
     public SendspinAudioEngine(Target target) {
         this.target = target;
@@ -126,7 +126,7 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
 
     private void sendSettings() {
         // no buffer: a Sendspin timestamp is the time the chunk is heard, not the time it was recorded; the latency is the manual one
-        target.onServerSettings(new ServerSettingsMessage(0, 0, muted, volume));
+        target.onServerSettings(new StreamSettings(0, 0, muted, volume));
     }
 
     // ------------------------------------------------------------------ PlayerSession.Audio
@@ -135,9 +135,9 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
     public void start(String codec, int sampleRate, int channels, int bitDepth, byte[] codecHeader) {
         // PCM: the engine reads the format from a RIFF header made here; FLAC: the header of the server (fLaC and the stream info);
         // Opus: no header in the stream, the engine's header is made from the negotiated format (48000 Hz, the bit depth is ignored)
-        CodecHeaderMessage made = "flac".equals(codec) ? CodecHeaderMessage.of(Codec.FLAC, codecHeader)
-                : "opus".equals(codec) ? CodecHeaderMessage.of(Codec.OPUS, OpusHeader.build(sampleRate, 16, channels))
-                : CodecHeaderMessage.of(Codec.PCM, wavHeader(sampleRate, channels, bitDepth));
+        CodecHeader made = "flac".equals(codec) ? CodecHeader.of(Codec.FLAC, codecHeader)
+                : "opus".equals(codec) ? CodecHeader.of(Codec.OPUS, OpusHeader.build(sampleRate, 16, channels))
+                : CodecHeader.of(Codec.PCM, wavHeader(sampleRate, channels, bitDepth));
         if (made.getSampleRate() != sampleRate || made.getChannels() != channels) {
             throw new IllegalArgumentException("the header does not match the stream");
         }
@@ -152,7 +152,7 @@ public final class SendspinAudioEngine implements PlayerSession.Audio {
         if (header == null || seconds < 0 || seconds > Integer.MAX_VALUE) {
             return; // no stream, or a time the engine can not take
         }
-        target.onChunk(new WireChunkMessage((int) seconds, (int) Math.floorMod(serverTimestampMicros, 1_000_000L), pcm));
+        target.onChunk(new StreamChunk((int) seconds, (int) Math.floorMod(serverTimestampMicros, 1_000_000L), pcm));
     }
 
     @Override

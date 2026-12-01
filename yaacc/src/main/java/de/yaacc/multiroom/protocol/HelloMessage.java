@@ -142,7 +142,7 @@ public final class HelloMessage implements SnapcastBinaryMessage {
         }
     }
 
-    static HelloMessage decode(ByteReader reader) throws SnapcastProtocolException {
+    static HelloMessage decode(ByteReader reader) throws StreamFormatException {
         JSONObject json = JsonBodies.read(reader);
         return new HelloMessage(text(json, "ID"), text(json, "HostName"), text(json, "ClientName"), text(json, "OS"),
                 text(json, "Arch"), text(json, "Version"), text(json, "MAC"),

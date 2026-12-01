@@ -29,11 +29,11 @@ public class OpusHeaderTest {
 
     private static final byte[] REAL = Bytes.of(0x53, 0x55, 0x50, 0x4f, 0x80, 0xbb, 0, 0, 16, 0, 2, 0);
 
-    private static void assertRejected(SnapcastProtocolException.Kind kind, byte[] header) {
+    private static void assertRejected(StreamFormatException.Kind kind, byte[] header) {
         try {
             OpusHeader.parse(header);
             fail("expected " + kind);
-        } catch (SnapcastProtocolException e) {
+        } catch (StreamFormatException e) {
             assertEquals(kind, e.getKind());
         }
     }
@@ -55,10 +55,10 @@ public class OpusHeaderTest {
 
     @Test
     public void onlyTheFormatOfTheServersIsSupported() {
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(44100, 16, 2));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(48000, 24, 2));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(48000, 16, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(48000, 16, 3));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(44100, 16, 2));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(48000, 24, 2));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(48000, 16, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, OpusHeader.build(48000, 16, 3));
     }
 
     @Test
@@ -69,20 +69,20 @@ public class OpusHeaderTest {
         bigEndianMagic[2] = 0x55;
         bigEndianMagic[3] = 0x53;
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, bigEndianMagic);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.ascii("OpusHead\u0001\u0002\u0000\u0000"));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, java.util.Arrays.copyOf(REAL, 11));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, java.util.Arrays.copyOf(REAL, 13));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, new byte[0]);
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, null);
+        assertRejected(StreamFormatException.Kind.MALFORMED, bigEndianMagic);
+        assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.ascii("OpusHead\u0001\u0002\u0000\u0000"));
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, java.util.Arrays.copyOf(REAL, 11));
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, java.util.Arrays.copyOf(REAL, 13));
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, new byte[0]);
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, null);
     }
 
     @Test
     public void theNumbersAreUnsignedLikeEverywhereInTheProtocol() {
         // a rate above 2^31 must not turn into a negative number that passes a range check
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT,
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT,
                 Bytes.of(0x53, 0x55, 0x50, 0x4f, 0xff, 0xff, 0xff, 0xff, 16, 0, 2, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT,
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT,
                 Bytes.of(0x53, 0x55, 0x50, 0x4f, 0x80, 0xbb, 0, 0, 0xff, 0xff, 0xff, 0xff));
     }
 }

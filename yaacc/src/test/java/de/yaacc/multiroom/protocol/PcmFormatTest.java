@@ -40,11 +40,11 @@ public class PcmFormatTest {
         return wave(1, channels, sampleRate, bits, channels * bits / 8, 0);
     }
 
-    private static void assertRejected(SnapcastProtocolException.Kind kind, byte[] header) {
+    private static void assertRejected(StreamFormatException.Kind kind, byte[] header) {
         try {
             PcmFormat.parse(header);
             fail("expected " + kind);
-        } catch (SnapcastProtocolException e) {
+        } catch (StreamFormatException e) {
             assertEquals(kind, e.getKind());
         }
     }
@@ -113,23 +113,23 @@ public class PcmFormatTest {
         byte[] dataNamedWrong = ok.clone();
         dataNamedWrong[36] = 'x';
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, notRiff);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, notWave);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, noFmt);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, noData);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, dataNamedWrong);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, new byte[0]);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, null);
+        assertRejected(StreamFormatException.Kind.MALFORMED, notRiff);
+        assertRejected(StreamFormatException.Kind.MALFORMED, notWave);
+        assertRejected(StreamFormatException.Kind.MALFORMED, noFmt);
+        assertRejected(StreamFormatException.Kind.MALFORMED, noData);
+        assertRejected(StreamFormatException.Kind.MALFORMED, dataNamedWrong);
+        assertRejected(StreamFormatException.Kind.MALFORMED, new byte[0]);
+        assertRejected(StreamFormatException.Kind.MALFORMED, null);
     }
 
     @Test
     public void aHeaderThatEndsInsideAFieldIsRefused() {
         byte[] ok = wave(2, 48000, 16);
         for (int cut : new int[]{4, 11, 15, 19}) {
-            assertRejected(SnapcastProtocolException.Kind.MALFORMED, Arrays.copyOf(ok, cut)); // no complete chunk header
+            assertRejected(StreamFormatException.Kind.MALFORMED, Arrays.copyOf(ok, cut)); // no complete chunk header
         }
         for (int cut : new int[]{25, 35}) {
-            assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, Arrays.copyOf(ok, cut)); // the chunk promises more
+            assertRejected(StreamFormatException.Kind.BAD_LENGTH, Arrays.copyOf(ok, cut)); // the chunk promises more
         }
     }
 
@@ -144,48 +144,48 @@ public class PcmFormatTest {
         hugeFmt[18] = (byte) 0xff;
         hugeFmt[19] = (byte) 0xff;
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, shortFmt);
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, hugeFmt);
+        assertRejected(StreamFormatException.Kind.MALFORMED, shortFmt);
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, hugeFmt);
     }
 
     @Test
     public void aChunkLengthBeyondTheHeaderIsRefusedAndTheWalkIsBounded() {
         byte[] ok = wave(2, 48000, 16);
         byte[] listTooLong = Bytes.concat(Arrays.copyOf(ok, 12), Bytes.ascii("LIST"), Bytes.u32(0xfffffff0L), new byte[8]);
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, listTooLong);
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, listTooLong);
 
         byte[] many = Arrays.copyOf(ok, 12);
         for (int i = 0; i < 200; i++) {
             many = Bytes.concat(many, Bytes.ascii("JUNK"), Bytes.u32(0));
         }
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, many);
+        assertRejected(StreamFormatException.Kind.MALFORMED, many);
     }
 
     @Test
     public void onlyIntegerPcmIsAccepted() {
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(3, 2, 48000, 32, 8, 0)); // float
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(0xfffe, 2, 48000, 16, 4, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(0, 2, 48000, 16, 4, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(3, 2, 48000, 32, 8, 0)); // float
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(0xfffe, 2, 48000, 16, 4, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(0, 2, 48000, 16, 4, 0));
     }
 
     @Test
     public void valuesOutsideTheRangesTheEngineSupportsAreRefused() {
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(0, 48000, 16));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(9, 48000, 16));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(2, 7999, 16));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(2, 192001, 16));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(2, 0, 16));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(2, 0xffffffffL, 16));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 8, 2, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 12, 3, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 64, 16, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 0, 0, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(0, 48000, 16));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(9, 48000, 16));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(2, 7999, 16));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(2, 192001, 16));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(2, 0, 16));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(2, 0xffffffffL, 16));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 8, 2, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 12, 3, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 64, 16, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 0, 0, 0));
     }
 
     @Test
     public void aBlockAlignThatDoesNotMatchChannelsAndBitsIsRefused() {
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 16, 2, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 16, 8, 0));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 16, 0, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 16, 2, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 16, 8, 0));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, wave(1, 2, 48000, 16, 0, 0));
     }
 }

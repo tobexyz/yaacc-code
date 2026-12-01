@@ -53,21 +53,21 @@ public final class OpusHeader {
     }
 
     /**
-     * @throws SnapcastProtocolException BAD_LENGTH for another length than 12, MALFORMED for another magic number,
+     * @throws StreamFormatException BAD_LENGTH for another length than 12, MALFORMED for another magic number,
      *                                   UNSUPPORTED_FORMAT for a format other than 48000 Hz, 16 bit, one or two channels
      */
-    public static OpusHeader parse(byte[] header) throws SnapcastProtocolException {
+    public static OpusHeader parse(byte[] header) throws StreamFormatException {
         if (header == null || header.length != LENGTH) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.BAD_LENGTH, "an opus header has 12 bytes");
+            throw new StreamFormatException(StreamFormatException.Kind.BAD_LENGTH, "an opus header has 12 bytes");
         }
         if (unsigned32(header, 0) != MAGIC) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, "not an opus header");
+            throw new StreamFormatException(StreamFormatException.Kind.MALFORMED, "not an opus header");
         }
         long rate = unsigned32(header, 4);
         int bits = (header[8] & 0xff) | ((header[9] & 0xff) << 8);
         int channels = (header[10] & 0xff) | ((header[11] & 0xff) << 8);
         if (rate != RATE || bits != BITS || channels < 1 || channels > 2) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, "opus format not supported");
+            throw new StreamFormatException(StreamFormatException.Kind.UNSUPPORTED_FORMAT, "opus format not supported");
         }
         return new OpusHeader((int) rate, bits, channels);
     }

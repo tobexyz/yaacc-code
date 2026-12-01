@@ -18,6 +18,7 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.LossReason;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -147,7 +148,7 @@ public class DeviceStallTest {
         rig.sending = false;
         if (variant == Variant.RECONNECT) {
             rig.run(stallMs / 2);
-            rig.engine.onConnectionLost(de.yaacc.multiroom.protocol.SnapcastConnection.LossReason.IO_ERROR.ordinal(), 0);
+            rig.engine.onConnectionLost(LossReason.IO_ERROR.ordinal(), 0);
             rig.run(stallMs - stallMs / 2);
         } else {
             rig.run(stallMs);

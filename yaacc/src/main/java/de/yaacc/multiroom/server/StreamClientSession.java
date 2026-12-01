@@ -28,7 +28,7 @@ import de.yaacc.multiroom.protocol.MicroClock;
 import de.yaacc.multiroom.protocol.ServerSettingsMessage;
 import de.yaacc.multiroom.protocol.SnapcastBinaryMessage;
 import de.yaacc.multiroom.protocol.SnapcastMessageCodec;
-import de.yaacc.multiroom.protocol.SnapcastProtocolException;
+import de.yaacc.multiroom.protocol.StreamFormatException;
 import de.yaacc.multiroom.protocol.TimeMessage;
 import de.yaacc.multiroom.protocol.WireChunkMessage;
 import de.yaacc.util.YaaccLogger;
@@ -228,7 +228,7 @@ public final class StreamClientSession implements Runnable, Closeable {
             writer.setDaemon(true);
             writer.start();
             readLoop(reader);
-        } catch (IOException | SnapcastProtocolException | RuntimeException e) {
+        } catch (IOException | StreamFormatException | RuntimeException e) {
             YaaccLogger.d(getClass().getName(), "a stream client ended: " + e.getClass().getSimpleName());
         } finally {
             close();
@@ -236,7 +236,7 @@ public final class StreamClientSession implements Runnable, Closeable {
         }
     }
 
-    private HelloMessage awaitHello(FrameReader reader) throws IOException, SnapcastProtocolException {
+    private HelloMessage awaitHello(FrameReader reader) throws IOException, StreamFormatException {
         // the receive timeout of the socket is the time the client has to say Hello; the first frame has to be it
         Frame frame = reader.read();
         if (frame.getMessage() instanceof HelloMessage) {
@@ -245,7 +245,7 @@ public final class StreamClientSession implements Runnable, Closeable {
         throw new IOException("something else than a hello first");
     }
 
-    private void readLoop(FrameReader reader) throws IOException, SnapcastProtocolException {
+    private void readLoop(FrameReader reader) throws IOException, StreamFormatException {
         long windowStart = clock.nowMicros();
         int frames = 0;
         int unexpected = 0;

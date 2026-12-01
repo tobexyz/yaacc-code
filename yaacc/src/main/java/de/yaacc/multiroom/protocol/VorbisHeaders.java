@@ -59,10 +59,10 @@ public final class VorbisHeaders {
     }
 
     /**
-     * @throws SnapcastProtocolException MALFORMED when the three headers are not there, in this order, and well formed;
+     * @throws StreamFormatException MALFORMED when the three headers are not there, in this order, and well formed;
      *                                   UNSUPPORTED_FORMAT for a rate or channel count the engine does not support
      */
-    public static VorbisHeaders parse(byte[] header) throws SnapcastProtocolException {
+    public static VorbisHeaders parse(byte[] header) throws StreamFormatException {
         if (header == null || header.length == 0) {
             throw malformed("no Vorbis headers");
         }
@@ -82,9 +82,9 @@ public final class VorbisHeaders {
         }
         int channels = identification[11] & 0xff;
         long rate = le32(identification, 12) & 0xffffffffL;
-        if (channels < 1 || channels > 2 || rate < SnapcastProtocolLimits.MIN_SAMPLE_RATE
-                || rate > SnapcastProtocolLimits.MAX_SAMPLE_RATE) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, "Vorbis format not supported");
+        if (channels < 1 || channels > 2 || rate < StreamLimits.MIN_SAMPLE_RATE
+                || rate > StreamLimits.MAX_SAMPLE_RATE) {
+            throw new StreamFormatException(StreamFormatException.Kind.UNSUPPORTED_FORMAT, "Vorbis format not supported");
         }
         return new VorbisHeaders(identification, packets.get(2), (int) rate, channels);
     }
@@ -98,7 +98,7 @@ public final class VorbisHeaders {
         return (data[at] & 0xff) | ((data[at + 1] & 0xff) << 8) | ((data[at + 2] & 0xff) << 16) | ((data[at + 3] & 0xff) << 24);
     }
 
-    private static SnapcastProtocolException malformed(String text) {
-        return new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, text);
+    private static StreamFormatException malformed(String text) {
+        return new StreamFormatException(StreamFormatException.Kind.MALFORMED, text);
     }
 }

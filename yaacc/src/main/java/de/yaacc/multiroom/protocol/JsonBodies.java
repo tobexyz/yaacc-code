@@ -34,12 +34,12 @@ final class JsonBodies {
     }
 
     /** Reads the length-prefixed JSON object; the text goes through the depth and token pre-scan of the control client. */
-    static JSONObject read(ByteReader reader) throws SnapcastProtocolException {
+    static JSONObject read(ByteReader reader) throws StreamFormatException {
         String text = reader.text();
         try {
             return SnapcastJson.parseObject(text);
         } catch (SnapcastException e) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.MALFORMED, "not a JSON object");
+            throw new StreamFormatException(StreamFormatException.Kind.MALFORMED, "not a JSON object");
         }
     }
 

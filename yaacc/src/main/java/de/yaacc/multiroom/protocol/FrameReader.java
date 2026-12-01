@@ -114,9 +114,9 @@ public final class FrameReader {
      * @throws SocketTimeoutException    when the read timed out before the first byte of a frame
      * @throws EOFException              when the stream ended before the first byte of a frame
      * @throws IOException               for any other failure of the stream
-     * @throws SnapcastProtocolException for a frame that is too large, too slow, cut short or wrong
+     * @throws StreamFormatException for a frame that is too large, too slow, cut short or wrong
      */
-    public Frame read() throws IOException, SnapcastProtocolException {
+    public Frame read() throws IOException, StreamFormatException {
         frameStarted = false;
         int have = 0;
         while (have < headerBuffer.length) {
@@ -142,7 +142,7 @@ public final class FrameReader {
         return new Frame(header, SnapcastMessageCodec.decodeBody(header, body));
     }
 
-    private void skip(int size) throws IOException, SnapcastProtocolException {
+    private void skip(int size) throws IOException, StreamFormatException {
         if (skipBuffer == null) {
             skipBuffer = new byte[SKIP_BUFFER];
         }
@@ -153,11 +153,11 @@ public final class FrameReader {
     }
 
     /** One read of at least one byte, with the timeout, end of stream and deadline rules of this class. */
-    private int readSome(byte[] buffer, int offset, int length) throws IOException, SnapcastProtocolException {
+    private int readSome(byte[] buffer, int offset, int length) throws IOException, StreamFormatException {
         if (frameStarted && timeout != null) {
             long leftMicros = deadlineMicros - (clock.nowMicros() - frameStartMicros);
             if (leftMicros <= 0) {
-                throw new SnapcastProtocolException(SnapcastProtocolException.Kind.DEADLINE, "message took too long");
+                throw new StreamFormatException(StreamFormatException.Kind.DEADLINE, "message took too long");
             }
             timeout.set((int) Math.max(1, Math.min(Integer.MAX_VALUE, (leftMicros + 999) / 1000)));
         }
@@ -168,13 +168,13 @@ public final class FrameReader {
             if (!frameStarted) {
                 throw e;
             }
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TIMEOUT, "read timed out inside a message");
+            throw new StreamFormatException(StreamFormatException.Kind.TIMEOUT, "read timed out inside a message");
         }
         if (count < 0) {
             if (!frameStarted) {
                 throw new EOFException("connection closed");
             }
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TRUNCATED, "connection closed inside a message");
+            throw new StreamFormatException(StreamFormatException.Kind.TRUNCATED, "connection closed inside a message");
         }
         if (count == 0) {
             throw new IOException("no progress");
@@ -184,7 +184,7 @@ public final class FrameReader {
             frameStarted = true;
             frameStartMicros = now;
         } else if (now - frameStartMicros > deadlineMicros) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.DEADLINE, "message took too long");
+            throw new StreamFormatException(StreamFormatException.Kind.DEADLINE, "message took too long");
         }
         return count;
     }

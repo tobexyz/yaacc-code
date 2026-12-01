@@ -58,7 +58,7 @@ public final class ClientInfoMessage implements SnapcastBinaryMessage {
         }
     }
 
-    static ClientInfoMessage decode(ByteReader reader) throws SnapcastProtocolException {
+    static ClientInfoMessage decode(ByteReader reader) throws StreamFormatException {
         JSONObject json = JsonBodies.read(reader);
         return new ClientInfoMessage(
                 SnapcastJson.integer(json, "volume", SnapcastProtocolLimits.MIN_VOLUME, SnapcastProtocolLimits.MAX_VOLUME,

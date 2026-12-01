@@ -19,7 +19,7 @@
 package de.yaacc.multiroom.client;
 
 import de.yaacc.multiroom.protocol.Codec;
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.CodecHeader;
 
 /** pcm is decoded here; flac, opus and ogg go to the platform factory given (or are unavailable when there is none). */
 public final class DefaultDecoderFactory implements DecoderFactory {
@@ -32,7 +32,7 @@ public final class DefaultDecoderFactory implements DecoderFactory {
     }
 
     @Override
-    public FrameDecoder create(CodecHeaderMessage header, int maxFramesPerChunk) throws DecoderException {
+    public FrameDecoder create(CodecHeader header, int maxFramesPerChunk) throws DecoderException {
         if (header.getCodec() == Codec.PCM) {
             return new PcmFrameDecoder(header.getPcmFormat(), maxFramesPerChunk);
         }

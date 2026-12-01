@@ -75,15 +75,15 @@ public final class ChunkScheduler {
 
     /** A chunk that is due, with the client time to play it at. */
     public static final class ScheduledChunk {
-        private final WireChunkMessage chunk;
+        private final StreamChunk chunk;
         private final long playAtClientMicros;
 
-        ScheduledChunk(WireChunkMessage chunk, long playAtClientMicros) {
+        ScheduledChunk(StreamChunk chunk, long playAtClientMicros) {
             this.chunk = chunk;
             this.playAtClientMicros = playAtClientMicros;
         }
 
-        public WireChunkMessage getChunk() {
+        public StreamChunk getChunk() {
             return chunk;
         }
 
@@ -155,11 +155,11 @@ public final class ChunkScheduler {
     static final long TOO_FAR_AHEAD_MICROS = 5_000_000L;
 
     private static final class Entry implements Comparable<Entry> {
-        final WireChunkMessage chunk;
+        final StreamChunk chunk;
         final long timestamp;
         final long sequence;
 
-        Entry(WireChunkMessage chunk, long sequence) {
+        Entry(StreamChunk chunk, long sequence) {
             this.chunk = chunk;
             this.timestamp = chunk.timestampMicros();
             this.sequence = sequence;
@@ -184,7 +184,7 @@ public final class ChunkScheduler {
     private long sequence;
     private int seenEpoch;
     private boolean headerAccepted;
-    private long bufferMicros = SnapcastProtocolLimits.DEFAULT_BUFFER_MS * 1000L;
+    private long bufferMicros = StreamLimits.DEFAULT_BUFFER_MS * 1000L;
     private long latencyMicros;
     private long droppedLate;
     private long droppedTooFarAhead;
@@ -204,14 +204,14 @@ public final class ChunkScheduler {
 
     /** The buffer of the server settings, clamped to 0 .. 10 000 ms. */
     public synchronized void setBufferMs(int bufferMs) {
-        bufferMicros = ServerSettingsMessage.clamp(bufferMs, SnapcastProtocolLimits.MIN_BUFFER_MS,
-                SnapcastProtocolLimits.MAX_BUFFER_MS) * 1000L;
+        bufferMicros = StreamSettings.clamp(bufferMs, StreamLimits.MIN_BUFFER_MS,
+                StreamLimits.MAX_BUFFER_MS) * 1000L;
     }
 
     /** The client latency of the server settings (plus the device's own), clamped to -10 000 .. 10 000 ms. */
     public synchronized void setLatencyMs(int latencyMs) {
-        latencyMicros = ServerSettingsMessage.clamp(latencyMs, SnapcastProtocolLimits.MIN_LATENCY_MS,
-                SnapcastProtocolLimits.MAX_LATENCY_MS) * 1000L;
+        latencyMicros = StreamSettings.clamp(latencyMs, StreamLimits.MIN_LATENCY_MS,
+                StreamLimits.MAX_LATENCY_MS) * 1000L;
     }
 
     /** The codec header was accepted: chunks may be released from now on. */
@@ -228,7 +228,7 @@ public final class ChunkScheduler {
     }
 
     /** Decides what to do with a chunk; a chunk that has to wait is queued. */
-    public synchronized Decision offer(WireChunkMessage chunk) {
+    public synchronized Decision offer(StreamChunk chunk) {
         flushIfNewEpoch();
         long now = clock.nowMicros();
         if (!headerAccepted || !offsets.isSynchronized()) {
@@ -298,7 +298,7 @@ public final class ChunkScheduler {
         return new Decision(untilPlay > releaseLeadMicros ? Action.WAIT : Action.PLAY_AT, playAtClient);
     }
 
-    private Decision enqueue(WireChunkMessage chunk, long playAt) {
+    private Decision enqueue(StreamChunk chunk, long playAt) {
         int size = chunk.getPayloadLength();
         if (queue.size() >= maxQueuedChunks || queuedBytes + size > maxQueuedBytes) {
             droppedQueueFull++;

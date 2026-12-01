@@ -18,15 +18,17 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.ConnectionStats;
+import de.yaacc.multiroom.protocol.LossReason;
 import de.yaacc.multiroom.protocol.FlacFrameHeader;
 import de.yaacc.multiroom.protocol.ChunkScheduler;
 import de.yaacc.multiroom.protocol.Codec;
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
+import de.yaacc.multiroom.protocol.CodecHeader;
 import de.yaacc.multiroom.protocol.MicroClock;
 import de.yaacc.multiroom.protocol.OffsetSource;
-import de.yaacc.multiroom.protocol.ServerSettingsMessage;
-import de.yaacc.multiroom.protocol.SnapcastProtocolLimits;
-import de.yaacc.multiroom.protocol.WireChunkMessage;
+import de.yaacc.multiroom.protocol.StreamSettings;
+import de.yaacc.multiroom.protocol.StreamLimits;
+import de.yaacc.multiroom.protocol.StreamChunk;
 
 import java.util.ArrayDeque;
 import java.util.List;
@@ -119,7 +121,7 @@ public final class SnapcastClientEngine {
     private EngineFailure failure;
     private boolean terminal;
 
-    private CodecHeaderMessage header;
+    private CodecHeader header;
     private FrameDecoder decoder;
     private SinkFormat format;
     private boolean sinkOpen;
@@ -216,7 +218,7 @@ public final class SnapcastClientEngine {
     private long stepSkipSecond;
     private long lastTracedOffset = Long.MIN_VALUE;
     private long aheadEmaMs = -1;
-    private de.yaacc.multiroom.protocol.SnapcastConnection.Stats connectionStats;
+    private ConnectionStats connectionStats;
     private boolean firstChunkTraced;
     private long connectedEventAtMicros = -1;
     private long lastChunkReceivedMicros = -1;
@@ -327,7 +329,7 @@ public final class SnapcastClientEngine {
     // ---- events
 
     /** The settings are global: they apply to whatever plays, whenever they arrive (no pairing with a header). */
-    public void onServerSettings(ServerSettingsMessage settings) {
+    public void onServerSettings(StreamSettings settings) {
         if (terminal) {
             return;
         }
@@ -343,12 +345,12 @@ public final class SnapcastClientEngine {
 
     /** Set by the user: positive plays earlier (like the latency of the server). */
     public void setManualLatencyMs(int milliseconds) {
-        manualLatencyMs = Math.max(-SnapcastProtocolLimits.MAX_LATENCY_MS, Math.min(SnapcastProtocolLimits.MAX_LATENCY_MS, milliseconds));
+        manualLatencyMs = Math.max(-StreamLimits.MAX_LATENCY_MS, Math.min(StreamLimits.MAX_LATENCY_MS, milliseconds));
         updateScheduler();
     }
 
     /** The counters of the connection (the host hands them over before every status); used for the status and the trace. */
-    public void setConnectionStats(de.yaacc.multiroom.protocol.SnapcastConnection.Stats stats) {
+    public void setConnectionStats(ConnectionStats stats) {
         connectionStats = stats;
     }
 
@@ -372,7 +374,7 @@ public final class SnapcastClientEngine {
         reportedJitter = jitterMicros;
     }
 
-    public void onCodecHeader(CodecHeaderMessage newHeader) {
+    public void onCodecHeader(CodecHeader newHeader) {
         if (terminal) {
             return;
         }
@@ -403,7 +405,7 @@ public final class SnapcastClientEngine {
         }
     }
 
-    public void onChunk(WireChunkMessage chunk) {
+    public void onChunk(StreamChunk chunk) {
         if (terminal) {
             return;
         }
@@ -565,7 +567,7 @@ public final class SnapcastClientEngine {
         return true;
     }
 
-    private void applyHeader(CodecHeaderMessage newHeader, long now) {
+    private void applyHeader(CodecHeader newHeader, long now) {
         if (newHeader.getChannels() > 2) {
             fail(EngineFailure.UNSUPPORTED_CHANNELS);
             return;
@@ -669,8 +671,8 @@ public final class SnapcastClientEngine {
     }
 
     private int totalLatencyMs() {
-        return Math.max(-SnapcastProtocolLimits.MAX_LATENCY_MS,
-                Math.min(SnapcastProtocolLimits.MAX_LATENCY_MS, serverLatencyMs + manualLatencyMs));
+        return Math.max(-StreamLimits.MAX_LATENCY_MS,
+                Math.min(StreamLimits.MAX_LATENCY_MS, serverLatencyMs + manualLatencyMs));
     }
 
     private void applyGain() {
@@ -732,7 +734,7 @@ public final class SnapcastClientEngine {
         }
     }
 
-    private void process(WireChunkMessage chunk) {
+    private void process(StreamChunk chunk) {
         if (decoder == null) {
             return;
         }
@@ -962,7 +964,7 @@ public final class SnapcastClientEngine {
      * A chunk whose header does not read is not used for the guard (counted); three in a row, and the engine goes back to
      * counting decoded frames until the next codec header, and the guard is off meanwhile.
      */
-    private void readFlacPosition(WireChunkMessage chunk) {
+    private void readFlacPosition(StreamChunk chunk) {
         flacChunkPositionValid = false;
         if (flacPositions == POSITIONS_COUNT) {
             return;
@@ -1064,7 +1066,7 @@ public final class SnapcastClientEngine {
         return decoderFailureTimes.size() > cfg.maxDecoderFailuresPerMinute;
     }
 
-    private void newAnchor(WireChunkMessage chunk, boolean pcmCodec) {
+    private void newAnchor(StreamChunk chunk, boolean pcmCodec) {
         anchorValid = true;
         anchorServerMicros = !pcmCodec && candidateValid ? candidateServerMicros : chunk.timestampMicros() - (pcmCodec ? 0 : heldMicros());
         candidateValid = false;
@@ -1221,7 +1223,7 @@ public final class SnapcastClientEngine {
             trace.add(now, TraceKind.UNDERRUN, underrunRisesSinceTrace, sink.underrunCount(), aligned ? 1 : 0);
             underrunRisesSinceTrace = 0;
         }
-        de.yaacc.multiroom.protocol.SnapcastConnection.Stats c = connectionStats;
+        ConnectionStats c = connectionStats;
         if (c != null) {
             trace.add(now, TraceKind.FRAMES, c.framesTime, c.framesSettings + c.framesHeader, c.framesChunk);
             trace.add(now, TraceKind.BYTES, c.bytesIn, c.lastChunkAgoMs, c.framesError + c.framesOther);

@@ -18,6 +18,8 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.ConnectionStats;
+import de.yaacc.multiroom.protocol.LossReason;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
@@ -109,7 +111,7 @@ public class DeviceRestartTest {
         rig.sending = false;
         rig.run(pauseMs / 2);
         if (variant == Variant.RECONNECT) {
-            rig.engine.onConnectionLost(de.yaacc.multiroom.protocol.SnapcastConnection.LossReason.IO_ERROR.ordinal(), 0);
+            rig.engine.onConnectionLost(LossReason.IO_ERROR.ordinal(), 0);
             rig.run(pauseMs - pauseMs / 2 - 200);
             rig.resendHeader();
             rig.run(200);
@@ -265,8 +267,8 @@ public class DeviceRestartTest {
 
     // ---- Group 8i: the connection in the status and the trace
 
-    private static de.yaacc.multiroom.protocol.SnapcastConnection.Stats stats(long chunks, long lastChunkAgoMs, boolean connected) {
-        return new de.yaacc.multiroom.protocol.SnapcastConnection.Stats(2, 1, connected, 20_000, true, 21, 1, 1, chunks, 0, 0,
+    private static ConnectionStats stats(long chunks, long lastChunkAgoMs, boolean connected) {
+        return new ConnectionStats(2, 1, connected, 20_000, true, 21, 1, 1, chunks, 0, 0,
                 123_456, lastChunkAgoMs, chunks > 0 ? 850 : -1, 1000, 0, 100, false);
     }
 

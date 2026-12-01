@@ -38,11 +38,11 @@ import java.util.Random;
  */
 public class SnapcastMessageCodecTest {
 
-    private static void assertRejected(SnapcastProtocolException.Kind kind, byte[] frame) {
+    private static void assertRejected(StreamFormatException.Kind kind, byte[] frame) {
         try {
             SnapcastMessageCodec.decode(frame);
             fail("expected " + kind);
-        } catch (SnapcastProtocolException e) {
+        } catch (StreamFormatException e) {
             assertEquals(kind, e.getKind());
         }
     }
@@ -280,27 +280,27 @@ public class SnapcastMessageCodecTest {
 
     @Test
     public void aHeaderThatIsCutShortIsTruncated() {
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Arrays.copyOf(TIME_FRAME, 25));
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, new byte[0]);
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Arrays.copyOf(TIME_FRAME, 25));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, new byte[0]);
     }
 
     @Test
     public void aBodyThatIsCutShortIsTruncated() {
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Arrays.copyOf(TIME_FRAME, 30));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Arrays.copyOf(TIME_FRAME, 30));
     }
 
     @Test
     public void bytesAfterTheFrameAreRejected() {
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.concat(TIME_FRAME, Bytes.of(0)));
+        assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.concat(TIME_FRAME, Bytes.of(0)));
     }
 
     @Test
     public void aSizeAbove2To31MinusOneIsRejectedAsNegative() {
-        assertRejected(SnapcastProtocolException.Kind.NEGATIVE_SIZE,
+        assertRejected(StreamFormatException.Kind.NEGATIVE_SIZE,
                 Bytes.header(2, 0, 0, 0, 0, 0, 0, 0x80000000L));
-        assertRejected(SnapcastProtocolException.Kind.NEGATIVE_SIZE,
+        assertRejected(StreamFormatException.Kind.NEGATIVE_SIZE,
                 Bytes.header(2, 0, 0, 0, 0, 0, 0, 0xffffffffL));
-        assertRejected(SnapcastProtocolException.Kind.NEGATIVE_SIZE,
+        assertRejected(StreamFormatException.Kind.NEGATIVE_SIZE,
                 Bytes.header(99, 0, 0, 0, 0, 0, 0, 0xffffffffL));
     }
 
@@ -308,16 +308,16 @@ public class SnapcastMessageCodecTest {
     public void theSizeCapIs8MibForChunksAboutTheHeaderCapForCodecHeadersAnd64KibForTheRest() throws Exception {
         long bulk = 8L * 1024 * 1024;
         assertEquals(bulk, SnapcastMessageCodec.parseHeader(Bytes.header(2, 0, 0, 0, 0, 0, 0, bulk)).getSize());
-        assertRejected(SnapcastProtocolException.Kind.TOO_LARGE, Bytes.header(2, 0, 0, 0, 0, 0, 0, bulk + 1));
+        assertRejected(StreamFormatException.Kind.TOO_LARGE, Bytes.header(2, 0, 0, 0, 0, 0, 0, bulk + 1));
         // a codec header holds a name and a header of at most 64 KiB, the rest of its room is for the two lengths
         long header = SnapcastProtocolLimits.MAX_CODEC_HEADER_PAYLOAD + 64;
         assertEquals(header, SnapcastMessageCodec.parseHeader(Bytes.header(1, 0, 0, 0, 0, 0, 0, header)).getSize());
-        assertRejected(SnapcastProtocolException.Kind.TOO_LARGE, Bytes.header(1, 0, 0, 0, 0, 0, 0, header + 1));
-        assertRejected(SnapcastProtocolException.Kind.TOO_LARGE, Bytes.header(1, 0, 0, 0, 0, 0, 0, bulk));
+        assertRejected(StreamFormatException.Kind.TOO_LARGE, Bytes.header(1, 0, 0, 0, 0, 0, 0, header + 1));
+        assertRejected(StreamFormatException.Kind.TOO_LARGE, Bytes.header(1, 0, 0, 0, 0, 0, 0, bulk));
         long small = 64L * 1024;
         for (int type : new int[]{3, 4, 5, 7, 8, 6, 0, 9, 1000}) {
             assertEquals(small, SnapcastMessageCodec.parseHeader(Bytes.header(type, 0, 0, 0, 0, 0, 0, small)).getSize());
-            assertRejected(SnapcastProtocolException.Kind.TOO_LARGE,
+            assertRejected(StreamFormatException.Kind.TOO_LARGE,
                     Bytes.header(type, 0, 0, 0, 0, 0, 0, small + 1));
         }
     }
@@ -338,54 +338,54 @@ public class SnapcastMessageCodecTest {
 
     @Test
     public void aWireChunkPayloadLongerThanTheMessageIsRejected() {
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(2, Bytes.concat(Bytes.u32(1), Bytes.u32(2), Bytes.u32(10), Bytes.of(1, 2, 3))));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(2, Bytes.concat(Bytes.u32(1), Bytes.u32(2), Bytes.u32(0xffffffffL), Bytes.of(1, 2, 3))));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(2, Bytes.concat(Bytes.u32(1), Bytes.u32(2), Bytes.u32(0x80000000L))));
     }
 
     @Test
     public void aWireChunkWithoutRoomForItsTimestampIsTruncated() {
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Bytes.frame(2, Bytes.of(1, 2, 3, 4, 5, 6)));
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Bytes.frame(2, new byte[0]));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Bytes.frame(2, Bytes.of(1, 2, 3, 4, 5, 6)));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Bytes.frame(2, new byte[0]));
     }
 
     @Test
     public void aCodecHeaderWithLengthsThatDoNotFitIsRejected() {
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(1, Bytes.concat(Bytes.u32(50), Bytes.ascii("flac"))));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(1, Bytes.concat(Bytes.u32(0xffffffffL), Bytes.ascii("flac"))));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(1, Bytes.concat(Bytes.u32(4), Bytes.ascii("flac"), Bytes.u32(43), Bytes.FLAC_48000_STEREO_16)));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(1, Bytes.concat(Bytes.u32(4), Bytes.ascii("flac"), Bytes.u32(0x80000000L))));
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Bytes.frame(1, Bytes.of(1, 0)));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Bytes.frame(1, Bytes.of(1, 0)));
     }
 
     @Test
     public void anErrorWithLengthsThatDoNotFitIsRejected() {
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(8, Bytes.concat(Bytes.u32(1), Bytes.u32(100), Bytes.ascii("short"))));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(8, Bytes.concat(Bytes.u32(1), Bytes.u32(2), Bytes.ascii("ab"), Bytes.u32(0xffffffffL))));
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Bytes.frame(8, Bytes.of(1, 0, 0)));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Bytes.frame(8, Bytes.of(1, 0, 0)));
     }
 
     @Test
     public void aJsonLengthLargerThanTheMessageIsRejected() {
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(3, Bytes.concat(Bytes.u32(500), Bytes.ascii("{}"))));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH,
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH,
                 Bytes.frame(5, Bytes.concat(Bytes.u32(0xffffffffL), Bytes.ascii("{}"))));
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Bytes.frame(7, Bytes.of(1)));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Bytes.frame(7, Bytes.of(1)));
     }
 
     @Test
     public void aTimeMessageThatIsTooShortIsTruncated() {
-        assertRejected(SnapcastProtocolException.Kind.TRUNCATED, Bytes.frame(4, Bytes.of(1, 0, 0, 0)));
+        assertRejected(StreamFormatException.Kind.TRUNCATED, Bytes.frame(4, Bytes.of(1, 0, 0, 0)));
     }
 
     // ---- content
@@ -395,7 +395,7 @@ public class SnapcastMessageCodecTest {
         for (String name : new String[]{"mp3", "vorbis", "", "FLAC", "pcm ", "flac\0", "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}) {
             byte[] frame = Bytes.frame(1, Bytes.concat(Bytes.lengthPrefixed(Bytes.utf8(name)),
                     Bytes.lengthPrefixed(Bytes.WAVE_48000_STEREO_16)));
-            assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_CODEC, frame);
+            assertRejected(StreamFormatException.Kind.UNSUPPORTED_CODEC, frame);
         }
     }
 
@@ -424,8 +424,8 @@ public class SnapcastMessageCodecTest {
             try {
                 SnapcastMessageCodec.decode(frame);
                 fail();
-            } catch (SnapcastProtocolException e) {
-                assertTrue(e.getKind() != SnapcastProtocolException.Kind.UNSUPPORTED_CODEC);
+            } catch (StreamFormatException e) {
+                assertTrue(e.getKind() != StreamFormatException.Kind.UNSUPPORTED_CODEC);
             }
         }
     }
@@ -437,8 +437,8 @@ public class SnapcastMessageCodecTest {
         try {
             SnapcastMessageCodec.decode(frame);
             fail();
-        } catch (SnapcastProtocolException e) {
-            assertEquals(SnapcastProtocolException.Kind.UNSUPPORTED_CODEC, e.getKind());
+        } catch (StreamFormatException e) {
+            assertEquals(StreamFormatException.Kind.UNSUPPORTED_CODEC, e.getKind());
             assertFalse(e.getMessage().contains("\n"));
             assertFalse(e.getMessage().contains("‮"));
         }
@@ -451,16 +451,16 @@ public class SnapcastMessageCodecTest {
         byte[] flacAsPcm = Bytes.frame(1, Bytes.concat(Bytes.lengthPrefixed(Bytes.ascii("pcm")),
                 Bytes.lengthPrefixed(Bytes.FLAC_48000_STEREO_16)));
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, wavAsFlac);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flacAsPcm);
+        assertRejected(StreamFormatException.Kind.MALFORMED, wavAsFlac);
+        assertRejected(StreamFormatException.Kind.MALFORMED, flacAsPcm);
     }
 
     @Test
     public void malformedJsonIsRejectedWithATypedError() {
         for (String json : new String[]{"not json", "[1,2]", "{\"a\":", "{'a':1}", "{\"a\":1} trailing", "", "null"}) {
-            assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.frame(3, Bytes.jsonBody(json)));
-            assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.frame(7, Bytes.jsonBody(json)));
-            assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.frame(5, Bytes.jsonBody(json)));
+            assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.frame(3, Bytes.jsonBody(json)));
+            assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.frame(7, Bytes.jsonBody(json)));
+            assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.frame(5, Bytes.jsonBody(json)));
         }
     }
 
@@ -474,14 +474,14 @@ public class SnapcastMessageCodecTest {
         for (int i = 0; i < 40; i++) {
             deep.append('}');
         }
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.frame(3, Bytes.jsonBody(deep.toString())));
+        assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.frame(3, Bytes.jsonBody(deep.toString())));
 
         // the largest body that passes the size cap: 60,000 opening brackets, which would overflow the stack of a parser
         StringBuilder bomb = new StringBuilder("{\"a\":");
         for (int i = 0; i < 60_000; i++) {
             bomb.append('[');
         }
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.frame(3, Bytes.jsonBody(bomb.toString())));
+        assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.frame(3, Bytes.jsonBody(bomb.toString())));
     }
 
     @Test
@@ -565,7 +565,7 @@ public class SnapcastMessageCodecTest {
     private static void assertOnlyTypedFailure(byte[] bytes) {
         try {
             SnapcastMessageCodec.decode(bytes);
-        } catch (SnapcastProtocolException expected) {
+        } catch (StreamFormatException expected) {
             assertNotNull(expected.getKind());
         } catch (Throwable other) {
             throw new AssertionError("untyped failure " + other + " for " + Arrays.toString(bytes), other);

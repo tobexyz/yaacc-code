@@ -18,6 +18,7 @@
  */
 package de.yaacc.multiroom.client;
 
+import de.yaacc.multiroom.protocol.LossReason;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -84,9 +85,9 @@ public class EventTraceTest {
     public void aLostConnectionShowsItsReasonAndOurOwnLimitInWords() {
         EventTrace t = new EventTrace(0);
         t.add(1_000_000L, TraceKind.CONNECTION_LOST,
-                de.yaacc.multiroom.protocol.SnapcastConnection.LossReason.TIMEOUT.ordinal(), 1);
+                LossReason.TIMEOUT.ordinal(), 1);
         t.add(2_000_000L, TraceKind.CONNECTION_LOST,
-                de.yaacc.multiroom.protocol.SnapcastConnection.LossReason.SERVER_CLOSED.ordinal(), 0);
+                LossReason.SERVER_CLOSED.ordinal(), 0);
         String text = t.text();
         assertTrue(text, text.contains("why=timeout  own limit=idle limit"));
         assertTrue(text, text.contains("why=server_closed  own limit=no (server or network)"));

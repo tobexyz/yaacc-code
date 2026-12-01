@@ -62,16 +62,16 @@ public final class MessageHeader {
      * Reads the 26 bytes at the start of {@code buffer}. The size is checked here against {@code Integer.MAX_VALUE}
      * and against the cap for the type, before the caller reserves a byte for the body.
      *
-     * @throws SnapcastProtocolException TRUNCATED, NEGATIVE_SIZE or TOO_LARGE
+     * @throws StreamFormatException TRUNCATED, NEGATIVE_SIZE or TOO_LARGE
      */
-    static MessageHeader parse(byte[] buffer) throws SnapcastProtocolException {
+    static MessageHeader parse(byte[] buffer) throws StreamFormatException {
         return parse(buffer, SnapcastProtocolLimits.MAX_BULK_BODY);
     }
 
     /** As above with a lower cap for the body of a WireChunk. */
-    static MessageHeader parse(byte[] buffer, int maxChunkBody) throws SnapcastProtocolException {
+    static MessageHeader parse(byte[] buffer, int maxChunkBody) throws StreamFormatException {
         if (buffer == null || buffer.length < SnapcastProtocolLimits.HEADER_SIZE) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TRUNCATED, "header cut short");
+            throw new StreamFormatException(StreamFormatException.Kind.TRUNCATED, "header cut short");
         }
         ByteBuffer in = ByteBuffer.wrap(buffer, 0, SnapcastProtocolLimits.HEADER_SIZE).order(ByteOrder.LITTLE_ENDIAN);
         int type = in.getShort() & 0xffff;
@@ -83,10 +83,10 @@ public final class MessageHeader {
         int receivedUsec = in.getInt();
         long size = in.getInt() & 0xffffffffL;
         if (size > Integer.MAX_VALUE) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.NEGATIVE_SIZE, "size above 2^31 - 1");
+            throw new StreamFormatException(StreamFormatException.Kind.NEGATIVE_SIZE, "size above 2^31 - 1");
         }
         if (size > SnapcastProtocolLimits.maxBody(type, maxChunkBody)) {
-            throw new SnapcastProtocolException(SnapcastProtocolException.Kind.TOO_LARGE, "message larger than the cap");
+            throw new StreamFormatException(StreamFormatException.Kind.TOO_LARGE, "message larger than the cap");
         }
         return new MessageHeader(type, id, refersTo, sentSec, sentUsec, receivedSec, receivedUsec, (int) size);
     }

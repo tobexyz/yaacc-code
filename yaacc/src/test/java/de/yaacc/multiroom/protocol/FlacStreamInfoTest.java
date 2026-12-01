@@ -54,11 +54,11 @@ public class FlacStreamInfoTest {
         return Bytes.concat(Bytes.ascii("fLaC"), Bytes.concat(blocks));
     }
 
-    private static void assertRejected(SnapcastProtocolException.Kind kind, byte[] header) {
+    private static void assertRejected(StreamFormatException.Kind kind, byte[] header) {
         try {
             FlacStreamInfo.parse(header);
             fail("expected " + kind);
-        } catch (SnapcastProtocolException e) {
+        } catch (StreamFormatException e) {
             assertEquals(kind, e.getKind());
         }
     }
@@ -102,11 +102,11 @@ public class FlacStreamInfoTest {
     @Test
     public void theStreamInfoMustBeFirstAndExactly34Bytes() {
         byte[] body = streamInfo(1024, 1024, 48000, 2, 16, 0);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(block(0x84, 34, body))); // type 4 first
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(block(0x80, 33, Arrays.copyOf(body, 33))));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(block(0x80, 35, Bytes.concat(body, Bytes.of(0)))));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(block(0x80, 0, new byte[0])));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(block(0x80, 0xffffff, body)));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(block(0x84, 34, body))); // type 4 first
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(block(0x80, 33, Arrays.copyOf(body, 33))));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(block(0x80, 35, Bytes.concat(body, Bytes.of(0)))));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(block(0x80, 0, new byte[0])));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(block(0x80, 0xffffff, body)));
     }
 
     @Test
@@ -115,29 +115,29 @@ public class FlacStreamInfoTest {
         byte[] noMagic = ok.clone();
         noMagic[0] = 'x';
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, noMagic);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Arrays.copyOf(ok, 3));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Arrays.copyOf(ok, 4));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, Arrays.copyOf(ok, 8)); // the block promises 34 bytes
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, Arrays.copyOf(ok, 41));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, new byte[0]);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, null);
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, Bytes.WAVE_48000_STEREO_16);
+        assertRejected(StreamFormatException.Kind.MALFORMED, noMagic);
+        assertRejected(StreamFormatException.Kind.MALFORMED, Arrays.copyOf(ok, 3));
+        assertRejected(StreamFormatException.Kind.MALFORMED, Arrays.copyOf(ok, 4));
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, Arrays.copyOf(ok, 8)); // the block promises 34 bytes
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, Arrays.copyOf(ok, 41));
+        assertRejected(StreamFormatException.Kind.MALFORMED, new byte[0]);
+        assertRejected(StreamFormatException.Kind.MALFORMED, null);
+        assertRejected(StreamFormatException.Kind.MALFORMED, Bytes.WAVE_48000_STEREO_16);
     }
 
     @Test
     public void aFollowingBlockThatDoesNotFitIsRefused() {
         byte[] info = block(0x00, 34, streamInfo(1024, 1024, 48000, 2, 16, 0));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, flac(info, block(0x84, 100, new byte[8])));
-        assertRejected(SnapcastProtocolException.Kind.BAD_LENGTH, flac(info, block(0x84, 0xffffff, new byte[8])));
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(info, Bytes.of(0x84, 0)));
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, flac(info, block(0x84, 100, new byte[8])));
+        assertRejected(StreamFormatException.Kind.BAD_LENGTH, flac(info, block(0x84, 0xffffff, new byte[8])));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(info, Bytes.of(0x84, 0)));
     }
 
     @Test
     public void bytesAfterTheLastBlockAreRefused() {
         byte[] info = block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 16, 0));
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(info, Bytes.of(1, 2, 3)));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(info, Bytes.of(1, 2, 3)));
     }
 
     @Test
@@ -148,16 +148,16 @@ public class FlacStreamInfoTest {
             blocks[i] = block(i == blocks.length - 1 ? 0x82 : 0x02, 0, new byte[0]);
         }
 
-        assertRejected(SnapcastProtocolException.Kind.MALFORMED, flac(blocks));
+        assertRejected(StreamFormatException.Kind.MALFORMED, flac(blocks));
     }
 
     @Test
     public void valuesOutsideTheRangesTheEngineSupportsAreRefused() {
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 7999, 2, 16, 0))));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 0, 2, 16, 0))));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 192001, 2, 16, 0))));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 8, 0))));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 12, 0))));
-        assertRejected(SnapcastProtocolException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 32, 0))));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 7999, 2, 16, 0))));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 0, 2, 16, 0))));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 192001, 2, 16, 0))));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 8, 0))));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 12, 0))));
+        assertRejected(StreamFormatException.Kind.UNSUPPORTED_FORMAT, flac(block(0x80, 34, streamInfo(1024, 1024, 48000, 2, 32, 0))));
     }
 }

@@ -76,6 +76,16 @@ public final class SnapcastClientRuntime {
         START_NOT_ALLOWED
     }
 
+    static {
+        // the trace of the engine shows the endings of a session by name
+        Ending[] endings = Ending.values();
+        String[] names = new String[endings.length];
+        for (int i = 0; i < endings.length; i++) {
+            names[i] = endings[i].name().toLowerCase(java.util.Locale.ROOT);
+        }
+        EventTrace.setSessionEndNames(names);
+    }
+
     /**
      * An immutable view for the screen.
      */

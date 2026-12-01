@@ -115,32 +115,6 @@ public final class SnapcastConnection implements Closeable {
         CLOSED
     }
 
-    /** Why a connection was lost. */
-    public enum LossReason {
-        /** The connection could not be opened. */
-        CONNECT_FAILED,
-        /** The network failed. */
-        IO_ERROR,
-        /** The server closed the connection. */
-        SERVER_CLOSED,
-        /** A timeout of the handshake, the idle limit, a read in the middle of a message, or a slow message. */
-        TIMEOUT,
-        /** The server sent something that is not the protocol (too large, malformed, too many strange frames). */
-        PROTOCOL_ERROR,
-        /** The server sent an Error message. */
-        SERVER_ERROR,
-        /** The server wants authorization; this client sends none. Permanent. */
-        UNAUTHORIZED,
-        /** The server uses a codec that is not on the allow-list. Permanent. */
-        UNSUPPORTED_CODEC,
-        /** The codec header has values the engine does not support (sample rate, bit depth, channels). Permanent. */
-        UNSUPPORTED_FORMAT,
-        /** A bug on our side. */
-        INTERNAL,
-        /** Connected and the header received, but no chunk for a long time: reconnecting once more is a probe (see Config). */
-        NO_CHUNKS
-    }
-
     /** A typed reason and, for the user, a short text of ours or the server's (display text only, never logged). */
     public static final class Loss {
         private final LossReason reason;
@@ -555,59 +529,11 @@ public final class SnapcastConnection implements Closeable {
         return rejectedTimeSamples.get();
     }
 
-    /** What this connection has seen since it was last connected, for the status and the trace. Plain numbers. */
-    public static final class Stats {
-        public final int attempts;
-        public final int noChunkProbes;
-        public final boolean connected;
-        public final long connectedForMs;
-        public final boolean helloSent;
-        public final long framesTime;
-        public final long framesSettings;
-        public final long framesHeader;
-        public final long framesChunk;
-        public final long framesError;
-        public final long framesOther;
-        public final long bytesIn;
-        /** Milliseconds since the last chunk, -1 when none arrived on this connection. */
-        public final long lastChunkAgoMs;
-        /** Milliseconds from the connect to the first chunk, -1 when none. */
-        public final long firstChunkAfterMs;
-        public final int settingsBufferMs;
-        public final int settingsLatencyMs;
-        public final int settingsVolume;
-        public final boolean settingsMuted;
-
-        public Stats(int attempts, int noChunkProbes, boolean connected, long connectedForMs, boolean helloSent, long framesTime,
-              long framesSettings, long framesHeader, long framesChunk, long framesError, long framesOther, long bytesIn,
-              long lastChunkAgoMs, long firstChunkAfterMs, int settingsBufferMs, int settingsLatencyMs, int settingsVolume,
-              boolean settingsMuted) {
-            this.attempts = attempts;
-            this.noChunkProbes = noChunkProbes;
-            this.connected = connected;
-            this.connectedForMs = connectedForMs;
-            this.helloSent = helloSent;
-            this.framesTime = framesTime;
-            this.framesSettings = framesSettings;
-            this.framesHeader = framesHeader;
-            this.framesChunk = framesChunk;
-            this.framesError = framesError;
-            this.framesOther = framesOther;
-            this.bytesIn = bytesIn;
-            this.lastChunkAgoMs = lastChunkAgoMs;
-            this.firstChunkAfterMs = firstChunkAfterMs;
-            this.settingsBufferMs = settingsBufferMs;
-            this.settingsLatencyMs = settingsLatencyMs;
-            this.settingsVolume = settingsVolume;
-            this.settingsMuted = settingsMuted;
-        }
-    }
-
-    public Stats stats() {
+    public ConnectionStats stats() {
         long now = clock.nowMicros();
         long since = connectedSinceMicros;
         long last = lastChunkAtMicros;
-        return new Stats(attempts.get(), noChunkProbes.get(), since >= 0 && state == State.CONNECTED,
+        return new ConnectionStats(attempts.get(), noChunkProbes.get(), since >= 0 && state == State.CONNECTED,
                 since >= 0 ? Math.max(0, now - since) / 1000L : -1, helloSent, framesTime.get(), framesSettings.get(),
                 framesHeader.get(), framesChunk.get(), framesError.get(), framesOther.get(), bytesIn.get(),
                 last >= 0 ? Math.max(0, now - last) / 1000L : -1, firstChunkAfterMicros >= 0 ? firstChunkAfterMicros / 1000L : -1,
@@ -1125,7 +1051,7 @@ public final class SnapcastConnection implements Closeable {
                     noteFrame(); // counted when handled (delivered or dropped), so a waiter sees the final state
                 }
                 return new Loss(LossReason.SERVER_CLOSED, ""); // closed or replaced: the result is not used
-            } catch (SnapcastProtocolException e) {
+            } catch (StreamFormatException e) {
                 return lossOf(e);
             } catch (IOException e) {
                 return new Loss(writer != null && writer.hasInternalError() ? LossReason.INTERNAL : LossReason.IO_ERROR, "");
@@ -1197,7 +1123,7 @@ public final class SnapcastConnection implements Closeable {
             return ++framesInWindow > config.maxFramesPerSecond;
         }
 
-        private Loss lossOf(SnapcastProtocolException e) {
+        private Loss lossOf(StreamFormatException e) {
             switch (e.getKind()) {
                 case UNSUPPORTED_CODEC:
                     return new Loss(LossReason.UNSUPPORTED_CODEC, e.getMessage());
