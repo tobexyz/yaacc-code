@@ -221,9 +221,18 @@ public final class SnapcastStreams implements FeedStreams {
     private String currentId;
     private final Map<String, String> previousByGroup = new LinkedHashMap<>();
 
-    /** The real clock, the default idle timeout and a {@link SecureRandom} for the marker. */
+    // the codec the server is asked to send the stream in, read each time the stream is made (the setting can change)
+    private final java.util.function.Supplier<String> codec;
+
+    /** The real clock, the default idle timeout and a {@link SecureRandom} for the marker; the stream is made in FLAC. */
     public SnapcastStreams(SnapcastOperations operations, String phoneName, MarkerStore markerStore) {
-        this(operations, phoneName, markerStore, MonotonicClock.SYSTEM, DEFAULT_IDLE_TIMEOUT_MILLIS, new SecureRandom());
+        this(operations, phoneName, markerStore, () -> "flac");
+    }
+
+    /** @param codec the codec that the server sends the stream to its clients in ({@code pcm}, {@code flac} or {@code opus}), asked for each time */
+    public SnapcastStreams(SnapcastOperations operations, String phoneName, MarkerStore markerStore,
+                           java.util.function.Supplier<String> codec) {
+        this(operations, phoneName, markerStore, MonotonicClock.SYSTEM, DEFAULT_IDLE_TIMEOUT_MILLIS, new SecureRandom(), codec);
     }
 
     /**
@@ -238,6 +247,15 @@ public final class SnapcastStreams implements FeedStreams {
      */
     SnapcastStreams(SnapcastOperations operations, String phoneName, MarkerStore markerStore,
                     MonotonicClock clock, long idleTimeoutMillis, Random random) {
+        this(operations, phoneName, markerStore, clock, idleTimeoutMillis, random, () -> "flac");
+    }
+
+    SnapcastStreams(SnapcastOperations operations, String phoneName, MarkerStore markerStore,
+                    MonotonicClock clock, long idleTimeoutMillis, Random random, java.util.function.Supplier<String> codec) {
+        if (codec == null) {
+            throw new IllegalArgumentException("bad arguments");
+        }
+        this.codec = codec;
         if (operations == null || markerStore == null || clock == null || random == null || idleTimeoutMillis < 0) {
             throw new IllegalArgumentException("bad arguments");
         }
@@ -336,11 +354,19 @@ public final class SnapcastStreams implements FeedStreams {
 
     /** The URI of the tcp source for a stream name and a port. */
     static String buildUri(int port, String streamName) {
+        return buildUri(port, streamName, "flac");
+    }
+
+    /** The URI of the tcp source: the codec is the one the server sends to its clients (the phone feeds PCM in every case). */
+    static String buildUri(int port, String streamName, String codec) {
+        if (!"pcm".equals(codec) && !"flac".equals(codec) && !"opus".equals(codec)) {
+            throw new IllegalArgumentException("codec");
+        }
         if (port < 1 || port > 65535) {
             throw new IllegalArgumentException("port out of range");
         }
         return "tcp://" + BIND_ALL + ":" + port + "?name=" + percentEncode(streamName) + "&mode=server&sampleformat="
-                + FORMAT.toSampleFormat() + "&codec=flac";
+                + FORMAT.toSampleFormat() + "&codec=" + codec;
     }
 
     /**
@@ -463,7 +489,7 @@ public final class SnapcastStreams implements FeedStreams {
         for (int port : candidates) {
             final String answeredId;
             try {
-                answeredId = operations.addStream(buildUri(port, streamName));
+                answeredId = operations.addStream(buildUri(port, streamName, codec.get()));
             } catch (SnapcastException failure) {
                 if (failure.getKind() == SnapcastException.Kind.SERVER_ERROR
                         && failure.getCode() == JSON_RPC_INTERNAL_ERROR) {

@@ -85,7 +85,13 @@ public final class StreamSpec {
         return codec;
     }
 
+    /** A stream address that names no codec gets PCM here; the server of the phone passes its own default ({@link #parse(String, String)}). */
     public static StreamSpec parse(String uri) {
+        return parse(uri, "pcm");
+    }
+
+    /** @param defaultCodec the codec of a stream address that names none (a snapserver takes FLAC) */
+    public static StreamSpec parse(String uri, String defaultCodec) {
         if (uri == null || uri.length() > 1024) {
             throw invalid("no stream uri");
         }
@@ -154,7 +160,7 @@ public final class StreamSpec {
         if (rate < 8000 || rate > 192000 || (bits != 16 && bits != 24 && bits != 32) || channels < 1 || channels > 2) {
             throw invalid("sample format not supported");
         }
-        String codec = query.containsKey("codec") ? query.get("codec") : "pcm";
+        String codec = query.containsKey("codec") ? query.get("codec") : defaultCodec;
         if (!"pcm".equals(codec) && !"flac".equals(codec) && !"opus".equals(codec)) {
             throw invalid("codec '" + codec + "' is not supported");
         }

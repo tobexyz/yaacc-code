@@ -51,11 +51,22 @@ public final class SnapcastFeedSessions {
     // controllers made and not yet ended (their release ran): the exit waits for them
     private final AtomicInteger open = new AtomicInteger();
 
+    // the codec the server is asked to send a stream in, for the server that is fed
+    private final java.util.function.Function<ServerKey, String> codecFor;
+
     public SnapcastFeedSessions(SnapcastReceivers receivers, SnapcastStreams.MarkerStore markerStore,
                                 RetryScheduler scheduler, FeedOutputFactory outputs) {
-        if (receivers == null || markerStore == null || scheduler == null || outputs == null) {
+        this(receivers, markerStore, scheduler, outputs, key -> "flac");
+    }
+
+    /** @param codecFor the codec that a server sends the stream of this phone in (the settings; FLAC, PCM or Opus) */
+    public SnapcastFeedSessions(SnapcastReceivers receivers, SnapcastStreams.MarkerStore markerStore,
+                                RetryScheduler scheduler, FeedOutputFactory outputs,
+                                java.util.function.Function<ServerKey, String> codecFor) {
+        if (receivers == null || markerStore == null || scheduler == null || outputs == null || codecFor == null) {
             throw new IllegalArgumentException("missing argument");
         }
+        this.codecFor = codecFor;
         this.receivers = receivers;
         this.markerStore = markerStore;
         this.scheduler = scheduler;
@@ -94,7 +105,7 @@ public final class SnapcastFeedSessions {
         final SessionFeedServer server = new SessionFeedServer(receivers, key);
         final AtomicBoolean ended = new AtomicBoolean();
         SnapcastFeedController controller = new SnapcastFeedController(
-                new LinkBoundStreams(server, phoneName, markerStore), server, outputs,
+                new LinkBoundStreams(server, phoneName, markerStore, () -> codecFor.apply(key)), server, outputs,
                 slots.slotFor(key.asString()), group.getGroupId(), FeedClock.SYSTEM, scheduler, worker, listener,
                 config.volumeExecutor(volumeWorker),
                 () -> {

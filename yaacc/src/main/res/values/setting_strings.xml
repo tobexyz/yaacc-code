@@ -279,4 +279,20 @@
     <string name="settings_snapcast_server" translatable="false">settings_snapcast_server</string>
     <string name="settings_snapcast_server_title">Snapcast server (this phone)</string>
     <string name="settings_snapcast_server_summary">Off by default. Makes this phone a Snapcast server on the local network: Snapcast clients (snapclient, other phones) can join it, and the Snapcast pages of the app list it like any server. Anyone on your network can then join, change groups and volume and send audio to it: there is no password and nothing is encrypted. Needs Wi-Fi. The phone is kept awake only while something plays. Ports 1704 and 1705, and 4953 to 4962 for sources. Needs Snapcast services.</string>
+    <string name="settings_snapcast_feed_codec" translatable="false">settings_snapcast_feed_codec</string>
+    <string name="settings_snapcast_server_codec" translatable="false">settings_snapcast_server_codec</string>
+    <string-array name="snapcast_codec_values" translatable="false">
+        <item>flac</item>
+        <item>pcm</item>
+        <item>opus</item>
+    </string-array>
+    <string name="settings_snapcast_feed_codec_title">Codec when YAACC plays to a Snapcast server</string>
+    <string name="settings_snapcast_feed_codec_summary">The codec in which the server sends the stream of this phone to its clients when YAACC plays to a Snapcast server. YAACC itself always sends PCM to the server. A stream that already exists on the server keeps its codec until it is removed. Opus needs Android 10 or later and a server that supports it.</string>
+    <string name="settings_snapcast_server_codec_title">Codec of the YAACC Snapcast server</string>
+    <string name="settings_snapcast_server_codec_summary">The codec in which the Snapcast server of this phone sends its streams to the clients: for the stream of this phone when it plays to its own server and for streams that another app adds without naming a codec. A stream that names a codec keeps it.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (lossless, recommended)</item>
+        <item>PCM (uncompressed, most reliable)</item>
+        <item>Opus (least traffic, lossy)</item>
+    </string-array>
 </resources>

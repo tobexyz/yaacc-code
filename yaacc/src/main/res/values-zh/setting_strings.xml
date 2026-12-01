@@ -206,4 +206,13 @@
     <string name="settings_renderer_output_summary_sendspin">接收器仅将音频播放到所选的 Sendspin 播放器或分组。除非此手机就是所选播放器，否则它保持静音。不播放图片和视频。</string>
     <string name="settings_snapcast_server_title">Snapcast 服务器（此手机）</string>
     <string name="settings_snapcast_server_summary">默认关闭。让此手机成为本地网络中的 Snapcast 服务器：Snapcast 客户端（snapclient、其他手机）可以加入，应用的 Snapcast 页面会像其他服务器一样列出它。网络中的任何人都可以加入、更改分组和音量并向它发送音频：没有密码，也没有加密。需要 Wi-Fi。仅在有内容播放时手机才保持唤醒。端口 1704 和 1705，音源使用 4953 至 4962。 需要 Snapcast 服务。</string>
+    <string name="settings_snapcast_feed_codec_title">YAACC 向 Snapcast 服务器播放时的编解码器</string>
+    <string name="settings_snapcast_feed_codec_summary">YAACC 向 Snapcast 服务器播放时，服务器用此编解码器将本手机的流发送给其客户端。YAACC 自己始终向服务器发送 PCM。服务器上已存在的流在被删除前保持其编解码器。Opus 需要 Android 10 或更高版本以及支持它的服务器。</string>
+    <string name="settings_snapcast_server_codec_title">YAACC Snapcast 服务器的编解码器</string>
+    <string name="settings_snapcast_server_codec_summary">本手机的 Snapcast 服务器向客户端发送流所用的编解码器：用于本手机向自己的服务器播放的流，以及其他应用未指定编解码器而添加的流。指定了编解码器的流保持其设置。</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC（无损，推荐）</item>
+        <item>PCM（未压缩，最可靠）</item>
+        <item>Opus（流量最少，有损）</item>
+    </string-array>
 </resources>

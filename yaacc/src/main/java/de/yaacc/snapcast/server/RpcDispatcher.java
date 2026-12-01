@@ -48,9 +48,17 @@ public final class RpcDispatcher {
     private final SnapcastServer server;
     private final ServerState state;
 
+    private final java.util.function.Supplier<String> defaultCodec;
+
     public RpcDispatcher(SnapcastServer server) {
+        this(server, () -> "pcm");
+    }
+
+    /** @param defaultCodec the codec of a stream that is added without one (the setting of the phone's server) */
+    public RpcDispatcher(SnapcastServer server, java.util.function.Supplier<String> defaultCodec) {
         this.server = server;
         this.state = server.state();
+        this.defaultCodec = defaultCodec;
     }
 
     public Outcome handle(JSONObject request) {
@@ -158,7 +166,7 @@ public final class RpcDispatcher {
                 return state.status();
             }
             case "Stream.AddStream": {
-                StreamSpec spec = StreamSpec.parse(string(p, "streamUri"));
+                StreamSpec spec = StreamSpec.parse(string(p, "streamUri"), defaultCodec.get());
                 out.addAll(server.addTcpStream(spec));
                 JSONObject result = new JSONObject();
                 put(result, "stream_id", spec.name());

@@ -108,6 +108,13 @@ public class StreamSpecTest {
     }
 
     @Test
+    public void aStreamWithoutACodecGetsTheDefaultOfTheServerAndOneWithACodecKeepsIt() {
+        assertEquals("flac", StreamSpec.parse("tcp://0.0.0.0:4953?name=a", "flac").codec());
+        assertEquals("pcm", StreamSpec.parse("tcp://0.0.0.0:4953?name=a").codec());
+        assertEquals("opus", StreamSpec.parse("tcp://0.0.0.0:4953?name=a&codec=opus", "flac").codec());
+    }
+
+    @Test
     public void onlyPcmFlacAndOpusAreCodecs() {
         refused("tcp://0.0.0.0:4953?name=a&codec=ogg");
         refused("tcp://0.0.0.0:4953?name=a&codec=vorbis");

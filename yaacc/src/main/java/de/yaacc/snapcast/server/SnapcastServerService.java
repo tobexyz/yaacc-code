@@ -159,7 +159,9 @@ public final class SnapcastServerService extends Service {
         if (OpusChunkEncoder.platformHasEncoder(android.os.Build.VERSION.SDK_INT)) {
             s.setOpusEncoderFactory(de.yaacc.audio.MediaCodecOpusEncoder.factory());
         }
-        ControlServer c = new ControlServer(s, AddressFilter::isAcceptedForDiscovery, MAX_CONTROL_CONNECTIONS);
+        // a stream that is added without a codec gets the one of the settings (a snapserver takes FLAC), read when the stream is added
+        ControlServer c = new ControlServer(s, AddressFilter::isAcceptedForDiscovery, MAX_CONTROL_CONNECTIONS,
+                () -> de.yaacc.snapcast.SnapcastSettings.serverCodec(preferences::getString, android.os.Build.VERSION.SDK_INT));
         c.setOnChange(() -> store.changed(state));
         try {
             openStreamPort(s);

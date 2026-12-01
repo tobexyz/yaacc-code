@@ -52,10 +52,41 @@ public final class SnapcastSettings {
     /** The default of the services switch: off. */
     public static final boolean SERVICES_DEFAULT = false;
 
+    /** The key of the codec for the stream that the phone makes on a server it feeds (a list: FLAC, PCM, Opus where the device has it). */
+    public static final String KEY_FEED_CODEC = "settings_snapcast_feed_codec";
+    /** The key of the codec of the streams of the phone's own server (the same list). */
+    public static final String KEY_SERVER_CODEC = "settings_snapcast_server_codec";
+
     /** The older switch "Play to Snapcast groups" (the name is historical: it was an experiment). Read only to move an install. */
     public static final String LEGACY_KEY_PLAY = "settings_snapcast_play_experimental";
     /** The key that says that an install has been moved to this structure. */
     public static final String KEY_MIGRATED = "snapcast_settings_structure";
+
+    /** Reads a text preference; {@code SharedPreferences} in the app. */
+    public interface StringSource {
+        String getString(String key, String defaultValue);
+    }
+
+    /** @return the codec of the stream that the phone makes on a server it feeds: the choice if the device can do it, else FLAC */
+    public static String feedCodec(StringSource source, int sdkInt) {
+        return codec(source, KEY_FEED_CODEC, sdkInt);
+    }
+
+    /** @return the codec of the streams of the phone's own server: the choice if the device can do it, else FLAC */
+    public static String serverCodec(StringSource source, int sdkInt) {
+        return codec(source, KEY_SERVER_CODEC, sdkInt);
+    }
+
+    private static String codec(StringSource source, String key, int sdkInt) {
+        if (source == null) {
+            return SnapcastCodecs.DEFAULT;
+        }
+        try {
+            return SnapcastCodecs.normalize(source.getString(key, SnapcastCodecs.DEFAULT), sdkInt);
+        } catch (RuntimeException damaged) {
+            return SnapcastCodecs.DEFAULT;
+        }
+    }
 
     /** Reads a boolean preference; {@code SharedPreferences} in the app. */
     public interface BooleanSource {

@@ -206,4 +206,13 @@
     <string name="settings_renderer_output_summary_sendspin">De ontvanger speelt alleen audio af op de gekozen Sendspin-speler of -groep. Deze telefoon blijft stil, tenzij hij de gekozen speler is. Afbeeldingen en video\'s worden niet afgespeeld.</string>
     <string name="settings_snapcast_server_title">Snapcast-server (deze telefoon)</string>
     <string name="settings_snapcast_server_summary">Standaard uit. Maakt van deze telefoon een Snapcast-server op het lokale netwerk: Snapcast-clients (snapclient, andere telefoons) kunnen verbinden en de Snapcast-pagina\'s van de app tonen hem zoals elke server. Iedereen op je netwerk kan dan meedoen, groepen en volume wijzigen en audio sturen: er is geen wachtwoord en niets is versleuteld. Heeft wifi nodig. De telefoon blijft alleen wakker terwijl er iets speelt. Poorten 1704 en 1705, en 4953 tot 4962 voor bronnen. Vereist de Snapcast-diensten.</string>
+    <string name="settings_snapcast_feed_codec_title">Codec wanneer YAACC op een Snapcast-server afspeelt</string>
+    <string name="settings_snapcast_feed_codec_summary">De codec waarin de server de stream van deze telefoon naar zijn clients stuurt wanneer YAACC op een Snapcast-server afspeelt. YAACC zelf stuurt de server altijd PCM. Een stream die al op de server bestaat behoudt zijn codec totdat hij wordt verwijderd. Opus vereist Android 10 of nieuwer en een server die het ondersteunt.</string>
+    <string name="settings_snapcast_server_codec_title">Codec van de YAACC-Snapcast-server</string>
+    <string name="settings_snapcast_server_codec_summary">De codec waarin de Snapcast-server van deze telefoon zijn streams naar de clients stuurt: voor de stream van deze telefoon wanneer die op de eigen server afspeelt en voor streams die een andere app toevoegt zonder codec op te geven. Een stream die een codec opgeeft behoudt die.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (verliesvrij, aanbevolen)</item>
+        <item>PCM (ongecomprimeerd, meest betrouwbaar)</item>
+        <item>Opus (minste verkeer, met verlies)</item>
+    </string-array>
 </resources>

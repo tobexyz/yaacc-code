@@ -206,4 +206,13 @@
     <string name="settings_renderer_output_summary_sendspin">O receptor reproduz somente áudio no player ou grupo Sendspin escolhido. Este telefone fica em silêncio, a menos que seja o player escolhido. Imagens e vídeos não são reproduzidos.</string>
     <string name="settings_snapcast_server_title">Servidor Snapcast (este telefone)</string>
     <string name="settings_snapcast_server_summary">Desativado por padrão. Torna este telefone um servidor Snapcast da rede local: clientes Snapcast (snapclient, outros telefones) podem entrar e as páginas Snapcast do app o listam como qualquer servidor. Qualquer pessoa na sua rede poderá então entrar, mudar grupos e volume e enviar áudio: não há senha e nada é criptografado. Precisa de Wi-Fi. O telefone só fica acordado enquanto algo toca. Portas 1704 e 1705, e 4953 a 4962 para fontes. Requer os serviços Snapcast.</string>
+    <string name="settings_snapcast_feed_codec_title">Codec quando o YAACC reproduz num servidor Snapcast</string>
+    <string name="settings_snapcast_feed_codec_summary">O codec em que o servidor envia o fluxo deste telemóvel aos seus clientes quando o YAACC reproduz num servidor Snapcast. O próprio YAACC envia sempre PCM ao servidor. Um fluxo que já existe no servidor mantém o seu codec até ser removido. O Opus requer Android 10 ou posterior e um servidor que o suporte.</string>
+    <string name="settings_snapcast_server_codec_title">Codec do servidor Snapcast do YAACC</string>
+    <string name="settings_snapcast_server_codec_summary">O codec em que o servidor Snapcast deste telemóvel envia os seus fluxos aos clientes: para o fluxo deste telemóvel quando reproduz no seu próprio servidor e para fluxos que outra aplicação adiciona sem indicar codec. Um fluxo que indica um codec mantém-no.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (sem perdas, recomendado)</item>
+        <item>PCM (sem compressão, o mais fiável)</item>
+        <item>Opus (menos tráfego, com perdas)</item>
+    </string-array>
 </resources>

@@ -206,4 +206,13 @@
     <string name="settings_renderer_output_summary_sendspin">Der Empfänger spielt nur Audio in den gewählten Sendspin-Player oder die gewählte Gruppe. Dieses Telefon bleibt stumm, außer es ist der gewählte Player. Bilder und Videos werden nicht abgespielt.</string>
     <string name="settings_snapcast_server_title">Snapcast-Server (dieses Telefon)</string>
     <string name="settings_snapcast_server_summary">Standardmäßig aus. Macht dieses Telefon zu einem Snapcast-Server im lokalen Netzwerk: Snapcast-Clients (snapclient, andere Telefone) können sich verbinden, und die Snapcast-Seiten der App zeigen ihn wie jeden Server. Jeder in deinem Netzwerk kann dann beitreten, Gruppen und Lautstärke ändern und Audio an ihn senden: Es gibt kein Passwort und nichts ist verschlüsselt. Braucht WLAN. Das Telefon bleibt nur wach, solange etwas spielt. Ports 1704 und 1705, sowie 4953 bis 4962 für Quellen. Benötigt die Snapcast-Dienste.</string>
+    <string name="settings_snapcast_feed_codec_title">Codec, wenn YAACC auf einen Snapcast-Server abspielt</string>
+    <string name="settings_snapcast_feed_codec_summary">Der Codec, in dem der Server den Stream dieses Telefons an seine Clients sendet, wenn YAACC auf einen Snapcast-Server abspielt. YAACC selbst sendet dem Server immer PCM. Ein Stream, der auf dem Server schon besteht, behält seinen Codec, bis er entfernt wird. Opus braucht Android 10 oder neuer und einen Server, der es unterstützt.</string>
+    <string name="settings_snapcast_server_codec_title">Codec des YAACC-Snapcast-Servers</string>
+    <string name="settings_snapcast_server_codec_summary">Der Codec, in dem der Snapcast-Server dieses Telefons seine Streams an die Clients sendet: für den Stream dieses Telefons, wenn es auf den eigenen Server abspielt, und für Streams, die eine andere App ohne Codec-Angabe hinzufügt. Ein Stream mit Codec-Angabe behält ihn.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (verlustfrei, empfohlen)</item>
+        <item>PCM (unkomprimiert, am zuverlässigsten)</item>
+        <item>Opus (wenig Datenverkehr, verlustbehaftet)</item>
+    </string-array>
 </resources>

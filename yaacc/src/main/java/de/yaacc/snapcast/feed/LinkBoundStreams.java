@@ -43,10 +43,19 @@ public final class LinkBoundStreams implements FeedStreams {
     private SnapcastOperations boundTo;
     private volatile SnapcastStreams bound;
 
+    private final java.util.function.Supplier<String> codec;
+
     public LinkBoundStreams(FeedOperationsSource source, String phoneName, SnapcastStreams.MarkerStore markerStore) {
-        if (source == null || markerStore == null) {
+        this(source, phoneName, markerStore, () -> "flac");
+    }
+
+    /** @param codec the codec that the server sends the stream in, asked for when the stream is made */
+    public LinkBoundStreams(FeedOperationsSource source, String phoneName, SnapcastStreams.MarkerStore markerStore,
+                            java.util.function.Supplier<String> codec) {
+        if (source == null || markerStore == null || codec == null) {
             throw new IllegalArgumentException("missing argument");
         }
+        this.codec = codec;
         this.source = source;
         this.phoneName = phoneName;
         this.markerStore = markerStore;
@@ -59,7 +68,7 @@ public final class LinkBoundStreams implements FeedStreams {
         }
         if (operations != boundTo) {
             boundTo = operations;
-            bound = new SnapcastStreams(operations, phoneName, markerStore);
+            bound = new SnapcastStreams(operations, phoneName, markerStore, codec);
         }
         return bound;
     }

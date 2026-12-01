@@ -131,6 +131,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         setUpSnapcastClient();
+        setUpSnapcastCodecs();
         setUpRendererOutput();
         scrollToRequestedSection();
 
@@ -337,6 +338,30 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             SnapcastClientDialog.show(requireContext());
             return true;
         });
+    }
+
+    /**
+     * The two lists of the codec of a Snapcast stream (the feed to a server and the server of this phone): FLAC and PCM everywhere, Opus
+     * only where the platform has an encoder (Android 10 or later; {@link de.yaacc.snapcast.SnapcastCodecs#choices}).
+     */
+    private void setUpSnapcastCodecs() {
+        java.util.List<String> allowed = de.yaacc.snapcast.SnapcastCodecs.choices(android.os.Build.VERSION.SDK_INT);
+        for (String key : new String[]{getString(R.string.settings_snapcast_feed_codec), getString(R.string.settings_snapcast_server_codec)}) {
+            ListPreference list = findPreference(key);
+            if (list == null || list.getEntries() == null || list.getEntryValues() == null) {
+                continue;
+            }
+            java.util.List<CharSequence> entries = new java.util.ArrayList<>();
+            java.util.List<CharSequence> values = new java.util.ArrayList<>();
+            for (int i = 0; i < list.getEntryValues().length; i++) {
+                if (allowed.contains(list.getEntryValues()[i].toString())) {
+                    entries.add(list.getEntries()[i]);
+                    values.add(list.getEntryValues()[i]);
+                }
+            }
+            list.setEntries(entries.toArray(new CharSequence[0]));
+            list.setEntryValues(values.toArray(new CharSequence[0]));
+        }
     }
 
     private void populateNetworkInterfaceList() {

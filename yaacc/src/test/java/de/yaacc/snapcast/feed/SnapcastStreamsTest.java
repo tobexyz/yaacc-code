@@ -87,6 +87,18 @@ public class SnapcastStreamsTest {
     // ---- name, marker, uri
 
     @Test
+    public void theUriAsksTheServerForTheChosenCodec() {
+        assertTrue(SnapcastStreams.buildUri(4953, "x", "pcm").endsWith("&codec=pcm"));
+        assertTrue(SnapcastStreams.buildUri(4953, "x", "opus").endsWith("&codec=opus"));
+        assertTrue("flac without a choice", SnapcastStreams.buildUri(4953, "x").endsWith("&codec=flac"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void aCodecThatIsNotOneOfOursIsRefused() {
+        SnapcastStreams.buildUri(4953, "x", "vorbis&mode=client");
+    }
+
+    @Test
     public void theNameIsYaaccPhoneNameAndTheMarker() {
         SnapcastStreams streams = streams();
 

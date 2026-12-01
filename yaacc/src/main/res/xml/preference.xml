@@ -285,6 +285,14 @@
             android:key="@string/settings_snapcast_server"
             android:summary="@string/settings_snapcast_server_summary"
             android:title="@string/settings_snapcast_server_title" />
+        <ListPreference
+            android:defaultValue="flac"
+            android:dependency="@string/settings_snapcast_server"
+            android:entries="@array/snapcast_codec_entries"
+            android:entryValues="@array/snapcast_codec_values"
+            android:key="@string/settings_snapcast_server_codec"
+            android:summary="@string/settings_snapcast_server_codec_summary"
+            android:title="@string/settings_snapcast_server_codec_title" />
         <CheckBoxPreference
             android:defaultValue="false"
             android:dependency="@string/settings_snapcast_services"
@@ -296,6 +304,14 @@
             android:key="@string/settings_snapcast_client_open"
             android:summary="@string/settings_snapcast_client_open_summary"
             android:title="@string/settings_snapcast_client_open_title" />
+        <ListPreference
+            android:defaultValue="flac"
+            android:dependency="@string/settings_snapcast_enabled"
+            android:entries="@array/snapcast_codec_entries"
+            android:entryValues="@array/snapcast_codec_values"
+            android:key="@string/settings_snapcast_feed_codec"
+            android:summary="@string/settings_snapcast_feed_codec_summary"
+            android:title="@string/settings_snapcast_feed_codec_title" />
         <Preference
             android:dependency="@string/settings_snapcast_enabled"
             android:key="@string/settings_snapcast_servers"

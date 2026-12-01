@@ -206,4 +206,13 @@
     <string name="settings_renderer_output_summary_sendspin">El receptor reproduce solo audio en el reproductor o grupo Sendspin elegido. Este teléfono permanece en silencio salvo que sea el reproductor elegido. No se reproducen imágenes ni vídeos.</string>
     <string name="settings_snapcast_server_title">Servidor Snapcast (este teléfono)</string>
     <string name="settings_snapcast_server_summary">Desactivado por defecto. Convierte este teléfono en un servidor Snapcast de la red local: los clientes Snapcast (snapclient, otros teléfonos) pueden unirse y las páginas Snapcast de la app lo muestran como cualquier servidor. Cualquiera en tu red podrá entonces unirse, cambiar grupos y volumen y enviarle audio: no hay contraseña y nada está cifrado. Necesita Wi-Fi. El teléfono solo se mantiene despierto mientras algo suena. Puertos 1704 y 1705, y 4953 a 4962 para fuentes. Necesita los servicios de Snapcast.</string>
+    <string name="settings_snapcast_feed_codec_title">Códec cuando YAACC reproduce en un servidor Snapcast</string>
+    <string name="settings_snapcast_feed_codec_summary">El códec con el que el servidor envía el flujo de este teléfono a sus clientes cuando YAACC reproduce en un servidor Snapcast. YAACC siempre envía PCM al servidor. Un flujo que ya existe en el servidor conserva su códec hasta que se elimina. Opus requiere Android 10 o posterior y un servidor que lo admita.</string>
+    <string name="settings_snapcast_server_codec_title">Códec del servidor Snapcast de YAACC</string>
+    <string name="settings_snapcast_server_codec_summary">El códec con el que el servidor Snapcast de este teléfono envía sus flujos a los clientes: para el flujo de este teléfono cuando reproduce en su propio servidor y para los flujos que otra aplicación añade sin indicar códec. Un flujo que indica un códec lo conserva.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (sin pérdida, recomendado)</item>
+        <item>PCM (sin comprimir, el más fiable)</item>
+        <item>Opus (menos tráfico, con pérdida)</item>
+    </string-array>
 </resources>

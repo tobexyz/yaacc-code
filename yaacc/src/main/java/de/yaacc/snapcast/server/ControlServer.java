@@ -49,8 +49,14 @@ public final class ControlServer implements ControlSession.Hub, AutoCloseable {
     private int sockets;
 
     public ControlServer(SnapcastServer server, Predicate<InetAddress> accept, int maxConnections) {
+        this(server, accept, maxConnections, () -> "pcm");
+    }
+
+    /** @param defaultCodec the codec of a stream that is added without one */
+    public ControlServer(SnapcastServer server, Predicate<InetAddress> accept, int maxConnections,
+                         java.util.function.Supplier<String> defaultCodec) {
         this.server = server;
-        this.dispatcher = new RpcDispatcher(server);
+        this.dispatcher = new RpcDispatcher(server, defaultCodec);
         this.accept = accept;
         this.maxConnections = maxConnections;
         server.setNotifier(list -> broadcast(list, null));

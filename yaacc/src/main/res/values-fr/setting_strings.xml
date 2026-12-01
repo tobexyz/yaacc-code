@@ -206,4 +206,13 @@
     <string name="settings_renderer_output_summary_sendspin">Le récepteur ne lit que de l\'audio dans le lecteur ou groupe Sendspin choisi. Ce téléphone reste muet, sauf s\'il est le lecteur choisi. Les images et les vidéos ne sont pas lues.</string>
     <string name="settings_snapcast_server_title">Serveur Snapcast (ce téléphone)</string>
     <string name="settings_snapcast_server_summary">Désactivé par défaut. Fait de ce téléphone un serveur Snapcast du réseau local : des clients Snapcast (snapclient, autres téléphones) peuvent le rejoindre et les pages Snapcast de l\'application le listent comme n\'importe quel serveur. Toute personne de votre réseau peut alors le rejoindre, changer les groupes et le volume et lui envoyer de l\'audio : il n\'y a pas de mot de passe et rien n\'est chiffré. Nécessite le Wi-Fi. Le téléphone ne reste éveillé que pendant une lecture. Ports 1704 et 1705, et 4953 à 4962 pour les sources. Nécessite les services Snapcast.</string>
+    <string name="settings_snapcast_feed_codec_title">Codec quand YAACC lit sur un serveur Snapcast</string>
+    <string name="settings_snapcast_feed_codec_summary">Le codec dans lequel le serveur envoie le flux de ce téléphone à ses clients quand YAACC lit sur un serveur Snapcast. YAACC envoie toujours du PCM au serveur. Un flux qui existe déjà sur le serveur garde son codec jusqu’à sa suppression. Opus demande Android 10 ou plus récent et un serveur qui le prend en charge.</string>
+    <string name="settings_snapcast_server_codec_title">Codec du serveur Snapcast de YAACC</string>
+    <string name="settings_snapcast_server_codec_summary">Le codec dans lequel le serveur Snapcast de ce téléphone envoie ses flux aux clients : pour le flux de ce téléphone quand il lit sur son propre serveur et pour les flux qu’une autre application ajoute sans indiquer de codec. Un flux qui indique un codec le garde.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (sans perte, recommandé)</item>
+        <item>PCM (non compressé, le plus fiable)</item>
+        <item>Opus (le moins de trafic, avec perte)</item>
+    </string-array>
 </resources>

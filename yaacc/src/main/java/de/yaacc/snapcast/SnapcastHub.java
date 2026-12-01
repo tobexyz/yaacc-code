@@ -118,7 +118,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
         // the phone's own client ids, the current one and the old per-server ones of this install (task 12.19), for the merge of the lists
         this.receivers.setOwnIdsSource(servers -> SnapcastClientIdentities.ownIds(this.context, servers));
         this.feeds = new SnapcastFeedSessions(receivers, SnapcastMarkerStore.forContext(this.context), scheduler,
-                PcmFeederOutput.FACTORY);
+                PcmFeederOutput.FACTORY, this::codecFor);
         directory.setManualServers(manualServers.list());
         // the servers of the selected groups are known at once, without a scan (see SnapcastSelectedServers)
         selectedServers.restore();
@@ -260,6 +260,33 @@ public final class SnapcastHub implements SnapcastGroupSource {
      * The discovery report for the screen and the clipboard (see {@link SnapcastDiscoveryReport}). It names the servers
      * and addresses found: the caller says so near the copy button.
      */
+    /**
+     * The codec that a server is asked to send the stream of this phone in: the choice for the phone's own server when the server is
+     * the phone's own, else the choice for feeding other servers (Settings > Snapcast).
+     */
+    private String codecFor(de.yaacc.snapcast.discovery.ServerKey key) {
+        SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        int sdk = android.os.Build.VERSION.SDK_INT;
+        de.yaacc.snapcast.server.SnapcastServerRuntime.View own = de.yaacc.snapcast.server.SnapcastServerRuntime.get();
+        boolean ownServer = SnapcastCodecs.isOwnServer(key.getEndpoint().getHost(), key.getEndpoint().getPort(), own.running,
+                own.controlPort, SnapcastHub::isLocalAddress);
+        return SnapcastCodecs.forFeed(ownServer, SnapcastSettings.serverCodec(preferences::getString, sdk),
+                SnapcastSettings.feedCodec(preferences::getString, sdk), sdk);
+    }
+
+    /** True for an address of this phone: the loopback or one of its network interfaces. */
+    private static boolean isLocalAddress(String host) {
+        try {
+            java.net.InetAddress address = java.net.InetAddress.getByName(host); // a literal address only: the key holds one
+            if (address.isLoopbackAddress() || address.isAnyLocalAddress()) {
+                return true;
+            }
+            return java.net.NetworkInterface.getByInetAddress(address) != null;
+        } catch (java.io.IOException | RuntimeException notLocal) {
+            return false;
+        }
+    }
+
     public String discoveryReport() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
         List<SnapcastDiscoveryReport.ServerLine> servers = new java.util.ArrayList<>();
