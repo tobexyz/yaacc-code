@@ -646,6 +646,52 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
         return false;
     }
 
+    /**
+     * What this server said and why each of its groups is listed or not, for the discovery report: one line for the link and the
+     * last status, one line for each group with its clients. Nothing is read from the network.
+     */
+    public List<String> describe(ServerKey key) {
+        List<SnapcastDirectory.Entry> entries = directory.snapshot();
+        List<String> lines = new ArrayList<>();
+        synchronized (lock) {
+            View view = views.get(key);
+            if (view == null || view.status == null) {
+                lines.add(view == null || view.link == null ? "no link open (a link is opened while a receiver list is shown), no status yet"
+                        : "link open, no status yet");
+                return lines;
+            }
+            lines.add((view.link == null ? "link closed" : view.online ? "link open, connection up" : "link open, connection down")
+                    + ", last status: " + view.status.getGroups().size() + " group(s)");
+            SnapcastMergedClients merged = mergedLocked(entries);
+            long now = clock.nowMillis();
+            for (SnapcastGroup group : view.status.getGroups()) {
+                StringBuilder line = new StringBuilder("group ").append(group.getId()).append(" (stream ")
+                        .append(group.getStreamId()).append("): ");
+                if (group.getClients().isEmpty()) {
+                    line.append("no clients");
+                }
+                for (int i = 0; i < group.getClients().size(); i++) {
+                    SnapcastClient client = group.getClients().get(i);
+                    line.append(i == 0 ? "" : ", ").append(client.getDisplayName()).append(client.isConnected() ? " online" : " offline");
+                }
+                SnapcastGroup shown = merged.visible(key, group);
+                String why;
+                if (shown == null) {
+                    why = "not listed, every client is shown on another server";
+                } else if (hasClientOnline(shown)) {
+                    why = "listed";
+                } else {
+                    Long since = offlineSince.get(onlineKey(key, group));
+                    why = since == null ? "not listed, no client was seen online"
+                            : since == ONLINE || now - since < OFFLINE_CLIENT_GRACE_MILLIS ? "listed, the last client went offline a moment ago"
+                            : "not listed, every client is offline";
+                }
+                lines.add(line.append(" -> ").append(why).toString());
+            }
+        }
+        return lines;
+    }
+
     /** What the lists call a server: the name it announced or the user gave, else its address. */
     private static String serverNameOf(SnapcastDirectory.Entry entry) {
         String name = entry.getDisplayName();

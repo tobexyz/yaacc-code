@@ -267,7 +267,8 @@ public final class SnapcastHub implements SnapcastGroupSource {
             SnapcastDiscoveryReport.Origin origin = entry.isManual() ? SnapcastDiscoveryReport.Origin.TYPED
                     : entry.isRemembered() && !entry.isDiscovered() && !entry.isLost() ? SnapcastDiscoveryReport.Origin.REMEMBERED
                     : SnapcastDiscoveryReport.Origin.FOUND;
-            servers.add(new SnapcastDiscoveryReport.ServerLine(entry.getKey().asString(), entry.getDisplayName(), origin));
+            servers.add(new SnapcastDiscoveryReport.ServerLine(entry.getKey().asString(), entry.getDisplayName(), origin)
+                    .details(receivers.describe(entry.getKey())));
         }
         SnapcastDiscoveryReport.Facts facts = new SnapcastDiscoveryReport.Facts()
                 .device(android.os.Build.MANUFACTURER + " " + android.os.Build.MODEL + " / API " + android.os.Build.VERSION.SDK_INT)

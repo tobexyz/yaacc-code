@@ -298,6 +298,20 @@ public class SnapcastReceiversTest {
     }
 
     @Test
+    public void theDescriptionSaysWhyAGroupIsListedOrNot() throws Exception {
+        server(2);
+        assertTrue(receivers.describe(key(2)).get(0).contains("no status yet"));
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen")), groupWith("g2", offlineClient("c2", "Gone"))), true);
+
+        List<String> lines = receivers.describe(key(2));
+
+        assertTrue(lines.toString(), lines.get(0).contains("2 group(s)"));
+        assertTrue(lines.toString(), lines.get(1).contains("Kitchen online") && lines.get(1).endsWith("listed"));
+        assertTrue(lines.toString(), lines.get(2).contains("Gone offline") && lines.get(2).contains("not listed, no client was seen online"));
+    }
+
+    @Test
     public void theNameTellsTheServerSoTheSameClientOnTwoServersCanBeTold() throws Exception {
         server(2);
         server(3);

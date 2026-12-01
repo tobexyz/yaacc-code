@@ -222,6 +222,18 @@ public class SnapcastDiscoveryReportTest {
     }
 
     @Test
+    public void whatAServerSaidIsUnderItsLine() {
+        SnapcastDiscoveryReport.Facts facts = healthy().servers(Arrays.asList(
+                new SnapcastDiscoveryReport.ServerLine("192.168.1.5:1705", "Living room", SnapcastDiscoveryReport.Origin.FOUND)
+                        .details(Arrays.asList("link closed, last status: 1 group", "group g1: Kitchen online -> listed"))));
+
+        String report = SnapcastDiscoveryReport.of(facts, log.snapshot());
+
+        assertTrue(report, report.contains("    group g1: Kitchen online -> listed"));
+        assertTrue(report, report.indexOf("Living room") < report.indexOf("group g1"));
+    }
+
+    @Test
     public void noServersIsSaid() {
         String report = SnapcastDiscoveryReport.of(healthy().servers(Collections.<SnapcastDiscoveryReport.ServerLine>emptyList()),
                 log.snapshot());

@@ -102,11 +102,23 @@ public final class SnapcastDiscoveryReport {
         private final String endpoint;
         private final String name;
         private final Origin origin;
+        private final List<String> details = new ArrayList<>();
 
         public ServerLine(String endpoint, String name, Origin origin) {
             this.endpoint = SnapcastDisplayText.of(endpoint, 80);
             this.name = SnapcastDisplayText.of(name, 64);
             this.origin = origin;
+        }
+
+        /** What the server said (its groups and clients) and why a group is listed or not: lines under the server. */
+        public ServerLine details(List<String> lines) {
+            details.clear();
+            if (lines != null) {
+                for (String line : lines) {
+                    details.add(SnapcastDisplayText.of(line, 160));
+                }
+            }
+            return this;
         }
     }
 
@@ -248,6 +260,9 @@ public final class SnapcastDiscoveryReport {
                     out.append("  ").append(server.name);
                 }
                 out.append("  (").append(server.origin.text).append(")\n");
+                for (String detail : server.details) {
+                    out.append("    ").append(detail).append('\n');
+                }
             }
         }
         appendEvents(out, log);
