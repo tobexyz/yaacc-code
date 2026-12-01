@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.fail;
@@ -54,7 +55,7 @@ public class ResolvingTransportTest {
             return LOOPBACK;
         }, 1_000);
         try (ServerSocket server = new ServerSocket(0, 5, LOOPBACK)) {
-            ServerEndpoint endpoint = ServerEndpoint.parse("127.0.0.1:" + server.getLocalPort());
+            ServerEndpoint endpoint = SnapcastEndpoints.parse("127.0.0.1:" + server.getLocalPort());
 
             SnapcastTransport.Connection connection = new ResolvingTransport(endpoint, resolver).open(2_000);
 
@@ -69,7 +70,7 @@ public class ResolvingTransportTest {
     public void aHostNameConnectsToTheResolvedAddress() throws Exception {
         Resolver resolver = new Resolver(host -> LOOPBACK, 1_000);
         try (ServerSocket server = new ServerSocket(0, 5, LOOPBACK)) {
-            ServerEndpoint endpoint = ServerEndpoint.parse("snap.local:" + server.getLocalPort());
+            ServerEndpoint endpoint = SnapcastEndpoints.parse("snap.local:" + server.getLocalPort());
 
             SnapcastTransport.Connection connection = new ResolvingTransport(endpoint, resolver).open(2_000);
 
@@ -84,7 +85,7 @@ public class ResolvingTransportTest {
             throw new java.net.UnknownHostException();
         }, 1_000);
         try {
-            new ResolvingTransport(ServerEndpoint.parse("nope.local"), resolver).open(500);
+            new ResolvingTransport(SnapcastEndpoints.parse("nope.local"), resolver).open(500);
             fail("should fail");
         } catch (IOException expected) {
             // fine: the session reports it and tries again later

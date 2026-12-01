@@ -18,6 +18,7 @@
  */
 package de.yaacc.player;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -119,7 +120,7 @@ public class SnapcastPlayerTest {
         when(controller.sink()).thenReturn(controllerSink);
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup("g-a", "Attic", false, "Default", Collections.singletonList(member));
-        device = SnapcastGroupDevice.of(ServerEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
+        device = SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group, false,
                 new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
     }
 

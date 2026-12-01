@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -46,8 +47,8 @@ import de.yaacc.multiroom.discovery.ServerEndpoint;
  */
 public class SnapcastRendererOutputTest {
 
-    private static final String ID = SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g-1");
-    private static final String OTHER = SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g-2");
+    private static final String ID = SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g-1");
+    private static final String OTHER = SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g-2");
 
     private static SnapcastRendererOutput.StringSource prefs(String output, String group) {
         Map<String, String> stored = new HashMap<>();

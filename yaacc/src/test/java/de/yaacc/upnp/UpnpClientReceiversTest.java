@@ -18,6 +18,7 @@
  */
 package de.yaacc.upnp;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -60,7 +61,7 @@ import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastVolume;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.upnp.registry.Registry;
 
 /**
@@ -72,7 +73,7 @@ import de.yaacc.upnp.registry.Registry;
 public class UpnpClientReceiversTest {
 
     private static final String KEY = "selected_receivers";
-    private static final ServerKey SERVER = ServerEndpoint.parse("192.168.1.5:1705").toKey();
+    private static final ServerKey SERVER = SnapcastEndpoints.parse("192.168.1.5:1705").toKey();
 
     private static final class FakeGroups implements SnapcastGroupSource {
         final Map<String, SnapcastGroupDevice> byId = new HashMap<>();

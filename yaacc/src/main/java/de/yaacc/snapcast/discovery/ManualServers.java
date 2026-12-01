@@ -16,13 +16,15 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.discovery;
+package de.yaacc.snapcast.discovery;
 
+import de.yaacc.multiroom.discovery.ServerEndpoint;
+import de.yaacc.util.StringStore;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The snapservers the user typed in, kept as a plain list of {@code host:port} lines in a {@link Storage} (the app's
+ * The snapservers the user typed in, kept as a plain list of {@code host:port} lines in a {@link StringStore} (the app's
  * preferences). Nothing but the endpoint is stored: no credentials, no names from a server. Whatever is read back is
  * checked again with {@link ServerEndpoint#parse}, so a damaged or edited store cannot put anything else into the
  * list. Thread safe; pure (the storage is behind an interface).
@@ -31,14 +33,6 @@ public final class ManualServers {
 
     /** The most manual servers; the same cap as the directory. */
     public static final int MAX_SERVERS = 16;
-
-    /** Where the list lives; a string in the preferences. */
-    public interface Storage {
-        /** @return the stored text, or null when there is none */
-        String read();
-
-        void write(String text);
-    }
 
     /** The outcome of {@link #add}. */
     public enum AddResult {
@@ -51,10 +45,10 @@ public final class ManualServers {
         FULL
     }
 
-    private final Storage storage;
+    private final StringStore storage;
     private final Object lock = new Object();
 
-    public ManualServers(Storage storage) {
+    public ManualServers(StringStore storage) {
         this.storage = storage;
     }
 
@@ -67,7 +61,7 @@ public final class ManualServers {
 
     /** Adds a server typed by the user (the text is not trimmed: white space is refused). */
     public AddResult add(String text) {
-        ServerEndpoint endpoint = ServerEndpoint.parse(text);
+        ServerEndpoint endpoint = SnapcastEndpoints.parse(text);
         if (endpoint == null) {
             return AddResult.INVALID;
         }
@@ -104,7 +98,7 @@ public final class ManualServers {
             return servers;
         }
         for (String line : stored.split("\n", -1)) {
-            ServerEndpoint endpoint = ServerEndpoint.parse(line);
+            ServerEndpoint endpoint = SnapcastEndpoints.parse(line);
             if (endpoint != null && !servers.contains(endpoint)) {
                 servers.add(endpoint);
                 if (servers.size() >= MAX_SERVERS) {

@@ -19,9 +19,7 @@
 package de.yaacc.snapcast.discovery;
 
 import de.yaacc.multiroom.discovery.AddressFilter;
-import de.yaacc.multiroom.discovery.ManualServers;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
 import java.net.InetAddress;
 import java.util.ArrayList;
 import java.util.Collection;

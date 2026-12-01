@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.server;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -76,7 +77,7 @@ public class ControlServerTest {
     }
 
     private SnapcastSession connect() {
-        ServerEndpoint endpoint = ServerEndpoint.parse("127.0.0.1:" + control.port());
+        ServerEndpoint endpoint = SnapcastEndpoints.parse("127.0.0.1:" + control.port());
         SnapcastRpc.Config config = new SnapcastRpc.Config().callTimeoutMs(5_000).readTimeoutMs(2_000).backoffInitialMs(20).backoffMaxMs(50);
         SnapcastSession session = new SnapcastSession(endpoint.toKey(), new SocketTransport(endpoint.getAddress(), endpoint.getPort()), config,
                 MonotonicClock.SYSTEM, (task, delay) -> new Thread(() -> {

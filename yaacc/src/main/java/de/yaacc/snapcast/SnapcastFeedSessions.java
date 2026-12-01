@@ -24,7 +24,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import de.yaacc.snapcast.control.RetryScheduler;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.multiroom.feed.FeedClock;
 import de.yaacc.multiroom.feed.FeedOutputFactory;
 import de.yaacc.snapcast.feed.FeedSlots;

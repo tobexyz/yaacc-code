@@ -17,6 +17,7 @@
  */
 package de.yaacc.browser;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
@@ -61,7 +62,7 @@ public class DeviceSheetListedRowsTest {
     private static SnapcastGroupDevice snapcastGroup() {
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup("g", "Group", false, "Default", Collections.singletonList(member));
-        return SnapcastGroupDevice.of(ServerEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
+        return SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group, false,
                 new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
     }
 

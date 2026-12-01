@@ -18,6 +18,7 @@
  */
 package de.yaacc.upnp.server.renderingcontrol;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -43,8 +44,8 @@ import de.yaacc.multiroom.discovery.ServerEndpoint;
  */
 public class OutputRoutedVolumeTest {
 
-    private static final String ID = SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g-1");
-    private static final String OTHER_ID = SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g-2");
+    private static final String ID = SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g-1");
+    private static final String OTHER_ID = SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g-2");
 
     private final Map<String, String> prefs = new HashMap<>();
     private final FakeLocal local = new FakeLocal();

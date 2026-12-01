@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import de.yaacc.snapcast.control.SnapcastException;
 import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastOperations;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.snapcast.feed.FeedOperationsSource;
 import de.yaacc.snapcast.feed.FeedServer;
 import de.yaacc.snapcast.feed.SnapcastFeedController;

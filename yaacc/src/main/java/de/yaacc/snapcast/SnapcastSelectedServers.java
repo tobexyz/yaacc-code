@@ -18,6 +18,8 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
+import de.yaacc.util.StringStore;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -27,8 +29,8 @@ import java.util.Set;
 import de.yaacc.multiroom.discovery.AddressFilter;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ManualServers;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * Remembers the servers that hold a <b>selected</b> Snapcast group, so that the selection survives an app restart even
@@ -44,11 +46,11 @@ import de.yaacc.multiroom.discovery.ServerKey;
  */
 public final class SnapcastSelectedServers {
 
-    private final ManualServers.Storage storage;
+    private final StringStore storage;
     private final SnapcastDirectory directory;
     private final Object lock = new Object();
 
-    public SnapcastSelectedServers(ManualServers.Storage storage, SnapcastDirectory directory) {
+    public SnapcastSelectedServers(StringStore storage, SnapcastDirectory directory) {
         this.storage = storage;
         this.directory = directory;
     }
@@ -136,7 +138,7 @@ public final class SnapcastSelectedServers {
             return servers;
         }
         for (String line : stored.split("\n", -1)) {
-            ServerEndpoint endpoint = ServerEndpoint.parse(line);
+            ServerEndpoint endpoint = SnapcastEndpoints.parse(line);
             if (isRememberable(endpoint) && !servers.contains(endpoint)) {
                 servers.add(endpoint);
                 if (servers.size() >= SnapcastDirectory.MAX_SERVERS) {

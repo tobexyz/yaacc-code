@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.ui;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -44,7 +45,7 @@ import de.yaacc.multiroom.discovery.ServerEndpoint;
 public class SnapcastRendererGroupChoicesTest {
 
     private static SnapcastServerListModel.Row row(String endpoint, String name, SnapcastServerListModel.Kind kind) {
-        ServerEndpoint parsed = ServerEndpoint.parse(endpoint);
+        ServerEndpoint parsed = SnapcastEndpoints.parse(endpoint);
         assertNotNull(endpoint, parsed);
         return new SnapcastServerListModel.Row(parsed.toKey(), parsed.toString(), name, kind, false);
     }
@@ -55,7 +56,7 @@ public class SnapcastRendererGroupChoicesTest {
             members.add(new SnapcastClient("c" + i, "client", "", true, new SnapcastVolume(50, false), 0));
         }
         SnapcastGroup group = new SnapcastGroup(groupId, name, false, "Default", members);
-        return SnapcastGroupDevice.of(ServerEndpoint.parse(endpoint).toKey(), group, false,
+        return SnapcastGroupDevice.of(SnapcastEndpoints.parse(endpoint).toKey(), group, false,
                 new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
     }
 

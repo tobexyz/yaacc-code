@@ -23,7 +23,7 @@ import java.net.InetAddress;
 
 import de.yaacc.snapcast.control.SnapcastOperations;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The live view of one snapserver that the receivers need: the key, the last status that was read (immutable), and

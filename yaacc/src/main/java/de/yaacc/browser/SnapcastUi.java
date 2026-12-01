@@ -139,12 +139,12 @@ public final class SnapcastUi {
             final SnapcastRowText.Words words = rowWords(app);
             volumeKeys = new SnapcastVolumeKeys(id -> rowOf(app, id, words), new SnapcastVolumeKeys.Sink() {
                 @Override
-                public void setGroupVolume(de.yaacc.multiroom.discovery.ServerKey key, String groupId, int percent) {
+                public void setGroupVolume(de.yaacc.snapcast.discovery.ServerKey key, String groupId, int percent) {
                     shared.setGroupVolume(key, groupId, percent);
                 }
 
                 @Override
-                public void setGroupMuted(de.yaacc.multiroom.discovery.ServerKey key, String groupId, boolean muted) {
+                public void setGroupMuted(de.yaacc.snapcast.discovery.ServerKey key, String groupId, boolean muted) {
                     shared.setGroupMuted(key, groupId, muted);
                 }
             }, MonotonicClock.SYSTEM);

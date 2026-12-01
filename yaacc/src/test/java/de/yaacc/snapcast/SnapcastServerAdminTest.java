@@ -18,6 +18,8 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -36,8 +38,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ManualServers;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * "Remove server" in the settings means removed: the server leaves the manual list, the remembered flag and the stored
@@ -48,7 +50,7 @@ public class SnapcastServerAdminTest {
 
     private static final long GRACE = 30_000L;
 
-    private static final class MemoryStorage implements ManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
 
         @Override
@@ -96,7 +98,7 @@ public class SnapcastServerAdminTest {
     }
 
     private static ServerKey key(String text) {
-        return ServerEndpoint.parse(text).toKey();
+        return SnapcastEndpoints.parse(text).toKey();
     }
 
     private static String id(String server, String group) {
@@ -178,7 +180,7 @@ public class SnapcastServerAdminTest {
 
     @Test
     public void aRememberedServerThatIsNotManualCanBeRemovedToo() throws Exception {
-        directory.setRememberedServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2:1705")));
+        directory.setRememberedServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2:1705")));
         selection.ids.add(id("10.0.0.2:1705", "g-a"));
         selectedStorage.text = "10.0.0.2:1705";
 
@@ -214,8 +216,8 @@ public class SnapcastServerAdminTest {
     @Test
     public void aSelectionStoreThatFailsDoesNotStopTheRemovalAndDoesNotForgetOtherServers() {
         addManual("10.0.0.2");
-        directory.setRememberedServers(Arrays.asList(ServerEndpoint.parse("10.0.0.2:1705"),
-                ServerEndpoint.parse("10.0.0.7:1705")));
+        directory.setRememberedServers(Arrays.asList(SnapcastEndpoints.parse("10.0.0.2:1705"),
+                SnapcastEndpoints.parse("10.0.0.7:1705")));
         selectedStorage.text = "10.0.0.2:1705\n10.0.0.7:1705";
         SnapcastServerAdmin broken = new SnapcastServerAdmin(manual, directory, selected, new SnapcastServerAdmin.SelectionStore() {
             @Override

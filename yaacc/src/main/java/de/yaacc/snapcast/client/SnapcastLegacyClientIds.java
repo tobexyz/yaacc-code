@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.client;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -125,7 +126,7 @@ public final class SnapcastLegacyClientIds {
         String host = endpoint.getHost();
         String shown = host.indexOf(':') >= 0 ? "[" + host + "]" : host;
         texts.add(shown + ":" + SnapcastConnection.DEFAULT_PORT);
-        texts.add(shown + ":" + ServerEndpoint.DEFAULT_CONTROL_PORT);
+        texts.add(shown + ":" + SnapcastEndpoints.CONTROL_PORT);
         texts.add(shown + ":" + endpoint.getPort());
     }
 }

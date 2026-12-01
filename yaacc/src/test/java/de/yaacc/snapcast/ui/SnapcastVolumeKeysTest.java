@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.ui;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static de.yaacc.snapcast.ui.UiFixtures.client;
 import static de.yaacc.snapcast.ui.UiFixtures.group;
 import static org.junit.Assert.assertEquals;
@@ -37,7 +38,7 @@ import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The hardware volume keys on the focused Snapcast group (11.4): one step is {@value SnapcastVolumeKeys#STEP_PERCENT} points of
@@ -47,7 +48,7 @@ import de.yaacc.multiroom.discovery.ServerKey;
  */
 public class SnapcastVolumeKeysTest {
 
-    private static final ServerKey KEY = ServerEndpoint.parse("192.168.1.5").toKey();
+    private static final ServerKey KEY = SnapcastEndpoints.parse("192.168.1.5").toKey();
     private static final String ID = SnapcastGroupDevice.idOf(KEY, "g1");
 
     private static final SnapcastRowText.Words WORDS = new SnapcastRowText.Words() {

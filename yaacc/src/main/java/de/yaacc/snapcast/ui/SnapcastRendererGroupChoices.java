@@ -25,7 +25,7 @@ import java.util.Set;
 
 import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.snapcast.control.SnapcastDisplayText;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * What the group chooser of the renderer settings offers (task 9.1): first the servers of the server list (typed in, found

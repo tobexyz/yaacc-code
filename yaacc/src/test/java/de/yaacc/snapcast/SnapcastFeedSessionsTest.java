@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -63,7 +64,7 @@ public class SnapcastFeedSessionsTest {
     private static final SnapcastGroupDevice.Labels LABELS = new SnapcastGroupDevice.Labels("Snapcast group", "offline");
 
     private static final class FakeLink implements SnapcastServerLink {
-        final de.yaacc.multiroom.discovery.ServerKey key;
+        final de.yaacc.snapcast.discovery.ServerKey key;
         SnapcastServerStatus status;
         volatile boolean online;
         volatile InetAddress peer;
@@ -72,12 +73,12 @@ public class SnapcastFeedSessionsTest {
         final AtomicInteger retries = new AtomicInteger();
         final List<Listener> listeners = new ArrayList<>();
 
-        FakeLink(de.yaacc.multiroom.discovery.ServerKey key) {
+        FakeLink(de.yaacc.snapcast.discovery.ServerKey key) {
             this.key = key;
         }
 
         @Override
-        public de.yaacc.multiroom.discovery.ServerKey getKey() {
+        public de.yaacc.snapcast.discovery.ServerKey getKey() {
             return key;
         }
 
@@ -214,7 +215,7 @@ public class SnapcastFeedSessionsTest {
         directory.serviceFound("S2", InetAddress.getByAddress(new byte[]{10, 0, 0, 2}), 1705);
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(40, false), 0);
         SnapcastGroup group = new SnapcastGroup("g1", "Room", false, "Default", Collections.singletonList(member));
-        device = SnapcastGroupDevice.of(ServerEndpoint.parse("10.0.0.2").toKey(), group, false, LABELS);
+        device = SnapcastGroupDevice.of(SnapcastEndpoints.parse("10.0.0.2").toKey(), group, false, LABELS);
     }
 
     private SnapcastFeedController controller(Events events) {

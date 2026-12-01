@@ -101,9 +101,9 @@ public class OhRemoteTest {
         // the other renderer lists "this device" and two Snapcast groups, all of the type Playlist; it plays into the second group
         final List<de.yaacc.snapcast.SnapcastRendererSources.Entry> chosen = new ArrayList<>();
         final String groupId = de.yaacc.snapcast.SnapcastGroupDevice.idOf(
-                de.yaacc.multiroom.discovery.ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g2");
+                de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g2");
         final String otherId = de.yaacc.snapcast.SnapcastGroupDevice.idOf(
-                de.yaacc.multiroom.discovery.ServerEndpoint.parse("192.168.1.5:1705").toKey(), "g1");
+                de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g1");
         core.setSourceProvider(new OhSourceProvider() {
             @Override
             public de.yaacc.snapcast.SnapcastRendererSources.Snapshot snapshot() {

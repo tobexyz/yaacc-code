@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.feed;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import de.yaacc.multiroom.feed.FeedError;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -115,7 +116,7 @@ public class SnapcastFeedLinkRemovalTest {
         simulation.addPipeStream("Default");
         simulation.addGroup("g1", "Default", "c1");
         control = new LoopbackControlServer(simulation);
-        endpoint = ServerEndpoint.parse("127.0.0.1:" + control.port());
+        endpoint = SnapcastEndpoints.parse("127.0.0.1:" + control.port());
         directory = new SnapcastDirectory(MonotonicClock.SYSTEM, 30_000L);
         receivers = new SnapcastReceivers(directory, ep -> {
             // every server of this test is the loopback fake, whatever address the directory lists it under (an announcement

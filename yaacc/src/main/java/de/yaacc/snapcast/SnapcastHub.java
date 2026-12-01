@@ -41,9 +41,9 @@ import de.yaacc.snapcast.control.SnapcastRpc;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.snapcast.discovery.SnapcastDiscoveryLog;
 import de.yaacc.snapcast.discovery.SnapcastDiscoveryReport;
-import de.yaacc.multiroom.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ManualServers;
 import de.yaacc.snapcast.discovery.SnapcastNsd;
-import de.yaacc.multiroom.discovery.PreferencesStorage;
+import de.yaacc.util.PreferencesStringStore;
 import de.yaacc.multiroom.discovery.Resolver;
 import de.yaacc.snapcast.feed.PcmFeederOutput;
 import de.yaacc.snapcast.feed.SnapcastFeedController;
@@ -62,6 +62,12 @@ import de.yaacc.snapcast.ui.SnapcastServerListModel;
  * <p>This is the thin Android glue; every decision is in the classes it wires together, which are tested on the JVM.
  */
 public final class SnapcastHub implements SnapcastGroupSource {
+
+    /** The preference key of the manual server list: a plain list of {@code host:port} lines, nothing else. */
+    public static final String MANUAL_SERVERS_KEY = "snapcast_manual_servers";
+
+    /** The preference key of the servers that hold a selected group (remembered across a restart); the same plain format. */
+    public static final String SELECTED_SERVERS_KEY = "snapcast_selected_servers";
 
     /** How long the connections stay open after the last page was hidden. */
     static final long CLOSE_GRACE_MILLIS = 30_000L;
@@ -85,9 +91,9 @@ public final class SnapcastHub implements SnapcastGroupSource {
 
     private SnapcastHub(Context context) {
         this.context = context.getApplicationContext();
-        this.manualServers = new ManualServers(new PreferencesStorage(this.context));
+        this.manualServers = new ManualServers(new PreferencesStringStore(this.context, MANUAL_SERVERS_KEY));
         this.selectedServers = new SnapcastSelectedServers(
-                new PreferencesStorage(this.context, PreferencesStorage.SELECTED_KEY), directory);
+                new PreferencesStringStore(this.context, SELECTED_SERVERS_KEY), directory);
         this.nsd = new SnapcastNsd(this.context, directory, discoveryLog);
         final ScheduledExecutorService timer = Executors.newSingleThreadScheduledExecutor(runnable -> {
             Thread thread = new Thread(runnable, "snapcast-hub");

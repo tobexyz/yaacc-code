@@ -18,6 +18,7 @@
  */
 package de.yaacc.upnp;
 
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -56,7 +57,7 @@ import de.yaacc.fcast.discovery.FCastReceiverDevice;
 import de.yaacc.fcast.discovery.FCastReceiverSource;
 import de.yaacc.fcast.discovery.FCastReceivers;
 import de.yaacc.fcast.discovery.FCastStoredReceivers;
-import de.yaacc.multiroom.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ManualServers;
 import de.yaacc.upnp.registry.Registry;
 
 /** Task 3.4: the FCast receivers in the receiver list of {@link UpnpClient}, next to the local device and the Snapcast groups. */
@@ -185,7 +186,7 @@ public class UpnpClientFCastReceiversTest {
     public void aSelectedReceiverSurvivesARestartBecauseItIsRemembered() throws Exception {
         // the selection is stored; after a restart the directory is empty, but the remembered receiver is restored into it
         final String[] text = new String[1];
-        ManualServers.Storage storage = new ManualServers.Storage() {
+        StringStore storage = new StringStore() {
             @Override
             public String read() {
                 return text[0];

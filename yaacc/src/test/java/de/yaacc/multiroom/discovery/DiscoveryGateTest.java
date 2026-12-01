@@ -206,7 +206,7 @@ public class DiscoveryGateTest {
     public void theDirectoryKeepsOnlyTypedInServersWhenTheSettingIsSwitchedOff() throws Exception {
         final AtomicLong now = new AtomicLong(1_000L);
         final SnapcastDirectory directory = new SnapcastDirectory((MonotonicClock) now::get, 30_000L);
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.9")));
+        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.9", 1705)));
         DiscoveryGate live = new DiscoveryGate(() -> enabled, discovery, directory::discoveryStopped);
         enabled = true;
         live.pageStarted();

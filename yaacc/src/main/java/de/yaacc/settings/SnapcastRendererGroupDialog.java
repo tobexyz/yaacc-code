@@ -42,7 +42,7 @@ import de.yaacc.R;
 import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.snapcast.SnapcastHub;
 import de.yaacc.snapcast.SnapcastRendererOutput;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.snapcast.ui.SnapcastRendererGroupChoices;
 import de.yaacc.snapcast.ui.SnapcastServerListModel;
 

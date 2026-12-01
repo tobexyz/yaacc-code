@@ -20,7 +20,7 @@ package de.yaacc.snapcast.ui;
 
 import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.multiroom.engine.MonotonicClock;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The hardware volume keys on the focused Snapcast group (11.4). Pure Java: which group is the target is decided by

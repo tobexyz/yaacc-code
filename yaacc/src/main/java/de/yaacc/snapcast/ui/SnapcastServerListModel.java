@@ -27,8 +27,8 @@ import de.yaacc.snapcast.SnapcastServerAdmin;
 import de.yaacc.snapcast.control.SnapcastDisplayText;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ManualServers;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The server list of the Snapcast settings: what the user can type in, and what is listed. Pure Java (the dialog only

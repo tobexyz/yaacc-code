@@ -19,7 +19,6 @@
 package de.yaacc.snapcast.discovery;
 
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -62,13 +61,13 @@ public class SnapcastDirectoryTest {
     }
 
     private static ServerEndpoint manual(String text) {
-        ServerEndpoint endpoint = ServerEndpoint.parse(text);
+        ServerEndpoint endpoint = SnapcastEndpoints.parse(text);
         assertNotNull(text, endpoint);
         return endpoint;
     }
 
     private static ServerKey key(String text) {
-        return ServerEndpoint.parse(text).toKey();
+        return SnapcastEndpoints.parse(text).toKey();
     }
 
     @Test

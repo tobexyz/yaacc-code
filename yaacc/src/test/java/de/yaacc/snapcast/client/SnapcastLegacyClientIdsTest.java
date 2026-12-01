@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.client;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -44,7 +45,7 @@ public class SnapcastLegacyClientIdsTest {
     private static final String SECRET = "0123456789abcdef0123456789abcdef";
 
     private static ServerEndpoint server(String text) {
-        ServerEndpoint endpoint = ServerEndpoint.parse(text);
+        ServerEndpoint endpoint = SnapcastEndpoints.parse(text);
         assertTrue(text, endpoint != null);
         return endpoint;
     }

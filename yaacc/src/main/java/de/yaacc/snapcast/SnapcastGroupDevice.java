@@ -40,7 +40,7 @@ import java.util.List;
 import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastDisplayText;
 import de.yaacc.snapcast.control.SnapcastGroup;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * A Snapcast group as a receiver of the receiver lists: a synthetic Cling {@link Device} that is <b>never registered</b>

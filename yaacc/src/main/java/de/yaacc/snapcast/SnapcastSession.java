@@ -41,7 +41,7 @@ import de.yaacc.snapcast.control.SnapcastOperations;
 import de.yaacc.snapcast.control.SnapcastRpc;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.control.SnapcastTransport;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * Everything that belongs to one snapserver: the control connection ({@link SnapcastRpc}), the model that follows the

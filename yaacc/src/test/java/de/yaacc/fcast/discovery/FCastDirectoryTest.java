@@ -18,6 +18,7 @@
  */
 package de.yaacc.fcast.discovery;
 
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -445,7 +446,7 @@ public class FCastDirectoryTest {
 
     // ---- stored lists
 
-    private static final class MemoryStorage implements de.yaacc.multiroom.discovery.ManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
         boolean failReading;
 

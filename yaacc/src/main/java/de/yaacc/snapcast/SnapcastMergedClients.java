@@ -30,7 +30,7 @@ import de.yaacc.snapcast.client.SnapcastOwnIds;
 import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * A client known to several servers is listed <b>once</b> (task 12.12). Snapcast clients keep an entry on every server they ever

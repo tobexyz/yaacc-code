@@ -17,6 +17,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -38,7 +39,7 @@ import de.yaacc.snapcast.control.SnapcastServerInfo;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.control.SnapcastVolume;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * Task 12.12: a client id is shown once in the lists, on the server where it is connected, else on the server where it was last seen
@@ -52,7 +53,7 @@ public class SnapcastMergedClientsTest {
     private static final ServerKey C = key(4);
 
     private static ServerKey key(int last) {
-        return ServerEndpoint.parse("10.0.0." + last).toKey();
+        return SnapcastEndpoints.parse("10.0.0." + last).toKey();
     }
 
     private static SnapcastClient client(String id, boolean connected, long lastSeenMicros) {

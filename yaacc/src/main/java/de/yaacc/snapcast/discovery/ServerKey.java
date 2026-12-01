@@ -16,7 +16,9 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.discovery;
+package de.yaacc.snapcast.discovery;
+
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 
 /**
  * The stable identity of a snapserver for YAACC: its control endpoint, in the canonical text {@code host:port} (an
@@ -44,7 +46,7 @@ public final class ServerKey {
 
     /** @return the key for exactly this canonical text, or null (also for a valid endpoint written in another form) */
     public static ServerKey parse(String text) {
-        ServerEndpoint endpoint = ServerEndpoint.parse(text);
+        ServerEndpoint endpoint = SnapcastEndpoints.parse(text);
         if (endpoint == null || !endpoint.toString().equals(text)) {
             return null;
         }

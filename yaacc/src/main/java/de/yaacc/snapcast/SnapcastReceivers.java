@@ -37,7 +37,7 @@ import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The Snapcast groups as receivers: joins the {@link SnapcastDirectory} (which servers exist) with one

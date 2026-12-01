@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -50,7 +51,7 @@ public class SnapcastRendererSourcesTest {
             "Snapcast group (not available)");
 
     private static String id(String group) {
-        return SnapcastGroupDevice.idOf(ServerEndpoint.parse(SERVER).toKey(), group);
+        return SnapcastGroupDevice.idOf(SnapcastEndpoints.parse(SERVER).toKey(), group);
     }
 
     private static GroupRef group(String groupId, String name) {

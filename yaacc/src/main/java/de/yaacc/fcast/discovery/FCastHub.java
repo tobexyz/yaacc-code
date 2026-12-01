@@ -42,7 +42,7 @@ import de.yaacc.fcast.FCastReceiverLinks;
 import de.yaacc.multiroom.discovery.DiscoveryGate;
 import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.PreferencesStorage;
+import de.yaacc.util.PreferencesStringStore;
 import de.yaacc.multiroom.discovery.Resolver;
 
 /**
@@ -70,13 +70,13 @@ public final class FCastHub implements FCastReceiverSource {
 
     private FCastHub(Context context) {
         this.context = context.getApplicationContext();
-        this.manualReceivers = new FCastStoredReceivers(new PreferencesStorage(this.context, FCastSettings.KEY_MANUAL_RECEIVERS),
+        this.manualReceivers = new FCastStoredReceivers(new PreferencesStringStore(this.context, FCastSettings.KEY_MANUAL_RECEIVERS),
                 FCastStoredReceivers.MAX_MANUAL);
         final SharedPreferences pinPreferences = PreferenceManager.getDefaultSharedPreferences(this.context);
-        this.pins = new FCastPins(new FCastPinStore(new PreferencesStorage(this.context, FCastSettings.KEY_RECEIVER_PINS)),
+        this.pins = new FCastPins(new FCastPinStore(new PreferencesStringStore(this.context, FCastSettings.KEY_RECEIVER_PINS)),
                 directory::find, () -> FCastSettings.isV4Enabled(pinPreferences::getBoolean));
         FCastStoredReceivers remembered = new FCastStoredReceivers(
-                new PreferencesStorage(this.context, FCastSettings.KEY_REMEMBERED_RECEIVERS), FCastStoredReceivers.MAX_REMEMBERED);
+                new PreferencesStringStore(this.context, FCastSettings.KEY_REMEMBERED_RECEIVERS), FCastStoredReceivers.MAX_REMEMBERED);
         this.nsd = new FCastNsd(this.context, directory, discoveryLog);
         this.receivers = new FCastReceivers(directory, () -> new FCastReceiverDevice.Labels(this.context.getString(R.string.fcast_offline)), remembered);
         directory.setManual(manualReceivers.list());

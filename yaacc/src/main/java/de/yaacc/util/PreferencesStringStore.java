@@ -16,29 +16,20 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.discovery;
+package de.yaacc.util;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+
 import androidx.preference.PreferenceManager;
 
-/** The manual server list in the app's default preferences, as one string (see {@link ManualServers}). */
-public final class PreferencesStorage implements ManualServers.Storage {
-
-    /** The preference key; a plain list of {@code host:port} lines, nothing else. */
-    public static final String KEY = "snapcast_manual_servers";
-
-    /** The key of the servers that hold a selected group (remembered across a restart); the same plain format. */
-    public static final String SELECTED_KEY = "snapcast_selected_servers";
+/** A {@link StringStore} in the app's default preferences, under one key. */
+public final class PreferencesStringStore implements StringStore {
 
     private final SharedPreferences preferences;
     private final String key;
 
-    public PreferencesStorage(Context context) {
-        this(context, KEY);
-    }
-
-    public PreferencesStorage(Context context, String key) {
+    public PreferencesStringStore(Context context, String key) {
         this.preferences = PreferenceManager.getDefaultSharedPreferences(context.getApplicationContext());
         this.key = key;
     }

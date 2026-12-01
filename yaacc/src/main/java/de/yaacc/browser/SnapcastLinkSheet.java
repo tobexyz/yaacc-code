@@ -30,7 +30,7 @@ import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.snapcast.SnapcastHub;
 import de.yaacc.snapcast.SnapcastReceivers;
 import de.yaacc.snapcast.control.SnapcastDisplayText;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.snapcast.ui.SnapcastControls;
 import de.yaacc.snapcast.ui.SnapcastLinkChoices;
 

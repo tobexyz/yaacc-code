@@ -36,7 +36,7 @@ import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastOperations;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The changes that the Snapcast rows and the group sheet make on a server: volume and mute of a group and of its clients,

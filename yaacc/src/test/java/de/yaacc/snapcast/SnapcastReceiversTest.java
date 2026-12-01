@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -46,7 +47,7 @@ import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.control.SnapcastVolume;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The receiver side of the Snapcast servers: connections are opened lazily (only while a page is visible, or for
@@ -177,7 +178,7 @@ public class SnapcastReceiversTest {
     }
 
     private static ServerKey key(int last) {
-        return ServerEndpoint.parse("10.0.0." + last).toKey();
+        return SnapcastEndpoints.parse("10.0.0." + last).toKey();
     }
 
     private static SnapcastClient client(String id, String name) {
@@ -530,7 +531,7 @@ public class SnapcastReceiversTest {
 
     @Test
     public void aManualServerKeepsItsGroupsAndLink() throws Exception {
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setManualServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
         receivers.pageStarted();
         linkOf(2).update(status(group("g-a", "Attic", "y")), true);
 
@@ -638,7 +639,7 @@ public class SnapcastReceiversTest {
 
     @Test
     public void aGroupOfAListedServerWithoutAStatusIsPending() throws Exception {
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setManualServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
 
         assertTrue(receivers.isPending(SnapcastGroupDevice.idOf(key(2), "g-a")));
         assertNull("it is not a device yet", receivers.findGroup(SnapcastGroupDevice.idOf(key(2), "g-a")));
@@ -699,7 +700,7 @@ public class SnapcastReceiversTest {
 
     @Test
     public void aRememberedServerIsConnectedWhenAPageStarts() throws Exception {
-        directory.setRememberedServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setRememberedServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
         String id = SnapcastGroupDevice.idOf(key(2), "g-a");
         assertTrue(receivers.isPending(id));
         assertTrue("nothing is connected before a page or a wake", links.isEmpty());
@@ -714,7 +715,7 @@ public class SnapcastReceiversTest {
 
     @Test
     public void wakingTheChosenGroupConnectsARememberedServerWithoutAPage() throws Exception {
-        directory.setRememberedServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setRememberedServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
 
         receivers.wake(Collections.singletonList(SnapcastGroupDevice.idOf(key(2), "g-a")));
 
@@ -889,7 +890,7 @@ public class SnapcastReceiversTest {
     @Test
     public void aServerThatLeavesWhileThePageStartsGetsNoLink() throws Exception {
         // X is typed in; Y was lost and its grace is over, so reading the list sweeps Y and tells the listeners
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setManualServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
         server(3);
         directory.serviceLost("S3");
         now.addAndGet(GRACE);
@@ -910,7 +911,7 @@ public class SnapcastReceiversTest {
 
     @Test
     public void aServerThatLeavesWhileItIsRetainedGetsNoLink() throws Exception {
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setManualServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
         server(3);
         directory.serviceLost("S3");
         now.addAndGet(GRACE);
@@ -929,7 +930,7 @@ public class SnapcastReceiversTest {
 
     @Test
     public void aServerThatLeavesWhileItsGroupIsWokenGetsNoLink() throws Exception {
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("10.0.0.2")));
+        directory.setManualServers(Collections.singletonList(SnapcastEndpoints.parse("10.0.0.2")));
         server(3);
         directory.serviceLost("S3");
         now.addAndGet(GRACE);

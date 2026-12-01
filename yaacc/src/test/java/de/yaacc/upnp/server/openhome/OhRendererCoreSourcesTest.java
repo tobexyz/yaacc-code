@@ -18,6 +18,7 @@
  */
 package de.yaacc.upnp.server.openhome;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -54,7 +55,7 @@ public class OhRendererCoreSourcesTest {
     private static final SnapcastRendererSources.Labels LABELS = new SnapcastRendererSources.Labels("Snapcast group", "Snapcast group (not available)");
 
     private static String id(String group) {
-        return SnapcastGroupDevice.idOf(ServerEndpoint.parse("192.168.1.5:1705").toKey(), group);
+        return SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group);
     }
 
     /** A provider that the test moves by hand; choosing moves its current source like the real one writes the setting. */

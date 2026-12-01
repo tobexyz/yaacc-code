@@ -267,8 +267,8 @@ public class SnapcastLinkChoicesTest {
 
     /** Server 1 has "b" (Hall, offline) in the group Living; server 2 has "b" connected, so server 1 does not show it. */
     private static SnapcastServerStatus shownOnTheSheetsServer() {
-        de.yaacc.multiroom.discovery.ServerKey one = de.yaacc.multiroom.discovery.ServerEndpoint.parse("10.0.0.2").toKey();
-        de.yaacc.multiroom.discovery.ServerKey two = de.yaacc.multiroom.discovery.ServerEndpoint.parse("10.0.0.3").toKey();
+        de.yaacc.snapcast.discovery.ServerKey one = de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("10.0.0.2").toKey();
+        de.yaacc.snapcast.discovery.ServerKey two = de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("10.0.0.3").toKey();
         SnapcastServerStatus here = server();
         SnapcastServerStatus there = status(group("g9", "Elsewhere", "Default", client("b", "Hall", true, 50, false)));
         return de.yaacc.snapcast.SnapcastMergedClients.of(Arrays.asList(

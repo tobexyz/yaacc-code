@@ -22,8 +22,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
-import de.yaacc.multiroom.discovery.ManualServers;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * "Remove server" of the settings. Removing a server means <b>removed</b>, not hidden:

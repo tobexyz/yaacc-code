@@ -18,6 +18,8 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -36,8 +38,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ManualServers;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The servers that hold a selected Snapcast group are remembered across a restart (plain {@code host:port} lines, no
@@ -48,7 +50,7 @@ public class SnapcastSelectedServersTest {
 
     private static final long GRACE = 30_000L;
 
-    private static final class MemoryStorage implements ManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
         int writes;
 
@@ -81,7 +83,7 @@ public class SnapcastSelectedServersTest {
     }
 
     private static ServerKey key(String text) {
-        return ServerEndpoint.parse(text).toKey();
+        return SnapcastEndpoints.parse(text).toKey();
     }
 
     private static String id(String server, String group) {
@@ -116,7 +118,7 @@ public class SnapcastSelectedServersTest {
 
     @Test
     public void aManualServerIsNotStoredHere() {
-        directory.setManualServers(Collections.singletonList(ServerEndpoint.parse("192.168.1.5")));
+        directory.setManualServers(Collections.singletonList(SnapcastEndpoints.parse("192.168.1.5")));
 
         selected.selectionChanged(Collections.singletonList(id("192.168.1.5:1705", "g-a")));
 

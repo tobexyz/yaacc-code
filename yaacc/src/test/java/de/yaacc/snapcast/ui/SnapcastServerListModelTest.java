@@ -18,6 +18,8 @@
  */
 package de.yaacc.snapcast.ui;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
@@ -38,8 +40,8 @@ import de.yaacc.snapcast.SnapcastServerAdmin;
 import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.snapcast.discovery.SnapcastDirectory;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ManualServers;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The server list of the settings: strict validation of what the user types (a host name or an address with an optional
@@ -49,7 +51,7 @@ import de.yaacc.multiroom.discovery.ServerKey;
  */
 public class SnapcastServerListModelTest {
 
-    private static final class MemoryStorage implements ManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
 
         @Override
@@ -88,7 +90,7 @@ public class SnapcastServerListModelTest {
     }
 
     private static ServerKey key(String text) {
-        return ServerEndpoint.parse(text).toKey();
+        return SnapcastEndpoints.parse(text).toKey();
     }
 
     // ---- validation
@@ -225,7 +227,7 @@ public class SnapcastServerListModelTest {
 
     @Test
     public void aRememberedServerIsARemovableRow() {
-        directory.setRememberedServers(Collections.singletonList(ServerEndpoint.parse("192.168.1.9:1705")));
+        directory.setRememberedServers(Collections.singletonList(SnapcastEndpoints.parse("192.168.1.9:1705")));
 
         List<SnapcastServerListModel.Row> rows = model.rows();
 

@@ -18,11 +18,12 @@
  */
 package de.yaacc.fcast.discovery;
 
+import de.yaacc.util.StringStore;
 import java.util.ArrayList;
 import java.util.List;
 
 import de.yaacc.fcast.protocol.FCastText;
-import de.yaacc.multiroom.discovery.ManualServers;
+import de.yaacc.snapcast.discovery.ManualServers;
 
 /**
  * A short list of receivers that is stored as one string: the receivers the user added by hand (cap 16) or the ones that were
@@ -42,10 +43,10 @@ public final class FCastStoredReceivers {
         ADDED, INVALID, DUPLICATE, FULL
     }
 
-    private final ManualServers.Storage storage;
+    private final StringStore storage;
     private final int maxItems;
 
-    public FCastStoredReceivers(ManualServers.Storage storage, int maxItems) {
+    public FCastStoredReceivers(StringStore storage, int maxItems) {
         this.storage = storage;
         this.maxItems = maxItems;
     }

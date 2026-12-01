@@ -16,8 +16,10 @@
  * along with this program; if not, write to the Free Software
  * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
  */
-package de.yaacc.multiroom.discovery;
+package de.yaacc.snapcast.discovery;
 
+import de.yaacc.multiroom.discovery.ServerEndpoint;
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -29,7 +31,7 @@ import java.util.List;
 /** The manual server list: validated on the way in and on the way out, persisted as plain text, no credentials. */
 public class ManualServersTest {
 
-    private static final class MemoryStorage implements ManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
         int writes;
 
@@ -102,8 +104,8 @@ public class ManualServersTest {
         servers.add("10.0.0.1");
         servers.add("10.0.0.2");
 
-        assertTrue(servers.remove(ServerEndpoint.parse("10.0.0.1").toKey()));
-        assertFalse(servers.remove(ServerEndpoint.parse("10.0.0.1").toKey()));
+        assertTrue(servers.remove(SnapcastEndpoints.parse("10.0.0.1").toKey()));
+        assertFalse(servers.remove(SnapcastEndpoints.parse("10.0.0.1").toKey()));
 
         assertEquals(1, servers.list().size());
         assertEquals("10.0.0.2:1705", servers.list().get(0).toString());

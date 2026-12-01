@@ -17,6 +17,7 @@
  */
 package de.yaacc.snapcast.ui;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -41,7 +42,7 @@ import de.yaacc.multiroom.discovery.ServerEndpoint;
 public class SnapcastServerChoicesTest {
 
     private static SnapcastServerListModel.Row row(String endpoint, String name, SnapcastServerListModel.Kind kind) {
-        ServerEndpoint parsed = ServerEndpoint.parse(endpoint);
+        ServerEndpoint parsed = SnapcastEndpoints.parse(endpoint);
         assertNotNull(endpoint, parsed);
         return new SnapcastServerListModel.Row(parsed.toKey(), parsed.toString(), name, kind, kind == SnapcastServerListModel.Kind.DISCOVERED);
     }

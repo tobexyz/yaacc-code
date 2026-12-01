@@ -58,7 +58,7 @@ import de.yaacc.snapcast.client.SnapcastClientPowers;
 import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastDisplayText;
 import de.yaacc.snapcast.control.SnapcastGroup;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.snapcast.ui.SnapcastClientRemoval;
 import de.yaacc.snapcast.ui.SnapcastControls;
 import de.yaacc.snapcast.ui.SnapcastInputs;

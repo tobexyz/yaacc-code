@@ -43,14 +43,14 @@ public class ServerEndpointTest {
     }
 
     private static void assertValid(String text, String host, int port) {
-        ServerEndpoint endpoint = ServerEndpoint.parse(text);
+        ServerEndpoint endpoint = ServerEndpoint.parse(text, 1705);
         assertNotNull(text, endpoint);
         assertEquals(text, host, endpoint.getHost());
         assertEquals(text, port, endpoint.getPort());
     }
 
     private static void assertInvalid(String text) {
-        assertNull("should be refused: " + text, ServerEndpoint.parse(text));
+        assertNull("should be refused: " + text, ServerEndpoint.parse(text, 1705));
     }
 
     @Test
@@ -68,27 +68,27 @@ public class ServerEndpointTest {
     public void anIpv4LiteralWithAndWithoutPort() {
         assertValid("192.168.1.20", "192.168.1.20", 1705);
         assertValid("192.168.1.20:1999", "192.168.1.20", 1999);
-        assertTrue(ServerEndpoint.parse("192.168.1.20").getAddress() != null);
+        assertTrue(ServerEndpoint.parse("192.168.1.20", 1705).getAddress() != null);
     }
 
     @Test
     public void anIpv6LiteralIsBracketedWithAPortAndBareWithout() {
-        ServerEndpoint bracketed = ServerEndpoint.parse("[fd00::5]:1706");
+        ServerEndpoint bracketed = ServerEndpoint.parse("[fd00::5]:1706", 1705);
         assertNotNull(bracketed);
         assertEquals(1706, bracketed.getPort());
         assertEquals("fd00:0:0:0:0:0:0:5", bracketed.getHost());
-        ServerEndpoint bare = ServerEndpoint.parse("fd00::5");
+        ServerEndpoint bare = ServerEndpoint.parse("fd00::5", 1705);
         assertNotNull(bare);
         assertEquals(1705, bare.getPort());
         assertEquals(bracketed.getHost(), bare.getHost());
-        assertNotNull(ServerEndpoint.parse("[::1]"));
-        assertNotNull(ServerEndpoint.parse("::1"));
+        assertNotNull(ServerEndpoint.parse("[::1]", 1705));
+        assertNotNull(ServerEndpoint.parse("::1", 1705));
     }
 
     @Test
     public void differentWritingsOfOneAddressAreOneEndpoint() {
-        assertEquals(ServerEndpoint.parse("[fd00::5]:1705"), ServerEndpoint.parse("[FD00:0:0:0:0:0:0:5]"));
-        assertEquals(ServerEndpoint.parse("[::ffff:192.168.1.7]"), ServerEndpoint.parse("192.168.1.7"));
+        assertEquals(ServerEndpoint.parse("[fd00::5]:1705", 1705), ServerEndpoint.parse("[FD00:0:0:0:0:0:0:5]", 1705));
+        assertEquals(ServerEndpoint.parse("[::ffff:192.168.1.7]", 1705), ServerEndpoint.parse("192.168.1.7", 1705));
     }
 
     @Test
@@ -204,20 +204,20 @@ public class ServerEndpointTest {
     @Test
     public void theTextFormReadsBackAsTheSameEndpoint() {
         for (String text : new String[]{"snap.local", "10.0.0.2:1999", "[fd00::5]:1706", "[::1]"}) {
-            ServerEndpoint endpoint = ServerEndpoint.parse(text);
-            assertEquals(endpoint, ServerEndpoint.parse(endpoint.toString()));
+            ServerEndpoint endpoint = ServerEndpoint.parse(text, 1705);
+            assertEquals(endpoint, ServerEndpoint.parse(endpoint.toString(), 1705));
         }
-        assertEquals("[fd00:0:0:0:0:0:0:5]:1706", ServerEndpoint.parse("[fd00::5]:1706").toString());
-        assertEquals("snap.local:1705", ServerEndpoint.parse("snap.local").toString());
+        assertEquals("[fd00:0:0:0:0:0:0:5]:1706", ServerEndpoint.parse("[fd00::5]:1706", 1705).toString());
+        assertEquals("snap.local:1705", ServerEndpoint.parse("snap.local", 1705).toString());
     }
 
     @Test
     public void anEndpointOfADiscoveredAddressKeepsTheAddressItConnectsTo() throws Exception {
         InetAddress address = address(192, 168, 1, 9);
         ServerEndpoint endpoint = ServerEndpoint.fromAddress(address, 1705);
-        assertEquals(ServerEndpoint.parse("192.168.1.9:1705"), endpoint);
+        assertEquals(ServerEndpoint.parse("192.168.1.9:1705", 1705), endpoint);
         assertEquals(address, endpoint.getAddress());
-        assertNull(ServerEndpoint.parse("snap.local").getAddress());
+        assertNull(ServerEndpoint.parse("snap.local", 1705).getAddress());
     }
 
     @Test
@@ -305,8 +305,8 @@ public class ServerEndpointTest {
     @Test
     public void aTypedLoopbackServerStillParsesAndTheGeneralLocalRangeStillHasLoopback() throws Exception {
         // the docs say the rig is used with a typed 127.0.0.1; the client's locality check keeps seeing it as local
-        assertNotNull(ServerEndpoint.parse("127.0.0.1"));
-        assertNotNull(ServerEndpoint.parse("[::1]:1705"));
+        assertNotNull(ServerEndpoint.parse("127.0.0.1", 1705));
+        assertNotNull(ServerEndpoint.parse("[::1]:1705", 1705));
         assertTrue(AddressFilter.isAccepted(address(127, 0, 0, 1)));
     }
 }

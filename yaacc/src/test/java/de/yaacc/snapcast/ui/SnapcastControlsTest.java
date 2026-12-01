@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast.ui;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static de.yaacc.snapcast.ui.UiFixtures.client;
 import static de.yaacc.snapcast.ui.UiFixtures.group;
 import static de.yaacc.snapcast.ui.UiFixtures.status;
@@ -51,7 +52,7 @@ import de.yaacc.snapcast.control.SnapcastModelUpdater;
 import de.yaacc.snapcast.control.SnapcastOperations;
 import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The changes the Snapcast rows make on a server: they run off the calling thread, a quick series of slider values is
@@ -61,7 +62,7 @@ import de.yaacc.multiroom.discovery.ServerKey;
  */
 public class SnapcastControlsTest {
 
-    private static final ServerKey KEY = ServerEndpoint.parse("192.168.1.5").toKey();
+    private static final ServerKey KEY = SnapcastEndpoints.parse("192.168.1.5").toKey();
     private static final String GROUP = "g1";
 
     /** Records the calls and answers with an empty result (or a canned failure). */
@@ -457,7 +458,7 @@ public class SnapcastControlsTest {
      * "c" is an offline member of g1 here; server 2 has it connected, so the sheet does not show it.
      */
     private SnapcastLinkChoices.Change changeFromTheListsThatHideC(List<String> checked) {
-        ServerKey other = ServerEndpoint.parse("192.168.1.9").toKey();
+        ServerKey other = SnapcastEndpoints.parse("192.168.1.9").toKey();
         de.yaacc.snapcast.SnapcastMergedClients merged = de.yaacc.snapcast.SnapcastMergedClients.of(Arrays.asList(
                 de.yaacc.snapcast.SnapcastMergedClients.Server.of(KEY, link.getStatus(), true),
                 de.yaacc.snapcast.SnapcastMergedClients.Server.of(other,
@@ -1162,7 +1163,7 @@ public class SnapcastControlsTest {
 
     @Test
     public void aServerThatIsNotConnectedIsUnreachableAndNothingIsSent() {
-        ServerKey other = ServerEndpoint.parse("192.168.1.9").toKey();
+        ServerKey other = SnapcastEndpoints.parse("192.168.1.9").toKey();
 
         controls.deleteOfflineClient(other, "c");
         actions.runAll();

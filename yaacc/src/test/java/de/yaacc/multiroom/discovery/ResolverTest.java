@@ -50,7 +50,7 @@ public class ResolverTest {
             lookups.incrementAndGet();
             return ip(1, 2, 3, 4);
         }, 1_000);
-        ServerEndpoint endpoint = ServerEndpoint.parse("192.168.1.5");
+        ServerEndpoint endpoint = ServerEndpoint.parse("192.168.1.5", 1705);
 
         assertSame(endpoint.getAddress(), resolver.resolve(endpoint));
         assertEquals(0, lookups.get());
@@ -65,7 +65,7 @@ public class ResolverTest {
             return ip(192, 168, 1, 5);
         }, 1_000);
 
-        assertEquals(ip(192, 168, 1, 5), resolver.resolve(ServerEndpoint.parse("snap.local")));
+        assertEquals(ip(192, 168, 1, 5), resolver.resolve(ServerEndpoint.parse("snap.local", 1705)));
         assertEquals(1, lookups.get());
     }
 
@@ -78,7 +78,7 @@ public class ResolverTest {
         }, 200);
         long start = System.nanoTime();
         try {
-            resolver.resolve(ServerEndpoint.parse("snap.local"));
+            resolver.resolve(ServerEndpoint.parse("snap.local", 1705));
             fail("should time out");
         } catch (IOException expected) {
             // fine
@@ -106,7 +106,7 @@ public class ResolverTest {
         try {
             for (int i = 0; i < 10; i++) {
                 try {
-                    resolver.resolve(ServerEndpoint.parse("snap" + i + ".local"));
+                    resolver.resolve(ServerEndpoint.parse("snap" + i + ".local", 1705));
                 } catch (IOException expected) {
                     // timed out or busy
                 }
@@ -124,7 +124,7 @@ public class ResolverTest {
             throw new UnknownHostException();
         }, 1_000);
         try {
-            resolver.resolve(ServerEndpoint.parse("nope.local"));
+            resolver.resolve(ServerEndpoint.parse("nope.local", 1705));
             fail("should fail");
         } catch (IOException expected) {
             assertFalse("no host name in the message", String.valueOf(expected.getMessage()).contains("nope"));
@@ -136,7 +136,7 @@ public class ResolverTest {
         for (InetAddress bad : new InetAddress[]{ip(0, 0, 0, 0), ip(224, 0, 0, 1), ip(255, 255, 255, 255)}) {
             Resolver resolver = new Resolver(host -> bad, 1_000);
             try {
-                resolver.resolve(ServerEndpoint.parse("snap.local"));
+                resolver.resolve(ServerEndpoint.parse("snap.local", 1705));
                 fail("should be refused: " + bad);
             } catch (IOException expected) {
                 // fine

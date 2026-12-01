@@ -303,7 +303,7 @@ public class SnapcastRowTextTest {
     @Test
     public void theEndpointOfAGroupIsParsedFromItsReceiverId() {
         assertEquals("192.168.1.5:1705", SnapcastRowText.endpointOf("snapcast:192.168.1.5:1705:g-a"));
-        de.yaacc.multiroom.discovery.ServerKey v6 = de.yaacc.multiroom.discovery.ServerEndpoint.parse("[fd00::5]:1706").toKey();
+        de.yaacc.snapcast.discovery.ServerKey v6 = de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("[fd00::5]:1706").toKey();
         assertEquals(v6.asString(), SnapcastRowText.endpointOf(de.yaacc.snapcast.SnapcastGroupDevice.idOf(v6, "g-a")));
         assertEquals("", SnapcastRowText.endpointOf("uuid:1234"));
         assertEquals("", SnapcastRowText.endpointOf(null));
@@ -314,8 +314,8 @@ public class SnapcastRowTextTest {
 
     @Test
     public void theCountsAndTheVolumeAreThoseOfTheShownMembers() {
-        de.yaacc.multiroom.discovery.ServerKey one = de.yaacc.multiroom.discovery.ServerEndpoint.parse("10.0.0.2").toKey();
-        de.yaacc.multiroom.discovery.ServerKey two = de.yaacc.multiroom.discovery.ServerEndpoint.parse("10.0.0.3").toKey();
+        de.yaacc.snapcast.discovery.ServerKey one = de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("10.0.0.2").toKey();
+        de.yaacc.snapcast.discovery.ServerKey two = de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("10.0.0.3").toKey();
         SnapcastGroup living = group("g1", "Living", "Default", client("a", "Kitchen", true, 40, false),
                 client("x", "Phone", false, 90, false), client("y", "Hall", false, 70, false));
         SnapcastServerStatus here = status(living);

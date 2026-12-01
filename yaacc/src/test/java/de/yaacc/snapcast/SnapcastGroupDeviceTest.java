@@ -18,6 +18,7 @@
  */
 package de.yaacc.snapcast;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -37,7 +38,7 @@ import de.yaacc.snapcast.control.SnapcastClient;
 import de.yaacc.snapcast.control.SnapcastGroup;
 import de.yaacc.snapcast.control.SnapcastVolume;
 import de.yaacc.multiroom.discovery.ServerEndpoint;
-import de.yaacc.multiroom.discovery.ServerKey;
+import de.yaacc.snapcast.discovery.ServerKey;
 
 /**
  * The synthetic device of a group: its id (parsed from the right), its name (display text of the server, cleaned), and
@@ -46,7 +47,7 @@ import de.yaacc.multiroom.discovery.ServerKey;
 public class SnapcastGroupDeviceTest {
 
     private static final SnapcastGroupDevice.Labels LABELS = new SnapcastGroupDevice.Labels("Snapcast group", "offline");
-    private static final ServerKey KEY = ServerEndpoint.parse("192.168.1.5:1705").toKey();
+    private static final ServerKey KEY = SnapcastEndpoints.parse("192.168.1.5:1705").toKey();
     private static final String GROUP_ID = "aaaaaaaa-0000-4000-8000-000000000001";
 
     private static SnapcastClient client(String id, String name, String host) {
@@ -83,7 +84,7 @@ public class SnapcastGroupDeviceTest {
 
     @Test
     public void anIpv6KeyWithManyColonsRoundTrips() {
-        ServerKey v6 = ServerEndpoint.parse("[fd00::5]:1706").toKey();
+        ServerKey v6 = SnapcastEndpoints.parse("[fd00::5]:1706").toKey();
 
         SnapcastGroupDevice.Id id = SnapcastGroupDevice.parseId(SnapcastGroupDevice.idOf(v6, GROUP_ID));
 
@@ -94,7 +95,7 @@ public class SnapcastGroupDeviceTest {
 
     @Test
     public void aHostNameKeyRoundTrips() {
-        ServerKey named = ServerEndpoint.parse("snap.local").toKey();
+        ServerKey named = SnapcastEndpoints.parse("snap.local").toKey();
 
         SnapcastGroupDevice.Id id = SnapcastGroupDevice.parseId(SnapcastGroupDevice.idOf(named, "g-1"));
 

@@ -18,6 +18,7 @@
  */
 package de.yaacc.multiroom.discovery;
 
+import de.yaacc.snapcast.discovery.ServerKey;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.Arrays;
@@ -39,11 +40,6 @@ import java.util.Arrays;
  */
 public final class ServerEndpoint {
 
-    /**
-     * The port of the raw TCP control interface of a snapserver.
-     */
-    public static final int DEFAULT_CONTROL_PORT = 1705;
-
     private static final int MAX_TEXT_LENGTH = 261; // 253 for a name, brackets, colon and 5 digits, with some room
     private static final int MAX_HOST_LENGTH = 253;
     private static final int MAX_LABEL_LENGTH = 63;
@@ -56,15 +52,6 @@ public final class ServerEndpoint {
         this.host = host;
         this.port = port;
         this.address = address;
-    }
-
-    /**
-     * Reads a manual entry.
-     *
-     * @return the endpoint, or null when the text is not a valid {@code host[:port]}
-     */
-    public static ServerEndpoint parse(String text) {
-        return parse(text, DEFAULT_CONTROL_PORT);
     }
 
     /**
