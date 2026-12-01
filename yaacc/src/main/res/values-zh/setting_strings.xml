@@ -149,8 +149,8 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">关于 FCast</string>
     <string name="settings_fcast_about_summary">YAACC 可以在您网络中的 FCast 接收器上播放。本应用是 FCast 协议的独立社区实现，与 FUTO 无关联。FCast 是 FUTO 的注册商标。</string>
-    <string name="settings_fcast_discovery_title">查找 FCast 接收器</string>
-    <string name="settings_fcast_discovery_summary">在本地网络中查找 FCast 接收器；默认开启。它发送 mDNS 查询并列出每个自行公告的设备。公告未经身份验证：网络中的任何人都可以公告接收器。在您选择接收器之前不会在其上播放任何内容。使用协议版本 3 时数据未加密发送，使用版本 4 时则加密发送（见下）。</string>
+    <string name="settings_fcast_enabled_title">FCast 支持</string>
+    <string name="settings_fcast_enabled_summary">在网络中查找 FCast 接收器并向其播放。默认开启。取消勾选可完全关闭 FCast：不搜索，列表中也没有 FCast 接收器（您添加的接收器会保留）。在显示接收器的页面打开期间，YAACC 会发送 mDNS 查询并列出每个自行公告的设备。公告未经身份验证：网络中的任何人都可以公告接收器。在您选择接收器之前不会在其上播放任何内容。使用协议版本 3 时数据未加密发送，使用版本 4 时则加密发送（见下）。</string>
     <string name="settings_fcast_receivers_title">FCast 接收器</string>
     <string name="settings_fcast_receivers_summary">通过地址、设备名称或连接链接添加接收器，或将其移除</string>
     <string name="settings_fcast_v4_title">使用加密的版本 4</string>

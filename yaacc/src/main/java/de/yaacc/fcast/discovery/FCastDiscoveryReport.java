@@ -57,7 +57,7 @@ public final class FCastDiscoveryReport {
         StringBuilder sb = new StringBuilder();
         sb.append("FCast discovery report\n");
         sb.append("device: ").append(facts.device == null ? "?" : facts.device).append('\n');
-        sb.append("search for receivers (the switch): ").append(facts.discoveryEnabled ? "on" : "off").append('\n');
+        sb.append("FCast support (the switch; the search runs while it is on): ").append(facts.discoveryEnabled ? "on" : "off").append('\n');
         sb.append("searching now: ").append(facts.running ? "yes" : "no").append('\n');
         sb.append("Wi-Fi: ").append(facts.wifiConnected == null ? "unknown" : facts.wifiConnected ? "connected" : "not connected").append('\n');
         sb.append("multicast lock: ").append(facts.lockState.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')).append('\n');

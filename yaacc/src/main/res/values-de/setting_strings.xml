@@ -149,8 +149,8 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">Über FCast</string>
     <string name="settings_fcast_about_summary">YAACC kann auf FCast-Empfängern in Ihrem Netzwerk abspielen. Diese Anwendung ist eine unabhängige Community-Implementierung des FCast-Protokolls. Sie ist nicht mit FUTO verbunden. FCast ist eine eingetragene Marke von FUTO.</string>
-    <string name="settings_fcast_discovery_title">FCast-Empfänger suchen</string>
-    <string name="settings_fcast_discovery_summary">Sucht im lokalen Netzwerk nach FCast-Empfängern; standardmäßig an. Es sendet mDNS-Anfragen und listet jedes Gerät auf, das sich meldet. Meldungen werden nicht authentifiziert: Jeder im Netzwerk kann einen Empfänger ankündigen. Es wird nichts auf einem Empfänger abgespielt, bevor Sie ihn auswählen. Die Daten werden mit Protokoll Version 3 unverschlüsselt und mit Version 4 verschlüsselt gesendet (siehe unten).</string>
+    <string name="settings_fcast_enabled_title">FCast-Unterstützung</string>
+    <string name="settings_fcast_enabled_summary">Findet FCast-Empfänger in Ihrem Netzwerk und spielt auf ihnen ab. Standardmäßig an. Entfernen Sie das Häkchen, um FCast ganz auszuschalten: keine Suche und keine FCast-Empfänger in den Listen (die von Ihnen hinzugefügten Empfänger bleiben gespeichert). Solange eine Seite mit Empfängern geöffnet ist, sendet YAACC mDNS-Anfragen und listet jedes Gerät auf, das sich meldet. Meldungen werden nicht authentifiziert: Jeder im Netzwerk kann einen Empfänger ankündigen. Es wird nichts auf einem Empfänger abgespielt, bevor Sie ihn auswählen. Die Daten werden mit Protokoll Version 3 unverschlüsselt und mit Version 4 verschlüsselt gesendet (siehe unten).</string>
     <string name="settings_fcast_receivers_title">FCast-Empfänger</string>
     <string name="settings_fcast_receivers_summary">Empfänger per Adresse, Gerätename oder Verbindungslink hinzufügen oder entfernen</string>
     <string name="settings_fcast_v4_title">Die verschlüsselte Version 4 verwenden</string>

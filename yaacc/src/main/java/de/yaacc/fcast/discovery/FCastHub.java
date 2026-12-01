@@ -82,7 +82,7 @@ public final class FCastHub implements FCastReceiverSource {
         directory.setManual(manualReceivers.list());
         receivers.restore();
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this.context);
-        this.gate = new DiscoveryGate(() -> FCastSettings.isDiscoveryEnabled(preferences::getBoolean),
+        this.gate = new DiscoveryGate(() -> FCastSettings.isSearchEnabled(preferences::getBoolean),
                 new DiscoveryGate.Discovery() {
                     @Override
                     public void start() {
@@ -96,8 +96,9 @@ public final class FCastHub implements FCastReceiverSource {
                     }
                 }, directory::clearDiscovered);
         this.settingListener = (changed, key) -> {
-            if (FCastSettings.isDiscoveryKey(key)) {
+            if (FCastSettings.isSupportKey(key)) {
                 gate.settingChanged();
+                directory.setManual(manualReceivers.list()); // tells the lists: the receivers come or go with the switch
             }
         };
         preferences.registerOnSharedPreferenceChangeListener(settingListener);
@@ -176,7 +177,7 @@ public final class FCastHub implements FCastReceiverSource {
 
     /** The report of the discovery for the user to copy: what was browsed, what the system said, the receivers known. */
     public String discoveryReport() {
-        boolean enabled = FCastSettings.isDiscoveryEnabled(PreferenceManager.getDefaultSharedPreferences(context)::getBoolean);
+        boolean enabled = FCastSettings.isSupportEnabled(PreferenceManager.getDefaultSharedPreferences(context)::getBoolean);
         FCastDiscoveryReport.Facts facts = new FCastDiscoveryReport.Facts(enabled, nsd.isStarted(), isWifiConnected(), nsd.lockState(),
                 Build.MANUFACTURER + " " + Build.MODEL + ", Android " + Build.VERSION.RELEASE);
         return FCastDiscoveryReport.build(facts, directory.snapshot(), discoveryLog.snapshot());
@@ -349,13 +350,23 @@ public final class FCastHub implements FCastReceiverSource {
         return admin.remove(endpoint);
     }
 
+    private boolean isSupportOn() {
+        return FCastSettings.isSupportEnabled(PreferenceManager.getDefaultSharedPreferences(context)::getBoolean);
+    }
+
     @Override
     public List<FCastReceiverDevice> receivers() {
+        if (!isSupportOn()) {
+            return java.util.Collections.emptyList(); // FCast is switched off: no card in the lists
+        }
         return receivers.receivers();
     }
 
     @Override
     public FCastReceiverDevice findReceiver(String receiverId) {
+        if (!isSupportOn()) {
+            return null;
+        }
         return receivers.findReceiver(receiverId);
     }
 

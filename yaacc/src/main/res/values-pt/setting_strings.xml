@@ -149,8 +149,8 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">Sobre o FCast</string>
     <string name="settings_fcast_about_summary">O YAACC pode reproduzir em recetores FCast da sua rede. Esta aplicação é uma implementação comunitária independente do protocolo FCast. Não é afiliada à FUTO. FCast é uma marca registada da FUTO.</string>
-    <string name="settings_fcast_discovery_title">Procurar recetores FCast</string>
-    <string name="settings_fcast_discovery_summary">Procura recetores FCast na rede local; ativado por predefinição. Envia consultas mDNS e lista cada dispositivo que se anuncia. Os anúncios não são autenticados: qualquer pessoa na rede pode anunciar um recetor. Nada é reproduzido num recetor antes de o selecionar. Os dados são enviados sem cifra com a versão 3 do protocolo e cifrados com a versão 4 (ver abaixo).</string>
+    <string name="settings_fcast_enabled_title">Suporte do FCast</string>
+    <string name="settings_fcast_enabled_summary">Encontra recetores FCast na sua rede e reproduz neles. Ativada por predefinição. Desmarque a caixa para desligar o FCast por completo: sem pesquisa e sem recetores FCast nas listas (os recetores que adicionou ficam guardados). Enquanto uma página que mostra recetores estiver aberta, o YAACC envia consultas mDNS e lista cada dispositivo que se anuncia. Os anúncios não são autenticados: qualquer pessoa na rede pode anunciar um recetor. Nada é reproduzido num recetor antes de o selecionar. Os dados são enviados sem cifra com a versão 3 do protocolo e cifrados com a versão 4 (ver abaixo).</string>
     <string name="settings_fcast_receivers_title">Recetores FCast</string>
     <string name="settings_fcast_receivers_summary">Adicionar um recetor por endereço, nome do dispositivo ou ligação de ligação, ou removê-lo</string>
     <string name="settings_fcast_v4_title">Usar a versão 4 cifrada</string>

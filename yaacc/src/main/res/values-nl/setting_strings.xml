@@ -149,8 +149,8 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">Over FCast</string>
     <string name="settings_fcast_about_summary">YAACC kan afspelen op FCast-ontvangers in uw netwerk. Deze toepassing is een onafhankelijke community-implementatie van het FCast-protocol. Ze is niet gelieerd aan FUTO. FCast is een geregistreerd handelsmerk van FUTO.</string>
-    <string name="settings_fcast_discovery_title">FCast-ontvangers zoeken</string>
-    <string name="settings_fcast_discovery_summary">Zoekt in het lokale netwerk naar FCast-ontvangers; standaard aan. Het stuurt mDNS-verzoeken en toont elk apparaat dat zich meldt. Aankondigingen worden niet geauthenticeerd: iedereen in het netwerk kan een ontvanger aankondigen. Er wordt niets op een ontvanger afgespeeld voordat u hem selecteert. Gegevens worden onversleuteld verstuurd met protocolversie 3 en versleuteld met versie 4 (zie hieronder).</string>
+    <string name="settings_fcast_enabled_title">FCast-ondersteuning</string>
+    <string name="settings_fcast_enabled_summary">Zoekt FCast-ontvangers op je netwerk en speelt erop af. Standaard aan. Schakel het vakje uit om FCast helemaal uit te zetten: geen zoekactie en geen FCast-ontvangers in de lijsten (ontvangers die je hebt toegevoegd blijven bewaard). Zolang een pagina met ontvangers open is, stuurt YAACC mDNS-verzoeken en toont elk apparaat dat zich meldt. Aankondigingen worden niet geauthenticeerd: iedereen in het netwerk kan een ontvanger aankondigen. Er wordt niets op een ontvanger afgespeeld voordat je hem selecteert. Gegevens worden onversleuteld verstuurd met protocolversie 3 en versleuteld met versie 4 (zie hieronder).</string>
     <string name="settings_fcast_receivers_title">FCast-ontvangers</string>
     <string name="settings_fcast_receivers_summary">Een ontvanger toevoegen via adres, apparaatnaam of verbindingslink, of verwijderen</string>
     <string name="settings_fcast_v4_title">De versleutelde versie 4 gebruiken</string>

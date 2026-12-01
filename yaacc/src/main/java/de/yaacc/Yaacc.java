@@ -172,6 +172,8 @@ public class Yaacc extends Application {
             }
             upnpClient = new UpnpClient(this);
         }
+        // an install with the FCast discovery switch is moved to the FCast support switch, once
+        de.yaacc.fcast.discovery.FCastSettingsMigration.install(this);
         // an install with the older Snapcast switches is moved to the structure (support, services, server, client), and the services follow
         // the settings from now on; before they are restored
         de.yaacc.snapcast.SnapcastServices.install(this);
