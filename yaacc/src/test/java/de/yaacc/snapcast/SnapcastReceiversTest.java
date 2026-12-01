@@ -165,7 +165,7 @@ public class SnapcastReceiversTest {
             FakeLink link = new FakeLink(endpoint.toKey());
             links.add(link);
             return link;
-        }, scheduler, () -> LABELS, GRACE);
+        }, scheduler, () -> LABELS, GRACE, clock);
         receivers.addChangeListener(changes::incrementAndGet);
     }
 
@@ -238,17 +238,63 @@ public class SnapcastReceiversTest {
     }
 
     @Test
-    public void aClientThatGoesOfflineTakesItsGroupOutOfTheListAndComesBack() throws Exception {
+    public void aClientThatGoesOfflineKeepsItsGroupListedForAShortWhileThenTakesItOut() throws Exception {
         server(2);
         receivers.pageStarted();
         linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
         assertEquals(1, receivers.groups().size());
 
+        // a client that drops and comes back (a reconnect) must not make the row blink
         linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Kitchen"))), true);
-        assertTrue(receivers.groups().isEmpty());
+        assertEquals("still listed right after it went offline", 1, receivers.groups().size());
+        now.addAndGet(SnapcastReceivers.OFFLINE_CLIENT_GRACE_MILLIS - 1);
+        assertEquals("and for the whole grace", 1, receivers.groups().size());
+        now.addAndGet(2);
+        assertTrue("then it goes", receivers.groups().isEmpty());
 
         linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
+        assertEquals("and comes back with the client", 1, receivers.groups().size());
+    }
+
+    @Test
+    public void aClientThatCameBackInTimeStartsTheGraceAgainTheNextTimeItGoes() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Kitchen"))), true);
+        now.addAndGet(SnapcastReceivers.OFFLINE_CLIENT_GRACE_MILLIS - 1_000);
+        linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
+        now.addAndGet(5_000);
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Kitchen"))), true);
+        now.addAndGet(SnapcastReceivers.OFFLINE_CLIENT_GRACE_MILLIS - 1);
+
         assertEquals(1, receivers.groups().size());
+    }
+
+    @Test
+    public void theListIsToldWhenTheGraceOfAnOfflineClientIsOver() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", client("c1", "Kitchen"))), true);
+        receivers.groups(); // the list was built once while the client was there
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Kitchen"))), true);
+        receivers.groups();
+        int before = changes.get();
+
+        now.addAndGet(SnapcastReceivers.OFFLINE_CLIENT_GRACE_MILLIS + 1);
+        scheduler.runAll(); // the expiry tick
+
+        assertTrue("the lists are told to read again", changes.get() > before);
+        assertTrue(receivers.groups().isEmpty());
+    }
+
+    @Test
+    public void aGroupThatWasNeverSeenOnlineIsNotListedAtAll() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(groupWith("g1", offlineClient("c1", "Gone"))), true);
+
+        assertTrue(receivers.groups().isEmpty());
     }
 
     @Test

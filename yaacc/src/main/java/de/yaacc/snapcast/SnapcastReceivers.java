@@ -31,6 +31,7 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Supplier;
 
+import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.snapcast.client.SnapcastOwnIds;
 import de.yaacc.snapcast.control.RetryScheduler;
 import de.yaacc.snapcast.control.SnapcastClient;
@@ -74,6 +75,11 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
     /** The most groups listed (the receiver rows watch at most 64 receivers). */
     public static final int MAX_GROUPS = 64;
     private static final long EXPIRY_TICK_MILLIS = 5_000L;
+    /**
+     * How long a group stays listed after its last client went offline: a client that reconnects (a stream that was dropped, a
+     * restart of the app) is gone for a moment, and the row must not blink in and out of the list meanwhile.
+     */
+    public static final long OFFLINE_CLIENT_GRACE_MILLIS = 60_000L;
 
     /** Opens the link to a server (not started yet); {@code SnapcastSession} in the app. */
     public interface LinkFactory {
@@ -105,6 +111,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
     private final RetryScheduler scheduler;
     private final Supplier<SnapcastGroupDevice.Labels> labels;
     private final long closeGraceMillis;
+    private final MonotonicClock clock;
     private final Object lock = new Object();
     private final Map<ServerKey, View> views = new HashMap<>();
     private final Map<ServerKey, Integer> retained = new HashMap<>();
@@ -112,6 +119,9 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
     private final CopyOnWriteArrayList<ChangeListener> listeners = new CopyOnWriteArrayList<>();
     // the last device made for each group id (guarded by lock); see deviceLocked
     private final Map<String, SnapcastGroupDevice> cache = new HashMap<>();
+    // the groups (by server and group id) that had a client online: ONLINE while one is, else since when none is (guarded by lock)
+    private static final long ONLINE = Long.MIN_VALUE;
+    private final Map<String, Long> offlineSince = new HashMap<>();
     private volatile OwnIdsSource ownIdsSource = servers -> SnapcastOwnIds.none();
     private int visible;
     private long closeGeneration;
@@ -119,6 +129,12 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
 
     public SnapcastReceivers(SnapcastDirectory directory, LinkFactory factory, RetryScheduler scheduler,
                              Supplier<SnapcastGroupDevice.Labels> labels, long closeGraceMillis) {
+        this(directory, factory, scheduler, labels, closeGraceMillis, MonotonicClock.SYSTEM);
+    }
+
+    public SnapcastReceivers(SnapcastDirectory directory, LinkFactory factory, RetryScheduler scheduler,
+                             Supplier<SnapcastGroupDevice.Labels> labels, long closeGraceMillis, MonotonicClock clock) {
+        this.clock = clock;
         this.directory = directory;
         this.factory = factory;
         this.scheduler = scheduler;
@@ -310,6 +326,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             retained.clear();
             woken.clear();
             cache.clear();
+            offlineSince.clear();
         }
         work.run();
         fire();
@@ -362,7 +379,52 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             }
         }
         directory.expire();
+        boolean changed;
+        synchronized (lock) {
+            changed = sweepOfflineClientsLocked(clock.nowMillis());
+        }
+        if (changed) {
+            fire(); // a group whose clients stayed offline leaves the lists now, not with the next change of a server
+        }
         scheduler.schedule(this::tick, EXPIRY_TICK_MILLIS);
+    }
+
+    /**
+     * Notes which groups have a client online and since when the others have none; forgets the groups that are gone or whose
+     * clients stayed offline past the grace.
+     *
+     * @return true if a group has just left the lists
+     */
+    private boolean sweepOfflineClientsLocked(long now) {
+        boolean changed = false;
+        Set<String> present = new HashSet<>();
+        for (Map.Entry<ServerKey, View> entry : views.entrySet()) {
+            SnapcastServerStatus status = entry.getValue().status;
+            if (status == null) {
+                continue;
+            }
+            for (SnapcastGroup group : status.getGroups()) {
+                String id = onlineKey(entry.getKey(), group);
+                present.add(id);
+                if (hasClientOnline(group)) {
+                    offlineSince.put(id, ONLINE);
+                } else {
+                    Long since = offlineSince.get(id);
+                    if (since != null && since == ONLINE) {
+                        offlineSince.put(id, now); // the grace starts when the last client is seen gone
+                    } else if (since != null && now - since >= OFFLINE_CLIENT_GRACE_MILLIS) {
+                        offlineSince.remove(id);
+                        changed = true;
+                    }
+                }
+            }
+        }
+        offlineSince.keySet().retainAll(present);
+        return changed;
+    }
+
+    private static String onlineKey(ServerKey key, SnapcastGroup group) {
+        return key.asString() + "/" + group.getId();
     }
 
     // ---- reconciling the links with the directory
@@ -481,6 +543,8 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             SnapcastServerStatus status = link.getStatus();
             if (status != null) {
                 view.status = status;
+                // the time of the groups with a client online is taken when the status arrives, not only when a list is read
+                sweepOfflineClientsLocked(clock.nowMillis());
             }
             view.online = link.isOnline();
         }
@@ -505,6 +569,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
         List<SnapcastGroupDevice> result = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         synchronized (lock) {
+            long now = clock.nowMillis();
             SnapcastGroupDevice.Labels texts = labels.get();
             // a client known to several servers is listed once (task 12.12): the card is made from the members that are visible
             SnapcastMergedClients merged = mergedLocked(entries);
@@ -522,8 +587,8 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
                     if (shown == null) {
                         continue; // every member is shown on another server: no card here
                     }
-                    if (!hasClientOnline(shown)) {
-                        continue; // every client of the group is offline: nothing to play to
+                    if (!listedLocked(entry.getKey(), group, shown, now)) {
+                        continue; // every client of the group has been offline for a while: nothing to play to
                     }
                     SnapcastGroupDevice device = deviceLocked(entry.getKey(), shown, !view.online, texts, serverNameOf(entry));
                     if (device != null) {
@@ -544,6 +609,28 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             }
         });
         return result;
+    }
+
+    /**
+     * A group is listed while one of its clients is online and for {@link #OFFLINE_CLIENT_GRACE_MILLIS} after the last one was
+     * seen gone (a client that reconnects must not make the row blink); a group that was never seen with a client online is not
+     * listed. The state is kept for the whole group of the status, not for the part that the lists show.
+     */
+    private boolean listedLocked(ServerKey key, SnapcastGroup whole, SnapcastGroup shown, long now) {
+        String id = onlineKey(key, whole);
+        if (hasClientOnline(shown)) {
+            offlineSince.put(id, ONLINE);
+            return true;
+        }
+        Long since = offlineSince.get(id);
+        if (since == null) {
+            return false;
+        }
+        if (since == ONLINE) {
+            offlineSince.put(id, now);
+            return true;
+        }
+        return now - since < OFFLINE_CLIENT_GRACE_MILLIS;
     }
 
     /** A group with no client at all is kept (the server decides what it holds); a group of clients is listed while one of them is online. */
