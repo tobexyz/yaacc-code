@@ -662,7 +662,7 @@ public final class ServerState {
         put(host, "os", "Android");
         JSONObject snapserver = new JSONObject();
         put(snapserver, "controlProtocolVersion", 1);
-        put(snapserver, "name", "Snapserver");
+        put(snapserver, "name", de.yaacc.snapcast.control.SnapcastServerInfo.YAACC_SERVER_NAME);
         put(snapserver, "protocolVersion", 1);
         put(snapserver, "version", version);
         JSONObject serverInfo = new JSONObject();

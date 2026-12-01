@@ -587,10 +587,11 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
                     if (shown == null) {
                         continue; // every member is shown on another server: no card here
                     }
-                    if (!listedLocked(entry.getKey(), group, shown, now)) {
+                    boolean listed = listedLocked(entry.getKey(), group, shown, now);
+                    if (!listed && !view.status.getInfo().isYaacc()) {
                         continue; // every client of the group has been offline for a while: nothing to play to
                     }
-                    SnapcastGroupDevice device = deviceLocked(entry.getKey(), shown, !view.online, texts, serverNameOf(entry));
+                    SnapcastGroupDevice device = deviceLocked(entry.getKey(), shown, offlineLocked(view, shown), texts, serverNameOf(entry));
                     if (device != null) {
                         result.add(device);
                         seen.add(device.getIdentity().getUdn().getIdentifierString());
@@ -609,6 +610,15 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             }
         });
         return result;
+    }
+
+    /**
+     * Whether a group is marked offline: its server does not answer, or it is a group of a YAACC server with no client online. A YAACC
+     * server is listed without a client (so that it can be chosen and the clients managed from the list), the groups of other servers
+     * only while a client is there.
+     */
+    private static boolean offlineLocked(View view, SnapcastGroup shown) {
+        return !view.online || (view.status != null && view.status.getInfo().isYaacc() && !hasClientOnline(shown));
     }
 
     /**
@@ -680,6 +690,8 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
                     why = "not listed, every client is shown on another server";
                 } else if (hasClientOnline(shown)) {
                     why = "listed";
+                } else if (view.status.getInfo().isYaacc()) {
+                    why = "listed, offline (a YAACC server is listed without a client)";
                 } else {
                     Long since = offlineSince.get(onlineKey(key, group));
                     why = since == null ? "not listed, no client was seen online"
@@ -754,7 +766,8 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             // the same view as the list, so that the list and a stored selection get the same device; a group whose members are all
             // shown elsewhere is not listed but still exists on its server (a stored selection or output keeps working)
             SnapcastGroup shown = mergedLocked(entries).visible(id.getServerKey(), group);
-            return deviceLocked(id.getServerKey(), shown == null ? group : shown, !view.online, labels.get(), serverNameOf(serverEntry));
+            SnapcastGroup used = shown == null ? group : shown;
+            return deviceLocked(id.getServerKey(), used, offlineLocked(view, used), labels.get(), serverNameOf(serverEntry));
         }
     }
 

@@ -297,6 +297,60 @@ public class SnapcastReceiversTest {
         assertTrue(receivers.groups().isEmpty());
     }
 
+    private static SnapcastServerStatus yaaccStatus(SnapcastGroup... groups) {
+        return new SnapcastServerStatus(new SnapcastServerInfo("phone", SnapcastServerInfo.YAACC_SERVER_NAME, "", 1, 1),
+                Arrays.asList(groups), Collections.emptyList());
+    }
+
+    @Test
+    public void theGroupOfAYaaccServerIsListedAsOfflineWithoutAnyClientOnline() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(groupWith("g1", offlineClient("c1", "Yaacc"), offlineClient("c2", "yaaccTst"))), true);
+
+        List<SnapcastGroupDevice> groups = receivers.groups();
+
+        assertEquals(1, groups.size());
+        assertTrue(groups.get(0).isOffline());
+        assertEquals("Yaacc (Snapcast, offline)@S2", groups.get(0).getDetails().getFriendlyName());
+    }
+
+    @Test
+    public void aYaaccServerGroupIsOnlineAgainWhenAClientComes() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(groupWith("g1", offlineClient("c1", "Yaacc"))), true);
+        assertTrue(receivers.groups().get(0).isOffline());
+
+        linkOf(2).update(yaaccStatus(groupWith("g1", client("c1", "Yaacc"))), true);
+
+        assertEquals(1, receivers.groups().size());
+        assertFalse(receivers.groups().get(0).isOffline());
+    }
+
+    @Test
+    public void theFoundGroupIsTheListedOneForAYaaccServerWithoutClients() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(groupWith("g1", offlineClient("c1", "Yaacc"))), true);
+
+        SnapcastGroupDevice listed = receivers.groups().get(0);
+
+        assertSame(listed, receivers.findGroup(listed.getIdentity().getUdn().getIdentifierString()));
+    }
+
+    @Test
+    public void aGroupOfAnotherServerStaysHiddenWithoutAClientOnlineNextToAYaaccServer() throws Exception {
+        server(2);
+        server(3);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(groupWith("g1", offlineClient("c1", "Yaacc"))), true);
+        linkOf(3).update(status(groupWith("g2", offlineClient("c2", "Gone"))), true);
+
+        assertEquals(1, receivers.groups().size());
+        assertTrue(receivers.groups().get(0).getDetails().getFriendlyName().endsWith("@S2"));
+    }
+
     @Test
     public void theDescriptionSaysWhyAGroupIsListedOrNot() throws Exception {
         server(2);

@@ -25,6 +25,9 @@ import java.util.Objects;
 /** What the server says about itself in a status. All values are display text of the server. Immutable. */
 public final class SnapcastServerInfo {
 
+    /** The name the YAACC server gives itself in its status (a snapserver says {@code Snapserver}), so that the lists can tell it. */
+    public static final String YAACC_SERVER_NAME = "YAACC Snapserver";
+
     private final String hostName;
     private final String serverName;
     private final String version;
@@ -58,6 +61,11 @@ public final class SnapcastServerInfo {
 
     public String getServerName() {
         return serverName;
+    }
+
+    /** True for the Snapcast server of YAACC (this phone's or another phone's). */
+    public boolean isYaacc() {
+        return YAACC_SERVER_NAME.equals(serverName);
     }
 
     public String getVersion() {

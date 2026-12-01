@@ -79,6 +79,11 @@ public class ServerStateTest {
     }
 
     @Test
+    public void theStatusTellsThatItIsAYaaccServer() throws Exception {
+        assertTrue(status().getInfo().isYaacc());
+    }
+
+    @Test
     public void aStreamIsAddedAndAppearsWithItsUriAndStatus() throws Exception {
         List<JSONObject> n = state.addStream("YAACC one", "tcp://0.0.0.0:4953?name=YAACC%20one&sampleformat=48000:16:2");
         assertEquals("Server.OnUpdate", method(n, 0));
