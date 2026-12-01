@@ -11,13 +11,13 @@ layout: default
 
 # Features
 
-* UPnP/DLNA Server - share files of your device in the network
-* UPnP/DLNA Client - receive media from other devices on your device
-* UPnP/DLNA Controller - control media renderer in the network
+* Browse UPnP/DLNA media servers and play music, video and pictures on one or several receivers: UPnP/DLNA renderers, OpenHome and MusicCast devices, FCast receivers, Sendspin players and Snapcast groups, see [Network protocols at a glance](#network-protocols-at-a-glance)
+* Be a UPnP/DLNA media server (share the files of your device), a media renderer (receive media from other devices and controllers) and a proxy, see [Media server](#media-server)
 * Control multiple media renderer
 * Link Yamaha MusicCast devices into a group, set the group volume, control their own sources (now playing, tuner, presets) and change device settings, see [MusicCast devices](#musiccast-devices)
 * Play music on OpenHome devices, which keep the playlist themselves, and let OpenHome control points play on YAACC, see [OpenHome](#openhome)
-* Control Snapcast multi-room servers (each group is a receiver: group volume and mute, per-client volume, latency and name, the stream of a group, linking and unlinking clients), play music from the phone to a Snapcast group, let the YAACC renderer play into a group, and use the phone itself as a Snapcast client (PCM and FLAC), see [Snapcast](#snapcast)
+* Control Snapcast multi-room servers (each group is a receiver: group volume and mute, per-client volume, latency and name, the stream of a group, linking and unlinking clients), play music from the phone to a Snapcast group, let the YAACC renderer play into a group, use the phone as a Snapcast client and as a small Snapcast server, and choose the codec of the streams, see [Snapcast](#snapcast)
+* Play music to Sendspin players in sync, link them into groups, control Sendspin servers such as Music Assistant, and use the phone as a Sendspin player, with pairing by token or QR code, see [Sendspin](#sendspin)
 * Play music, video and pictures on FCast receivers (found by mDNS or added by address, device name, connection link or the QR code of a receiver), see [FCast](#fcast)
 * Power buttons on the cards of MusicCast devices, OpenHome devices, the app's own OpenHome renderer and the phone's own Snapcast client, see [The row](#the-row), [OpenHome](#openhome) and [Snapcast](#snapcast)
 * Allow download files to the device
@@ -30,6 +30,32 @@ layout: default
 * Android TV support (leanback launcher)
 * Two layouts: the classic tabs or a single screen (the default of a fresh install) with servers, receivers and the running players on one page, chosen in the settings
 * Share an item you browse (the file or its link) with other apps, see [Content browsing](#content-browsing)
+
+# Network protocols at a glance
+
+YAACC speaks several protocols. Each has a category in the settings; the table says what YAACC is in each and where it is described.
+
+| Protocol | What YAACC is | What you can do | Default |
+|---|---|---|---|
+| [UPnP/DLNA](#upnpdlna-in-yaacc) | control point, media server, media renderer, proxy | browse servers and play on renderers, share the files of the phone, let other apps and controllers play on the phone | server, renderer and proxy off |
+| [OpenHome](#openhome) | controller and renderer | play on players that keep the playlist, let OpenHome control points play on the phone | on |
+| [MusicCast](#musiccast-devices) | controller | link devices into a group, group volume, their own sources, presets and settings | on |
+| [Snapcast](#snapcast) | controller, feeder, client and server | control a snapserver's groups, play music to a group, play as a client, be a small snapserver | support on, services off |
+| [Sendspin](#sendspin) | server (sender), controller and player | play to players in sync, control servers such as Music Assistant, play as a player | off |
+| [FCast](#fcast) | sender | play music, video and pictures on FCast receivers | on |
+
+All of them work inside your local network and none of them is encrypted end to end except where the section says so (FCast version 4, Sendspin): use YAACC in a network you trust.
+
+## UPnP/DLNA in YAACC
+
+UPnP/DLNA is what YAACC started with and it is still the base of the app: the other protocols add receivers to the same lists and use the same players. YAACC does all three roles of a UPnP/DLNA network:
+
+* **Control point.** It lists the media servers and renderers of your network, browses the content of a server (with sorting and search done by the server when it supports them) and tells one or several renderers what to play. See [Usage](#usage), [Content browsing](#content-browsing), [Playing content](#playing-content) and [Receiver controls](#receiver-controls).
+* **Media server (media provider).** The folders of the phone that you choose, also on external storage through SAF, are offered to other devices as music, videos and images, the images and videos also in galleries by directory. A file that you pick from another app or from the file chooser is offered only while it plays. See [Media provider](#media-provider), [Sharing to YAACC](#sharing-to-yaacc) and [Playing files from this device](#playing-files-from-this-device).
+* **Media renderer.** The phone receives media from UPnP/DLNA servers and controllers (OpenHome control points too) and plays it, and other apps can cast to it. The renderer can feed a Snapcast group instead of the speaker of the phone. See [Media renderer](#media-renderer) and [OpenHome](#openhome).
+* **Media proxy.** The phone fetches the media for a renderer that cannot play https URLs. See [Media proxy](#media-proxy).
+
+The server, the renderer and the proxy are stopped by default: you switch them on with the switch at the bottom of the server list or in the settings under *Local server configuration*, see [Media server](#media-server). UPnP/DLNA is neither encrypted nor authenticated: anything on the network can see and use what the phone offers.
 
 # Usage
 
@@ -447,14 +473,15 @@ Yamaha and MusicCast are trademarks or registered trademarks of Yamaha Corporati
 
 ## Snapcast
 
-[Snapcast](https://github.com/snapcast/snapcast) is an open source multi-room audio system: a server (snapserver) sends audio streams with a common buffer to any number of clients (snapclients) that play them in sync. The clients are organised in groups, and a group plays one stream. YAACC works with a Snapcast server that already runs in your network, in four ways:
+[Snapcast](https://github.com/snapcast/snapcast) is an open source multi-room audio system: a server (snapserver) sends audio streams with a common buffer to any number of clients (snapclients) that play them in sync. The clients are organised in groups, and a group plays one stream. YAACC works with a Snapcast server that already runs in your network, in four ways, and can also be a small Snapcast server itself:
 
 * **Control.** Every group of a server appears among the receivers, and you control it from there: group volume and mute, the volume, latency and name of every client, the stream a group plays, and which clients belong to the group.
 * **Play (on by default; an installation that stored "off" keeps it off).** YAACC plays music from the phone to a group: it adds a stream to the server while you play and sends the audio into it.
 * **The renderer into a group.** The YAACC renderer, the one other apps and UPnP/OpenHome controllers play to, can feed a Snapcast group instead of playing on the phone, see [Snapcast as the output of the renderer](#snapcast-as-the-output-of-the-renderer).
 * **The phone as a client (off by default).** The phone itself plays as a member of a group, in sync with the other clients, see [This phone as a Snapcast client](#this-phone-as-a-snapcast-client).
+* **The phone as a server (off by default).** The phone runs a small Snapcast server that other Snapcast clients, including other YAACC phones, can join, see [This phone as a Snapcast server](#this-phone-as-a-snapcast-server).
 
-YAACC is never a Snapcast server. Unless you switch on the client, the phone does not play a Snapcast stream and the clients of a group are other devices. One receiver is one Snapcast group, and a group always lives on one server: YAACC has no way to move a client to another server (the phone's own client is the one exception, it can connect to another server, see below).
+Unless you switch on the client, the phone does not play a Snapcast stream and the clients of a group are other devices. One receiver is one Snapcast group, and a group always lives on one server: YAACC has no way to move a client to another server (the phone's own client is the one exception, it can connect to another server, see below). The codec in which a server sends a stream to its clients can be chosen in the settings (FLAC, PCM, or Opus on Android 10 and newer); the feed to a server is always PCM.
 
 The Snapcast support was tested by the author on his devices with a snapserver, and in automated tests and the test rig. Other devices, servers and networks have not been tested. How well the phone's own client holds the sync depends on the phone and on the Wi-Fi, see [Snapcast limits](#snapcast-limits). Audio and control are not encrypted and not authenticated, see [Snapcast security](#snapcast-security).
 
@@ -699,7 +726,7 @@ This application is an independent community implementation of the FCast protoco
 
 ## Sendspin
 
-[Sendspin](https://www.sendspin-audio.com/) is an open multi-room audio protocol of the Open Home Foundation (used by Music Assistant, ESPHome and small players). YAACC is a Sendspin **server**: it plays the music of your queue to Sendspin players on the network. This application implements the Sendspin protocol and is not affiliated with the Open Home Foundation; Sendspin is a trademark of the Open Home Foundation. **This is a first, experimental version:** it was tested against the reference player of the project in a test rig, not yet on a phone with real players.
+[Sendspin](https://www.sendspin-audio.com/) is an open multi-room audio protocol of the Open Home Foundation (used by Music Assistant, ESPHome and small players). YAACC is a Sendspin **server**: it plays the music of your queue to Sendspin players on the network. This application implements the Sendspin protocol and is not affiliated with the Open Home Foundation; Sendspin is a trademark of the Open Home Foundation. This is a new feature and still young: it was tested against the reference player and the reference server of the project in a test rig, with Music Assistant, and with phones as players, but not with every player and server there is.
 
 ### Switching it on and adding players
 
@@ -754,9 +781,9 @@ Some players do not wait for you to add them: they look for a server that announ
 
 ### Limits and security
 
-* No groups yet; the search finds players, it does not trust them; the connection to a player is encrypted end to end (Noise protocol), but without pairing it does not prove who the other side is.
+* The search finds players, it does not trust them; the connection to a player is encrypted end to end (Noise protocol), but without pairing it does not prove who the other side is.
 * The identity key of the phone as a Sendspin server is kept in the app's private storage (backup is off); wrapping it with the Android Keystore is still to do.
-* The phone as a Sendspin **player** (other servers play to the phone) is not part of this version.
+* Players you link into a group play one queue in sync, see *Linking players into a group* above; Opus needs Android 10 or newer.
 * A test rig with the reference player is in `tools/sendspin-rig/`.
 
 ## Media server
