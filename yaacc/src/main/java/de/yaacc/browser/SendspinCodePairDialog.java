@@ -129,7 +129,7 @@ final class SendspinCodePairDialog {
         android.widget.ScrollView scroll = new android.widget.ScrollView(context);
         scroll.addView(root);
         String name = playerName == null || playerName.isEmpty() ? endpoint.host() : playerName;
-        dialog = new AlertDialog.Builder(context)
+        dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(context.getString(R.string.sendspin_codepair_title, name))
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)

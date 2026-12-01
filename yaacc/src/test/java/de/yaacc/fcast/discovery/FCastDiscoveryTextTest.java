@@ -34,26 +34,65 @@ public class FCastDiscoveryTextTest {
     // ---- setting
 
     @Test
-    public void discoveryIsOnByDefaultAndTheStoredChoiceWins() {
-        assertTrue(FCastSettings.isDiscoveryEnabled((key, def) -> def));
-        assertFalse(FCastSettings.isDiscoveryEnabled((key, def) -> false));
-        assertTrue(FCastSettings.isDiscoveryEnabled((key, def) -> true));
-        assertEquals(FCastSettings.KEY_DISCOVERY, "settings_fcast_discovery");
+    public void fcastIsOnByDefaultAndTheStoredChoiceWins() {
+        assertTrue(FCastSettings.isSupportEnabled((key, def) -> def));
+        assertFalse(FCastSettings.isSupportEnabled((key, def) -> false));
+        assertTrue(FCastSettings.isSupportEnabled((key, def) -> true));
+        assertEquals(FCastSettings.KEY_SUPPORT, "settings_fcast_enabled");
+    }
+
+    @Test
+    public void theSearchRunsWhileFCastIsOn() {
+        assertTrue(FCastSettings.isSearchEnabled((key, def) -> def));
+        assertFalse(FCastSettings.isSearchEnabled((key, def) -> !FCastSettings.KEY_SUPPORT.equals(key) && def));
     }
 
     @Test
     public void aDamagedValueOrNoSourceMeansOff() {
-        assertFalse(FCastSettings.isDiscoveryEnabled(null));
-        assertFalse(FCastSettings.isDiscoveryEnabled((key, def) -> {
+        assertFalse(FCastSettings.isSupportEnabled(null));
+        assertFalse(FCastSettings.isSupportEnabled((key, def) -> {
             throw new ClassCastException("not a boolean");
         }));
     }
 
     @Test
-    public void onlyTheDiscoveryKeyIsTheSwitch() {
-        assertTrue(FCastSettings.isDiscoveryKey("settings_fcast_discovery"));
-        assertFalse(FCastSettings.isDiscoveryKey("settings_snapcast_discovery"));
-        assertFalse(FCastSettings.isDiscoveryKey(null));
+    public void onlyTheSupportKeyIsTheSwitch() {
+        assertTrue(FCastSettings.isSupportKey("settings_fcast_enabled"));
+        assertFalse(FCastSettings.isSupportKey("settings_fcast_discovery"));
+        assertFalse(FCastSettings.isSupportKey(null));
+    }
+
+    // ---- the move from the discovery switch (owner, 2026-12-01)
+
+    private static FCastSettings.BooleanSource stored(boolean migrated, Boolean discovery) {
+        return (key, def) -> FCastSettings.KEY_MIGRATED.equals(key) ? migrated
+                : FCastSettings.LEGACY_KEY_DISCOVERY.equals(key) && discovery != null ? discovery : def;
+    }
+
+    @Test
+    public void anInstallThatSearchedKeepsFCastOn() {
+        assertEquals(Boolean.TRUE, FCastSettings.migration(stored(false, null), false).get(FCastSettings.KEY_SUPPORT));
+        assertEquals(Boolean.TRUE, FCastSettings.migration(stored(false, true), false).get(FCastSettings.KEY_SUPPORT));
+        assertEquals(Boolean.TRUE, FCastSettings.migration(stored(false, true), false).get(FCastSettings.KEY_MIGRATED));
+    }
+
+    @Test
+    public void anInstallWithTheSearchOffButReceiversTypedInKeepsFCastOn() {
+        assertEquals(Boolean.TRUE, FCastSettings.migration(stored(false, false), true).get(FCastSettings.KEY_SUPPORT));
+    }
+
+    @Test
+    public void anInstallThatUsedNeitherHasFCastOff() {
+        assertEquals(Boolean.FALSE, FCastSettings.migration(stored(false, false), false).get(FCastSettings.KEY_SUPPORT));
+    }
+
+    @Test
+    public void theMoveHappensOnceAndNeverFromAnUnreadableStore() {
+        assertTrue(FCastSettings.migration(stored(true, false), true).isEmpty());
+        assertTrue(FCastSettings.migration(null, true).isEmpty());
+        assertTrue(FCastSettings.migration((key, def) -> {
+            throw new ClassCastException("damaged");
+        }, true).isEmpty());
     }
 
     // ---- log
@@ -116,7 +155,7 @@ public class FCastDiscoveryTextTest {
         String report = FCastDiscoveryReport.build(new FCastDiscoveryReport.Facts(true, true, true, FCastDiscoveryReport.LockState.HELD, "Pixel 7"),
                 oneReceiver(), log.snapshot());
         assertTrue(report, report.contains("device: Pixel 7"));
-        assertTrue(report.contains("search for receivers (the switch): on"));
+        assertTrue(report.contains("FCast support (the switch; the search runs while it is on): on"));
         assertTrue(report.contains("searching now: yes"));
         assertTrue(report.contains("Wi-Fi: connected"));
         assertTrue(report.contains("multicast lock: held"));
@@ -146,7 +185,7 @@ public class FCastDiscoveryTextTest {
     public void aSwitchedOffDiscoveryGetsNoHintAboutTheNetwork() {
         String report = FCastDiscoveryReport.build(new FCastDiscoveryReport.Facts(false, false, null, FCastDiscoveryReport.LockState.NOT_HELD, "x"),
                 Collections.<FCastDirectory.Entry>emptyList(), new FCastDiscoveryLog().snapshot());
-        assertTrue(report.contains("search for receivers (the switch): off"));
+        assertTrue(report.contains("FCast support (the switch; the search runs while it is on): off"));
         assertTrue(report.contains("Wi-Fi: unknown"));
         assertFalse(report.contains("Nothing was announced"));
     }

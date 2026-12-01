@@ -60,7 +60,7 @@ final class SendspinStreamReportDialog {
         root.addView(hint);
         android.widget.ScrollView scroll = new android.widget.ScrollView(context);
         scroll.addView(root);
-        AlertDialog.Builder builder = new AlertDialog.Builder(context)
+        com.google.android.material.dialog.MaterialAlertDialogBuilder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.sendspin_report_title)
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null);

@@ -20,7 +20,7 @@ package de.yaacc.fcast.discovery;
 
 import java.util.List;
 
-import de.yaacc.multiroom.discovery.SnapcastNsdErrors;
+import de.yaacc.multiroom.discovery.NsdErrors;
 
 /**
  * The text of the discovery report (what was browsed, what the system reported, the state of the switch, Wi-Fi and the multicast
@@ -57,7 +57,7 @@ public final class FCastDiscoveryReport {
         StringBuilder sb = new StringBuilder();
         sb.append("FCast discovery report\n");
         sb.append("device: ").append(facts.device == null ? "?" : facts.device).append('\n');
-        sb.append("search for receivers (the switch): ").append(facts.discoveryEnabled ? "on" : "off").append('\n');
+        sb.append("FCast support (the switch; the search runs while it is on): ").append(facts.discoveryEnabled ? "on" : "off").append('\n');
         sb.append("searching now: ").append(facts.running ? "yes" : "no").append('\n');
         sb.append("Wi-Fi: ").append(facts.wifiConnected == null ? "unknown" : facts.wifiConnected ? "connected" : "not connected").append('\n');
         sb.append("multicast lock: ").append(facts.lockState.name().toLowerCase(java.util.Locale.ROOT).replace('_', ' ')).append('\n');
@@ -91,7 +91,7 @@ public final class FCastDiscoveryReport {
                 sb.append(" \"").append(event.getName()).append('"');
             }
             if (event.getCode() != 0) {
-                sb.append(" ").append(SnapcastNsdErrors.describe(event.getCode()));
+                sb.append(" ").append(NsdErrors.describe(event.getCode()));
             }
             if (!event.getDetail().isEmpty()) {
                 sb.append(" ").append(event.getDetail());

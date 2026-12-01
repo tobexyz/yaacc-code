@@ -92,7 +92,7 @@ final class SendspinClientPairDialog {
         root.addView(qr, qrParams);
         ScrollView scroll = new ScrollView(context);
         scroll.addView(root);
-        final AlertDialog dialog = new AlertDialog.Builder(context)
+        final AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.sendspin_self_pair_title)
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)
@@ -171,7 +171,7 @@ final class SendspinClientPairDialog {
         final android.os.Handler main = new android.os.Handler(android.os.Looper.getMainLooper());
         SendspinCodeSection.add(context, root, main, density);
         String name = session == null ? "" : SendspinRowText.clean(session.serverName());
-        final AlertDialog.Builder builder = new AlertDialog.Builder(context)
+        final com.google.android.material.dialog.MaterialAlertDialogBuilder builder = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(context.getString(R.string.sendspin_clientpair_title, name.isEmpty() ? device.getName() : name))
                 .setView(root)
                 .setPositiveButton(R.string.sendspin_clientpair_connect, (d, w) -> hub.controllers().acquire(device.getEndpoint(), true))

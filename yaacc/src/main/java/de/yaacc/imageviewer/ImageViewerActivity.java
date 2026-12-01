@@ -585,7 +585,7 @@ public class ImageViewerActivity extends AppCompatActivity implements SwipeRecei
             options.add(getString(R.string.browse_share_menu_link));
         }
         String finalMimeType = mimeType;
-        new androidx.appcompat.app.AlertDialog.Builder(this)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.browse_context_share)
                 .setItems(options.toArray(new String[0]), (dialog, which) -> {
                     if (options.get(which).equals(getString(R.string.browse_share_menu_file))) {

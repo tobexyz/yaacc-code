@@ -33,8 +33,8 @@ import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import de.yaacc.fcast.protocol.FCastText;
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.multiroom.discovery.AddressFilter;
 
 /**
  * The FCast receivers the app knows, from three sources that are merged by endpoint (one receiver found by mDNS and typed in by
@@ -44,7 +44,7 @@ import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
  * sibling of the Snapcast directory (decision D15). Thread safe; the listeners are called outside the lock.
  *
  * <p><b>What a hostile network can do.</b> Anybody on the LAN can announce {@code _fcast._tcp}. A discovered receiver is accepted only at an
- * address of the local network ({@link SnapcastAddressFilter}: no loopback, no public address) and at a port from 1024 up; at most
+ * address of the local network ({@link AddressFilter}: no loopback, no public address) and at a port from 1024 up; at most
  * {@value #MAX_DISCOVERED} discovered receivers and {@value #MAX_SERVICE_IDS} service names are kept, and a flood does <b>not</b> push out the
  * entries that are known (the new announcement is refused: evicting the old ones would let an attacker replace the real receivers).
  * Names are display text, cleaned and cut.
@@ -204,7 +204,7 @@ public final class FCastDirectory {
      */
     public boolean serviceFound(String serviceId, String serviceName, InetAddress address, int port, FCastServiceTxt hints) {
         if (serviceId == null || serviceId.isEmpty() || serviceId.length() > 300 || port < MIN_DISCOVERED_PORT || port > 65535
-                || !SnapcastAddressFilter.isAcceptedForDiscovery(address)) {
+                || !AddressFilter.isAcceptedForDiscovery(address)) {
             return false;
         }
         if (address instanceof java.net.Inet6Address && address.isLinkLocalAddress()) {

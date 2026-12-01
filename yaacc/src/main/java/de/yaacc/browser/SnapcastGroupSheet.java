@@ -48,25 +48,25 @@ import java.util.Arrays;
 import java.util.List;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastMarkerStore;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.client.SnapcastClientPower;
-import de.yaacc.multiroom.client.SnapcastClientPowerTexts;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastDisplayText;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
-import de.yaacc.multiroom.ui.SnapcastClientRemoval;
-import de.yaacc.multiroom.ui.SnapcastControls;
-import de.yaacc.multiroom.ui.SnapcastInputs;
-import de.yaacc.multiroom.ui.SnapcastLegacyCleanup;
-import de.yaacc.multiroom.ui.SnapcastMemberRows;
-import de.yaacc.multiroom.ui.SnapcastRowText;
-import de.yaacc.multiroom.ui.SnapcastServerChoices;
-import de.yaacc.multiroom.ui.SnapcastStreamChoices;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastMarkerStore;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPowerTexts;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastDisplayText;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.discovery.ServerKey;
+import de.yaacc.snapcast.ui.SnapcastClientRemoval;
+import de.yaacc.snapcast.ui.SnapcastControls;
+import de.yaacc.snapcast.ui.SnapcastInputs;
+import de.yaacc.snapcast.ui.SnapcastLegacyCleanup;
+import de.yaacc.snapcast.ui.SnapcastMemberRows;
+import de.yaacc.snapcast.ui.SnapcastRowText;
+import de.yaacc.snapcast.ui.SnapcastServerChoices;
+import de.yaacc.snapcast.ui.SnapcastStreamChoices;
 
 /**
  * The sheet of a Snapcast group, in a bottom sheet like the other receiver sheets: the group's name, the <b>endpoint of its
@@ -87,7 +87,7 @@ final class SnapcastGroupSheet {
 
     private final Context context;
     private final String receiverId;
-    private final SnapcastServerKey serverKey;
+    private final ServerKey serverKey;
     private final String groupId;
     private final String fallbackTitle;
     private final SnapcastReceivers receivers;
@@ -495,7 +495,7 @@ final class SnapcastGroupSheet {
         for (int i = 0; i < items.length; i++) {
             items[i] = known.get(i).label();
         }
-        openDialog = new AlertDialog.Builder(context)
+        openDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_server_choose_title)
                 .setSingleChoiceItems(items, SnapcastClientPowers.currentServerIndex(context, known), (d, which) -> {
                     d.dismiss();
@@ -526,7 +526,7 @@ final class SnapcastGroupSheet {
         if (count == 0) {
             return;
         }
-        openDialog = new AlertDialog.Builder(context)
+        openDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_legacy_delete_title)
                 .setMessage(context.getString(R.string.snapcast_legacy_delete_message, count))
                 .setPositiveButton(R.string.snapcast_legacy_delete_confirm, (d, which) -> {
@@ -545,7 +545,7 @@ final class SnapcastGroupSheet {
     /** The confirmation of the removal: it names the client (cleaned) and says that only its entry goes. */
     private void showDeleteOffline(final SnapcastMemberRows.Member member) {
         final String clientId = member.getClientId();
-        openDialog = new AlertDialog.Builder(context)
+        openDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_client_delete_title)
                 .setMessage(context.getString(R.string.snapcast_client_delete_message, member.getName()))
                 .setPositiveButton(R.string.snapcast_client_delete_confirm, (d, which) ->
@@ -579,7 +579,7 @@ final class SnapcastGroupSheet {
         final EditText input = inputField(context.getString(R.string.snapcast_rename_hint),
                 InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, SnapcastInputs.MAX_NAME, current);
         final String clientId = member.getClientId();
-        openDialog = new AlertDialog.Builder(context)
+        openDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_rename_title)
                 .setView(padded(input))
                 .setPositiveButton(android.R.string.ok, (d, which) ->
@@ -592,7 +592,7 @@ final class SnapcastGroupSheet {
         final EditText input = inputField(context.getString(R.string.snapcast_latency_hint), InputType.TYPE_CLASS_NUMBER, 5,
                 String.valueOf(member.getLatencyMs()));
         final String clientId = member.getClientId();
-        final AlertDialog latency = new AlertDialog.Builder(context)
+        final AlertDialog latency = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_latency_title)
                 .setView(padded(input))
                 .setPositiveButton(android.R.string.ok, null)
@@ -635,7 +635,7 @@ final class SnapcastGroupSheet {
         }
         final List<SnapcastStreamChoices.Choice> choices = SnapcastStreamChoices.of(state.getStatus(), groupId, marker);
         if (choices.isEmpty()) {
-            openDialog = new AlertDialog.Builder(context)
+            openDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.snapcast_sheet_stream_title)
                     .setMessage(R.string.snapcast_sheet_no_streams)
                     .setPositiveButton(android.R.string.ok, null)
@@ -650,7 +650,7 @@ final class SnapcastGroupSheet {
                 current = i;
             }
         }
-        openDialog = new AlertDialog.Builder(context)
+        openDialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_sheet_stream_title)
                 .setSingleChoiceItems(labels, current, (d, which) -> {
                     SnapcastStreamChoices.Choice choice = choices.get(which);

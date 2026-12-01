@@ -18,12 +18,23 @@
  */
 package de.yaacc.fcast.discovery;
 
-/** The keys and defaults of the FCast settings (the keys are the names of the string resources of the preference screen, task 5.1). Pure. */
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/**
+ * The keys and defaults of the FCast settings (the keys are the names of the string resources of the preference screen, task 5.1). One
+ * switch, <b>FCast support</b>, says whether FCast is used at all: it starts the search, lists the receivers and lets the options and the
+ * list of receivers of the settings work (the structure of the Sendspin and the Snapcast settings). Pure.
+ */
 public final class FCastSettings {
-    /** The key of the discovery switch in the default preferences. */
-    public static final String KEY_DISCOVERY = "settings_fcast_discovery";
-    /** The default of the discovery switch: on (decision D7). */
-    public static final boolean DISCOVERY_DEFAULT = true;
+    /** The key of the support switch in the default preferences (it was the discovery switch of the first versions). */
+    public static final String KEY_SUPPORT = "settings_fcast_enabled";
+    /** The default of the support switch: on (FCast was always usable; decision D7). */
+    public static final boolean SUPPORT_DEFAULT = true;
+    /** The key of the discovery switch of the versions before the support switch (read once by {@link #migration}). */
+    public static final String LEGACY_KEY_DISCOVERY = "settings_fcast_discovery";
+    /** Set once the settings were moved to the support switch. */
+    public static final String KEY_MIGRATED = "fcast_settings_migrated";
     /** The key of the list of receivers that the user added by hand. */
     public static final String KEY_MANUAL_RECEIVERS = "fcast_manual_receivers";
     /** The key of the list of the receivers that were selected in the last run (shown as offline until they are seen). */
@@ -35,7 +46,7 @@ public final class FCastSettings {
     /** The default of the version 4 switch: on. A value that can not be read counts as on too (never go back to the plain version because of a damaged value). */
     public static final boolean V4_DEFAULT = true;
     /** What a value that can not be read counts as: off (never search because of a damaged value). */
-    public static final boolean DISCOVERY_UNREADABLE = false;
+    public static final boolean SUPPORT_UNREADABLE = false;
 
     /** Reads a boolean preference (the shape of {@code SharedPreferences.getBoolean}). */
     public interface BooleanSource {
@@ -45,16 +56,21 @@ public final class FCastSettings {
     private FCastSettings() {
     }
 
-    /** @return whether discovery is switched on: the stored choice, {@link #DISCOVERY_DEFAULT} if none; false for no source or an unreadable value */
-    public static boolean isDiscoveryEnabled(BooleanSource source) {
+    /** @return whether FCast is switched on: the stored choice, {@link #SUPPORT_DEFAULT} if none; false for no source or an unreadable value */
+    public static boolean isSupportEnabled(BooleanSource source) {
         if (source == null) {
-            return DISCOVERY_UNREADABLE;
+            return SUPPORT_UNREADABLE;
         }
         try {
-            return source.getBoolean(KEY_DISCOVERY, DISCOVERY_DEFAULT);
+            return source.getBoolean(KEY_SUPPORT, SUPPORT_DEFAULT);
         } catch (RuntimeException damaged) {
-            return DISCOVERY_UNREADABLE;
+            return SUPPORT_UNREADABLE;
         }
+    }
+
+    /** @return whether the app searches for receivers: while FCast is on (there is no switch of its own) */
+    public static boolean isSearchEnabled(BooleanSource source) {
+        return isSupportEnabled(source);
     }
 
     /** @return whether receivers whose key is known are spoken to in the encrypted version 4 (on Android 10 and later) */
@@ -69,8 +85,33 @@ public final class FCastSettings {
         }
     }
 
-    /** True if a changed preference key is the discovery switch. */
-    public static boolean isDiscoveryKey(String key) {
-        return KEY_DISCOVERY.equals(key);
+    /** True if a changed preference key is the support switch. */
+    public static boolean isSupportKey(String key) {
+        return KEY_SUPPORT.equals(key);
+    }
+
+    /**
+     * What to write once for an install of the versions with the discovery switch: FCast is on if the search was on (it was by default) or
+     * if the user had added a receiver by hand (that receiver keeps working); off only for an install that used neither. Empty if the
+     * install was moved before, or if the choices can not be read.
+     *
+     * @param hasManualReceivers whether the user has receivers typed in
+     */
+    public static Map<String, Boolean> migration(BooleanSource source, boolean hasManualReceivers) {
+        Map<String, Boolean> changes = new LinkedHashMap<>();
+        if (source == null) {
+            return changes;
+        }
+        try {
+            if (source.getBoolean(KEY_MIGRATED, false)) {
+                return changes;
+            }
+            boolean searched = source.getBoolean(LEGACY_KEY_DISCOVERY, SUPPORT_DEFAULT);
+            changes.put(KEY_SUPPORT, searched || hasManualReceivers);
+            changes.put(KEY_MIGRATED, true);
+        } catch (RuntimeException damaged) {
+            changes.clear();
+        }
+        return changes;
     }
 }

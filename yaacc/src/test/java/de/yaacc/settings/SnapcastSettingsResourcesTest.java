@@ -37,8 +37,8 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import de.yaacc.multiroom.SnapcastSettings;
-import de.yaacc.multiroom.ui.SnapcastServerListModel;
+import de.yaacc.snapcast.SnapcastSettings;
+import de.yaacc.snapcast.ui.SnapcastServerListModel;
 
 /**
  * The resources of the Snapcast rows, sheet and settings (task 5.1 and 5.2): every new text exists in the seven locales
@@ -129,8 +129,8 @@ public class SnapcastSettingsResourcesTest {
     @Test
     public void theSettingsTextsExistInEveryLocaleWithTheSameArguments() throws Exception {
         List<String> names = newNames("setting_strings.xml", "settings_snapcast_");
-        for (String name : new String[]{"settings_snapcast_discovery_title", "settings_snapcast_discovery_summary",
-                "settings_snapcast_servers_title", "settings_snapcast_servers_summary", "settings_snapcast_about_title",
+        for (String name : new String[]{"settings_snapcast_enabled_title", "settings_snapcast_enabled_summary",
+                "settings_snapcast_services_title", "settings_snapcast_services_summary", "settings_snapcast_servers_title", "settings_snapcast_servers_summary", "settings_snapcast_about_title",
                 "settings_snapcast_about_summary"}) {
             assertTrue(name, names.contains(name));
             String english = strings("values", "setting_strings.xml").get(name);
@@ -161,31 +161,39 @@ public class SnapcastSettingsResourcesTest {
         }
     }
 
-    @Test
-    public void theDiscoverySwitchIsOnByDefaultUnderTheKeyTheCodeReads() throws Exception {
-        assertEquals(SnapcastSettings.KEY_DISCOVERY, strings("values", "setting_strings.xml").get("settings_snapcast_discovery"));
-        String xml = read("src/main/res/xml/preference.xml");
-        Matcher m = Pattern.compile("<CheckBoxPreference[^>]*?android:defaultValue=\"(\\w+)\"[^>]*?android:key=\"@string/settings_snapcast_discovery\"",
-                Pattern.DOTALL).matcher(xml);
-        assertTrue("the preference is declared", m.find());
-        assertEquals("true", m.group(1));
-        assertTrue(SnapcastSettings.DISCOVERY_DEFAULT);
+    private static String element(String xml, String key) {
+        int at = xml.indexOf("android:key=\"@string/" + key + "\"");
+        assertTrue(key + " is declared", at > 0);
+        return xml.substring(xml.lastIndexOf("<CheckBoxPreference", at), xml.indexOf("/>", at));
     }
 
     @Test
-    public void thePlayOptionIsOnByDefaultInTheScreenAndInTheCodeUnderTheSameKey() throws Exception {
-        // issue 319 task 12.20: 'Play to Snapcast groups' is on by default; the client switch stays off
-        assertEquals(SnapcastSettings.KEY_PLAY, strings("values", "setting_strings.xml").get("settings_snapcast_play_experimental"));
+    public void theSupportSwitchIsOnByDefaultInTheScreenAndInTheCodeUnderTheSameKey() throws Exception {
+        // the owner's decisions of 2026-11-14 and 2026-11-16 stand: searching and playing are on by default
+        assertEquals(SnapcastSettings.KEY_SUPPORT, strings("values", "setting_strings.xml").get("settings_snapcast_enabled"));
+        String element = element(read("src/main/res/xml/preference.xml"), "settings_snapcast_enabled");
+        assertTrue(element, element.contains("android:defaultValue=\"" + SnapcastSettings.SUPPORT_DEFAULT + "\""));
+        assertTrue(SnapcastSettings.SUPPORT_DEFAULT);
+        assertFalse("the support depends on nothing", element.contains("android:dependency"));
+    }
+
+    @Test
+    public void theServicesTheServerAndTheClientAreOffByDefaultAndDependOnTheSwitchAboveThem() throws Exception {
+        // the structure of Sendspin (2026-12-01): support, then services, then the server and the client
+        assertEquals(SnapcastSettings.KEY_SERVICES, strings("values", "setting_strings.xml").get("settings_snapcast_services"));
         String xml = read("src/main/res/xml/preference.xml");
-        int at = xml.indexOf("android:key=\"@string/settings_snapcast_play_experimental\"");
-        assertTrue("the preference is declared", at > 0);
-        String element = xml.substring(xml.lastIndexOf("<CheckBoxPreference", at), xml.indexOf("/>", at));
-        assertTrue(element, element.contains("android:defaultValue=\"" + SnapcastSettings.PLAY_DEFAULT + "\""));
-        assertTrue(SnapcastSettings.PLAY_DEFAULT);
-        int client = xml.indexOf("android:key=\"@string/settings_snapcast_client\"");
-        assertTrue(client > 0);
-        String clientElement = xml.substring(xml.lastIndexOf("<CheckBoxPreference", client), xml.indexOf("/>", client));
-        assertTrue(clientElement, clientElement.contains("android:defaultValue=\"false\""));
+        String[][] rows = {{"settings_snapcast_services", "settings_snapcast_enabled"}, {"settings_snapcast_server", "settings_snapcast_services"},
+                {"settings_snapcast_client", "settings_snapcast_services"}};
+        for (String[] row : rows) {
+            String element = element(xml, row[0]);
+            assertTrue(row[0], element.contains("android:defaultValue=\"false\""));
+            assertTrue(row[0] + " depends on " + row[1], element.contains("android:dependency=\"@string/" + row[1] + "\""));
+        }
+        assertFalse(SnapcastSettings.SERVICES_DEFAULT);
+        assertFalse("the connect switch is the power button of the card, not an entry of the screen",
+                xml.contains("settings_snapcast_client_switched_on"));
+        assertFalse(xml.contains("settings_snapcast_discovery"));
+        assertFalse(xml.contains("settings_snapcast_play_experimental"));
     }
 
     @Test
@@ -200,7 +208,7 @@ public class SnapcastSettingsResourcesTest {
                     String name = entry.getKey();
                     boolean snapcast = name.contains("snapcast") || name.equals("settings_renderer_output_summary");
                     // the key name itself is a value of a non-translatable string
-                    if (!snapcast || name.equals("settings_snapcast_play_experimental")) {
+                    if (!snapcast) {
                         continue;
                     }
                     for (String old : gone) {
@@ -219,7 +227,7 @@ public class SnapcastSettingsResourcesTest {
                 {"values-pt", "sem encriptação", "sem cifrar"}, {"values-zh", "未加密"}};
         for (String[] row : unencrypted) {
             Map<String, String> settings = strings(row[0], "setting_strings.xml");
-            for (String name : new String[]{"settings_snapcast_play_experimental_summary", "settings_snapcast_client_summary",
+            for (String name : new String[]{"settings_snapcast_enabled_summary", "settings_snapcast_client_summary",
                     "settings_renderer_output_summary"}) {
                 boolean said = false;
                 for (int i = 1; i < row.length; i++) {
@@ -246,8 +254,8 @@ public class SnapcastSettingsResourcesTest {
 
         assertTrue(block.contains("@string/settings_snapcast_servers"));
         assertTrue(block.contains("@string/settings_snapcast_about_summary"));
-        assertTrue(block.contains("@string/settings_snapcast_discovery_summary"));
-        assertTrue("the experimental play option is still there", block.contains("@string/settings_snapcast_play_experimental"));
+        assertTrue(block.contains("@string/settings_snapcast_enabled_summary"));
+        assertTrue(block.contains("@string/settings_snapcast_services_summary"));
     }
 
     @Test
@@ -256,24 +264,24 @@ public class SnapcastSettingsResourcesTest {
 
         assertTrue(english.get("settings_snapcast_about_summary").contains("existing Snapcast server"));
         assertTrue(english.get("settings_snapcast_about_summary").contains("reachable on your network"));
-        assertTrue(english.get("settings_snapcast_discovery_summary").contains("contacts every server"));
+        assertTrue(english.get("settings_snapcast_enabled_summary").contains("contacts every server"));
     }
 
     @Test
-    public void theSummaryOfTheDiscoverySwitchSaysHonestlyWhatItDoesWhenItIsOnInEveryLocale() throws Exception {
+    public void theSummaryOfTheSupportSwitchSaysHonestlyWhatItDoesWhenItIsOnInEveryLocale() throws Exception {
         // on by default (2026-11-14): the summary says that it is on, that it asks on the network (not "the Wi-Fi": the scan
         // asks on whatever network the phone is on, S73), that it contacts every server and that an announcement is not
         // authenticated; it no longer talks of "leaving it off" as the normal state
         String[][] words = {
-                {"values", "on by default", "mDNS queries on the network", "contacts every server", "not authenticated"},
-                {"values-de", "standardmäßig an", "im Netzwerk mDNS-Anfragen", "jeder Server kontaktiert", "nicht authentifiziert"},
-                {"values-es", "activada de forma predeterminada", "consultas mDNS por la red", "se contacta con todos los servidores", "no están autenticados"},
-                {"values-fr", "activée par défaut", "requêtes mDNS sur le réseau", "contacte tous les serveurs", "ne sont pas authentifiées"},
-                {"values-nl", "standaard aan", "mDNS-verzoeken over het netwerk", "contact gemaakt met elke server", "niet geauthenticeerd"},
-                {"values-pt", "ativada por predefinição", "consultas mDNS pela rede", "contacta todos os servidores", "não são autenticados"},
-                {"values-zh", "默认开启", "通过网络发送 mDNS 查询", "连接", "未经身份验证"}};
+                {"values", "On by default", "mDNS queries on the network", "contacts every server", "not authenticated"},
+                {"values-de", "Standardmäßig an", "im Netzwerk mDNS-Anfragen", "wird kontaktiert", "nicht authentifiziert"},
+                {"values-es", "Activada de forma predeterminada", "consultas mDNS por la red", "se contacta con todos los servidores", "no están autenticados"},
+                {"values-fr", "Activée par défaut", "requêtes mDNS sur le réseau", "contacte tous les serveurs", "ne sont pas authentifiées"},
+                {"values-nl", "Standaard aan", "mDNS-verzoeken over het netwerk", "contact gemaakt met elke server", "niet geauthenticeerd"},
+                {"values-pt", "Ativada por predefinição", "consultas mDNS pela rede", "contacta todos os servidores", "não são autenticados"},
+                {"values-zh", "默认开启", "通过网络发送 mDNS 查询", "连接所有", "未经身份验证"}};
         for (String[] row : words) {
-            String text = strings(row[0], "setting_strings.xml").get("settings_snapcast_discovery_summary");
+            String text = strings(row[0], "setting_strings.xml").get("settings_snapcast_enabled_summary");
             for (int i = 1; i < row.length; i++) {
                 assertTrue(row[0] + " summary lacks \"" + row[i] + "\": " + text, text.contains(row[i]));
             }
@@ -287,7 +295,7 @@ public class SnapcastSettingsResourcesTest {
         for (String locale : LOCALES) {
             // the report note names the Wi-Fi state as a fact of the report (it is in it), the summary of the switch must not
             // promise the Wi-Fi
-            String text = strings(locale, "setting_strings.xml").get("settings_snapcast_discovery_summary");
+            String text = strings(locale, "setting_strings.xml").get("settings_snapcast_enabled_summary");
             for (String word : wifi) {
                 assertFalse(locale + " the summary of the discovery switch says " + word, text.contains(word));
             }

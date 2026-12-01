@@ -122,22 +122,20 @@
     <string name="settings_selected_interface_none">Detección automática (mejor esfuerzo)</string>
     <string name="settings_selected_interface_blacklisted_warning">⚠️ La interfaz seleccionada está en la lista negra; ¡para utilizarla, elimínela de la lista!</string>
     <string name="settings_snapcast_category">Snapcast</string>
-    <string name="settings_snapcast_play_experimental_title">Reproducir en grupos de Snapcast</string>
-    <string name="settings_snapcast_play_experimental_summary">La música del reproductor se envía a un servidor de Snapcast para que la reproduzca un grupo. El audio se envía sin cifrar al servidor.</string>
-    <string name="settings_snapcast_discovery_title">Buscar servidores Snapcast</string>
-    <string name="settings_snapcast_discovery_summary">Busca servidores Snapcast en la red local; activada de forma predeterminada. Envía consultas mDNS por la red y se contacta con todos los servidores que se anuncian allí. Los anuncios no están autenticados: cualquier dispositivo de la red puede anunciar un servidor. Desmarque la casilla en redes en las que no confíe. Desactivada: solo se usan los servidores de la lista de abajo.</string>
+    <string name="settings_snapcast_enabled_title">Compatibilidad con Snapcast</string>
+    <string name="settings_snapcast_enabled_summary">Busca servidores Snapcast en tu red, reproduce música en sus grupos y los controla. Activada de forma predeterminada. Mientras está abierta una página que muestra Snapcast, YAACC envía consultas mDNS por la red y se contacta con todos los servidores que se anuncian allí; los anuncios no están autenticados, así que desmarca la casilla en redes en las que no confíes. La música enviada a un servidor va sin cifrar.</string>
+    <string name="settings_snapcast_enabled" translatable="false">settings_snapcast_enabled</string>
+    <string name="settings_snapcast_services_title">Servicios de Snapcast</string>
+    <string name="settings_snapcast_services_summary">Permite que este teléfono funcione como servidor y/o cliente Snapcast, según lo ajustado abajo. La app permanece entonces abierta en segundo plano. Es también el interruptor de la primera página. Necesita la compatibilidad con Snapcast.</string>
+    <string name="settings_snapcast_services" translatable="false">settings_snapcast_services</string>
     <string name="settings_snapcast_servers_title">Servidores Snapcast</string>
     <string name="settings_snapcast_servers_summary">Añadir servidores por dirección o quitarlos</string>
     <string name="settings_snapcast_about_title">Qué necesita Snapcast</string>
     <string name="settings_snapcast_about_summary">YAACC reproduce en un servidor Snapcast existente; necesita uno accesible en su red.</string>
     <string name="settings_snapcast_client_title">Cliente Snapcast</string>
-    <string name="settings_snapcast_client_summary">Permite que este teléfono actúe como cliente Snapcast: añade el interruptor del cliente Snapcast a la primera página y su tarjeta. Desactivado por defecto. El audio y el control se envían sin cifrar.</string>
+    <string name="settings_snapcast_client_summary">Permite que este teléfono actúe como cliente Snapcast: su tarjeta aparece entre los receptores y el botón de encendido de la tarjeta lo conecta y desconecta. Se vuelve a conectar con la app (y tras un reinicio si el inicio al arrancar está activado). Desactivado de forma predeterminada. El audio y el control se envían sin cifrar. Necesita los servicios de Snapcast.</string>
     <string name="settings_snapcast_client_open_title">Detalles del cliente Snapcast</string>
     <string name="settings_snapcast_client_open_summary">Muestra el estado de la conexión, los valores de sincronización y el registro de eventos de este cliente, para solucionar problemas.</string>
-    <string name="settings_snapcast_client_switched_on_title">Conectado al servidor Snapcast</string>
-    <string name="settings_snapcast_client_switched_on_summary_on">Este teléfono está conectado a un servidor Snapcast y reproduce como cliente.</string>
-    <string name="settings_snapcast_client_switched_on_summary_off">Este teléfono no está conectado a un servidor Snapcast.</string>
-    <string name="settings_snapcast_client_switched_on_summary_waiting">Activado, pero ahora mismo sin conexión con un servidor. Los detalles del cliente dicen por qué.</string>
     <string name="settings_renderer_output_title">Salida</string>
     <string name="settings_renderer_output_summary">Grupo Snapcast: el receptor solo alimenta al grupo (solo audio), este teléfono calla. El audio se envía sin cifrar al servidor. Cualquier dispositivo que pueda llegar al receptor puede cambiar el volumen y el silencio de todo el grupo.</string>
     <string name="settings_renderer_output_summary_device">Este dispositivo reproduce audio, imágenes y vídeos.</string>
@@ -151,8 +149,8 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">Acerca de FCast</string>
     <string name="settings_fcast_about_summary">YAACC puede reproducir en receptores FCast de su red. Esta aplicación es una implementación comunitaria independiente del protocolo FCast. No está afiliada a FUTO. FCast es una marca registrada de FUTO.</string>
-    <string name="settings_fcast_discovery_title">Buscar receptores FCast</string>
-    <string name="settings_fcast_discovery_summary">Busca receptores FCast en la red local; activado por defecto. Envía consultas mDNS y enumera cada dispositivo que se anuncia. Los anuncios no están autenticados: cualquiera en la red puede anunciar un receptor. No se reproduce nada en un receptor antes de que lo seleccione. Los datos se envían sin cifrar con la versión 3 del protocolo y cifrados con la versión 4 (véase abajo).</string>
+    <string name="settings_fcast_enabled_title">Compatibilidad con FCast</string>
+    <string name="settings_fcast_enabled_summary">Busca receptores FCast en tu red y reproduce en ellos. Activada de forma predeterminada. Desmarca la casilla para desactivar FCast por completo: sin búsqueda y sin receptores FCast en las listas (los receptores que añadiste siguen guardados). Mientras está abierta una página que muestra receptores, YAACC envía consultas mDNS y enumera cada dispositivo que se anuncia. Los anuncios no están autenticados: cualquiera en la red puede anunciar un receptor. No se reproduce nada en un receptor antes de que lo selecciones. Los datos se envían sin cifrar con la versión 3 del protocolo y cifrados con la versión 4 (véase abajo).</string>
     <string name="settings_fcast_receivers_title">Receptores FCast</string>
     <string name="settings_fcast_receivers_summary">Añadir un receptor por dirección, nombre de dispositivo o enlace de conexión, o quitarlo</string>
     <string name="settings_fcast_v4_title">Usar la versión 4 cifrada</string>
@@ -206,4 +204,15 @@
     <string name="settings_renderer_output_sendspin_none">No se conoce ningún reproductor Sendspin. Activa la compatibilidad con Sendspin y abre una vez la lista de receptores.</string>
     <string name="settings_renderer_output_sendspin_not_available">El reproductor o grupo guardado no se conoce ahora. Toca para elegir otro.</string>
     <string name="settings_renderer_output_summary_sendspin">El receptor reproduce solo audio en el reproductor o grupo Sendspin elegido. Este teléfono permanece en silencio salvo que sea el reproductor elegido. No se reproducen imágenes ni vídeos.</string>
+    <string name="settings_snapcast_server_title">Servidor Snapcast (este teléfono)</string>
+    <string name="settings_snapcast_server_summary">Desactivado por defecto. Convierte este teléfono en un servidor Snapcast de la red local: los clientes Snapcast (snapclient, otros teléfonos) pueden unirse y las páginas Snapcast de la app lo muestran como cualquier servidor. Cualquiera en tu red podrá entonces unirse, cambiar grupos y volumen y enviarle audio: no hay contraseña y nada está cifrado. Necesita Wi-Fi. El teléfono solo se mantiene despierto mientras algo suena. Puertos 1704 y 1705, y 4953 a 4962 para fuentes. Necesita los servicios de Snapcast.</string>
+    <string name="settings_snapcast_feed_codec_title">Códec cuando YAACC reproduce en un servidor Snapcast</string>
+    <string name="settings_snapcast_feed_codec_summary">El códec con el que el servidor envía el flujo de este teléfono a sus clientes cuando YAACC reproduce en un servidor Snapcast. YAACC siempre envía PCM al servidor. Un flujo que ya existe en el servidor conserva su códec hasta que se elimina. Opus requiere Android 10 o posterior y un servidor que lo admita.</string>
+    <string name="settings_snapcast_server_codec_title">Códec del servidor Snapcast de YAACC</string>
+    <string name="settings_snapcast_server_codec_summary">El códec con el que el servidor Snapcast de este teléfono envía sus flujos a los clientes: para el flujo de este teléfono cuando reproduce en su propio servidor y para los flujos que otra aplicación añade sin indicar códec. Un flujo que indica un códec lo conserva.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (sin pérdida, recomendado)</item>
+        <item>PCM (sin comprimir, el más fiable)</item>
+        <item>Opus (menos tráfico, con pérdida)</item>
+    </string-array>
 </resources>

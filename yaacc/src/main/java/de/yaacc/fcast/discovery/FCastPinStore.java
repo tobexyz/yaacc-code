@@ -18,12 +18,13 @@
  */
 package de.yaacc.fcast.discovery;
 
+import de.yaacc.util.StringStore;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
 import de.yaacc.fcast.protocol.FCastPin;
-import de.yaacc.multiroom.discovery.SnapcastManualServers;
+import de.yaacc.snapcast.discovery.ManualServers;
 
 /**
  * The fingerprints that came with an {@code fcast://r/} link (task 7.2, D24): endpoint and key of a receiver, stored as one string,
@@ -48,9 +49,9 @@ public final class FCastPinStore {
         FULL
     }
 
-    private final SnapcastManualServers.Storage storage;
+    private final StringStore storage;
 
-    public FCastPinStore(SnapcastManualServers.Storage storage) {
+    public FCastPinStore(StringStore storage) {
         this.storage = storage;
     }
 

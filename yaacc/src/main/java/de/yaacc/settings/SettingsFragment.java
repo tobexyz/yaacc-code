@@ -37,13 +37,13 @@ import java.util.Collection;
 import java.util.List;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.client.SnapcastClientPower;
-import de.yaacc.multiroom.client.SnapcastClientPowerTexts;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.client.SnapcastClientRuntime;
-import de.yaacc.multiroom.client.SnapcastClientService;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPowerTexts;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.client.SnapcastClientRuntime;
+import de.yaacc.snapcast.client.SnapcastClientService;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.upnp.server.ServerAutostart;
 import de.yaacc.util.NetworkInterfaceManager;
@@ -131,6 +131,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
 
         setUpSnapcastClient();
+        setUpSnapcastCodecs();
         setUpRendererOutput();
         scrollToRequestedSection();
 
@@ -240,13 +241,11 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     @Override
     public void onStart() {
         super.onStart();
-        clientSummaryHandler.post(clientSummaryLoop);
         PreferenceManager.getDefaultSharedPreferences(requireContext()).registerOnSharedPreferenceChangeListener(rendererOutputListener);
     }
 
     @Override
     public void onStop() {
-        clientSummaryHandler.removeCallbacks(clientSummaryLoop);
         PreferenceManager.getDefaultSharedPreferences(requireContext()).unregisterOnSharedPreferenceChangeListener(rendererOutputListener);
         super.onStop();
     }
@@ -302,8 +301,8 @@ public class SettingsFragment extends PreferenceFragmentCompat {
             group.setSummary(R.string.settings_renderer_output_group_damaged);
         } else {
             // the name is display text of the server (already cleaned), the server is shown by its address; never the id
-            de.yaacc.multiroom.SnapcastGroupDevice known = SnapcastHub.getShared(requireContext()).findGroup(stored);
-            String endpoint = de.yaacc.multiroom.ui.SnapcastRowText.endpointOf(stored);
+            de.yaacc.snapcast.SnapcastGroupDevice known = SnapcastHub.getShared(requireContext()).findGroup(stored);
+            String endpoint = de.yaacc.snapcast.ui.SnapcastRowText.endpointOf(stored);
             group.setSummary(known == null
                     ? getString(R.string.settings_renderer_output_group_server, endpoint)
                     : getString(R.string.settings_renderer_output_group_named, known.getDisplayString(), endpoint));
@@ -325,70 +324,44 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     }
 
     /**
-     * The experimental client: the entries below the option (the checkbox "Snapcast client" and the test screen) are visible
-     * only while the option is on, and switching the option off ends a running session. The checkbox goes through the one power API
-     * of the client (the same state as the switch on the first page and the test screen).
+     * The "Snapcast client details" entry opens the test screen. The services follow the switches by themselves
+     * ({@link de.yaacc.snapcast.SnapcastServices}): the server and the client start and end by the rules of
+     * {@link de.yaacc.snapcast.SnapcastSettings}, and the dependencies of the screen grey out what the switches above do not allow.
+     * The client is connected and disconnected with the power button of its card.
      */
     private void setUpSnapcastClient() {
-        androidx.preference.CheckBoxPreference client = findPreference(getString(R.string.settings_snapcast_client));
-        androidx.preference.CheckBoxPreference switchedOn = findPreference(getString(R.string.settings_snapcast_client_switched_on));
         androidx.preference.Preference open = findPreference(getString(R.string.settings_snapcast_client_open));
-        if (client == null || open == null) {
+        if (open == null) {
             return;
         }
-        open.setVisible(client.isChecked());
-        if (switchedOn != null) {
-            switchedOn.setVisible(client.isChecked());
-            switchedOn.setChecked(SnapcastClientPowers.of(requireContext()).isOn());
-            showClientSwitchSummary(switchedOn);
-            switchedOn.setOnPreferenceChangeListener((preference, newValue) -> {
-                SnapcastClientPower.Outcome outcome = SnapcastClientPowers.of(requireContext()).setOn(Boolean.TRUE.equals(newValue));
-                clientSummaryHandler.postDelayed(() -> showClientSwitchSummary(switchedOn), 1500L);
-                String reason = SnapcastClientPowerTexts.refusalText(requireContext(), outcome);
-                if (reason != null) {
-                    // the state stays on (the intent); the reason is shown, the first page and the test screen show "stopped"
-                    android.widget.Toast.makeText(requireContext(), reason, android.widget.Toast.LENGTH_LONG).show();
-                }
-                return true;
-            });
-        }
-        client.setOnPreferenceChangeListener((preference, newValue) -> {
-            boolean on = Boolean.TRUE.equals(newValue);
-            open.setVisible(on);
-            if (switchedOn != null) {
-                switchedOn.setVisible(on);
-            }
-            if (!on && SnapcastClientRuntime.isActive()) {
-                SnapcastClientService.stop(requireContext());
-            }
-            return true;
-        });
         open.setOnPreferenceClickListener(preference -> {
             SnapcastClientDialog.show(requireContext());
             return true;
         });
     }
 
-    // The switch is the owner's intent and stays on when a session ends by a failure; its text must not say "connected" then.
-    private final android.os.Handler clientSummaryHandler = new android.os.Handler(android.os.Looper.getMainLooper());
-    private final Runnable clientSummaryLoop = new Runnable() {
-        @Override
-        public void run() {
-            if (!isAdded()) {
-                return;
+    /**
+     * The two lists of the codec of a Snapcast stream (the feed to a server and the server of this phone): FLAC and PCM everywhere, Opus
+     * only where the platform has an encoder (Android 10 or later; {@link de.yaacc.snapcast.SnapcastCodecs#choices}).
+     */
+    private void setUpSnapcastCodecs() {
+        java.util.List<String> allowed = de.yaacc.snapcast.SnapcastCodecs.choices(android.os.Build.VERSION.SDK_INT);
+        for (String key : new String[]{getString(R.string.settings_snapcast_feed_codec), getString(R.string.settings_snapcast_server_codec)}) {
+            ListPreference list = findPreference(key);
+            if (list == null || list.getEntries() == null || list.getEntryValues() == null) {
+                continue;
             }
-            showClientSwitchSummary(findPreference(getString(R.string.settings_snapcast_client_switched_on)));
-            clientSummaryHandler.postDelayed(this, 2000L);
+            java.util.List<CharSequence> entries = new java.util.ArrayList<>();
+            java.util.List<CharSequence> values = new java.util.ArrayList<>();
+            for (int i = 0; i < list.getEntryValues().length; i++) {
+                if (allowed.contains(list.getEntryValues()[i].toString())) {
+                    entries.add(list.getEntries()[i]);
+                    values.add(list.getEntryValues()[i]);
+                }
+            }
+            list.setEntries(entries.toArray(new CharSequence[0]));
+            list.setEntryValues(values.toArray(new CharSequence[0]));
         }
-    };
-
-    private void showClientSwitchSummary(androidx.preference.CheckBoxPreference switchedOn) {
-        if (switchedOn == null || !isAdded() || getContext() == null) {
-            return;
-        }
-        boolean connected = SnapcastClientRuntime.get().phase == SnapcastClientRuntime.Phase.RUNNING;
-        switchedOn.setSummaryOn(getString(connected ? R.string.settings_snapcast_client_switched_on_summary_on
-                : R.string.settings_snapcast_client_switched_on_summary_waiting));
     }
 
     private void populateNetworkInterfaceList() {

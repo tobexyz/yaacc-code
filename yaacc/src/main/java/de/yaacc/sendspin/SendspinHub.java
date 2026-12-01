@@ -23,8 +23,8 @@ import android.content.SharedPreferences;
 
 import androidx.preference.PreferenceManager;
 
-import de.yaacc.multiroom.SnapcastDiscoveryGate;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.discovery.DiscoveryGate;
+import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.sendspin.discovery.SendspinDirectory;
 import de.yaacc.sendspin.discovery.SendspinDiscoveryReport;
 import de.yaacc.sendspin.discovery.YaaccPeers;
@@ -39,7 +39,7 @@ import de.yaacc.sendspin.hub.HubClock;
 import de.yaacc.sendspin.hub.HubConnection;
 import de.yaacc.sendspin.hub.InboundServer;
 import de.yaacc.sendspin.session.SendspinMessages;
-import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
+import de.yaacc.multiroom.discovery.AddressFilter;
 import de.yaacc.sendspin.secure.Base64Url;
 import de.yaacc.sendspin.secure.Identity;
 
@@ -152,15 +152,15 @@ public final class SendspinHub implements SendspinReceiverSource {
     private final SecureRandom random = new SecureRandom();
     private final SendspinDirectory directory = new SendspinDirectory(MonotonicClock.SYSTEM, SendspinDirectory.DEFAULT_GRACE_MILLIS);
     private final SendspinNsd nsd;
-    private final SnapcastDiscoveryGate gate;
+    private final DiscoveryGate gate;
     private final SendspinDirectory serverDirectory = new SendspinDirectory(MonotonicClock.SYSTEM, SendspinDirectory.DEFAULT_GRACE_MILLIS);
     private final SendspinNsd serverNsd;
-    private final SnapcastDiscoveryGate serverGate;
+    private final DiscoveryGate serverGate;
     private final SendspinNames names;
     private final SendspinGroups groups = new SendspinGroups();
     private final GroupIds groupIds = new GroupIds(random);
     private final SendspinServerAdvert advert;
-    private final SnapcastDiscoveryGate inboundGate;
+    private final DiscoveryGate inboundGate;
     /** Keeps the listener and its announcement on while the services and the server switch are on, whatever page is open. */
     private final GateHold inboundHold;
     private InboundServer inboundServer;
@@ -212,8 +212,8 @@ public final class SendspinHub implements SendspinReceiverSource {
         this.nsd = new SendspinNsd(app, directory);
         directory.addListener(this::fire);
         this.advert = new SendspinServerAdvert(app);
-        this.inboundGate = new SnapcastDiscoveryGate(() -> SendspinSettings.isAdvertiseEnabled(preferences::getBoolean),
-                new SnapcastDiscoveryGate.Discovery() {
+        this.inboundGate = new DiscoveryGate(() -> SendspinSettings.isAdvertiseEnabled(preferences::getBoolean),
+                new DiscoveryGate.Discovery() {
                     @Override
                     public void start() {
                         startInbound();
@@ -228,8 +228,8 @@ public final class SendspinHub implements SendspinReceiverSource {
                 inboundGate::pageStopped);
         this.serverNsd = new SendspinNsd(app, serverDirectory, SendspinServiceType.SERVER_TYPE);
         serverDirectory.addListener(this::fire);
-        this.serverGate = new SnapcastDiscoveryGate(() -> SendspinSettings.isServerDiscoveryEnabled(preferences::getBoolean),
-                new SnapcastDiscoveryGate.Discovery() {
+        this.serverGate = new DiscoveryGate(() -> SendspinSettings.isServerDiscoveryEnabled(preferences::getBoolean),
+                new DiscoveryGate.Discovery() {
                     @Override
                     public void start() {
                         serverNsd.start();
@@ -240,8 +240,8 @@ public final class SendspinHub implements SendspinReceiverSource {
                         serverNsd.stop();
                     }
                 }, serverDirectory::clear);
-        this.gate = new SnapcastDiscoveryGate(() -> SendspinSettings.isDiscoveryEnabled(preferences::getBoolean),
-                new SnapcastDiscoveryGate.Discovery() {
+        this.gate = new DiscoveryGate(() -> SendspinSettings.isDiscoveryEnabled(preferences::getBoolean),
+                new DiscoveryGate.Discovery() {
                     @Override
                     public void start() {
                         nsd.start();
@@ -389,7 +389,7 @@ public final class SendspinHub implements SendspinReceiverSource {
 
     /** Who may connect to the listener: the local network, and never this phone itself (its own search finds its announcement). */
     static boolean acceptsInbound(java.net.InetAddress address) {
-        return SnapcastAddressFilter.isAcceptedForDiscovery(address) && !SendspinSelf.isThisDevice(address);
+        return AddressFilter.isAcceptedForDiscovery(address) && !SendspinSelf.isThisDevice(address);
     }
 
     private void stopInbound() {

@@ -78,26 +78,26 @@ public class SnapcastLegacyOwnGuardTest {
 
     @Test
     public void theMergeOfTheListsIsGivenTheOwnIdsOfTheKnownServers() throws Exception {
-        String receivers = source("multiroom/SnapcastReceivers.java");
+        String receivers = source("snapcast/SnapcastReceivers.java");
 
         assertTrue(methodBody(receivers, "private SnapcastMergedClients mergedLocked(").contains("SnapcastMergedClients.of(servers, ownIdsOf(entries))"));
         assertEquals("one place builds the merge", 1, count(receivers, "SnapcastMergedClients.of("));
         assertTrue("the ids come from the endpoints of the listed servers", methodBody(receivers, "private SnapcastOwnIds ownIdsOf(")
                 .contains("entry.getKey().getEndpoint()"));
         assertTrue("a damaged store never takes the lists down", methodBody(receivers, "private SnapcastOwnIds ownIdsOf(").contains("catch (RuntimeException"));
-        assertTrue(source("multiroom/SnapcastHub.java").contains("receivers.setOwnIdsSource(servers -> SnapcastClientIdentities.ownIds(this.context, servers))"));
+        assertTrue(source("snapcast/SnapcastHub.java").contains("receivers.setOwnIdsSource(servers -> SnapcastClientIdentities.ownIds(this.context, servers))"));
     }
 
     @Test
     public void readingTheIdsNeverCreatesTheSecretAndNothingIsLogged() throws Exception {
-        String identities = source("multiroom/client/SnapcastClientIdentities.java");
+        String identities = source("snapcast/client/SnapcastClientIdentities.java");
         String ownIds = methodBody(identities, "public static synchronized SnapcastOwnIds ownIds(");
 
         assertFalse("reading does not make a secret", identities.contains("putString") || identities.contains("edit()"));
         assertTrue("without a secret nothing is own", ownIds.contains("!SnapcastClientIdentity.isSecret(secret)") && ownIds.contains("SnapcastOwnIds.none()"));
         assertTrue(ownIds.contains("SnapcastLegacyClientIds.of(secret, servers, lastHost)"));
-        for (String file : new String[]{"multiroom/client/SnapcastClientIdentities.java", "multiroom/client/SnapcastLegacyClientIds.java",
-                "multiroom/client/SnapcastOwnIds.java", "multiroom/ui/SnapcastLegacyCleanup.java", "multiroom/SnapcastMergedClients.java"}) {
+        for (String file : new String[]{"snapcast/client/SnapcastClientIdentities.java", "snapcast/client/SnapcastLegacyClientIds.java",
+                "snapcast/client/SnapcastOwnIds.java", "snapcast/ui/SnapcastLegacyCleanup.java", "snapcast/SnapcastMergedClients.java"}) {
             String text = source(file);
             assertFalse(file, text.contains("YaaccLogger") || text.contains("android.util.Log") || text.contains("System.out")
                     || text.contains("getMessage()") || text.contains("printStackTrace"));
@@ -106,8 +106,8 @@ public class SnapcastLegacyOwnGuardTest {
 
     @Test
     public void theLegacyAndCleanupClassesArePure() throws Exception {
-        for (String file : new String[]{"multiroom/client/SnapcastLegacyClientIds.java", "multiroom/client/SnapcastOwnIds.java",
-                "multiroom/ui/SnapcastLegacyCleanup.java"}) {
+        for (String file : new String[]{"snapcast/client/SnapcastLegacyClientIds.java", "snapcast/client/SnapcastOwnIds.java",
+                "snapcast/ui/SnapcastLegacyCleanup.java"}) {
             String text = source(file);
             assertFalse(file, text.contains("import android.") || text.contains("Thread") || text.contains("Executor"));
         }
@@ -150,10 +150,10 @@ public class SnapcastLegacyOwnGuardTest {
         assertFalse("no other call that deletes", dialog.contains("deleteClient(") || dialog.contains("operations"));
         assertTrue("the ids are read again at the tap", dialog.indexOf("for (String id : legacyEntries())") > dialog.indexOf("setPositiveButton("));
         // the controls and the removal rules know nothing of legacy ids: they decide from the fresh status as for any entry
-        for (String file : new String[]{"multiroom/ui/SnapcastControls.java", "multiroom/ui/SnapcastClientRemoval.java"}) {
+        for (String file : new String[]{"snapcast/ui/SnapcastControls.java", "snapcast/ui/SnapcastClientRemoval.java"}) {
             assertFalse(file, source(file).contains("SnapcastOwnIds") || source(file).contains("SnapcastLegacy"));
         }
-        String removal = methodBody(source("multiroom/ui/SnapcastControls.java"), "public void deleteOfflineClient(");
+        String removal = methodBody(source("snapcast/ui/SnapcastControls.java"), "public void deleteOfflineClient(");
         assertTrue(removal.contains("operations.getStatus()") && removal.contains("SnapcastClientRemoval.decide("));
         assertEquals("the sheet is the only caller of the cleanup", 1, count(sheet, "SnapcastLegacyCleanup.removable("));
     }

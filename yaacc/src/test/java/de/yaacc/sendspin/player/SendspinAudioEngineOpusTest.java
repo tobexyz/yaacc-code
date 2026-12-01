@@ -21,10 +21,10 @@ package de.yaacc.sendspin.player;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.fail;
 
-import de.yaacc.multiroom.protocol.Codec;
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
-import de.yaacc.multiroom.protocol.ServerSettingsMessage;
-import de.yaacc.multiroom.protocol.WireChunkMessage;
+import de.yaacc.multiroom.codec.Codec;
+import de.yaacc.multiroom.codec.CodecHeader;
+import de.yaacc.multiroom.engine.StreamSettings;
+import de.yaacc.multiroom.engine.StreamChunk;
 
 import org.junit.Test;
 
@@ -34,20 +34,20 @@ import java.util.List;
 /** An Opus stream in the audio engine of the player: the engine's header is made from the negotiated format (the stream has none). */
 public class SendspinAudioEngineOpusTest {
 
-    private final List<CodecHeaderMessage> headers = new ArrayList<>();
-    private final List<WireChunkMessage> chunks = new ArrayList<>();
+    private final List<CodecHeader> headers = new ArrayList<>();
+    private final List<StreamChunk> chunks = new ArrayList<>();
     private final SendspinAudioEngine engine = new SendspinAudioEngine(new SendspinAudioEngine.Target() {
         @Override
-        public void onServerSettings(ServerSettingsMessage settings) {
+        public void onServerSettings(StreamSettings settings) {
         }
 
         @Override
-        public void onCodecHeader(CodecHeaderMessage header) {
+        public void onCodecHeader(CodecHeader header) {
             headers.add(header);
         }
 
         @Override
-        public void onChunk(WireChunkMessage chunk) {
+        public void onChunk(StreamChunk chunk) {
             chunks.add(chunk);
         }
 

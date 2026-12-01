@@ -18,8 +18,8 @@
  */
 package de.yaacc.sendspin.discovery;
 
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.multiroom.discovery.AddressFilter;
 import de.yaacc.sendspin.SendspinRowText;
 import de.yaacc.sendspin.secure.Base64Url;
 import de.yaacc.sendspin.hub.Endpoint;
@@ -141,7 +141,7 @@ public final class SendspinDirectory {
     /** @return true if the announcement was accepted (listed or refreshed) */
     public boolean serviceFound(String serviceId, String serviceName, InetAddress address, int port, SendspinServiceTxt txt) {
         if (serviceId == null || serviceId.isEmpty() || serviceId.length() > MAX_SERVICE_ID || txt == null || port < MIN_PORT || port > 65535
-                || !SnapcastAddressFilter.isAcceptedForDiscovery(address)) {
+                || !AddressFilter.isAcceptedForDiscovery(address)) {
             return false;
         }
         if (address instanceof Inet6Address && address.isLinkLocalAddress()) {

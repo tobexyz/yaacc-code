@@ -23,11 +23,11 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererOutput.Mode;
-import de.yaacc.multiroom.SnapcastRendererOutput.Problem;
-import de.yaacc.multiroom.SnapcastRendererOutput.Setting;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererOutput.Mode;
+import de.yaacc.snapcast.SnapcastRendererOutput.Problem;
+import de.yaacc.snapcast.SnapcastRendererOutput.Setting;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * The volume of the YAACC renderer follows its output (task 9.1), decided at <b>every call</b> from the setting:

@@ -51,11 +51,11 @@ import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.browser.BrowserLauncher;
 import de.yaacc.fcast.discovery.FCastReceiverDevice;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.SnapcastSettings;
-import de.yaacc.multiroom.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.SnapcastSettings;
+import de.yaacc.snapcast.SnapcastRendererOutput;
 import de.yaacc.sendspin.SendspinHub;
 import de.yaacc.sendspin.SendspinReceiverDevice;
 import de.yaacc.share.ContentDuration;
@@ -95,8 +95,8 @@ public class PlayerService extends MediaSessionService {
     // stops exactly these players of another output.
     private final RendererPlayers rendererPlayers = new RendererPlayers();
     // a server that did not answer is not waited for again for a few seconds (a flood of plays holds the state machine's lock)
-    private final de.yaacc.multiroom.ui.SnapcastToastGate rendererToastGate =
-            new de.yaacc.multiroom.ui.SnapcastToastGate(de.yaacc.multiroom.control.MonotonicClock.SYSTEM, 3_000L);
+    private final de.yaacc.snapcast.ui.SnapcastToastGate rendererToastGate =
+            new de.yaacc.snapcast.ui.SnapcastToastGate(de.yaacc.multiroom.engine.MonotonicClock.SYSTEM, 3_000L);
     private final SnapcastRendererOutput.UnreachableMemory unreachableServers = new SnapcastRendererOutput.UnreachableMemory();
     // kept in a field: the preferences hold their listeners weakly
     private final android.content.SharedPreferences.OnSharedPreferenceChangeListener rendererOutputListener =
@@ -932,7 +932,7 @@ public class PlayerService extends MediaSessionService {
             return false;
         }
         android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return SnapcastSettings.isPlayEnabled(preferences == null ? null : preferences::getBoolean);
+        return SnapcastSettings.isSupportEnabled(preferences == null ? null : preferences::getBoolean);
     }
 
     /**

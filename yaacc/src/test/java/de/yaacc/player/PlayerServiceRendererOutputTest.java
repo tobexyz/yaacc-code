@@ -18,6 +18,7 @@
  */
 package de.yaacc.player;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
@@ -47,14 +48,14 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererOutput.GroupFacts;
-import de.yaacc.multiroom.SnapcastRendererOutput.Problem;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererOutput.GroupFacts;
+import de.yaacc.snapcast.SnapcastRendererOutput.Problem;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.control.SnapcastVolume;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 import de.yaacc.upnp.UpnpClient;
 
 /**
@@ -66,7 +67,7 @@ import de.yaacc.upnp.UpnpClient;
  */
 public class PlayerServiceRendererOutputTest {
 
-    private static final String ID = SnapcastGroupDevice.idOf(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), "g-1");
+    private static final String ID = SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g-1");
 
     private PlayerService service;
     private UpnpClient client;
@@ -101,9 +102,9 @@ public class PlayerServiceRendererOutputTest {
         service = spy(new PlayerService());
         client = mock(UpnpClient.class);
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(50, false), 0);
-        groupDevice = SnapcastGroupDevice.of(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(),
+        groupDevice = SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(),
                 new SnapcastGroup("g-1", "Kitchen", false, "Default", Collections.singletonList(member)), false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
         localDevice = mock(Device.class);
         localPlayer = mock(Player.class);
         snapcastPlayer = mock(SnapcastPlayer.class);
@@ -414,7 +415,7 @@ public class PlayerServiceRendererOutputTest {
         SnapcastPlayer chosen = mock(SnapcastPlayer.class);
         when(chosen.getDeviceId()).thenReturn(ID);
         SnapcastPlayer another = mock(SnapcastPlayer.class);
-        when(another.getDeviceId()).thenReturn(SnapcastGroupDevice.idOf(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), "g-2"));
+        when(another.getDeviceId()).thenReturn(SnapcastGroupDevice.idOf(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), "g-2"));
         doReturn(Arrays.<Player>asList(another, chosen)).when(service).getCurrentPlayersOfType(SnapcastPlayer.class);
         Player appsLocal = mock(Player.class);
         doReturn(Collections.singletonList(appsLocal)).when(service).getCurrentPlayersOfType(LocalMediaSessionPlayer.class);

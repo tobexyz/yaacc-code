@@ -18,11 +18,10 @@
  */
 package de.yaacc.settings;
 
-import de.yaacc.multiroom.client.SnapcastClient;
 
 /**
  * Which part of the settings screen the gear on the first page opens: the screen is one scrolling list, so "directly" means scrolled
- * to the first entry of the Snapcast client section. The request comes as an extra of the intent; only the keys listed here are
+ * to the first entry of the Snapcast section. The request comes as an extra of the intent; only the keys listed here are
  * accepted, anything else is ignored (the activity is not exported, but the value is checked all the same). Pure.
  */
 public final class SnapcastSettingsTarget {
@@ -33,9 +32,9 @@ public final class SnapcastSettingsTarget {
     public static final String EXTRA_SCROLL_TO = "de.yaacc.settings.SCROLL_TO";
 
     /**
-     * The checkbox of the client: the first entry of its section that is shown while the option is on.
+     * The first entry of the Snapcast section (the checkbox that switches the Snapcast support on).
      */
-    public static final String SNAPCAST_CLIENT = SnapcastClient.KEY_SWITCHED_ON;
+    public static final String SNAPCAST = de.yaacc.snapcast.SnapcastSettings.KEY_SUPPORT;
 
     /**
      * The first entry of the Sendspin section (the checkbox that switches Sendspin on).
@@ -49,8 +48,8 @@ public final class SnapcastSettingsTarget {
      * @return the key of the entry to scroll to; null for no request or a key that is not allowed
      */
     public static String scrollKey(String requested) {
-        if (SNAPCAST_CLIENT.equals(requested)) {
-            return SNAPCAST_CLIENT;
+        if (SNAPCAST.equals(requested)) {
+            return SNAPCAST;
         }
         return SENDSPIN.equals(requested) ? SENDSPIN : null;
     }

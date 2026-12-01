@@ -28,7 +28,7 @@ import java.util.Locale;
 import java.util.Map;
 
 import de.yaacc.fcast.protocol.FCastText;
-import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
+import de.yaacc.multiroom.discovery.AddressFilter;
 
 /**
  * What the "Add receiver" input does (tasks 5.4, 5.5, 5.7). One text goes in; the order is:
@@ -244,7 +244,7 @@ public final class FCastAddReceiver {
         if (systemLookup) {
             try {
                 InetAddress address = environment.lookup(typedHost.getHost());
-                FCastEndpoint endpoint = SnapcastAddressFilter.isAcceptedForDiscovery(address) && !isLinkLocalV6(address)
+                FCastEndpoint endpoint = AddressFilter.isAcceptedForDiscovery(address) && !isLinkLocalV6(address)
                         ? FCastEndpoint.fromAddress(address, typedHost.getPort()) : null;
                 if (endpoint != null) {
                     return store(endpoint, typedHost.getHost());

@@ -31,9 +31,9 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.SnapcastRendererSources;
-import de.yaacc.multiroom.SnapcastRendererSources.Entry;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererSources;
+import de.yaacc.snapcast.SnapcastRendererSources.Entry;
 
 /** The Sendspin players and groups of this phone's hub are sources of the renderer's list; choosing one writes the same preferences as the screen. */
 public class RendererOutputSourcesSendspinTest {

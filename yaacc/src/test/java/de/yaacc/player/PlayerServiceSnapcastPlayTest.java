@@ -18,6 +18,7 @@
  */
 package de.yaacc.player;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertSame;
@@ -49,11 +50,11 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.control.SnapcastVolume;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 import de.yaacc.share.PickedQueue;
 import de.yaacc.share.QueueItems;
 import de.yaacc.upnp.UpnpClient;
@@ -74,8 +75,8 @@ public class PlayerServiceSnapcastPlayTest {
     private static SnapcastGroupDevice group(String id, String name) {
         SnapcastClient member = new SnapcastClient("m-" + id, "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup(id, name, false, "Default", Collections.singletonList(member));
-        return SnapcastGroupDevice.of(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+        return SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group, false,
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
     }
 
     private static PlayableItem item(String mime) {
@@ -121,25 +122,25 @@ public class PlayerServiceSnapcastPlayTest {
         SharedPreferences preferences = mock(SharedPreferences.class);
         when(context.getSharedPreferences(anyString(), org.mockito.ArgumentMatchers.anyInt())).thenReturn(preferences);
         when(client.getContext()).thenReturn(context);
-        when(preferences.getBoolean("settings_snapcast_play_experimental", true)).thenReturn(false, true);
+        when(preferences.getBoolean("settings_snapcast_enabled", true)).thenReturn(false, true);
         PlayerService plain = new PlayerService();
 
         assertFalse(plain.snapcastPlayEnabled(client));
         assertTrue("read again at every call", plain.snapcastPlayEnabled(client));
-        verify(preferences, times(2)).getBoolean("settings_snapcast_play_experimental", true);
+        verify(preferences, times(2)).getBoolean("settings_snapcast_enabled", true);
     }
 
     @Test
-    public void thePreferenceIsDeclaredOnByDefaultInTheSettingsScreen() throws Exception {
+    public void theSupportPreferenceIsDeclaredOnByDefaultInTheSettingsScreen() throws Exception {
         String xml = new String(Files.readAllBytes(new File("src/main/res/xml/preference.xml").toPath()), StandardCharsets.UTF_8);
-        int at = xml.indexOf("android:key=\"@string/settings_snapcast_play_experimental\"");
+        int at = xml.indexOf("android:key=\"@string/settings_snapcast_enabled\"");
         assertTrue(at > 0);
         int start = xml.lastIndexOf("<CheckBoxPreference", at);
         int end = xml.indexOf("/>", at);
         String element = xml.substring(start, end);
         assertTrue(element, element.contains("android:defaultValue=\"true\""));
-        assertTrue(element, element.contains("@string/settings_snapcast_play_experimental_summary"));
-        assertTrue(element, element.contains("@string/settings_snapcast_play_experimental_title"));
+        assertTrue(element, element.contains("@string/settings_snapcast_enabled_summary"));
+        assertTrue(element, element.contains("@string/settings_snapcast_enabled_title"));
         assertEquals("a category with a clear name", 1, xml.split("@string/settings_snapcast_category", -1).length - 1);
     }
 
@@ -148,13 +149,13 @@ public class PlayerServiceSnapcastPlayTest {
         for (String locale : new String[]{"values", "values-de", "values-es", "values-fr", "values-nl", "values-pt", "values-zh"}) {
             String xml = new String(Files.readAllBytes(new File("src/main/res/" + locale + "/setting_strings.xml").toPath()),
                     StandardCharsets.UTF_8);
-            for (String name : new String[]{"settings_snapcast_category", "settings_snapcast_play_experimental_title",
-                    "settings_snapcast_play_experimental_summary"}) {
+            for (String name : new String[]{"settings_snapcast_category", "settings_snapcast_enabled_title",
+                    "settings_snapcast_enabled_summary"}) {
                 assertTrue(locale + " lacks " + name, xml.contains("<string name=\"" + name + "\">"));
             }
         }
         String english = new String(Files.readAllBytes(new File("src/main/res/values/setting_strings.xml").toPath()), StandardCharsets.UTF_8);
-        assertTrue(english.contains("<string name=\"settings_snapcast_play_experimental\" translatable=\"false\">settings_snapcast_play_experimental</string>"));
+        assertTrue(english.contains("<string name=\"settings_snapcast_enabled\" translatable=\"false\">settings_snapcast_enabled</string>"));
         assertTrue(english.contains("unencrypted"));
         assertFalse(english.contains("Not tested on a device yet"));
         assertFalse(english.contains("Snapcast (experimental)"));

@@ -259,7 +259,7 @@ final class OpenHomeSettingsSheet {
                 selected = i;
             }
         }
-        picker = new AlertDialog.Builder(context)
+        picker = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.openhome_source_title)
                 .setSingleChoiceItems(labels, selected, (picker, which) -> {
                     picker.dismiss();
@@ -286,7 +286,7 @@ final class OpenHomeSettingsSheet {
         int checked = OpenHomeChoice.choseAvTransport(context, udn) ? 1 : 0;
         String[] choices = {context.getString(R.string.openhome_protocol_openhome),
                 context.getString(R.string.openhome_protocol_avtransport)};
-        picker = new AlertDialog.Builder(context)
+        picker = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.openhome_protocol_title)
                 .setSingleChoiceItems(choices, checked, (picker, which) -> {
                     picker.dismiss();

@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
-import de.yaacc.multiroom.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPower;
 
 /**
  * Task 12.4 part 2 and 12.16: the power of the phone's own Snapcast client plugged into the one power model of the cards

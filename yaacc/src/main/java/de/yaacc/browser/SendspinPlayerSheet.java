@@ -127,7 +127,7 @@ final class SendspinPlayerSheet {
             SendspinStreamReportDialog.show(context, device.getReceiverId());
         }));
         String name = SendspinRowText.clean(announced);
-        dialog[0] = new AlertDialog.Builder(context)
+        dialog[0] = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(name.isEmpty() ? device.getName() : name)
                 .setView(root)
                 .setPositiveButton(android.R.string.ok, null)

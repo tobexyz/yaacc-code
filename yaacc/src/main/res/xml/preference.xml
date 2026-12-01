@@ -141,15 +141,17 @@
             android:title="@string/settings_fcast_about_title" />
         <CheckBoxPreference
             android:defaultValue="true"
-            android:key="@string/settings_fcast_discovery"
-            android:summary="@string/settings_fcast_discovery_summary"
-            android:title="@string/settings_fcast_discovery_title" />
+            android:key="@string/settings_fcast_enabled"
+            android:summary="@string/settings_fcast_enabled_summary"
+            android:title="@string/settings_fcast_enabled_title" />
         <CheckBoxPreference
             android:defaultValue="true"
+            android:dependency="@string/settings_fcast_enabled"
             android:key="@string/settings_fcast_v4"
             android:summary="@string/settings_fcast_v4_summary"
             android:title="@string/settings_fcast_v4_title" />
         <Preference
+            android:dependency="@string/settings_fcast_enabled"
             android:key="@string/settings_fcast_receivers"
             android:summary="@string/settings_fcast_receivers_summary"
             android:title="@string/settings_fcast_receivers_title" />
@@ -268,33 +270,53 @@
             android:title="@string/settings_snapcast_about_title" />
         <CheckBoxPreference
             android:defaultValue="true"
-            android:key="@string/settings_snapcast_play_experimental"
-            android:summary="@string/settings_snapcast_play_experimental_summary"
-            android:title="@string/settings_snapcast_play_experimental_title" />
-        <CheckBoxPreference
-            android:defaultValue="true"
-            android:key="@string/settings_snapcast_discovery"
-            android:summary="@string/settings_snapcast_discovery_summary"
-            android:title="@string/settings_snapcast_discovery_title" />
-        <Preference
-            android:key="@string/settings_snapcast_servers"
-            android:summary="@string/settings_snapcast_servers_summary"
-            android:title="@string/settings_snapcast_servers_title" />
+            android:key="@string/settings_snapcast_enabled"
+            android:summary="@string/settings_snapcast_enabled_summary"
+            android:title="@string/settings_snapcast_enabled_title" />
         <CheckBoxPreference
             android:defaultValue="false"
+            android:dependency="@string/settings_snapcast_enabled"
+            android:key="@string/settings_snapcast_services"
+            android:summary="@string/settings_snapcast_services_summary"
+            android:title="@string/settings_snapcast_services_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_snapcast_services"
+            android:key="@string/settings_snapcast_server"
+            android:summary="@string/settings_snapcast_server_summary"
+            android:title="@string/settings_snapcast_server_title" />
+        <ListPreference
+            android:defaultValue="flac"
+            android:dependency="@string/settings_snapcast_server"
+            android:entries="@array/snapcast_codec_entries"
+            android:entryValues="@array/snapcast_codec_values"
+            android:key="@string/settings_snapcast_server_codec"
+            android:summary="@string/settings_snapcast_server_codec_summary"
+            android:title="@string/settings_snapcast_server_codec_title" />
+        <CheckBoxPreference
+            android:defaultValue="false"
+            android:dependency="@string/settings_snapcast_services"
             android:key="@string/settings_snapcast_client"
             android:summary="@string/settings_snapcast_client_summary"
             android:title="@string/settings_snapcast_client_title" />
-        <CheckBoxPreference
-            android:defaultValue="false"
-            android:key="@string/settings_snapcast_client_switched_on"
-            android:summaryOff="@string/settings_snapcast_client_switched_on_summary_off"
-            android:summaryOn="@string/settings_snapcast_client_switched_on_summary_on"
-            android:title="@string/settings_snapcast_client_switched_on_title" />
         <Preference
+            android:dependency="@string/settings_snapcast_client"
             android:key="@string/settings_snapcast_client_open"
             android:summary="@string/settings_snapcast_client_open_summary"
             android:title="@string/settings_snapcast_client_open_title" />
+        <ListPreference
+            android:defaultValue="flac"
+            android:dependency="@string/settings_snapcast_enabled"
+            android:entries="@array/snapcast_codec_entries"
+            android:entryValues="@array/snapcast_codec_values"
+            android:key="@string/settings_snapcast_feed_codec"
+            android:summary="@string/settings_snapcast_feed_codec_summary"
+            android:title="@string/settings_snapcast_feed_codec_title" />
+        <Preference
+            android:dependency="@string/settings_snapcast_enabled"
+            android:key="@string/settings_snapcast_servers"
+            android:summary="@string/settings_snapcast_servers_summary"
+            android:title="@string/settings_snapcast_servers_title" />
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/settings_upnp_server_title">
         <CheckBoxPreference

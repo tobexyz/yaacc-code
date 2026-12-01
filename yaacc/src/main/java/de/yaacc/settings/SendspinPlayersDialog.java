@@ -93,7 +93,7 @@ final class SendspinPlayersDialog {
         addReport(root, density);
         android.widget.ScrollView scroll = new android.widget.ScrollView(context);
         scroll.addView(root);
-        AlertDialog dialog = new AlertDialog.Builder(context)
+        AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(servers ? R.string.settings_sendspin_servers_title : R.string.settings_sendspin_players_title)
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)

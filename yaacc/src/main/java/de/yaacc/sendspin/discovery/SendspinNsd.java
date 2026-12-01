@@ -25,10 +25,10 @@ import android.net.wifi.WifiManager;
 import android.os.Handler;
 import android.os.Looper;
 
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.discovery.SnapcastBrowseHandle;
-import de.yaacc.multiroom.discovery.SnapcastResolveQueue;
-import de.yaacc.multiroom.discovery.SnapcastResolveRetry;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.multiroom.discovery.BrowseHandle;
+import de.yaacc.multiroom.discovery.ResolveQueue;
+import de.yaacc.multiroom.discovery.ResolveRetry;
 import de.yaacc.util.YaaccLogger;
 
 import java.net.InetAddress;
@@ -36,8 +36,8 @@ import java.net.InetAddress;
 /**
  * The Android side of the player discovery (issue #325): browses {@value SendspinServiceType#TYPE} with {@link NsdManager} and gives
  * every resolved service to the {@link SendspinDirectory}. Thin on purpose: what to accept (address ranges, ports, the path, caps) is
- * decided by the directory, the order of the resolutions by {@link SnapcastResolveQueue} and which failures are retried by
- * {@link SnapcastResolveRetry} (both of the Snapcast discovery, used as they are, as FCast does). It can not be tested on the JVM.
+ * decided by the directory, the order of the resolutions by {@link ResolveQueue} and which failures are retried by
+ * {@link ResolveRetry} (both of the Snapcast discovery, used as they are, as FCast does). It can not be tested on the JVM.
  *
  * <p><b>Lifetime.</b> Nothing runs until {@link #start()}, which the discovery gate calls while a receivers page is visible and the
  * setting is on; {@link #stop()} ends the browse, the queue and the multicast lock, which is held only between the two. No
@@ -54,8 +54,8 @@ public final class SendspinNsd {
     private final Context context;
     private final SendspinDirectory directory;
     private final String serviceType;
-    private final SnapcastResolveQueue<NsdServiceInfo> queue;
-    private final SnapcastResolveRetry retry = new SnapcastResolveRetry();
+    private final ResolveQueue<NsdServiceInfo> queue;
+    private final ResolveRetry retry = new ResolveRetry();
     private final Handler handler = new Handler(Looper.getMainLooper());
     private final Runnable pump = this::pump;
 
@@ -64,7 +64,7 @@ public final class SendspinNsd {
 
     private NsdManager nsdManager;
     private WifiManager.MulticastLock multicastLock;
-    private SnapcastBrowseHandle handle;
+    private BrowseHandle handle;
     private NsdManager.DiscoveryListener listener;
     private boolean started;
     private int generation;
@@ -78,7 +78,7 @@ public final class SendspinNsd {
         this.context = context.getApplicationContext();
         this.directory = directory;
         this.serviceType = serviceType;
-        this.queue = new SnapcastResolveQueue<>(MonotonicClock.SYSTEM, RESOLVE_TIMEOUT_MILLIS, QUEUE_CAPACITY);
+        this.queue = new ResolveQueue<>(MonotonicClock.SYSTEM, RESOLVE_TIMEOUT_MILLIS, QUEUE_CAPACITY);
     }
 
     public synchronized boolean isStarted() {
@@ -109,7 +109,7 @@ public final class SendspinNsd {
         }
         acquireMulticastLock();
         final int myGeneration = ++generation;
-        handle = new SnapcastBrowseHandle();
+        handle = new BrowseHandle();
         listener = newListener(handle, myGeneration);
         try {
             nsdManager.discoverServices(serviceType, NsdManager.PROTOCOL_DNS_SD, listener);
@@ -124,7 +124,7 @@ public final class SendspinNsd {
         started = true;
     }
 
-    private NsdManager.DiscoveryListener newListener(final SnapcastBrowseHandle browse, final int myGeneration) {
+    private NsdManager.DiscoveryListener newListener(final BrowseHandle browse, final int myGeneration) {
         return new NsdManager.DiscoveryListener() {
             @Override
             public void onStartDiscoveryFailed(String serviceType, int errorCode) {
@@ -232,7 +232,7 @@ public final class SendspinNsd {
             manager = nsdManager;
             myGeneration = generation;
         }
-        final SnapcastResolveQueue.Pending<NsdServiceInfo> queued = queue.next();
+        final ResolveQueue.Pending<NsdServiceInfo> queued = queue.next();
         if (queued == null) {
             return;
         }
@@ -248,7 +248,7 @@ public final class SendspinNsd {
                             if (retry.takePending(queued.getName()) && isCurrent(myGeneration) && queue.offer(queued.getName(), asked)) {
                                 pump();
                             }
-                        }, SnapcastResolveRetry.DELAY_MILLIS);
+                        }, ResolveRetry.DELAY_MILLIS);
                     }
                     pump();
                 }

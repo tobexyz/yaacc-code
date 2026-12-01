@@ -376,7 +376,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         content.setPadding(pad, (int) (8 * density), pad, 0);
         content.addView(input, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
-        final androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(requireContext())
+        final androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.search_content)
                 .setView(content)
                 .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString()))

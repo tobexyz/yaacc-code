@@ -39,7 +39,7 @@ import de.yaacc.fcast.discovery.FCastAddReceiverText;
 import de.yaacc.fcast.discovery.FCastHub;
 import de.yaacc.fcast.discovery.FCastLinkIntake;
 import de.yaacc.fcast.discovery.FCastLinkText;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * Opens {@code fcast://r/...} links (task 5.6): the QR code that an FCast receiver shows, scanned with the device's own camera or
@@ -136,7 +136,7 @@ public class FCastLinkActivity extends AppCompatActivity {
                 return context.getString(withKey ? R.string.fcast_link_note_v4 : R.string.fcast_link_note);
             }
         });
-        dialog = new AlertDialog.Builder(this)
+        dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(this)
                 .setTitle(R.string.fcast_link_title)
                 .setMessage(message) // plain text: the name came from the link
                 .setPositiveButton(R.string.fcast_receivers_add, null) // set below: the dialog stays open while the receiver is tested

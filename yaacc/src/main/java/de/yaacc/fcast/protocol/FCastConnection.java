@@ -18,7 +18,7 @@
  */
 package de.yaacc.fcast.protocol;
 
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 import de.yaacc.util.YaaccLogger;
 
 import java.io.IOException;

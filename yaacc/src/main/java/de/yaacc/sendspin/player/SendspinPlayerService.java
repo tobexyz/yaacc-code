@@ -41,16 +41,16 @@ import java.security.SecureRandom;
 
 import de.yaacc.R;
 import de.yaacc.Yaacc;
-import de.yaacc.multiroom.client.AudioTrackSink;
-import de.yaacc.multiroom.client.AndroidDecoderFactory;
-import de.yaacc.multiroom.client.ClientEngineConfig;
-import de.yaacc.multiroom.client.DefaultDecoderFactory;
-import de.yaacc.multiroom.client.EngineHost;
-import de.yaacc.multiroom.client.EngineStatus;
-import de.yaacc.multiroom.client.SnapcastClientEngine;
-import de.yaacc.multiroom.discovery.SnapcastAddressFilter;
-import de.yaacc.multiroom.protocol.MicroClock;
-import de.yaacc.multiroom.protocol.OffsetSource;
+import de.yaacc.multiroom.engine.AudioTrackSink;
+import de.yaacc.multiroom.codec.AndroidDecoderFactory;
+import de.yaacc.multiroom.engine.ClientEngineConfig;
+import de.yaacc.multiroom.codec.DefaultDecoderFactory;
+import de.yaacc.multiroom.engine.EngineHost;
+import de.yaacc.multiroom.engine.EngineStatus;
+import de.yaacc.multiroom.engine.ClientEngine;
+import de.yaacc.multiroom.discovery.AddressFilter;
+import de.yaacc.multiroom.engine.MicroClock;
+import de.yaacc.multiroom.engine.OffsetSource;
 import de.yaacc.sendspin.SendspinAddress;
 import de.yaacc.sendspin.SendspinHub;
 import de.yaacc.sendspin.SendspinSettings;
@@ -129,7 +129,7 @@ public final class SendspinPlayerService extends Service {
         if (address != null && address.isLoopbackAddress()) {
             return true;
         }
-        return SnapcastAddressFilter.isAcceptedForDiscovery(address) && !SendspinSelf.isThisDevice(address);
+        return AddressFilter.isAcceptedForDiscovery(address) && !SendspinSelf.isThisDevice(address);
     }
 
     /** What the listener does with a connection: the app's own hub (by the secret loopback path) needs no pairing, any other client does. */
@@ -238,7 +238,7 @@ public final class SendspinPlayerService extends Service {
         AudioTrackSink sink = new AudioTrackSink(clock);
         // a Sendspin server fills the buffer the player announced (2 MB: about 10 s of PCM) and stamps the chunks with the time they are heard:
         // the engine takes chunks up to 30 s ahead (the default of Snapcast, 5 s, dropped the rest and the music stopped after a few seconds)
-        SnapcastClientEngine engine = new SnapcastClientEngine(new ClientEngineConfig().smoothCorrections(true).chunkAhead(30_000, 4096), sink,
+        ClientEngine engine = new ClientEngine(new ClientEngineConfig().smoothCorrections(true).chunkAhead(30_000, 4096), sink,
                 new DefaultDecoderFactory(new AndroidDecoderFactory()), offsets, clock);
         final EngineHost engineHost = new EngineHost(engine, new ClientEngineConfig().getTickMs(), runnable -> {
             Thread thread = new Thread(() -> {

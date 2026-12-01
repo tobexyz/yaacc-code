@@ -37,7 +37,7 @@ import de.yaacc.openhome.OhTrackList;
 import de.yaacc.openhome.OhTransportState;
 import de.yaacc.openhome.OhUriPolicy;
 import de.yaacc.openhome.OhVolume;
-import de.yaacc.multiroom.SnapcastRendererSources;
+import de.yaacc.snapcast.SnapcastRendererSources;
 import de.yaacc.util.YaaccLogger;
 
 /**

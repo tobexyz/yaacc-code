@@ -23,8 +23,8 @@ import android.os.Handler;
 
 import java.util.concurrent.atomic.AtomicBoolean;
 
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
 
 /**
  * The live updates of the Snapcast groups for a screen that shows receiver rows, the counterpart of

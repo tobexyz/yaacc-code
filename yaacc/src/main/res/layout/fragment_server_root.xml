@@ -101,7 +101,7 @@
             android:ellipsize="end"
             android:focusable="false"
             android:maxLines="1"
-            android:text="@string/snapcast_client_switch_label"
+            android:text="@string/snapcast_switch_label"
             android:textAppearance="@android:style/TextAppearance.Material.Medium"
             android:textColor="?attr/colorOnSurface" />
 
@@ -109,7 +109,7 @@
             android:id="@+id/serverListSnapcastClientEnabled"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:contentDescription="@string/snapcast_client_switch_label"
+            android:contentDescription="@string/snapcast_switch_label"
             android:minHeight="48dp" />
 
         <ImageButton

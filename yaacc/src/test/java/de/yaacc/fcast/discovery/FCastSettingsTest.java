@@ -45,30 +45,43 @@ public class FCastSettingsTest {
     public void theDiscoveryKeyIsAStringResourceWhoseValueIsTheKey() throws Exception {
         String english = read("values/setting_strings.xml");
 
-        assertTrue(english.contains("<string name=\"" + FCastSettings.KEY_DISCOVERY + "\" translatable=\"false\">" + FCastSettings.KEY_DISCOVERY + "</string>"));
+        assertTrue(english.contains("<string name=\"" + FCastSettings.KEY_SUPPORT + "\" translatable=\"false\">" + FCastSettings.KEY_SUPPORT + "</string>"));
         assertTrue(english.contains("<string name=\"settings_fcast_receivers\" translatable=\"false\">settings_fcast_receivers</string>"));
     }
 
     @Test
     public void theScreenUsesTheKeyWithTheDefaultOfTheCode() throws Exception {
         String xml = read("xml/preference.xml");
-        int at = xml.indexOf("android:key=\"@string/" + FCastSettings.KEY_DISCOVERY + "\"");
+        int at = xml.indexOf("android:key=\"@string/" + FCastSettings.KEY_SUPPORT + "\"");
         assertTrue(at > 0);
         int start = xml.lastIndexOf("<CheckBoxPreference", at);
         int end = xml.indexOf("/>", at);
         String element = xml.substring(start, end);
 
-        assertTrue(element, element.contains("android:defaultValue=\"" + FCastSettings.DISCOVERY_DEFAULT + "\""));
-        assertTrue(element, element.contains("@string/settings_fcast_discovery_summary"));
-        assertTrue(element, element.contains("@string/settings_fcast_discovery_title"));
+        assertTrue(element, element.contains("android:defaultValue=\"" + FCastSettings.SUPPORT_DEFAULT + "\""));
+        assertTrue(element, element.contains("@string/settings_fcast_enabled_summary"));
+        assertTrue(element, element.contains("@string/settings_fcast_enabled_title"));
         assertEquals("one category with a clear name", 1, xml.split("@string/settings_fcast_category", -1).length - 1);
         assertTrue(xml.contains("android:key=\"@string/settings_fcast_receivers\""));
+        assertFalse("the discovery switch is gone", xml.contains("settings_fcast_discovery"));
+    }
+
+    @Test
+    public void theOptionsAndTheListOfReceiversNeedTheSupportSwitch() throws Exception {
+        String xml = read("xml/preference.xml");
+        for (String key : new String[]{FCastSettings.KEY_V4, "settings_fcast_receivers"}) {
+            int at = xml.indexOf("android:key=\"@string/" + key + "\"");
+            assertTrue(key, at > 0);
+            int start = Math.max(xml.lastIndexOf("<CheckBoxPreference", at), xml.lastIndexOf("<Preference", at));
+            assertTrue(key + " depends on the support switch", xml.substring(start, at)
+                    .contains("android:dependency=\"@string/" + FCastSettings.KEY_SUPPORT + "\""));
+        }
     }
 
     @Test
     public void everyLanguageHasEveryText() throws Exception {
         String[] settingTexts = {"settings_fcast_category", "settings_fcast_about_title", "settings_fcast_about_summary",
-                "settings_fcast_discovery_title", "settings_fcast_discovery_summary", "settings_fcast_receivers_title",
+                "settings_fcast_enabled_title", "settings_fcast_enabled_summary", "settings_fcast_receivers_title",
                 "settings_fcast_receivers_summary"};
         String[] screenTexts = {"fcast_item_too_large", "fcast_link_addresses", "fcast_link_name", "fcast_link_not_a_link",
                 "fcast_link_note", "fcast_link_title", "fcast_link_unnamed", "fcast_offline", "fcast_play_failed",
@@ -124,13 +137,13 @@ public class FCastSettingsTest {
 
     @Test
     public void theSwitchIsReadWithItsDefaultAndAnUnreadableValueIsOff() {
-        assertTrue(FCastSettings.isDiscoveryEnabled((key, def) -> def));
-        assertFalse(FCastSettings.isDiscoveryEnabled((key, def) -> {
+        assertTrue(FCastSettings.isSupportEnabled((key, def) -> def));
+        assertFalse(FCastSettings.isSupportEnabled((key, def) -> {
             throw new ClassCastException("damaged");
         }));
-        assertFalse(FCastSettings.isDiscoveryEnabled(null));
-        assertTrue(FCastSettings.isDiscoveryKey("settings_fcast_discovery"));
-        assertFalse(FCastSettings.isDiscoveryKey("settings_snapcast_discovery"));
+        assertFalse(FCastSettings.isSupportEnabled(null));
+        assertTrue(FCastSettings.isSupportKey("settings_fcast_enabled"));
+        assertFalse(FCastSettings.isSupportKey("settings_fcast_discovery"));
     }
 
     @Test

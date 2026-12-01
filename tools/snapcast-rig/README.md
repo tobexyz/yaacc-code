@@ -190,7 +190,7 @@ Because the ports are loopback-only, the phone cannot reach them directly:
 The rig tests are skipped unless a rig host is given. With the rig running:
 
 ```sh
-./gradlew :yaacc:testDebugUnitTest --tests 'de.yaacc.multiroom.control.SnapcastRigTest' -Dsnapcast.rig=localhost
+./gradlew :yaacc:testDebugUnitTest --tests 'de.yaacc.snapcast.control.SnapcastRigTest' -Dsnapcast.rig=localhost
 ```
 
 `yaacc/build.gradle` hands the property `snapcast.rig` on to the test JVM. It is
@@ -201,7 +201,7 @@ talked to the rig. Tests expect exactly the layout of this rig: stream
 `Default`, clients `rig-host-1` and `rig-host-2#2`, ports as above.
 
 **Stop the rig before you run the whole unit test suite.** Several unit tests of the
-feed (`de.yaacc.multiroom.feed.*`) start a simulated snapserver on the real
+feed (`de.yaacc.snapcast.feed.*`) start a simulated snapserver on the real
 loopback ports 4953 to 4962 and fail when another process, such as this rig
 (which publishes `127.0.0.1:4953-4962`), already holds them.
 

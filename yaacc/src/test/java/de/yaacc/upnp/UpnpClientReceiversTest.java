@@ -18,6 +18,7 @@
  */
 package de.yaacc.upnp;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -54,13 +55,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastGroupSource;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastGroupSource;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.control.SnapcastVolume;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
+import de.yaacc.snapcast.discovery.ServerKey;
 import de.yaacc.upnp.registry.Registry;
 
 /**
@@ -72,7 +73,7 @@ import de.yaacc.upnp.registry.Registry;
 public class UpnpClientReceiversTest {
 
     private static final String KEY = "selected_receivers";
-    private static final SnapcastServerKey SERVER = SnapcastEndpoint.parse("192.168.1.5:1705").toKey();
+    private static final ServerKey SERVER = SnapcastEndpoints.parse("192.168.1.5:1705").toKey();
 
     private static final class FakeGroups implements SnapcastGroupSource {
         final Map<String, SnapcastGroupDevice> byId = new HashMap<>();
@@ -125,7 +126,7 @@ public class UpnpClientReceiversTest {
     private static SnapcastGroupDevice group(String id, String name) {
         SnapcastClient member = new SnapcastClient("m-" + id, "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup(id, name, false, "Default", Collections.singletonList(member));
-        return SnapcastGroupDevice.of(SERVER, group, false, new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+        return SnapcastGroupDevice.of(SERVER, group, false, new SnapcastGroupDevice.Labels("Snapcast group", "offline"), "Server");
     }
 
     @Before

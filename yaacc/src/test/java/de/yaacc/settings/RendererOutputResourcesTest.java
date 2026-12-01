@@ -37,7 +37,7 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-import de.yaacc.multiroom.SnapcastRendererOutput;
+import de.yaacc.snapcast.SnapcastRendererOutput;
 import de.yaacc.player.PlayerService;
 
 /**

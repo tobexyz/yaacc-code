@@ -18,6 +18,7 @@
  */
 package de.yaacc.fcast.discovery;
 
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
@@ -33,7 +34,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 import de.yaacc.fcast.protocol.FCastPin;
-import de.yaacc.multiroom.discovery.SnapcastManualServers;
+import de.yaacc.snapcast.discovery.ManualServers;
 
 /** Task 7.2: the keys of the receivers: stored from links, announced by mDNS, and which one a connection is pinned to. */
 public class FCastPinsTest {
@@ -46,7 +47,7 @@ public class FCastPinsTest {
         return b;
     }
 
-    private static final class MemoryStorage implements SnapcastManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
         boolean failing;
 

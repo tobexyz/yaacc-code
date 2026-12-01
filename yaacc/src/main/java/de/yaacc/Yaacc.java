@@ -53,10 +53,10 @@ import java.util.stream.Collectors;
 
 import de.yaacc.browser.BackgroundIdleTimer;
 import de.yaacc.browser.BrowserLauncher;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.client.SnapcastClient;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.client.SnapcastClientRestore;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.client.SnapcastClient;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.client.SnapcastClientRestore;
 import de.yaacc.player.Player;
 import de.yaacc.player.PlayerService;
 import de.yaacc.settings.ThemeChoice;
@@ -172,10 +172,19 @@ public class Yaacc extends Application {
             }
             upnpClient = new UpnpClient(this);
         }
+        // an install with the FCast discovery switch is moved to the FCast support switch, once
+        de.yaacc.fcast.discovery.FCastSettingsMigration.install(this);
+        // an install with the older Snapcast switches is moved to the structure (support, services, server, client), and the services follow
+        // the settings from now on; before they are restored
+        de.yaacc.snapcast.SnapcastServices.install(this);
         // The phone's own Snapcast client comes back when it was switched on (also in a process that a reboot created: the autostart
         // setting enables the boot receiver). Held back right after an exit; a start the system refuses is tried once more when a
         // screen starts (userStarted). Never throws.
         SnapcastClientPowers.restore(this, SnapcastClientRestore.Point.PROCESS_START, startDeferredAfterExit);
+        // the built-in Snapcast server comes back when it was switched on (off by default); not right after an exit
+        if (!startDeferredAfterExit) {
+            de.yaacc.snapcast.server.SnapcastServerService.sync(this);
+        }
         // A process without a screen (boot, restart by the system) closes itself after the idle time like one whose last screen
         // went away; the first screen cancels it. The autostart setting and the running services are read when it fires.
         BackgroundIdleTimer.processStarted(this);
@@ -204,6 +213,7 @@ public class Yaacc extends Application {
                 android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getBoolean)) {
             de.yaacc.sendspin.SendspinHub.getShared(this);
         }
+        de.yaacc.snapcast.server.SnapcastServerService.sync(this);
     }
 
     /**
@@ -582,10 +592,10 @@ public class Yaacc extends Application {
     // commit on purpose: the process ends right after
     private void recordSnapcastClientEnding() {
         try {
-            if (de.yaacc.multiroom.client.SnapcastClientRuntime.isActive()) {
+            if (de.yaacc.snapcast.client.SnapcastClientRuntime.isActive()) {
                 androidx.preference.PreferenceManager.getDefaultSharedPreferences(this).edit()
                         .putString(SnapcastClient.KEY_LAST_ENDING,
-                                de.yaacc.multiroom.client.SnapcastClientRuntime.Ending.APP_EXIT.name())
+                                de.yaacc.snapcast.client.SnapcastClientRuntime.Ending.APP_EXIT.name())
                         .putLong(SnapcastClient.KEY_LAST_ENDING_AT, System.currentTimeMillis())
                         .commit();
             }

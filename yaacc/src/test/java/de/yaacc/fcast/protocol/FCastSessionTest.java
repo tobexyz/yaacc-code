@@ -41,7 +41,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 
 import de.yaacc.fcast.FakeFCastReceiver;
 import de.yaacc.fcast.FakeFCastReceiver.Op;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * Task 2.5: the session against {@link FakeFCastReceiver}: the state is what the receiver reported, commands only set pending

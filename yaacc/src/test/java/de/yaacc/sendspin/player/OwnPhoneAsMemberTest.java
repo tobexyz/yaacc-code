@@ -23,7 +23,7 @@ import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
-import de.yaacc.multiroom.protocol.MicroClock;
+import de.yaacc.multiroom.engine.MicroClock;
 import de.yaacc.sendspin.SendspinClientPairings;
 import de.yaacc.sendspin.StringSetStore;
 import de.yaacc.sendspin.secure.Identity;

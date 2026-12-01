@@ -20,11 +20,11 @@ package de.yaacc.sendspin.player;
 
 import static org.junit.Assert.assertTrue;
 
-import de.yaacc.multiroom.protocol.CodecHeaderMessage;
-import de.yaacc.multiroom.protocol.MicroClock;
-import de.yaacc.multiroom.protocol.OffsetSource;
-import de.yaacc.multiroom.protocol.ServerSettingsMessage;
-import de.yaacc.multiroom.protocol.WireChunkMessage;
+import de.yaacc.multiroom.codec.CodecHeader;
+import de.yaacc.multiroom.engine.MicroClock;
+import de.yaacc.multiroom.engine.OffsetSource;
+import de.yaacc.multiroom.engine.StreamSettings;
+import de.yaacc.multiroom.engine.StreamChunk;
 import de.yaacc.sendspin.SendspinClientPairings;
 import de.yaacc.sendspin.StringSetStore;
 import de.yaacc.sendspin.hub.InboundServer;
@@ -104,18 +104,18 @@ public class PlayerRigTest {
             public SendspinAudioEngine.Target target() {
                 return new SendspinAudioEngine.Target() {
                     @Override
-                    public void onServerSettings(ServerSettingsMessage s) {
+                    public void onServerSettings(StreamSettings s) {
                     }
 
                     @Override
-                    public void onCodecHeader(CodecHeaderMessage h) {
+                    public void onCodecHeader(CodecHeader h) {
                         headers.incrementAndGet();
                         lastRate.set(h.getSampleRate());
                         codec.set(h.getCodec().toString());
                     }
 
                     @Override
-                    public void onChunk(WireChunkMessage c) {
+                    public void onChunk(StreamChunk c) {
                         chunks.incrementAndGet();
                     }
 

@@ -26,13 +26,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.control.SnapcastDisplayText;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
-import de.yaacc.multiroom.ui.SnapcastControls;
-import de.yaacc.multiroom.ui.SnapcastLinkChoices;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.control.SnapcastDisplayText;
+import de.yaacc.snapcast.discovery.ServerKey;
+import de.yaacc.snapcast.ui.SnapcastControls;
+import de.yaacc.snapcast.ui.SnapcastLinkChoices;
 
 /**
  * Links clients to a Snapcast group and unlinks them (11.3): the link icon of the group's card opens the sheet of the MusicCast
@@ -66,7 +66,7 @@ final class SnapcastLinkSheet {
             Toast.makeText(context, R.string.snapcast_row_server_unreachable, Toast.LENGTH_LONG).show();
             return null;
         }
-        final SnapcastServerKey serverKey = id.getServerKey();
+        final ServerKey serverKey = id.getServerKey();
         final String groupId = id.getGroupId();
         // only the clients this server shows (task 12.12): never a client of another server, never an offline copy that another
         // server shows. A member that is not listed is not in the change either; the control layer keeps it in the group.

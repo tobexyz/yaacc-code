@@ -40,7 +40,7 @@ import de.yaacc.fcast.FakeFCastTlsReceiver;
 import de.yaacc.fcast.protocol.v4.V4In;
 import de.yaacc.fcast.protocol.v4.V4Reader;
 import de.yaacc.fcast.protocol.v4.V4Schema;
-import de.yaacc.multiroom.control.MonotonicClock;
+import de.yaacc.multiroom.engine.MonotonicClock;
 
 /**
  * Task 7.3: the session over a secured v4 connection: the same commands and the same state as with a v3 receiver, against a loopback

@@ -153,17 +153,17 @@ public class UpnpClientResumeTest {
     // ---- a Snapcast group whose server has not delivered a status (pending) ----------------------
 
     /** A source with pending groups; records the wakes. */
-    private static final class PendingGroups implements de.yaacc.multiroom.SnapcastGroupSource {
+    private static final class PendingGroups implements de.yaacc.snapcast.SnapcastGroupSource {
         final Set<String> pending = new HashSet<>();
         final List<java.util.Collection<String>> wakes = new ArrayList<>();
 
         @Override
-        public List<de.yaacc.multiroom.SnapcastGroupDevice> groups() {
+        public List<de.yaacc.snapcast.SnapcastGroupDevice> groups() {
             return java.util.Collections.emptyList();
         }
 
         @Override
-        public de.yaacc.multiroom.SnapcastGroupDevice findGroup(String receiverId) {
+        public de.yaacc.snapcast.SnapcastGroupDevice findGroup(String receiverId) {
             return null;
         }
 

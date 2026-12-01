@@ -33,13 +33,13 @@ import java.util.UUID;
 import java.util.function.Function;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.multiroom.feed.FeedError;
 import de.yaacc.multiroom.feed.FeedTapChain;
 import de.yaacc.multiroom.feed.PcmOnlyAudioSink;
 import de.yaacc.multiroom.feed.PcmSink;
-import de.yaacc.multiroom.feed.SnapcastFeedController;
-import de.yaacc.multiroom.feed.SnapcastStreams;
+import de.yaacc.snapcast.feed.SnapcastFeedController;
+import de.yaacc.snapcast.feed.SnapcastStreams;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.util.YaaccLogger;
 
@@ -291,7 +291,7 @@ public class SnapcastPlayer extends LocalMediaSessionPlayer {
     /** Tells the user and stops the player; the controller has undone everything it did. */
     void feedFailed(FeedError error) {
         final Context context = getContext();
-        YaaccLogger.d(getClass().getName(), "feed failed: " + error.getKind());
+        YaaccLogger.e(getClass().getName(), "feed failed, the player stops: " + error.getKind()); // a stop of the music must show in the log
         toast(SnapcastPlayerLogic.errorMessage(error, context::getString));
         postToMain(() -> stopWhenFree(0));
     }

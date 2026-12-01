@@ -39,12 +39,12 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastGroupDevice;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastRendererOutput;
-import de.yaacc.multiroom.discovery.SnapcastServerKey;
-import de.yaacc.multiroom.ui.SnapcastRendererGroupChoices;
-import de.yaacc.multiroom.ui.SnapcastServerListModel;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastRendererOutput;
+import de.yaacc.snapcast.discovery.ServerKey;
+import de.yaacc.snapcast.ui.SnapcastRendererGroupChoices;
+import de.yaacc.snapcast.ui.SnapcastServerListModel;
 
 /**
  * The chooser of the Snapcast group the YAACC renderer plays into (task 9.1), opened from the renderer settings. Two steps:
@@ -72,7 +72,7 @@ final class SnapcastRendererGroupDialog {
         thread.setDaemon(true);
         return thread;
     });
-    private AlertDialog current;
+    private android.app.Dialog current;
     private boolean ended;
     private Lifecycle observedLifecycle;
     private LifecycleEventObserver lifecycleObserver;
@@ -113,7 +113,7 @@ final class SnapcastRendererGroupDialog {
             return;
         }
         if (servers.isEmpty()) {
-            current = new AlertDialog.Builder(context)
+            current = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                     .setTitle(R.string.renderer_group_server_title)
                     .setMessage(R.string.renderer_group_no_servers)
                     .setPositiveButton(android.R.string.ok, null)
@@ -122,19 +122,14 @@ final class SnapcastRendererGroupDialog {
             current.show();
             return;
         }
-        String[] items = new String[servers.size()];
-        for (int i = 0; i < items.length; i++) {
-            SnapcastRendererGroupChoices.Server server = servers.get(i);
+        List<de.yaacc.browser.ChoiceSheet.Choice> items = new ArrayList<>(servers.size());
+        for (SnapcastRendererGroupChoices.Server server : servers) {
             // the label starts with the address; the name from the network is cleaned display text
-            items[i] = server.label() + "\n" + sourceText(server.kind());
+            items.add(new de.yaacc.browser.ChoiceSheet.Choice(server.label(), sourceText(server.kind())));
         }
-        current = new AlertDialog.Builder(context)
-                .setTitle(R.string.renderer_group_server_title)
-                .setItems(items, (d, which) -> readGroups(servers.get(which).key()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
+        current = de.yaacc.browser.ChoiceSheet.show(context, context.getString(R.string.renderer_group_server_title), items,
+                which -> readGroups(servers.get(which).key()));
         watch(current, null);
-        current.show();
     }
 
     private String sourceText(SnapcastServerListModel.Kind kind) {
@@ -151,13 +146,13 @@ final class SnapcastRendererGroupDialog {
 
     // ---- step 2: the group, from a status of the server
 
-    private void readGroups(final SnapcastServerKey key) {
+    private void readGroups(final ServerKey key) {
         if (!canShow()) {
             return;
         }
         final SnapcastHub hub = SnapcastHub.getShared(context);
         hub.getReceivers().wakeServer(key); // connects; the link closes by itself after its grace period
-        final AlertDialog waiting = new AlertDialog.Builder(context)
+        final AlertDialog waiting = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.renderer_group_group_title)
                 .setMessage(R.string.renderer_group_reading)
                 .setNegativeButton(android.R.string.cancel, null)
@@ -195,18 +190,13 @@ final class SnapcastRendererGroupDialog {
             message(R.string.renderer_group_none);
             return;
         }
-        String[] items = new String[groups.size()];
-        for (int i = 0; i < items.length; i++) {
-            SnapcastRendererGroupChoices.Group group = groups.get(i);
-            items[i] = group.name() + "\n" + context.getString(R.string.renderer_group_members, group.clients());
+        List<de.yaacc.browser.ChoiceSheet.Choice> items = new ArrayList<>(groups.size());
+        for (SnapcastRendererGroupChoices.Group group : groups) {
+            items.add(new de.yaacc.browser.ChoiceSheet.Choice(group.name(), context.getString(R.string.renderer_group_members, group.clients())));
         }
-        current = new AlertDialog.Builder(context)
-                .setTitle(R.string.renderer_group_group_title)
-                .setItems(items, (d, which) -> choose(groups.get(which)))
-                .setNegativeButton(android.R.string.cancel, null)
-                .create();
+        current = de.yaacc.browser.ChoiceSheet.show(context, context.getString(R.string.renderer_group_group_title), items,
+                which -> choose(groups.get(which)));
         watch(current, null);
-        current.show();
     }
 
     private void choose(SnapcastRendererGroupChoices.Group group) {
@@ -247,7 +237,7 @@ final class SnapcastRendererGroupDialog {
      * current (cancel, back, or the end of a step that shows nothing after it) the chooser ends, once the next step had its
      * chance to show a window.
      */
-    private void watch(AlertDialog dialog, Runnable onDismiss) {
+    private void watch(android.app.Dialog dialog, Runnable onDismiss) {
         dialog.setOnDismissListener(d -> {
             if (onDismiss != null) {
                 onDismiss.run();
@@ -272,7 +262,7 @@ final class SnapcastRendererGroupDialog {
             observedLifecycle.removeObserver(lifecycleObserver);
         }
         observedLifecycle = null;
-        AlertDialog last = current;
+        android.app.Dialog last = current;
         current = null;
         if (last != null && last.isShowing()) {
             last.dismiss();

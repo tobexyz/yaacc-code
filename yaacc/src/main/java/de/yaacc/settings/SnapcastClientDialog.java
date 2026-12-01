@@ -43,17 +43,17 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.client.SnapcastClient;
-import de.yaacc.multiroom.client.SnapcastClientPower;
-import de.yaacc.multiroom.client.SnapcastClientPowerTexts;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.client.SnapcastClientRuntime;
-import de.yaacc.multiroom.client.SnapcastClientService;
-import de.yaacc.multiroom.client.SnapcastClientStatusText;
-import de.yaacc.multiroom.client.SnapcastClientTraceReport;
-import de.yaacc.multiroom.ui.SnapcastServerChoices;
-import de.yaacc.multiroom.ui.SnapcastServerListModel;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.client.SnapcastClient;
+import de.yaacc.snapcast.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPowerTexts;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.client.SnapcastClientRuntime;
+import de.yaacc.snapcast.client.SnapcastClientService;
+import de.yaacc.snapcast.client.SnapcastClientStatusText;
+import de.yaacc.snapcast.client.SnapcastClientTraceReport;
+import de.yaacc.snapcast.ui.SnapcastServerChoices;
+import de.yaacc.snapcast.ui.SnapcastServerListModel;
 
 /**
  * The test screen of the client: the address of the server, the manual latency, Start, Stop and a live status
@@ -109,7 +109,7 @@ final class SnapcastClientDialog {
             if (state.shown == SnapcastClientPower.Shown.STOPPED && state.unseenFailure) {
                 SnapcastClientPowers.of(context).markEndingSeen(); // it is on the screen now
             }
-            lastEnding.setText(de.yaacc.multiroom.client.SessionEndingText.of(
+            lastEnding.setText(de.yaacc.snapcast.client.SessionEndingText.of(
                     preferences.getString(SnapcastClient.KEY_LAST_ENDING, null),
                     preferences.getLong(SnapcastClient.KEY_LAST_ENDING_AT, 0), System.currentTimeMillis()));
             main.postDelayed(this, REFRESH_MS);
@@ -239,7 +239,7 @@ final class SnapcastClientDialog {
         scroll.addView(status);
         root.addView(scroll, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
 
-        dialog = new AlertDialog.Builder(context)
+        dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_client_title)
                 .setView(root)
                 .setPositiveButton(R.string.snapcast_client_close, null)
@@ -319,17 +319,13 @@ final class SnapcastClientDialog {
             Toast.makeText(context, R.string.snapcast_client_choose_none, Toast.LENGTH_LONG).show();
             return;
         }
-        String[] items = new String[choices.size()];
-        for (int i = 0; i < items.length; i++) {
-            SnapcastServerChoices.Choice choice = choices.get(i);
+        List<de.yaacc.browser.ChoiceSheet.Choice> items = new java.util.ArrayList<>(choices.size());
+        for (SnapcastServerChoices.Choice choice : choices) {
             // the label has the name from the network cleaned by the model; plain text in the list
-            items[i] = choice.label() + "\n" + sourceText(choice);
+            items.add(new de.yaacc.browser.ChoiceSheet.Choice(choice.label(), sourceText(choice)));
         }
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.snapcast_client_choose_title)
-                .setItems(items, (d, which) -> host.setText(choices.get(which).hostText()))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        de.yaacc.browser.ChoiceSheet.show(context, context.getString(R.string.snapcast_client_choose_title), items,
+                which -> host.setText(choices.get(which).hostText()));
     }
 
     private String sourceText(SnapcastServerChoices.Choice choice) {
@@ -351,8 +347,8 @@ final class SnapcastClientDialog {
      * An IP literal outside the local ranges gets a warning (a host name is not looked up here; that is the user's choice).
      */
     private void showWarningIfPublic(String text) {
-        de.yaacc.multiroom.discovery.SnapcastEndpoint endpoint = de.yaacc.multiroom.discovery.SnapcastEndpoint
-                .parse(text.trim(), de.yaacc.multiroom.protocol.SnapcastConnection.DEFAULT_PORT);
+        de.yaacc.multiroom.discovery.ServerEndpoint endpoint = de.yaacc.multiroom.discovery.ServerEndpoint
+                .parse(text.trim(), de.yaacc.snapcast.protocol.SnapcastConnection.DEFAULT_PORT);
         boolean isPublic = endpoint != null && SnapcastClient.localityOf(endpoint) == SnapcastClient.Locality.PUBLIC;
         warning.setVisibility(isPublic ? android.view.View.VISIBLE : android.view.View.GONE);
     }
@@ -435,37 +431,34 @@ final class SnapcastClientDialog {
      * Lists the streams the server named, asks, and moves the group of this phone to the chosen one (Group.SetStream).
      */
     private void onMoveGroup() {
-        final de.yaacc.multiroom.client.ServerSays says = SnapcastClientRuntime.get().server;
+        final de.yaacc.snapcast.client.ServerSays says = SnapcastClientRuntime.get().server;
         if (says == null || !says.isClientFound() || says.getStreams().isEmpty()) {
             Toast.makeText(context, R.string.snapcast_client_move_group_none, Toast.LENGTH_SHORT).show();
             return;
         }
-        final List<de.yaacc.multiroom.client.ServerSays.Stream> streams = says.getStreams();
-        String[] names = new String[streams.size()];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = streams.get(i).getDisplayName() + " (" + streams.get(i).getStatus() + ")"; // cleaned for display
+        final List<de.yaacc.snapcast.client.ServerSays.Stream> streams = says.getStreams();
+        List<de.yaacc.browser.ChoiceSheet.Choice> names = new java.util.ArrayList<>(streams.size());
+        for (de.yaacc.snapcast.client.ServerSays.Stream stream : streams) {
+            names.add(new de.yaacc.browser.ChoiceSheet.Choice(stream.getDisplayName(), stream.getStatus())); // cleaned for display
         }
-        new AlertDialog.Builder(context)
-                .setTitle(R.string.snapcast_client_move_group_title)
-                .setItems(names, (d, which) -> confirmMove(says, streams.get(which)))
-                .setNegativeButton(android.R.string.cancel, null)
-                .show();
+        de.yaacc.browser.ChoiceSheet.show(context, context.getString(R.string.snapcast_client_move_group_title), names,
+                which -> confirmMove(says, streams.get(which)));
     }
 
-    private void confirmMove(de.yaacc.multiroom.client.ServerSays says, de.yaacc.multiroom.client.ServerSays.Stream stream) {
+    private void confirmMove(de.yaacc.snapcast.client.ServerSays says, de.yaacc.snapcast.client.ServerSays.Stream stream) {
         // what the server names is shown cleaned; the raw id goes back to the server and nowhere else
-        new AlertDialog.Builder(context)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.snapcast_client_move_group)
                 .setMessage(context.getString(R.string.snapcast_client_move_group_confirm, stream.getDisplayName(),
                         says.getClientsInGroup()))
                 .setPositiveButton(R.string.snapcast_client_move_group_do, (d, w) -> {
                     try {
                         worker.execute(() -> {
-                            de.yaacc.multiroom.client.ServerControl.MoveResult result = de.yaacc.multiroom.client.ServerControl
+                            de.yaacc.snapcast.client.ServerControl.MoveResult result = de.yaacc.snapcast.client.ServerControl
                                     .moveGroup(says.getAddress(), says.getClientId(), says.getGroupId(), stream.getId());
-                            int message = result == de.yaacc.multiroom.client.ServerControl.MoveResult.MOVED
+                            int message = result == de.yaacc.snapcast.client.ServerControl.MoveResult.MOVED
                                     ? R.string.snapcast_client_move_group_done
-                                    : result == de.yaacc.multiroom.client.ServerControl.MoveResult.GROUP_CHANGED
+                                    : result == de.yaacc.snapcast.client.ServerControl.MoveResult.GROUP_CHANGED
                                     ? R.string.snapcast_client_move_group_changed : R.string.snapcast_client_move_group_failed;
                             main.post(() -> Toast.makeText(context, message, Toast.LENGTH_SHORT).show());
                         });

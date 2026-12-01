@@ -37,8 +37,8 @@ import java.util.regex.Pattern;
 
 /**
  * The words of the Snapcast client in the settings and its sheet (task 12.22, wording of the owner's finding on issue 319).
- * The three entries mean: the FIRST enables the feature at all (title <i>Snapcast client</i>), the SECOND says whether the
- * client is connected (<i>Connected to the Snapcast server</i>), the THIRD opens the debug sheet (<i>Snapcast client
+ * The entries mean: the FIRST enables the client at all (title <i>Snapcast client</i>; whether it is connected is the power button of
+ * its card), the SECOND opens the debug sheet (<i>Snapcast client
  * details</i>). None of the texts calls it a listen test or a spike any more; the internal key names keep their old
  * spelling and are not user-visible. Plain JVM: the resource files are read from the module directory.
  */
@@ -47,7 +47,6 @@ public class SnapcastClientWordingTest {
     private static final String[] LOCALES = {"values", "values-de", "values-es", "values-fr", "values-nl", "values-pt", "values-zh"};
 
     private static final String FEATURE_TITLE = "settings_snapcast_client_title";
-    private static final String STATE_TITLE = "settings_snapcast_client_switched_on_title";
     private static final String DETAILS_TITLE = "settings_snapcast_client_open_title";
     private static final String DIALOG_TITLE = "snapcast_client_title";
 
@@ -127,25 +126,18 @@ public class SnapcastClientWordingTest {
         }
     }
 
-    private void checkThreeTitles(String locale) throws Exception {
+    private void checkTitles(String locale) throws Exception {
         Map<String, String> texts = userVisible(locale);
         String feature = texts.get(FEATURE_TITLE);
-        String state = texts.get(STATE_TITLE);
         String details = texts.get(DETAILS_TITLE);
         assertNotNull(locale + " lacks " + FEATURE_TITLE, feature);
-        assertNotNull(locale + " lacks " + STATE_TITLE, state);
         assertNotNull(locale + " lacks " + DETAILS_TITLE, details);
         assertFalse(locale + " feature title is empty", feature.trim().isEmpty());
-        assertFalse(locale + " state title is empty", state.trim().isEmpty());
         assertFalse(locale + " details title is empty", details.trim().isEmpty());
-        assertNotEquals(locale + ": feature and state have the same title", feature, state);
         assertNotEquals(locale + ": feature and details have the same title", feature, details);
-        assertNotEquals(locale + ": state and details have the same title", state, details);
         // what the entry says is what the sheet it opens is called
         assertEquals(locale + ": the sheet is titled like the entry that opens it", details, texts.get(DIALOG_TITLE));
-        // the two on/off texts of the state differ and the summaries of the three entries are no copy of a title
-        assertNotEquals(locale, texts.get("settings_snapcast_client_switched_on_summary_on"),
-                texts.get("settings_snapcast_client_switched_on_summary_off"));
+        // the summaries of the entries are no copy of a title
         assertNotEquals(locale, feature, texts.get("settings_snapcast_client_summary"));
         assertNotEquals(locale, details, texts.get("settings_snapcast_client_open_summary"));
     }
@@ -176,15 +168,11 @@ public class SnapcastClientWordingTest {
 
     @Test
     public void english() throws Exception {
-        checkThreeTitles("values");
+        checkTitles("values");
         Map<String, String> texts = userVisible("values");
         assertEquals("Snapcast client", texts.get(FEATURE_TITLE));
-        assertEquals("Connected to the Snapcast server", texts.get(STATE_TITLE));
         assertEquals("Snapcast client details", texts.get(DETAILS_TITLE));
-        assertEquals("This phone is connected to a Snapcast server and plays as a client.",
-                texts.get("settings_snapcast_client_switched_on_summary_on"));
-        assertEquals("This phone is not connected to a Snapcast server.",
-                texts.get("settings_snapcast_client_switched_on_summary_off"));
+        assertTrue("the card connects it", texts.get("settings_snapcast_client_summary").contains("power button of the card"));
         assertTrue(texts.get("settings_snapcast_client_summary").contains("Off by default"));
         assertTrue(texts.get("settings_snapcast_client_summary").contains("unencrypted"));
         assertTrue(texts.get("settings_snapcast_client_open_summary").contains("troubleshooting"));
@@ -194,49 +182,48 @@ public class SnapcastClientWordingTest {
 
     @Test
     public void german() throws Exception {
-        checkThreeTitles("values-de");
+        checkTitles("values-de");
     }
 
     @Test
     public void spanish() throws Exception {
-        checkThreeTitles("values-es");
+        checkTitles("values-es");
     }
 
     @Test
     public void french() throws Exception {
-        checkThreeTitles("values-fr");
+        checkTitles("values-fr");
     }
 
     @Test
     public void dutch() throws Exception {
-        checkThreeTitles("values-nl");
+        checkTitles("values-nl");
     }
 
     @Test
     public void portuguese() throws Exception {
-        checkThreeTitles("values-pt");
+        checkTitles("values-pt");
     }
 
     @Test
     public void chinese() throws Exception {
-        checkThreeTitles("values-zh");
+        checkTitles("values-zh");
     }
 
     // ---- the entries stay what they were: keys, order, visibility ----------------------------------------------------
 
     @Test
-    public void theThreeEntriesKeepTheirKeysAndOrder() throws Exception {
+    public void theEntriesKeepTheirKeysAndOrder() throws Exception {
+        // the client switch, then the details; the connect switch is the power button of the card (2026-12-01), no entry of the screen
         String xml = read("src/main/res/xml/preference.xml");
         int feature = xml.indexOf("@string/settings_snapcast_client\"");
-        int state = xml.indexOf("@string/settings_snapcast_client_switched_on\"");
         int details = xml.indexOf("@string/settings_snapcast_client_open\"");
-        assertTrue(feature > 0 && state > feature && details > state);
+        assertTrue(feature > 0 && details > feature);
+        assertFalse(xml.contains("settings_snapcast_client_switched_on"));
         assertTrue(xml.contains("android:title=\"@string/" + FEATURE_TITLE + "\""));
-        assertTrue(xml.contains("android:title=\"@string/" + STATE_TITLE + "\""));
         assertTrue(xml.contains("android:title=\"@string/" + DETAILS_TITLE + "\""));
         String keys = read("src/main/res/values/setting_strings.xml");
         assertTrue(keys.contains("<string name=\"settings_snapcast_client\" translatable=\"false\">settings_snapcast_client</string>"));
-        assertTrue(keys.contains("<string name=\"settings_snapcast_client_switched_on\" translatable=\"false\">settings_snapcast_client_switched_on</string>"));
         assertTrue(keys.contains("<string name=\"settings_snapcast_client_open\" translatable=\"false\">settings_snapcast_client_open</string>"));
     }
 }

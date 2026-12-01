@@ -27,21 +27,21 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 
 import de.yaacc.R;
-import de.yaacc.multiroom.SnapcastHub;
-import de.yaacc.multiroom.SnapcastReceivers;
-import de.yaacc.multiroom.client.SnapcastClientIdentities;
-import de.yaacc.multiroom.client.SnapcastClientPower;
-import de.yaacc.multiroom.client.SnapcastClientPowerTexts;
-import de.yaacc.multiroom.client.SnapcastClientPowers;
-import de.yaacc.multiroom.client.SnapcastClientRuntime;
-import de.yaacc.multiroom.control.MonotonicClock;
-import de.yaacc.multiroom.ui.SnapcastClientRemoval;
-import de.yaacc.multiroom.ui.SnapcastControls;
-import de.yaacc.multiroom.ui.SnapcastLinkChoices;
-import de.yaacc.multiroom.ui.SnapcastMemberRows;
-import de.yaacc.multiroom.ui.SnapcastRowText;
-import de.yaacc.multiroom.ui.SnapcastToastGate;
-import de.yaacc.multiroom.ui.SnapcastVolumeKeys;
+import de.yaacc.snapcast.SnapcastHub;
+import de.yaacc.snapcast.SnapcastReceivers;
+import de.yaacc.snapcast.client.SnapcastClientIdentities;
+import de.yaacc.snapcast.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPowerTexts;
+import de.yaacc.snapcast.client.SnapcastClientPowers;
+import de.yaacc.snapcast.client.SnapcastClientRuntime;
+import de.yaacc.multiroom.engine.MonotonicClock;
+import de.yaacc.snapcast.ui.SnapcastClientRemoval;
+import de.yaacc.snapcast.ui.SnapcastControls;
+import de.yaacc.snapcast.ui.SnapcastLinkChoices;
+import de.yaacc.snapcast.ui.SnapcastMemberRows;
+import de.yaacc.snapcast.ui.SnapcastRowText;
+import de.yaacc.snapcast.ui.SnapcastToastGate;
+import de.yaacc.snapcast.ui.SnapcastVolumeKeys;
 
 /**
  * What the Snapcast rows and the group sheet share: the one {@link SnapcastControls} of the app (two daemon threads, one
@@ -139,12 +139,12 @@ public final class SnapcastUi {
             final SnapcastRowText.Words words = rowWords(app);
             volumeKeys = new SnapcastVolumeKeys(id -> rowOf(app, id, words), new SnapcastVolumeKeys.Sink() {
                 @Override
-                public void setGroupVolume(de.yaacc.multiroom.discovery.SnapcastServerKey key, String groupId, int percent) {
+                public void setGroupVolume(de.yaacc.snapcast.discovery.ServerKey key, String groupId, int percent) {
                     shared.setGroupVolume(key, groupId, percent);
                 }
 
                 @Override
-                public void setGroupMuted(de.yaacc.multiroom.discovery.SnapcastServerKey key, String groupId, boolean muted) {
+                public void setGroupMuted(de.yaacc.snapcast.discovery.ServerKey key, String groupId, boolean muted) {
                     shared.setGroupMuted(key, groupId, muted);
                 }
             }, MonotonicClock.SYSTEM);

@@ -421,7 +421,7 @@
     <string name="snapcast_client_notification_reconnecting">Verbinding verbroken, opnieuw proberen…</string>
     <string name="snapcast_client_warning_public">Dit adres staat niet in uw lokale netwerk. Audio en besturing zijn onderweg niet versleuteld of geauthenticeerd.</string>
     <string name="snapcast_client_busy">De vorige sessie wordt nog gestopt. Tik zo meteen opnieuw op Starten.</string>
-    <string name="snapcast_client_switch_label">Snapcast-client</string>
+    <string name="snapcast_switch_label">Snapcast</string>
     <string name="snapcast_client_switch_settings">Instellingen van de Snapcast-client</string>
     <string name="snapcast_client_state_off">Uit</string>
     <string name="snapcast_client_state_stopped">Gestopt</string>
@@ -754,4 +754,7 @@
     <string name="search_not_supported">Deze server ondersteunt zoeken niet.</string>
     <string name="search_no_results">Niets gevonden.</string>
     <string name="search_content">Zoeken op deze server</string>
+    <string name="snapcast_server_notification_title">Snapcast-server</string>
+    <string name="snapcast_server_notification_text">Verbonden clients: %1$d</string>
+    <string name="snapcast_server_stop">Stoppen</string>
 </resources>

@@ -117,7 +117,7 @@ final class SendspinSelfSheet {
         root.addView(off);
         android.widget.ScrollView scroll = new android.widget.ScrollView(context);
         scroll.addView(root);
-        dialog[0] = new AlertDialog.Builder(context)
+        dialog[0] = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(device.getName())
                 .setView(scroll)
                 .setPositiveButton(android.R.string.ok, null)

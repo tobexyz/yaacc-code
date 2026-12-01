@@ -136,7 +136,7 @@ public class SnapcastOwnClientGuardTest {
 
     @Test
     public void theServerOfTheClientIsDecidedByTheRuleAndNotBySavedListenTestAddress() throws Exception {
-        String powers = source("multiroom/client/SnapcastClientPowers.java");
+        String powers = source("snapcast/client/SnapcastClientPowers.java");
         String host = methodBody(powers, "public String host()");
 
         assertTrue(host.contains("currentServer(app)"));
@@ -149,7 +149,7 @@ public class SnapcastOwnClientGuardTest {
 
     @Test
     public void theLastServerIsWrittenAtThreePlacesOnly() throws Exception {
-        String service = source("multiroom/client/SnapcastClientService.java");
+        String service = source("snapcast/client/SnapcastClientService.java");
         String remember = methodBody(service, "private void rememberServer()");
         assertTrue(remember.contains("KEY_LAST_SERVER") && remember.contains("serverRemembered.compareAndSet(false, true)"));
         // after the phase RUNNING, at the two places that set it
@@ -162,34 +162,34 @@ public class SnapcastOwnClientGuardTest {
         assertEquals(1, count(service, "KEY_LAST_SERVER"));
 
         assertTrue(methodBody(source("settings/SnapcastClientDialog.java"), "private void onStart()").contains("KEY_LAST_SERVER"));
-        assertTrue(source("multiroom/client/SnapcastClientPowers.java").contains("preferences.edit().putString(SnapcastClient.KEY_LAST_SERVER, hostText)"));
+        assertTrue(source("snapcast/client/SnapcastClientPowers.java").contains("preferences.edit().putString(SnapcastClient.KEY_LAST_SERVER, hostText)"));
     }
 
     @Test
     public void thereIsNoAutomaticFailoverAndTheChoiceIsMadeByTheUserOnly() throws Exception {
-        for (String file : new String[]{"multiroom/client/SnapcastClientService.java", "multiroom/client/SnapcastClientRestore.java",
+        for (String file : new String[]{"snapcast/client/SnapcastClientService.java", "snapcast/client/SnapcastClientRestore.java",
                 "Yaacc.java", "browser/SnapcastRowBinder.java"}) {
             assertFalse(file, source(file).contains("chooseServer("));
         }
         assertEquals("only the sheet's menu calls it", 1, count(source("browser/SnapcastGroupSheet.java"), "chooseServer("));
-        String power = source("multiroom/client/SnapcastClientPower.java");
+        String power = source("snapcast/client/SnapcastClientPower.java");
         assertEquals("the pure rule is the only decision", 1, count(power, "SnapcastClientServerSwitch.decide("));
     }
 
     @Test
     public void everyStartChecksTheAddressAgainAndARestartWaitsBounded() throws Exception {
-        String power = source("multiroom/client/SnapcastClientPower.java");
+        String power = source("snapcast/client/SnapcastClientPower.java");
         assertTrue("the choice is validated like a typed address", methodBody(power, "public Outcome chooseServer(").contains("SnapcastClient.check("));
         assertTrue("every start", methodBody(power, "private Outcome startSession()").contains("SnapcastClient.check(host,"));
 
-        String powers = source("multiroom/client/SnapcastClientPowers.java");
+        String powers = source("snapcast/client/SnapcastClientPowers.java");
         String step = methodBody(powers, "private void step()");
         assertTrue(step.contains("SnapcastClientServerSwitch.waitStep("));
         assertTrue("the old session and the old service instance are gone", step.contains("!SnapcastClientRuntime.isActive() && !SnapcastClientRuntime.isServiceAlive()"));
         assertTrue("one poll on the main thread, cancelled by a stop", powers.contains("main.removeCallbacks(poll)"));
         assertTrue(methodBody(powers, "public void stop()").contains("restarter.cancel()"));
 
-        String service = source("multiroom/client/SnapcastClientService.java");
+        String service = source("snapcast/client/SnapcastClientService.java");
         assertTrue(methodBody(service, "public void onCreate()").contains("SnapcastClientRuntime.serviceCreated()"));
         assertTrue(methodBody(service, "public void onDestroy()").contains("SnapcastClientRuntime.serviceDestroyed()"));
     }
@@ -198,37 +198,37 @@ public class SnapcastOwnClientGuardTest {
 
     @Test
     public void theHelloIdIsDerivedFromTheSecretOnlyAndNobodyAsksForAServerId() throws Exception {
-        String service = source("multiroom/client/SnapcastClientService.java");
+        String service = source("snapcast/client/SnapcastClientService.java");
 
         assertTrue(service.contains("SnapcastClientIdentity.deriveId(installSecret())"));
-        assertFalse("no server text goes into the id any more", service.contains("SnapcastServerKey"));
+        assertFalse("no server text goes into the id any more", service.contains("ServerKey"));
         assertFalse(service.contains("deriveId(installSecret(),"));
-        String identity = source("multiroom/client/SnapcastClientIdentity.java");
+        String identity = source("snapcast/client/SnapcastClientIdentity.java");
         assertFalse(identity.contains("serverKey"));
-        assertTrue("the fixed MAC and the host name rule are untouched", source("multiroom/client/SnapcastClient.java")
+        assertTrue("the fixed MAC and the host name rule are untouched", source("snapcast/client/SnapcastClient.java")
                 .contains("return localityOf(endpoint) == Locality.PUBLIC ? \"YAACC\" : phoneName;"));
         assertTrue(service.contains("SnapcastClient.helloHostName(address, phoneName())"));
     }
 
     @Test
     public void theHelloVersionIsTheServerNameAndTheAppVersionNotTheWordSpike() throws Exception {
-        String service = source("multiroom/client/SnapcastClientService.java");
+        String service = source("snapcast/client/SnapcastClientService.java");
 
         assertTrue(service.contains("SnapcastClient.helloVersion(phoneName(), BuildConfig.VERSION_NAME,"));
         assertTrue("the privacy decision uses the resolved address, as the host name does",
-                service.contains("SnapcastAddressFilter.isAccepted(address)"));
+                service.contains("AddressFilter.isAccepted(address)"));
         assertFalse("no protocol value that says spike", service.contains("\"spike\""));
         assertTrue("OS and Arch stay generic", service.contains("\"YAACC\", \"Android\", \"unknown\", "));
     }
 
     @Test
     public void theOwnIdIsReadWithoutCreatingAnythingAndNeverLogged() throws Exception {
-        String identities = source("multiroom/client/SnapcastClientIdentities.java");
+        String identities = source("snapcast/client/SnapcastClientIdentities.java");
 
         assertFalse("reading does not make a secret", identities.contains("putString") || identities.contains("edit()"));
-        for (String file : new String[]{"multiroom/client/SnapcastClientIdentities.java", "multiroom/client/SnapcastClientIdentity.java",
-                "multiroom/ui/SnapcastOwnClient.java", "multiroom/ui/SnapcastClientServerChoice.java",
-                "multiroom/client/SnapcastClientServerSwitch.java", "browser/SnapcastOwnPower.java"}) {
+        for (String file : new String[]{"snapcast/client/SnapcastClientIdentities.java", "snapcast/client/SnapcastClientIdentity.java",
+                "snapcast/ui/SnapcastOwnClient.java", "snapcast/ui/SnapcastClientServerChoice.java",
+                "snapcast/client/SnapcastClientServerSwitch.java", "browser/SnapcastOwnPower.java"}) {
             String text = source(file);
             assertFalse(file, text.contains("YaaccLogger") || text.contains("android.util.Log") || text.contains("System.out")
                     || text.contains("getMessage()"));
@@ -244,10 +244,10 @@ public class SnapcastOwnClientGuardTest {
         for (String name : new String[]{"SnapcastOwn", "SnapcastClientServer", "SnapcastClientIdentit", "SnapcastClientPowers"}) {
             assertFalse(name, manifest.contains(name));
         }
-        int at = manifest.indexOf(".multiroom.client.SnapcastClientService");
+        int at = manifest.indexOf(".snapcast.client.SnapcastClientService");
         String declaration = manifest.substring(manifest.lastIndexOf("<service", at), manifest.indexOf("/>", at));
         assertTrue("the one service stays not exported", declaration.contains("android:exported=\"false\""));
-        assertEquals("one client service", 1, count(manifest, ".multiroom.client.SnapcastClientService"));
+        assertEquals("one client service", 1, count(manifest, ".snapcast.client.SnapcastClientService"));
     }
 
     // ---- the texts -----------------------------------------------------------------------------------------------------------

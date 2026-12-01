@@ -18,6 +18,7 @@
  */
 package de.yaacc.fcast.discovery;
 
+import de.yaacc.util.StringStore;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotEquals;
@@ -37,12 +38,12 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 
-import de.yaacc.multiroom.discovery.SnapcastManualServers;
+import de.yaacc.snapcast.discovery.ManualServers;
 
 /** Task 3.4: the device of a receiver, the list source and the memory of the selected receivers. */
 public class FCastReceiversTest {
 
-    private static final class MemoryStorage implements SnapcastManualServers.Storage {
+    private static final class MemoryStorage implements StringStore {
         String text;
         final AtomicInteger writes = new AtomicInteger();
 

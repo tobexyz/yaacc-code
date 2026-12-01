@@ -267,7 +267,7 @@ final class YxcSettingsSheet {
                 selected = i;
             }
         }
-        picker = new AlertDialog.Builder(context)
+        picker = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(titleResource)
                 .setSingleChoiceItems(labels, selected, (picker, which) -> {
                     picker.dismiss();

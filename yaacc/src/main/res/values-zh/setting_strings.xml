@@ -122,22 +122,20 @@
     <string name="settings_selected_interface_none">"  自动检测（尽力而为）"</string>
     <string name="settings_selected_interface_blacklisted_warning">⚠️ 所选接口已被列入黑名单，若要使用该接口，请将其从列表中移除!</string>
     <string name="settings_snapcast_category">Snapcast</string>
-    <string name="settings_snapcast_play_experimental_title">向 Snapcast 组播放</string>
-    <string name="settings_snapcast_play_experimental_summary">播放器的音乐会发送到 Snapcast 服务器，由某个组播放。音频以未加密方式发送到服务器。</string>
-    <string name="settings_snapcast_discovery_title">查找 Snapcast 服务器</string>
-    <string name="settings_snapcast_discovery_summary">在本地网络中搜索 Snapcast 服务器，默认开启。它会通过网络发送 mDNS 查询，并连接网络中所有主动声明自己的服务器。这些声明未经身份验证：网络中的任何设备都可以声明一个服务器。在你不信任的网络上请取消勾选。关闭时：只使用下方列出的服务器。</string>
+    <string name="settings_snapcast_enabled_title">Snapcast 支持</string>
+    <string name="settings_snapcast_enabled_summary">在网络中查找 Snapcast 服务器，向其分组播放音乐并进行控制。默认开启。在显示 Snapcast 的页面打开期间，YAACC 会通过网络发送 mDNS 查询，并连接所有在网络上宣告自己的服务器；这些宣告未经身份验证，因此在不信任的网络中请取消勾选。发送到服务器的音乐未加密。</string>
+    <string name="settings_snapcast_enabled" translatable="false">settings_snapcast_enabled</string>
+    <string name="settings_snapcast_services_title">Snapcast 服务</string>
+    <string name="settings_snapcast_services_summary">让这部手机按下方设置作为 Snapcast 服务器和/或客户端工作。应用随后会在后台保持打开。这也是第一页上的开关。需要 Snapcast 支持。</string>
+    <string name="settings_snapcast_services" translatable="false">settings_snapcast_services</string>
     <string name="settings_snapcast_servers_title">Snapcast 服务器</string>
     <string name="settings_snapcast_servers_summary">按地址添加服务器，或移除服务器</string>
     <string name="settings_snapcast_about_title">Snapcast 的要求</string>
     <string name="settings_snapcast_about_summary">YAACC 向现有的 Snapcast 服务器播放；你的网络中需要有一台可访问的服务器。</string>
     <string name="settings_snapcast_client_title">Snapcast 客户端</string>
-    <string name="settings_snapcast_client_summary">让本手机作为 Snapcast 客户端工作：在首页添加 Snapcast 客户端开关及其卡片。默认关闭。音频和控制未加密传输。</string>
+    <string name="settings_snapcast_client_summary">让这部手机作为 Snapcast 客户端工作：其卡片会出现在接收设备中，卡片上的电源按钮可连接和断开它。它会随应用重新连接（如果启用了开机启动，重启后也会）。默认关闭。音频和控制均未加密发送。需要 Snapcast 服务。</string>
     <string name="settings_snapcast_client_open_title">Snapcast 客户端详情</string>
     <string name="settings_snapcast_client_open_summary">显示此客户端的连接状态、同步数据和事件记录，用于排查问题。</string>
-    <string name="settings_snapcast_client_switched_on_title">已连接到 Snapcast 服务器</string>
-    <string name="settings_snapcast_client_switched_on_summary_on">本手机已连接到 Snapcast 服务器，并作为客户端播放。</string>
-    <string name="settings_snapcast_client_switched_on_summary_off">本手机未连接到 Snapcast 服务器。</string>
-    <string name="settings_snapcast_client_switched_on_summary_waiting">已开启，但目前未连接到服务器。客户端详情会说明原因。</string>
     <string name="settings_renderer_output_title">输出</string>
     <string name="settings_renderer_output_summary">Snapcast 组：接收器只向该组输送音频（仅限音频），本手机保持静音。音频以未加密方式发送到服务器。任何能访问该接收器的设备都可以更改整个组的音量和静音。</string>
     <string name="settings_renderer_output_summary_device">由本设备播放音频、图像和视频。</string>
@@ -151,8 +149,8 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">关于 FCast</string>
     <string name="settings_fcast_about_summary">YAACC 可以在您网络中的 FCast 接收器上播放。本应用是 FCast 协议的独立社区实现，与 FUTO 无关联。FCast 是 FUTO 的注册商标。</string>
-    <string name="settings_fcast_discovery_title">查找 FCast 接收器</string>
-    <string name="settings_fcast_discovery_summary">在本地网络中查找 FCast 接收器；默认开启。它发送 mDNS 查询并列出每个自行公告的设备。公告未经身份验证：网络中的任何人都可以公告接收器。在您选择接收器之前不会在其上播放任何内容。使用协议版本 3 时数据未加密发送，使用版本 4 时则加密发送（见下）。</string>
+    <string name="settings_fcast_enabled_title">FCast 支持</string>
+    <string name="settings_fcast_enabled_summary">在网络中查找 FCast 接收器并向其播放。默认开启。取消勾选可完全关闭 FCast：不搜索，列表中也没有 FCast 接收器（您添加的接收器会保留）。在显示接收器的页面打开期间，YAACC 会发送 mDNS 查询并列出每个自行公告的设备。公告未经身份验证：网络中的任何人都可以公告接收器。在您选择接收器之前不会在其上播放任何内容。使用协议版本 3 时数据未加密发送，使用版本 4 时则加密发送（见下）。</string>
     <string name="settings_fcast_receivers_title">FCast 接收器</string>
     <string name="settings_fcast_receivers_summary">通过地址、设备名称或连接链接添加接收器，或将其移除</string>
     <string name="settings_fcast_v4_title">使用加密的版本 4</string>
@@ -206,4 +204,15 @@
     <string name="settings_renderer_output_sendspin_none">未发现 Sendspin 播放器。请开启 Sendspin 支持并打开一次接收器列表。</string>
     <string name="settings_renderer_output_sendspin_not_available">已保存的播放器或分组当前未知。点按以选择其他。</string>
     <string name="settings_renderer_output_summary_sendspin">接收器仅将音频播放到所选的 Sendspin 播放器或分组。除非此手机就是所选播放器，否则它保持静音。不播放图片和视频。</string>
+    <string name="settings_snapcast_server_title">Snapcast 服务器（此手机）</string>
+    <string name="settings_snapcast_server_summary">默认关闭。让此手机成为本地网络中的 Snapcast 服务器：Snapcast 客户端（snapclient、其他手机）可以加入，应用的 Snapcast 页面会像其他服务器一样列出它。网络中的任何人都可以加入、更改分组和音量并向它发送音频：没有密码，也没有加密。需要 Wi-Fi。仅在有内容播放时手机才保持唤醒。端口 1704 和 1705，音源使用 4953 至 4962。 需要 Snapcast 服务。</string>
+    <string name="settings_snapcast_feed_codec_title">YAACC 向 Snapcast 服务器播放时的编解码器</string>
+    <string name="settings_snapcast_feed_codec_summary">YAACC 向 Snapcast 服务器播放时，服务器用此编解码器将本手机的流发送给其客户端。YAACC 自己始终向服务器发送 PCM。服务器上已存在的流在被删除前保持其编解码器。Opus 需要 Android 10 或更高版本以及支持它的服务器。</string>
+    <string name="settings_snapcast_server_codec_title">YAACC Snapcast 服务器的编解码器</string>
+    <string name="settings_snapcast_server_codec_summary">本手机的 Snapcast 服务器向客户端发送流所用的编解码器：用于本手机向自己的服务器播放的流，以及其他应用未指定编解码器而添加的流。指定了编解码器的流保持其设置。</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC（无损，推荐）</item>
+        <item>PCM（未压缩，最可靠）</item>
+        <item>Opus（流量最少，有损）</item>
+    </string-array>
 </resources>

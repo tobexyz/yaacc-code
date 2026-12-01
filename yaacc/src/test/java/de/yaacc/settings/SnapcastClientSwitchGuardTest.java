@@ -120,17 +120,17 @@ public class SnapcastClientSwitchGuardTest {
     }
 
     @Test
-    public void theStateIsKeptForTheScreenReaderAndTheDialogNotAsVisibleText() throws Exception {
-        String bar = code("browser/SnapcastClientSwitchBar.java");
+    public void theRowIsTheSwitchOfTheServicesWithNoVisibleTextButItsLabel() throws Exception {
+        String bar = code("browser/SnapcastSwitchBar.java");
 
-        assertFalse("no text view for the state", bar.contains("TextView") || bar.contains("stateText.") || bar.contains("serverListSnapcastClientState"));
+        assertFalse("no text view for a state", bar.contains("TextView") || bar.contains("serverListSnapcastClientState"));
         assertFalse("nothing writes a visible text on the row", bar.contains(".setText("));
-        assertTrue("the state in words (with the reason of an ending) is the state description of the switch",
-                bar.contains("setStateDescription(toggle, SnapcastClientPowerTexts.stateText(context, state))"));
         assertTrue("the switch keeps its label as content description", text("res/layout/fragment_server_root.xml").contains(
-                "android:contentDescription=\"@string/snapcast_client_switch_label\""));
-        assertTrue("a refused start is still a toast with its reason", body(bar, "private void toggled(boolean checked)").contains("Toast.makeText("));
-        // the details sheet shows the state and so the reason of a restore that failed
+                "android:contentDescription=\"@string/snapcast_switch_label\""));
+        assertTrue("the switch is the services setting, written through the rules", bar.contains("SnapcastPower.changesFor("));
+        assertFalse("never straight to a service: the listener of the services follows the setting", bar.contains("SnapcastClientService.")
+                || bar.contains("SnapcastServerService."));
+        // the details sheet shows the state of the client and so the reason of a restore that failed
         assertTrue(code("settings/SnapcastClientDialog.java").contains("SnapcastClientPowerTexts.stateText(context, state)"));
     }
 
@@ -142,7 +142,7 @@ public class SnapcastClientSwitchGuardTest {
         Matcher toggle = Pattern.compile("<com\\.google\\.android\\.material\\.switchmaterial\\.SwitchMaterial[^>]*?@\\+id/serverListSnapcastClientEnabled[^>]*?/>",
                 Pattern.DOTALL).matcher(snapcast);
         assertTrue("a Material switch like the UPnP server one", toggle.find());
-        assertTrue(toggle.group().contains("android:contentDescription=\"@string/snapcast_client_switch_label\""));
+        assertTrue(toggle.group().contains("android:contentDescription=\"@string/snapcast_switch_label\""));
         assertTrue("same touch size as the UPnP one", toggle.group().contains("android:minHeight=\"48dp\""));
         Matcher gear = Pattern.compile("<ImageButton[^>]*?@\\+id/serverListSnapcastClientSettings[^>]*?/>", Pattern.DOTALL).matcher(snapcast);
         assertTrue(gear.find());
@@ -160,56 +160,36 @@ public class SnapcastClientSwitchGuardTest {
     }
 
     @Test
-    public void theFragmentOnlyBindsTheRowThroughTheSwitchBarAndStopsItWithTheScreen() throws Exception {
+    public void theFragmentOnlyBindsTheRowThroughTheSwitchBar() throws Exception {
         String fragment = code("browser/ServerListFragment.java");
-        assertTrue(fragment.contains("SnapcastClientSwitchBar"));
-        assertTrue("started with the screen", body(fragment, "public void onStart()").contains("snapcastBar"));
-        assertTrue("stopped with the screen: no poll while the page is away", body(fragment, "public void onStop()").contains("snapcastBar"));
+        assertTrue(fragment.contains("SnapcastSwitchBar"));
+        assertTrue("bound with the screen", body(fragment, "public void onStart()").contains("snapcastBar"));
         assertTrue("released with the view (it holds views)", body(fragment, "public void onDestroyView()").contains("snapcastBar"));
 
-        String bar = code("browser/SnapcastClientSwitchBar.java");
-        assertTrue("the switch goes through the one power API", bar.contains("SnapcastClientPowers.of("));
-        assertFalse("never straight to the service", bar.contains("SnapcastClientService."));
-        assertTrue("the gear opens the Snapcast section of the settings", bar.contains("SettingsActivity.snapcastClientIntent("));
-        assertTrue("a refusal is shown with its reason", bar.contains("SnapcastClientPowerTexts."));
-        assertTrue("showing a stopped state clears 'unseen'", bar.contains("markEndingSeen()"));
-        assertTrue("no polling without the page", bar.contains("removeCallbacks("));
-        assertTrue("shown only when the option is on and a server is set", bar.contains(".offered()"));
+        String bar = code("browser/SnapcastSwitchBar.java");
+        assertTrue("the gear opens the Snapcast section of the settings", bar.contains("SettingsActivity.snapcastIntent("));
+        assertTrue("shown only while the support is on", bar.contains("SnapcastPower.offered("));
+        assertTrue(bar.contains("SnapcastPower.isOn("));
     }
 
     // ---- the settings: the checkbox, and the gear's target ----------------------------------------------------------
 
     @Test
-    public void theCheckboxIsInTheSnapcastCategoryBetweenTheOptionAndTheTestScreen() throws Exception {
+    public void theEntriesAreInTheSnapcastCategoryInTheOrderOfTheStructure() throws Exception {
         String xml = text("res/xml/preference.xml");
         int category = xml.indexOf("@string/settings_snapcast_category");
         String block = xml.substring(category, xml.indexOf("</PreferenceCategory>", category));
 
-        assertInOrder(block, "@string/settings_snapcast_client\"", "@string/" + KEY + "\"", "@string/settings_snapcast_client_open\"");
-        Matcher entry = Pattern.compile("<CheckBoxPreference[^>]*?android:key=\"@string/" + KEY + "\"[^>]*?/>", Pattern.DOTALL).matcher(block);
-        assertTrue(entry.find());
-        assertTrue(entry.group().contains("android:defaultValue=\"false\""));
-        assertTrue(entry.group().contains("android:summaryOn=\"@string/settings_snapcast_client_switched_on_summary_on\""));
-        assertTrue(entry.group().contains("android:summaryOff=\"@string/settings_snapcast_client_switched_on_summary_off\""));
-        assertTrue(entry.group().contains("android:title=\"@string/settings_snapcast_client_switched_on_title\""));
+        assertInOrder(block, "@string/settings_snapcast_enabled\"", "@string/settings_snapcast_services\"", "@string/settings_snapcast_server\"",
+                "@string/settings_snapcast_client\"", "@string/settings_snapcast_client_open\"");
+        assertFalse("the connect switch is the power button of the card", block.contains(KEY));
     }
 
     @Test
-    public void theKeyResourceIsTheKeyOfTheCode() throws Exception {
-        Matcher key = Pattern.compile("<string name=\"" + KEY + "\" translatable=\"false\">([^<]+)</string>")
-                .matcher(text("res/values/setting_strings.xml"));
-        assertTrue(key.find());
-        assertEquals("the key resource is its own name, as the other settings keys are", KEY, key.group(1));
-    }
-
-    @Test
-    public void theSettingsScreenBindsTheCheckboxToThePowerApiAndScrollsToTheSectionOnRequest() throws Exception {
+    public void theSettingsScreenOpensTheDetailsAndScrollsToTheSectionOnRequest() throws Exception {
         String fragment = code("settings/SettingsFragment.java");
         String setUp = body(fragment, "private void setUpSnapcastClient()");
-        assertTrue("the checkbox starts and stops through the power API", setUp.contains("SnapcastClientPowers.of("));
-        assertTrue(setUp.contains(".setOn("));
-        assertTrue("a refusal is shown with its reason", setUp.contains("SnapcastClientPowerTexts."));
-        assertTrue("shown only while the option is on, like the test screen entry", setUp.contains("setVisible("));
+        assertFalse("the services follow the switches by themselves (SnapcastServices), not the screen", setUp.contains(".setOn("));
         assertTrue("the details entry stays", setUp.contains("SnapcastClientDialog.show("));
 
         assertTrue(body(fragment, "public void onCreatePreferences(").contains("scrollToRequestedSection()"));
@@ -218,8 +198,8 @@ public class SnapcastClientSwitchGuardTest {
         assertTrue(scroll.contains("scrollToPreference("));
 
         String activity = code("settings/SettingsActivity.java");
-        assertTrue(activity.contains("public static android.content.Intent snapcastClientIntent(")
-                || activity.contains("public static Intent snapcastClientIntent("));
+        assertTrue(activity.contains("public static android.content.Intent snapcastIntent(")
+                || activity.contains("public static Intent snapcastIntent("));
         assertTrue(activity.contains("SnapcastSettingsTarget.EXTRA_SCROLL_TO"));
     }
 
@@ -246,7 +226,7 @@ public class SnapcastClientSwitchGuardTest {
         String yaacc = code("Yaacc.java");
         String create = body(yaacc, "public void onCreate()");
         assertInOrder(create, "startService(new Intent(this, YaaccUpnpServerService.class))", "upnpClient = new UpnpClient(this)",
-                "SnapcastClientPowers.restore(", "BackgroundIdleTimer.processStarted(this)");
+                "SnapcastServices.install(this)", "SnapcastClientPowers.restore(", "BackgroundIdleTimer.processStarted(this)");
         assertTrue("a start right after an exit is held back", create.contains("Point.PROCESS_START, startDeferredAfterExit)"));
 
         String started = body(yaacc, "public void userStarted()");
@@ -260,8 +240,8 @@ public class SnapcastClientSwitchGuardTest {
         // the application object (exit, timers) never touches the state; only the power API writes it, and only setOn(false) clears it
         assertFalse(code("Yaacc.java").contains("KEY_SWITCHED_ON"));
         assertFalse(code("browser/BackgroundIdleTimer.java").contains("KEY_SWITCHED_ON"));
-        assertFalse(code("multiroom/client/SnapcastClientService.java").contains("KEY_SWITCHED_ON"));
-        String power = code("multiroom/client/SnapcastClientPower.java");
+        assertFalse(code("snapcast/client/SnapcastClientService.java").contains("KEY_SWITCHED_ON"));
+        String power = code("snapcast/client/SnapcastClientPower.java");
         assertEquals("one place writes the state", 1, count(power, "store.writeSwitchedOn("));
     }
 
@@ -275,13 +255,13 @@ public class SnapcastClientSwitchGuardTest {
 
     @Test
     public void theServiceWritesTheEndingAsUnseenAndTellsARefusedBackgroundStartApart() throws Exception {
-        String service = code("multiroom/client/SnapcastClientService.java");
+        String service = code("snapcast/client/SnapcastClientService.java");
         assertTrue("every ending is unseen until it was shown", body(service, "private void recordEnding(").contains("KEY_LAST_ENDING_SEEN"));
         assertTrue(service.contains("SnapcastClientPower.isBackgroundStartRefusal("));
         assertTrue(service.contains("Ending.START_NOT_ALLOWED"));
         // no address, no host in any log line of the new classes
-        for (String file : new String[]{"multiroom/client/SnapcastClientPower.java", "multiroom/client/SnapcastClientPowers.java",
-                "browser/SnapcastClientSwitchBar.java"}) {
+        for (String file : new String[]{"snapcast/client/SnapcastClientPower.java", "snapcast/client/SnapcastClientPowers.java",
+                "snapcast/SnapcastServices.java"}) {
             String source = code(file);
             assertFalse(file + " logs no exception message", Pattern.compile("YaaccLogger\\.\\w+\\([^;]*getMessage\\(\\)").matcher(source).find());
         }
@@ -293,7 +273,7 @@ public class SnapcastClientSwitchGuardTest {
         assertFalse("no new component of the switch", manifest.contains("SnapcastClientSwitch"));
         assertFalse(manifest.contains("SnapcastClientPower"));
         // the one service is still not exported
-        int at = manifest.indexOf(".multiroom.client.SnapcastClientService");
+        int at = manifest.indexOf(".snapcast.client.SnapcastClientService");
         String declaration = manifest.substring(manifest.lastIndexOf("<service", at), manifest.indexOf("/>", at));
         assertTrue(declaration.contains("android:exported=\"false\""));
     }
@@ -302,11 +282,11 @@ public class SnapcastClientSwitchGuardTest {
 
     @Test
     public void everyLocaleHasTheNewTextsWithTheSameArguments() throws Exception {
-        String[] strings = {"snapcast_client_switch_label", "snapcast_client_switch_settings", "snapcast_client_state_off",
+        String[] strings = {"snapcast_switch_label", "snapcast_client_switch_settings", "snapcast_client_state_off",
                 "snapcast_client_state_stopped", "snapcast_client_state_line", "snapcast_client_refused_option_off",
                 "snapcast_client_refused_no_server", "snapcast_client_refused_bad_server", "snapcast_client_refused_not_allowed"};
-        String[] settings = {"settings_snapcast_client_switched_on_title", "settings_snapcast_client_switched_on_summary_on",
-                "settings_snapcast_client_switched_on_summary_off"};
+        String[] settings = {"settings_snapcast_enabled_title", "settings_snapcast_enabled_summary", "settings_snapcast_services_title",
+                "settings_snapcast_services_summary"};
         for (String locale : LOCALES) {
             String xml = text("res/" + locale + "/strings.xml");
             for (String name : strings) {

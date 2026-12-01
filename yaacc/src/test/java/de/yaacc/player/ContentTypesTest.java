@@ -79,8 +79,8 @@ public class ContentTypesTest {
         for (String written : new String[]{"audio/mpeg", "Audio/Mpeg", "AUDIO/MPEG", " audio/mpeg ", "audio/mpeg; charset=x"}) {
             String type = ContentTypes.pick(written, null);
 
-            assertEquals(written, de.yaacc.multiroom.SnapcastRendererOutput.Content.PLAYABLE,
-                    de.yaacc.multiroom.SnapcastRendererOutput.contentOf(java.util.Collections.singletonList(type)));
+            assertEquals(written, de.yaacc.snapcast.SnapcastRendererOutput.Content.PLAYABLE,
+                    de.yaacc.snapcast.SnapcastRendererOutput.contentOf(java.util.Collections.singletonList(type)));
             assertEquals("the lookup finds the player the gate made: " + written, LocalMediaSessionPlayer.class,
                     service.getPlayerClassForMimeType(type));
             assertEquals("also with the raw text: " + written, LocalMediaSessionPlayer.class, service.getPlayerClassForMimeType(written));

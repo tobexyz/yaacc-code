@@ -17,6 +17,7 @@
  */
 package de.yaacc.player;
 
+import de.yaacc.snapcast.discovery.SnapcastEndpoints;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
@@ -39,13 +40,13 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
-import de.yaacc.multiroom.SnapcastGroupDevice;
+import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.share.PickedQueue;
 import de.yaacc.upnp.UpnpClient;
-import de.yaacc.multiroom.control.SnapcastClient;
-import de.yaacc.multiroom.control.SnapcastGroup;
-import de.yaacc.multiroom.control.SnapcastVolume;
-import de.yaacc.multiroom.discovery.SnapcastEndpoint;
+import de.yaacc.snapcast.control.SnapcastClient;
+import de.yaacc.snapcast.control.SnapcastGroup;
+import de.yaacc.snapcast.control.SnapcastVolume;
+import de.yaacc.multiroom.discovery.ServerEndpoint;
 
 /**
  * Until the Snapcast player exists, a Snapcast group is listed as a receiver but nothing can be played to it: the
@@ -58,8 +59,8 @@ public class PlayerServiceSnapcastGuardTest {
     private static SnapcastGroupDevice groupDevice() {
         SnapcastClient member = new SnapcastClient("m", "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup("g-a", "Attic", false, "Default", Collections.singletonList(member));
-        return SnapcastGroupDevice.of(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+        return SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group, false,
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
     }
 
     @Test
@@ -97,8 +98,8 @@ public class PlayerServiceSnapcastGuardTest {
     private static SnapcastGroupDevice secondGroupDevice() {
         SnapcastClient member = new SnapcastClient("m2", "member", "", true, new SnapcastVolume(50, false), 0);
         SnapcastGroup group = new SnapcastGroup("g-b", "Bath", false, "Default", Collections.singletonList(member));
-        return SnapcastGroupDevice.of(SnapcastEndpoint.parse("192.168.1.5:1705").toKey(), group, false,
-                new SnapcastGroupDevice.Labels("Snapcast group", "offline"));
+        return SnapcastGroupDevice.of(SnapcastEndpoints.parse("192.168.1.5:1705").toKey(), group, false,
+                new SnapcastGroupDevice.Labels("Snapcast group", "offline"), null);
     }
 
     @Test

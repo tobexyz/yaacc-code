@@ -168,26 +168,21 @@
     <string name="settings_local_server_if_filter_names">interfaces blacklisted for obtaining IP addresses</string>
     <string name="settings_local_server_title">local server configuration</string>
     <string name="settings_snapcast_category">Snapcast</string>
-    <string name="settings_snapcast_play_experimental_title">Play to Snapcast groups</string>
-    <string name="settings_snapcast_play_experimental_summary">Music from the player is sent to a Snapcast server so that a group plays it. The audio is sent unencrypted to the server.</string>
-    <string name="settings_snapcast_play_experimental" translatable="false">settings_snapcast_play_experimental</string>
-    <string name="settings_snapcast_discovery_title">Find Snapcast servers</string>
-    <string name="settings_snapcast_discovery_summary">Searches the local network for Snapcast servers; on by default. It sends mDNS queries on the network and contacts every server that announces itself there. Announcements are not authenticated: any device on the network can announce a server. Clear the checkbox on networks you do not trust. Off: only the servers listed below are used.</string>
+    <string name="settings_snapcast_enabled_title">Snapcast support</string>
+    <string name="settings_snapcast_enabled_summary">Find Snapcast servers on your network, play music to their groups and control them. On by default. While a page that shows Snapcast is open, YAACC sends mDNS queries on the network and contacts every server that announces itself there; announcements are not authenticated, so clear the checkbox on networks you do not trust. Music sent to a server is unencrypted.</string>
+    <string name="settings_snapcast_enabled" translatable="false">settings_snapcast_enabled</string>
+    <string name="settings_snapcast_services_title">Snapcast services</string>
+    <string name="settings_snapcast_services_summary">Lets this phone work as a Snapcast server and/or client, as set below. The app then stays open in the background. This is also the switch on the first page. Needs Snapcast support.</string>
+    <string name="settings_snapcast_services" translatable="false">settings_snapcast_services</string>
     <string name="settings_snapcast_servers_title">Snapcast servers</string>
     <string name="settings_snapcast_servers_summary">Add servers by address, or remove them</string>
     <string name="settings_snapcast_about_title">What Snapcast needs</string>
     <string name="settings_snapcast_about_summary">YAACC plays into an existing Snapcast server; it needs one reachable on your network.</string>
-    <string name="settings_snapcast_discovery" translatable="false">settings_snapcast_discovery</string>
     <string name="settings_snapcast_servers" translatable="false">settings_snapcast_servers</string>
     <string name="settings_snapcast_client_title">Snapcast client</string>
-    <string name="settings_snapcast_client_summary">Lets this phone act as a Snapcast client: adds the Snapcast client switch to the first page and its card. Off by default. Audio and control are sent unencrypted.</string>
+    <string name="settings_snapcast_client_summary">Lets this phone act as a Snapcast client: its card appears among the receivers, and the power button of the card connects and disconnects it. It reconnects with the app (and after a reboot if start on boot is on). Off by default. Audio and control are sent unencrypted. Needs Snapcast services.</string>
     <string name="settings_snapcast_client_open_title">Snapcast client details</string>
     <string name="settings_snapcast_client_open_summary">Shows the connection state, the sync values and the event trace of this client, for troubleshooting.</string>
-    <string name="settings_snapcast_client_switched_on_title">Connected to the Snapcast server</string>
-    <string name="settings_snapcast_client_switched_on_summary_on">This phone is connected to a Snapcast server and plays as a client.</string>
-    <string name="settings_snapcast_client_switched_on_summary_off">This phone is not connected to a Snapcast server.</string>
-    <string name="settings_snapcast_client_switched_on_summary_waiting">Switched on, but not connected to a server right now. The client details say why.</string>
-    <string name="settings_snapcast_client_switched_on" translatable="false">settings_snapcast_client_switched_on</string>
     <string name="settings_snapcast_client" translatable="false">settings_snapcast_client</string>
     <string name="settings_snapcast_client_open" translatable="false">settings_snapcast_client_open</string>
     <string name="settings_renderer_output_title">Output</string>
@@ -205,9 +200,9 @@
     <string name="settings_fcast_category">FCast</string>
     <string name="settings_fcast_about_title">About FCast</string>
     <string name="settings_fcast_about_summary">YAACC can play to FCast receivers on your network. This application is an independent community implementation of the FCast protocol. It is not affiliated with FUTO. FCast is a registered trademark of FUTO.</string>
-    <string name="settings_fcast_discovery" translatable="false">settings_fcast_discovery</string>
-    <string name="settings_fcast_discovery_title">Find FCast receivers</string>
-    <string name="settings_fcast_discovery_summary">Searches the local network for FCast receivers; on by default. It sends mDNS queries and lists every device that announces itself. Announcements are not authenticated: anyone on the network can announce a receiver. Nothing is played to a receiver before you choose it. Data is sent unencrypted with protocol version 3 and encrypted with version 4 (see below).</string>
+    <string name="settings_fcast_enabled" translatable="false">settings_fcast_enabled</string>
+    <string name="settings_fcast_enabled_title">FCast support</string>
+    <string name="settings_fcast_enabled_summary">Find FCast receivers on your network and play to them. On by default. Clear the checkbox to switch FCast off completely: no search, and no FCast receivers in the lists (the receivers you added stay stored). While a page that shows receivers is open, YAACC sends mDNS queries and lists every device that announces itself. Announcements are not authenticated: anyone on the network can announce a receiver. Nothing is played to a receiver before you choose it. Data is sent unencrypted with protocol version 3 and encrypted with version 4 (see below).</string>
     <string name="settings_fcast_receivers" translatable="false">settings_fcast_receivers</string>
     <string name="settings_fcast_receivers_title">FCast receivers</string>
     <string name="settings_fcast_receivers_summary">Add a receiver by address, device name or connection link, or remove it</string>
@@ -281,4 +276,23 @@
     <string name="settings_renderer_output_sendspin_none">No Sendspin player is known. Switch on Sendspin support and open the list of receivers once.</string>
     <string name="settings_renderer_output_sendspin_not_available">The stored player or group is not known now. Tap to choose another.</string>
     <string name="settings_renderer_output_summary_sendspin">The receiver plays audio only into the chosen Sendspin player or group. This phone stays silent unless it is the chosen player. Pictures and videos are not played.</string>
+    <string name="settings_snapcast_server" translatable="false">settings_snapcast_server</string>
+    <string name="settings_snapcast_server_title">Snapcast server (this phone)</string>
+    <string name="settings_snapcast_server_summary">Off by default. Makes this phone a Snapcast server on the local network: Snapcast clients (snapclient, other phones) can join it, and the Snapcast pages of the app list it like any server. Anyone on your network can then join, change groups and volume and send audio to it: there is no password and nothing is encrypted. Needs Wi-Fi. The phone is kept awake only while something plays. Ports 1704 and 1705, and 4953 to 4962 for sources. Needs Snapcast services.</string>
+    <string name="settings_snapcast_feed_codec" translatable="false">settings_snapcast_feed_codec</string>
+    <string name="settings_snapcast_server_codec" translatable="false">settings_snapcast_server_codec</string>
+    <string-array name="snapcast_codec_values" translatable="false">
+        <item>flac</item>
+        <item>pcm</item>
+        <item>opus</item>
+    </string-array>
+    <string name="settings_snapcast_feed_codec_title">Codec when YAACC plays to a Snapcast server</string>
+    <string name="settings_snapcast_feed_codec_summary">The codec in which the server sends the stream of this phone to its clients when YAACC plays to a Snapcast server. YAACC itself always sends PCM to the server. A stream that already exists on the server keeps its codec until it is removed. Opus needs Android 10 or later and a server that supports it.</string>
+    <string name="settings_snapcast_server_codec_title">Codec of the YAACC Snapcast server</string>
+    <string name="settings_snapcast_server_codec_summary">The codec in which the Snapcast server of this phone sends its streams to the clients: for the stream of this phone when it plays to its own server and for streams that another app adds without naming a codec. A stream that names a codec keeps it.</string>
+    <string-array name="snapcast_codec_entries">
+        <item>FLAC (lossless, recommended)</item>
+        <item>PCM (uncompressed, most reliable)</item>
+        <item>Opus (least traffic, lossy)</item>
+    </string-array>
 </resources>

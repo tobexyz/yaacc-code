@@ -20,7 +20,7 @@ package de.yaacc.browser;
 
 import java.util.concurrent.atomic.AtomicReference;
 
-import de.yaacc.multiroom.client.SnapcastClientPower;
+import de.yaacc.snapcast.client.SnapcastClientPower;
 
 /**
  * The power of the phone's own Snapcast client on a card, as the one power model of the cards ({@link RendererPower},

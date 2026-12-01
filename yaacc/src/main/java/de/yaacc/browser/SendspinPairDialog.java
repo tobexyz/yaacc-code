@@ -77,7 +77,7 @@ final class SendspinPairDialog {
             root.addView(viaCode, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT));
         }
         String name = playerName == null || playerName.isEmpty() ? endpoint.host() : playerName;
-        final AlertDialog dialog = new AlertDialog.Builder(context)
+        final AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(context.getString(R.string.sendspin_pair_title, name))
                 .setMessage(R.string.sendspin_pair_message)
                 .setView(root)

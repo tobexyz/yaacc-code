@@ -2,7 +2,6 @@ package de.yaacc.upnp.protocol;
 
 import org.junit.Test;
 
-import de.yaacc.upnp.protocol.SendingAsync;
 
 import static org.junit.Assert.*;
 

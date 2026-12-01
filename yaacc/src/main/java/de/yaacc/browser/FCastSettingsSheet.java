@@ -566,7 +566,7 @@ final class FCastSettingsSheet {
         Double reported = current.getSession().getState().getSpeed();
         int selected = FCastSheetModel.nearestSpeed(reported == null ? 1.0 : reported);
         List<String> labels = FCastSheetModel.speedLabels();
-        new AlertDialog.Builder(context)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.fcast_sheet_speed)
                 .setSingleChoiceItems(labels.toArray(new String[0]), selected, (picker, which) -> {
                     picker.dismiss();
@@ -670,7 +670,7 @@ final class FCastSettingsSheet {
         for (int i = 0; i < labels.length; i++) {
             labels[i] = choices.get(i).getLabel();
         }
-        new AlertDialog.Builder(context)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(type == FCastTrack.Type.AUDIO ? R.string.fcast_sheet_audio : R.string.fcast_sheet_subtitles)
                 .setSingleChoiceItems(labels, FCastTrackChoices.selectedIndex(choices, selectedId), (picker, which) -> {
                     picker.dismiss();
@@ -689,7 +689,7 @@ final class FCastSettingsSheet {
         input.setSingleLine(true);
         input.setHint(R.string.fcast_sheet_add_subtitle_hint);
         input.setInputType(android.text.InputType.TYPE_CLASS_TEXT | android.text.InputType.TYPE_TEXT_VARIATION_URI);
-        final AlertDialog ask = new AlertDialog.Builder(context)
+        final AlertDialog ask = new com.google.android.material.dialog.MaterialAlertDialogBuilder(context)
                 .setTitle(R.string.fcast_sheet_add_subtitle_title)
                 .setView(input)
                 .setPositiveButton(R.string.fcast_sheet_add_subtitle_ok, null)
@@ -713,7 +713,7 @@ final class FCastSettingsSheet {
         FCastCapabilities caps = session == null ? null : session.getState().getCapabilities();
         String text = caps == null ? context.getString(R.string.fcast_sheet_formats_none)
                 : String.join("\n", FCastTrackChoices.capabilityLines(caps, trackLabels));
-        new AlertDialog.Builder(context).setTitle(R.string.fcast_sheet_formats_title).setMessage(text)
+        new com.google.android.material.dialog.MaterialAlertDialogBuilder(context).setTitle(R.string.fcast_sheet_formats_title).setMessage(text)
                 .setPositiveButton(android.R.string.ok, null).show();
     }
 
