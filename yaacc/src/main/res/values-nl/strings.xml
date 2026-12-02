@@ -88,7 +88,8 @@
     <string name="playerTimeElapsed">Verstreken</string>
     <string name="bucket_names">Galerijen</string>
     <string name="by_date">Op datum</string>
-    <string name="browse_loading_whole_folder">De hele map wordt geladen voordat het afspelen begint …</string>
+    <string name="browse_truncated">Er zijn meer items dan de grootte van de resultatenset toestaat: alleen de eerste %1$d worden gebruikt.</string>
+    <string name="browse_loading_whole_folder">Alle items worden geladen voordat het afspelen begint, tot de grootte van de resultatenset (%1$d) …</string>
     <string name="all_images">Alle afbeeldingen</string>
     <string name="all_videos">Alle video\'s</string>
     <string name="gallery_unnamed">(hoofdmap)</string>

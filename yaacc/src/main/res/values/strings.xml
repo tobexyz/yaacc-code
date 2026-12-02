@@ -90,7 +90,8 @@
     <string name="playerTimeElapsed">Elapsed</string>
     <string name="bucket_names">Galleries</string>
     <string name="by_date">By date</string>
-    <string name="browse_loading_whole_folder">Loading the whole folder before playing …</string>
+    <string name="browse_truncated">There are more items than the result set size allows: only the first %1$d are used.</string>
+    <string name="browse_loading_whole_folder">Loading all items before playing, up to the result set size (%1$d) …</string>
     <string name="all_images">All images</string>
     <string name="all_videos">All videos</string>
     <string name="gallery_unnamed">(root folder)</string>

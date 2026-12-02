@@ -125,8 +125,6 @@ public class Yaacc extends Application {
         createNotificationChannel();
         PreferenceManager.setDefaultValues(this, R.xml.preference, false);
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        // the result set size was 1000 by default and the defaults are stored on the first start: move that old default once
-        de.yaacc.browser.BrowseMaxResults.migrate(preferences, getString(R.string.settings_browse_max_results_key));
         ThemeChoice.migrateLegacyDarkMode(preferences, getString(R.string.settings_dark_mode_key),
                 getString(R.string.settings_theme_key));
         AppCompatDelegate.setDefaultNightMode(ThemeChoice.nightMode(preferences.getString(

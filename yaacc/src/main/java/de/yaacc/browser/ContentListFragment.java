@@ -1166,7 +1166,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             return loaded;
         }
         if (getActivity() != null) {
-            getActivity().runOnUiThread(() -> Toast.makeText(getActivity(), R.string.browse_loading_whole_folder, Toast.LENGTH_SHORT).show());
+            getActivity().runOnUiThread(() -> Toast.makeText(getActivity(), getString(R.string.browse_loading_whole_folder, upnpClient.getResultSetSize()), Toast.LENGTH_SHORT).show());
         }
         ChildPager.Result rest = upnpClient.loadAllChildren(adapter.getNavigator().getCurrentPosition(), loaded.size(), adapter.serverSortCriteria());
         if (rest.getContent().getCount() == 0) {

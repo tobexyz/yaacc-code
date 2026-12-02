@@ -1486,6 +1486,7 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         }
         if (result.isTruncated()) {
             YaaccLogger.w(getClass().getName(), "The container has more children than the result set size allows: " + container.getId());
+            tellIfTruncated(result);
         }
         return result.getContent();
     }
@@ -1493,13 +1494,29 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     /** How many children one request of a full load asks for; a server that gives less is asked again for the rest. */
     static final long FULL_LOAD_PAGE_SIZE = 500L;
 
-    /** The most children that are loaded to play a folder: the setting "result set size" (10000 by default). */
+    /** The most children that are loaded to play a folder: the setting "result set size" (1000 by default). */
     private int maxResults() {
         try {
-            return Math.max(1, Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "10000").trim()));
+            return Math.max(1, Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "1000").trim()));
         } catch (NumberFormatException damaged) {
-            return 10000;
+            return 1000;
         }
+    }
+
+    /** The setting "result set size": the most items that are loaded from a server to play a folder or the result of a search. */
+    public int getResultSetSize() {
+        return maxResults();
+    }
+
+    /** Tells the user (once per load) that a folder or a search result is longer than the result set size, so that only its start plays. */
+    private void tellIfTruncated(ChildPager.Result result) {
+        final android.content.Context context = getContext();
+        if (result == null || !result.isTruncated() || context == null) {
+            return;
+        }
+        final int limit = maxResults();
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> android.widget.Toast.makeText(context,
+                context.getString(R.string.browse_truncated, limit), android.widget.Toast.LENGTH_LONG).show());
     }
 
     private ChildPager.Result loadAll(java.util.function.BiFunction<Long, Long, ContentDirectoryBrowseResult> browse, long start, long limit) {
@@ -1520,7 +1537,9 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
      * @param start the number of children the caller has already (they are skipped)
      */
     public ChildPager.Result loadAllChildren(Position position, long start, SortCriterion... orderBy) {
-        return loadAll((first, count) -> browseSync(position, first, count, orderBy), start, Math.max(1, maxResults() - start));
+        ChildPager.Result result = loadAll((first, count) -> browseSync(position, first, count, orderBy), start, Math.max(1, maxResults() - start));
+        tellIfTruncated(result);
+        return result;
     }
 
     /**

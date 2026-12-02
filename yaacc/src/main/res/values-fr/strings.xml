@@ -88,7 +88,8 @@
     <string name="playerTimeElapsed">Écoulé</string>
     <string name="bucket_names">Galleries</string>
     <string name="by_date">Par date</string>
-    <string name="browse_loading_whole_folder">Chargement de tout le dossier avant la lecture …</string>
+    <string name="browse_truncated">Il y a plus d\'éléments que la taille de l\'ensemble de résultats ne le permet : seuls les %1$d premiers sont utilisés.</string>
+    <string name="browse_loading_whole_folder">Chargement de tous les éléments avant la lecture, jusqu\'à la taille de l\'ensemble de résultats (%1$d) …</string>
     <string name="all_images">Toutes les images</string>
     <string name="all_videos">Toutes les vidéos</string>
     <string name="gallery_unnamed">(dossier racine)</string>

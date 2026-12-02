@@ -218,7 +218,7 @@ selected server and the selected receivers).
 
 ## Playing content
 
-**Playing a whole folder.** The screen loads a folder in batches (*chunk size when browsing*, 50 by default) while you scroll, but what is played is the whole folder: when you play a folder, or use *play all* on a file in it, YAACC first loads the rest of the folder from the server (a short message says so) and then sends the complete playlist to the receivers, in the order the screen shows. A server that answers with fewer items than asked is asked again for the rest. How many items are loaded at most is *result set size* in the settings (10000 by default).
+**Playing a whole folder.** The screen loads a folder in batches (*chunk size when browsing*, 50 by default) while you scroll, but what is played is the whole folder: when you play a folder, or use *play all* on a file in it, YAACC first loads the rest of the folder from the server (a short message says so) and then sends the complete playlist to the receivers, in the order the screen shows. A server that answers with fewer items than asked is asked again for the rest. How many items are loaded at most is *result set size* in the settings (1000 by default; a very long list, such as 9000 search results, took too long to load and start, so raise it with care). The message names that limit, and another message says when the folder or the search result has more items than that and only the first ones play.
 
 YAACC is able to control multiple players at the same time.
 For example you are able to stream an image show with background music

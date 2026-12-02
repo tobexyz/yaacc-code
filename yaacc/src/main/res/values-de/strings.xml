@@ -88,7 +88,8 @@
     <string name="playerTimeElapsed">Verstrichene Zeit</string>
     <string name="bucket_names">Galerien</string>
     <string name="by_date">Nach Datum</string>
-    <string name="browse_loading_whole_folder">Der ganze Ordner wird vor dem Abspielen geladen …</string>
+    <string name="browse_truncated">Es gibt mehr Einträge, als die Größe des Suchergebnisses erlaubt: nur die ersten %1$d werden verwendet.</string>
+    <string name="browse_loading_whole_folder">Alle Einträge werden vor dem Abspielen geladen, höchstens so viele wie die Größe des Suchergebnisses (%1$d) …</string>
     <string name="all_images">Alle Bilder</string>
     <string name="all_videos">Alle Videos</string>
     <string name="gallery_unnamed">(Hauptordner)</string>
