@@ -214,6 +214,8 @@ selected server and the selected receivers).
 
 ## Playing content
 
+**Playing a whole folder.** The screen loads a folder in batches (*chunk size when browsing*, 50 by default) while you scroll, but what is played is the whole folder: when you play a folder, or use *play all* on a file in it, YAACC first loads the rest of the folder from the server (a short message says so) and then sends the complete playlist to the receivers, in the order the screen shows. A server that answers with fewer items than asked is asked again for the rest. How many items are loaded at most is *result set size* in the settings (10000 by default).
+
 YAACC is able to control multiple players at the same time.
 For example you are able to stream an image show with background music
 on your device, starting a movie on a TV or play music on a
@@ -807,7 +809,7 @@ The shareable folders have to be configured using the server control view.
 All included files and folders are accessible for other devices in your network.
 
 The media of the phone are listed in the folders *Images*, *Videos* and *Music*. *Images* and *Videos* both
-offer *All images* / *All videos* and *Galleries*: a gallery is one directory of the phone that holds images or videos
+offer *All images* / *All videos*, *Galleries* and *By date*. *By date* has a folder for every year and in it a folder for every month with the images or videos of that month, newest first, so that a big camera folder (3000 pictures in *DCIM*) can be browsed and played month by month; a file is in the month it was taken, or in the month it was last modified when it has no date taken. A gallery is one directory of the phone that holds images or videos
 (for example *Camera*, *Download*, *Movies*), named like the directory. In the galleries, two directories with
 the same name are told apart by a number (*Camera (2)*), files directly in the root of a storage volume are listed in a
 gallery named *(root folder)* (in the language of the app), and the media paths of the server settings apply to the list of

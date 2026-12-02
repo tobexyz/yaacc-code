@@ -32,7 +32,7 @@ height="80">](https://f-droid.org/packages/de.yaacc/)
 
 ## Features
 
-* Browse UPnP/DLNA servers, sort by name or date, search a server, images and videos in galleries by directory
+* Browse UPnP/DLNA servers, sort by name or date, search a server, images and videos in galleries by directory or by year and month; playing a folder loads all of it first
 * Play music, video and pictures on one or several receivers at once, with play, pause, stop, seek, volume, repeat, shuffle and a queue you can edit
 * Two layouts: the classic tabs, or a single screen (the default of a fresh install) with servers, receivers and the running players on one page
 * Receiver cards with status, volume and controls of their own, also on the lock screen and with the hardware volume buttons
@@ -55,7 +55,7 @@ settings of the app; each protocol has a category there. The [documentation](htt
 UPnP/DLNA is what YAACC started with, and it is still the base of the app. YAACC does all three roles of a UPnP/DLNA network:
 
 * **Control point.** It lists the media servers and renderers of your network, browses a server's content (with server-side sorting and search when the server supports it) and tells a renderer what to play.
-* **Media server.** The folders of the phone you choose (also on external storage through SAF) are offered to the other devices: music, videos and images, in galleries by directory. A file you pick from another app or from the file chooser is offered only while it plays.
+* **Media server.** The folders of the phone you choose (also on external storage through SAF) are offered to the other devices: music, videos and images, in galleries by directory or by date (year and month). A file you pick from another app or from the file chooser is offered only while it plays.
 * **Media renderer.** The phone receives media from UPnP/DLNA servers and controllers (also OpenHome control points) and plays it; other apps can cast to it. The renderer can instead feed a Snapcast group.
 * **Media proxy.** Use the phone as a proxy if your renderer cannot play https URLs.
 

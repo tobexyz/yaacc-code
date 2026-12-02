@@ -83,6 +83,7 @@ public class VideoBrowsersTest {
             if (id == R.string.videos) return "Videos";
             if (id == R.string.all_videos) return "All videos";
             if (id == R.string.bucket_names) return "Galleries";
+            if (id == R.string.by_date) return "By date";
             if (id == R.string.gallery_unnamed) return "(root)";
             return "text " + id;
         });
@@ -150,27 +151,28 @@ public class VideoBrowsersTest {
 
         List<Container> children = browser.browseContainer(directory, "400999", 0, Long.MAX_VALUE, NO_SORT);
 
-        assertEquals(2, (int) browser.getSize(directory, "400999"));
-        assertEquals(Arrays.asList("430999", "440999"), ids(children));
-        assertEquals(Arrays.asList("All videos", "Galleries"), titles(children));
+        assertEquals(3, (int) browser.getSize(directory, "400999"));
+        assertEquals(Arrays.asList("430999", "440999", "1400999"), ids(children));
+        assertEquals(Arrays.asList("All videos", "Galleries", "By date"), titles(children));
         assertEquals("400999", children.get(0).getParentID());
         assertEquals("400999", children.get(1).getParentID());
+        assertEquals("400999", children.get(2).getParentID());
         assertTrue(browser.browseItem(directory, "400999", 0, Long.MAX_VALUE, NO_SORT).isEmpty());
         DIDLObject folder = browser.browseMeta(directory, "400999", 0, 1, NO_SORT);
         assertEquals("400999", folder.getId());
         assertEquals("0", folder.getParentID());
-        assertEquals(2, ((Container) folder).getChildCount().intValue());
+        assertEquals(3, ((Container) folder).getChildCount().intValue());
     }
 
     @Test
-    public void theTwoFoldersCanBeSortedAndPaged() {
+    public void theThreeFoldersCanBeSortedAndPaged() {
         VideosFolderBrowser browser = new VideosFolderBrowser(context);
 
         List<Container> descending = browser.browseContainer(directory, "400999", 0, Long.MAX_VALUE,
                 new SortCriterion[]{new SortCriterion(false, "dc:title")});
         List<Container> second = browser.browseContainer(directory, "400999", 1, 1, NO_SORT);
 
-        assertEquals(Arrays.asList("Galleries", "All videos"), titles(descending));
+        assertEquals(Arrays.asList("Galleries", "By date", "All videos"), titles(descending));
         assertEquals(Arrays.asList("Galleries"), titles(second));
     }
 

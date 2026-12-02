@@ -47,6 +47,9 @@ import org.fourthline.cling.support.model.item.Item;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.HashSet;
+import org.fourthline.cling.support.model.DIDLContent;
+import de.yaacc.upnp.ChildPager;
 import java.util.stream.Collectors;
 
 import de.yaacc.R;
@@ -1129,6 +1132,8 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         if (bItemAdapter != null) {
             List<DIDLObject> currentObjects = bItemAdapter.getObjects();
             if (currentObjects.contains(item)) {
+                // the screen has only the batches you scrolled to: the playlist is the whole folder, in the order of the screen
+                currentObjects = completeFolder(currentObjects);
                 List<Item> sortedItems = currentObjects.stream()
                         .filter(Item.class::isInstance)
                         .map(Item.class::cast)
@@ -1150,6 +1155,27 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     }
 
     /**
+     * What the screen has of the folder, completed with the rest of the folder from the server when the screen has loaded only the first
+     * batches (50 by default): the playlist of "play all" is the whole folder, in the order that the screen shows when the folder is
+     * complete (the same sort, see {@link BrowseSorter}). A folder that is complete, or a rest that can not be loaded, gives the list
+     * as it is. Blocks while it loads: called from the play task, never from the main thread.
+     */
+    private List<DIDLObject> completeFolder(List<DIDLObject> loaded) {
+        BrowseContentItemAdapter adapter = bItemAdapter;
+        if (adapter == null || adapter.isAllItemsFetched() || adapter.getNavigator() == null || adapter.getNavigator().getCurrentPosition() == null) {
+            return loaded;
+        }
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(() -> Toast.makeText(getActivity(), R.string.browse_loading_whole_folder, Toast.LENGTH_SHORT).show());
+        }
+        ChildPager.Result rest = upnpClient.loadAllChildren(adapter.getNavigator().getCurrentPosition(), loaded.size(), adapter.serverSortCriteria());
+        if (rest.getContent().getCount() == 0) {
+            return loaded;
+        }
+        return BrowseSorter.complete(loaded, rest.getContent(), adapter.getSortMode(), adapter.isNameAscending(), adapter.isDateAscending());
+    }
+
+    /**
      * Pre-fix fallback: re-browses the parent folder from the server
      * directly, via the no-{@code orderBy} {@code browseSync} overload, and
      * rotates the result so {@code item} plays first. Has no knowledge of
@@ -1158,15 +1184,20 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * playlist from the adapter's own (sorted) current list.
      */
     private void playAllChildsOfParentFromServer(DIDLObject item) {
-        ContentDirectoryBrowseResult result = upnpClient.browseSync(new Position(0, item.getParentID(), upnpClient.getProviderDevice().getIdentity().getUdn().getIdentifierString(), item.getTitle()));
-        if (result == null || (result.getResult() != null && result.getResult().getItems().isEmpty())) {
-            if (result != null && result.getResult() != null && !result.getResult().getContainers().isEmpty()) {
-                play(upnpClient.initializePlayers(upnpClient.toItemList(result.getResult())));
+        // every child of the folder, not the first page that a Browse without a count gives
+        ChildPager.Result loaded = upnpClient.loadAllChildren(new Position(0, item.getParentID(),
+                upnpClient.getProviderDevice().getIdentity().getUdn().getIdentifierString(), item.getTitle()), 0);
+        DIDLContent content = loaded.getContent();
+        if (loaded.isFailed() && content.getCount() == 0) {
+            play(upnpClient.initializePlayers(item));
+        } else if (content.getItems().isEmpty()) {
+            if (!content.getContainers().isEmpty()) {
+                play(upnpClient.initializePlayers(upnpClient.toItemList(content)));
             } else {
                 play(upnpClient.initializePlayers(item));
             }
         } else {
-            List<Item> items = result.getResult() == null ? new ArrayList<>() : result.getResult().getItems();
+            List<Item> items = content.getItems();
             Item target = item instanceof Item ? (Item) item : null;
             play(upnpClient.initializePlayers(rotateToStart(SameMediaKind.of(items, target), target)));
         }

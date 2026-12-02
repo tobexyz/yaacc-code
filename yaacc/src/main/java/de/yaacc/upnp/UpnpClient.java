@@ -1445,16 +1445,17 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     }
 
     private List<Item> toItemList(DIDLObject didlObject, int currentResultSize) {
-        if (currentResultSize >= Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "1000"))) {
+        int maxResults = maxResults();
+        if (currentResultSize >= maxResults) {
             return new ArrayList<>();
         }
         List<Item> items = new ArrayList<>();
         if (didlObject instanceof Container) {
-            DIDLContent content = loadContainer((Container) didlObject);
+            DIDLContent content = loadContainer((Container) didlObject, maxResults - currentResultSize);
             if (content != null) {
                 items.addAll(content.getItems());
                 int itemCount = currentResultSize + items.size();
-                if (itemCount >= Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "1000"))) {
+                if (itemCount >= maxResults) {
                     return items;
                 }
                 for (Container includedContainer : content.getContainers()) {
@@ -1475,13 +1476,51 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
      * @param container the container to be loaded
      * @return the loaded content
      */
-    private DIDLContent loadContainer(Container container) {
-        ContentDirectoryBrowseResult result = browseSync(getProviderDevice(), container.getId());
-        if (result.getUpnpFailure() != null) {
-            YaaccLogger.e(getClass().getName(), "Error while loading container:" + result.getUpnpFailure().getDefaultMsg());
+    private DIDLContent loadContainer(Container container, int limit) {
+        // every child, page after page: one request gives at most what the server wants to give (a folder of 3000 images is not one page)
+        ChildPager.Result result = loadAll((first, count) -> browseSync(getProviderDevice(), container.getId(), BrowseFlag.DIRECT_CHILDREN, "*",
+                first, count), 0, limit);
+        if (result.isFailed() && result.getContent().getCount() == 0) {
+            YaaccLogger.e(getClass().getName(), "Error while loading container: " + container.getId());
             return null;
         }
-        return result.getResult();
+        if (result.isTruncated()) {
+            YaaccLogger.w(getClass().getName(), "The container has more children than the result set size allows: " + container.getId());
+        }
+        return result.getContent();
+    }
+
+    /** How many children one request of a full load asks for; a server that gives less is asked again for the rest. */
+    static final long FULL_LOAD_PAGE_SIZE = 500L;
+
+    /** The most children that are loaded to play a folder: the setting "result set size" (10000 by default). */
+    private int maxResults() {
+        try {
+            return Math.max(1, Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "10000").trim()));
+        } catch (NumberFormatException damaged) {
+            return 10000;
+        }
+    }
+
+    private ChildPager.Result loadAll(java.util.function.BiFunction<Long, Long, ContentDirectoryBrowseResult> browse, long start, long limit) {
+        return ChildPager.loadAll((first, count) -> {
+            ContentDirectoryBrowseResult answer = browse.apply(first, count);
+            if (answer == null || answer.getUpnpFailure() != null) {
+                YaaccLogger.d(getClass().getName(), "A page of a full load failed (first " + first + ")");
+                return null;
+            }
+            return answer.getResult() == null ? new DIDLContent() : answer.getResult();
+        }, start, FULL_LOAD_PAGE_SIZE, limit);
+    }
+
+    /**
+     * All children of a folder from {@code start} on, page after page, in the order the server gives them for {@code orderBy} (the screen
+     * loads a folder in batches of 50; what plays must be the whole folder). Blocks: not for the main thread.
+     *
+     * @param start the number of children the caller has already (they are skipped)
+     */
+    public ChildPager.Result loadAllChildren(Position position, long start, SortCriterion... orderBy) {
+        return loadAll((first, count) -> browseSync(position, first, count, orderBy), start, Math.max(1, maxResults() - start));
     }
 
     /**

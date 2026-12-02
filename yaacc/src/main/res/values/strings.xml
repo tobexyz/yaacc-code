@@ -89,6 +89,8 @@
     <string name="playerTimeSeparator" translatable="false"> / </string>
     <string name="playerTimeElapsed">Elapsed</string>
     <string name="bucket_names">Galleries</string>
+    <string name="by_date">By date</string>
+    <string name="browse_loading_whole_folder">Loading the whole folder before playing …</string>
     <string name="all_images">All images</string>
     <string name="all_videos">All videos</string>
     <string name="gallery_unnamed">(root folder)</string>

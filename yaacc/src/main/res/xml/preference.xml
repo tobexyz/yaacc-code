@@ -93,7 +93,7 @@
             android:summary="@string/settings_browse_chunk_size_summ"
             android:title="@string/settings_browse_chunk_size" />
         <EditTextPreference
-            android:defaultValue="1000"
+            android:defaultValue="10000"
             android:dialogTitle="@string/settings_browse_max_results_title"
             android:inputType="number"
             android:key="@string/settings_browse_max_results_key"

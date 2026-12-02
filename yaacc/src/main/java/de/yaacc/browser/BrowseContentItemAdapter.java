@@ -44,6 +44,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import org.fourthline.cling.support.model.DIDLObject;
+import org.fourthline.cling.support.model.SortCriterion;
 import org.fourthline.cling.support.model.container.Container;
 import org.fourthline.cling.support.model.item.AudioItem;
 import org.fourthline.cling.support.model.item.ImageItem;
@@ -346,6 +347,22 @@ public class BrowseContentItemAdapter extends RecyclerView.Adapter<BrowseContent
         return contentListFragment.getNavigator();
     }
 
+
+    /** True when the whole folder is loaded (the screen loads it in batches while you scroll). */
+    public boolean isAllItemsFetched() {
+        return allItemsFetched;
+    }
+
+    /**
+     * The sort criteria that the loading of this folder asks the server for: the date when sorted by date and the server did not
+     * refuse it, else none. What loads the rest of the folder must ask the same way, or its offsets do not fit the part already loaded.
+     */
+    public SortCriterion[] serverSortCriteria() {
+        if (sortMode == SortMode.DATE && !isServerSortRejected()) {
+            return new SortCriterion[]{new SortCriterion(isDateAscending(), "dc:date")};
+        }
+        return new SortCriterion[0];
+    }
 
     public void setAllItemsFetched(boolean allItemsFetched) {
         boolean justCompleted = allItemsFetched && !this.allItemsFetched;

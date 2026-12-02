@@ -87,6 +87,8 @@
     <string name="playerTimeDuration">Duración</string>
     <string name="playerTimeElapsed">Transcurrido</string>
     <string name="bucket_names">Galerías</string>
+    <string name="by_date">Por fecha</string>
+    <string name="browse_loading_whole_folder">Cargando toda la carpeta antes de reproducir …</string>
     <string name="all_images">Todas las imágenes</string>
     <string name="all_videos">Todos los vídeos</string>
     <string name="gallery_unnamed">(carpeta raíz)</string>
