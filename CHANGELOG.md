@@ -1,6 +1,6 @@
 # YAACC Changelog
 
-## [Unreleased]
+## [6.1.0] - 2026-12-02
 
 Highlights: YAACC is no longer only a UPnP/DLNA controller: it now also speaks Snapcast (control a snapserver, play to a group, be a client or a small server, choose the codec), Sendspin (play to players, control Music Assistant, be a player, pair with a code) and FCast (play on receivers), has galleries by date and plays a whole folder, and has a reorganised README and documentation.
 

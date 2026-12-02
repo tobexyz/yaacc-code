@@ -70,7 +70,7 @@ In the classic layout all UPnP/DLNA servers in your network are listed on the
 first screen. Select one and the app will automatically switch to the content tab.
 It allows to browse the content provided by the selected server.
 
-![browse_servers](./screenshots/6.0.x/browse_servers.png){:height="30%" width="30%"}
+![browse_servers](./screenshots/6.1.x/browse_servers.png){:height="30%" width="30%"}
 
 Before playing content make sure you have chosen a receiver. In the classic
 layout you tick receivers on the receiver tab. In the new layout there is no
@@ -80,7 +80,7 @@ receivers, see [Choosing receivers](#choosing-receivers-new-layout) and
 Receivers are either UPnP/DLNA media renderers in your network or the
 android device itself.
 
-![browse_receiver](./screenshots/6.0.x/browse_receiver.png){:height="30%" width="30%"}
+![browse_receiver](./screenshots/6.1.x/browse_receiver.png){:height="30%" width="30%"}
 
 Normally senders and receivers will appear automatically.
 If not you can use the refresh button at the bottom of
@@ -183,7 +183,7 @@ action, or lists no property to search, answers with the message that it does no
 simpler or wider forms (the title alone, then the title in every spelling of your words) before it says that nothing was found. A search from your own
 YAACC server is not possible yet (it does not answer searches).
 
-![browse_music_folder](./screenshots/6.0.x/browse_music_folder.png){:height="30%" width="30%"}
+![browse_music_folder](./screenshots/6.1.x/browse_music_folder.png){:height="30%" width="30%"}
 
 ### Choosing receivers (new layout)
 
@@ -230,15 +230,15 @@ no player tab: every running player has a row in the mini-player (on the top lev
 the device sheet under the receiver it plays on. Depending on the content type
 and if the content is played by YAACC itself or a network device, the player ui differs.
 
-![browse_player](./screenshots/6.0.x/browse_player.png){:height="30%" width="30%"}
+![browse_player](./screenshots/6.1.x/browse_player.png){:height="30%" width="30%"}
 
 YAACC includes a player for music and image shows.
 Videos are played using a third parties app on the device.
 The video app will start automatically, if video content is selected for playing
 
-![music_player](./screenshots/6.0.x/music_player.png){:height="30%" width="30%"}
+![music_player](./screenshots/6.1.x/music_player.png){:height="30%" width="30%"}
 
-![image_player_show_menu](./screenshots/6.0.x/image_player_show_menu.png){:height="30%" width="30%"}
+![image_player_show_menu](./screenshots/6.1.x/image_player_show_menu.png){:height="30%" width="30%"}
 
 ### Receiver controls
 
@@ -251,7 +251,7 @@ Each renderer displays:
 * Volume control
 * Mute button
 
-![browse_receiver](./screenshots/6.0.x/browse_receiver.png){:height="30%" width="30%"}
+![browse_receiver](./screenshots/6.1.x/browse_receiver.png){:height="30%" width="30%"}
 
 You can control playback directly from the receiver tab without opening the player view.
 The controls work for both local playback and remote UPnP devices.
@@ -372,7 +372,7 @@ In the server control view, you can add SAF folders to share:
 3. Grant permission when prompted
 4. The folder appears in the server content directory
 
-![server_control](./screenshots/6.0.x/server_control.png){:height="30%" width="30%"}
+![server_control](./screenshots/6.1.x/server_control.png){:height="30%" width="30%"}
 
 ### New files and folders
 
@@ -798,7 +798,7 @@ YAACC includes a media server service, which has to be enabled separately.
 A switch for this is located at the bottom of the server list tab
 (in the new layout: at the bottom of the Servers screen).
 
-![browse_servers](./screenshots/6.0.x/browse_servers.png){:height="30%" width="30%"}
+![browse_servers](./screenshots/6.1.x/browse_servers.png){:height="30%" width="30%"}
 
 Depending on the configurations for the server in the settings,
 the server service is used as media provider, media renderer or proxy.
@@ -826,7 +826,7 @@ remembers its ids.
 
 **Search.** The server answers the UPnP *Search* action (and *GetSearchCapabilities*), so a control point can search it, YAACC's own search among them. The media store is searched (the music, the videos and the images inside the media paths); the container only says where the search starts: the root (`0`) searches everything, the *Music*, *Videos* and *Images* folders (and their *All ...* folders) that kind of items only, any other container (an album, a gallery, a SAF folder) finds nothing. The properties are `dc:title` (the title and the file name of a song, the file name of a video or an image), `dc:creator` and `upnp:artist`, `upnp:album`, `upnp:genre` (Android 11 and newer) and `upnp:class`, with `contains`, `doesNotContain`, `=`, `!=`, `exists` (and `derivedfrom` for the class), combined with `and`, `or` and brackets, or `*` for everything. The results are the music, then the videos, then the images (sorted by title, or as asked, by `dc:title` or `dc:date`), and a client can ask for them page by page. Criteria the server does not understand or does not search by (another property, `<` or `>`) are refused with the UPnP error 708. The text is compared without regard to the case for the letters A to Z only (the comparison of the media store). **Not searched:** the files of the added SAF folders.
 
-![server_control](./screenshots/6.0.x/server_control.png){:height="30%" width="30%"}
+![server_control](./screenshots/6.1.x/server_control.png){:height="30%" width="30%"}
 
 The server control view is accessible through the settings button next to the server
 switch at the bottom of the server list, or the YAACC server service notification.
@@ -1029,9 +1029,9 @@ The shutdown timer is your own decision: it ends the app when it runs out, also 
 
 *Autostart on boot* (*Settings* > *UPnP server*) is selectable at any time. Checked, the device start wakes YAACC, which then starts what is switched on (media server, receiver, proxy, and the Snapcast client if it is switched on), and the app is not closed automatically; not checked (the default), nothing starts at the boot. The setting switches the boot receiver of the app on or off; it is applied when you change it and at every start of the app, so an installation that had the setting checked before this version starts at the boot again after the app was opened once. The app targets Android 13 (API 33), for which the system allows a foreground service to be started from the boot receiver; Android 15 (the platform pages disagree on whether it is 14) may refuse it for apps that target those versions (and Android 12 and later may refuse a foreground service that is started from the background in other cases), so raising the target version would need a different boot start. The boot start has not been verified on a phone with Android 16.
 
-![browse_servers](./screenshots/6.0.x/browse_servers.png){:height="30%" width="30%"}
+![browse_servers](./screenshots/6.1.x/browse_servers.png){:height="30%" width="30%"}
 
-![shutdown_timer](./screenshots/6.0.x/shutdown_timer.png){:height="30%" width="30%"}
+![shutdown_timer](./screenshots/6.1.x/shutdown_timer.png){:height="30%" width="30%"}
 
 ## OpenHome
 
