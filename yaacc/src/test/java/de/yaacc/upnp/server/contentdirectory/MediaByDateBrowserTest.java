@@ -198,7 +198,7 @@ public class MediaByDateBrowserTest {
         List<Container> months = images().browseContainer(directory, "13109992026", 0, Long.MAX_VALUE, NO_SORT);
 
         assertEquals(Arrays.asList("13209992026-12", "13209992026-11", "13209992026-01"), ids(months));
-        assertEquals(Arrays.asList("December 2026", "November 2026", "January 2026"), titles(months));
+        assertEquals(Arrays.asList("2026-12 December", "2026-11 November", "2026-01 January"), titles(months));
         assertEquals(2, months.get(1).getChildCount().intValue());
         assertEquals("13109992026", months.get(0).getParentID());
     }
@@ -230,7 +230,7 @@ public class MediaByDateBrowserTest {
 
         assertEquals("2026", year.getTitle());
         assertEquals("1300999", year.getParentID());
-        assertEquals("November 2026", month.getTitle());
+        assertEquals("2026-11 November", month.getTitle());
         assertEquals("13109992026", month.getParentID());
     }
 

@@ -73,15 +73,31 @@ public class MediaDatesTest {
         assertEquals("2026-12", months.get(0).id);
         assertEquals("2026-11", months.get(1).id);
         assertEquals(2, months.get(1).count);
-        assertEquals("November 2026", months.get(1).name);
+        assertEquals("2026-11 November", months.get(1).name);
         assertEquals("2026-01", months.get(2).id);
     }
 
     @Test
     public void theMonthIsNamedInTheLanguageOfTheLocale() {
-        assertEquals("November 2026", MediaDates.month(2026, 11, 1, BERLIN, Locale.ENGLISH).name);
-        assertEquals("November 2026", MediaDates.month(2026, 11, 1, BERLIN, Locale.GERMAN).name);
-        assertEquals("März 2026", MediaDates.month(2026, 3, 1, BERLIN, Locale.GERMAN).name);
+        assertEquals("2026-11 November", MediaDates.month(2026, 11, 1, BERLIN, Locale.ENGLISH).name);
+        assertEquals("2026-11 November", MediaDates.month(2026, 11, 1, BERLIN, Locale.GERMAN).name);
+        assertEquals("2026-03 März", MediaDates.month(2026, 3, 1, BERLIN, Locale.GERMAN).name);
+    }
+
+    @Test
+    public void sortingTheMonthNamesAsTextKeepsTheOrderOfTheMonths() {
+        List<String> names = new java.util.ArrayList<>();
+        for (int month = 12; month >= 1; month--) {
+            names.add(MediaDates.month(2026, month, 1, BERLIN, Locale.ENGLISH).name);
+        }
+        names.add(MediaDates.month(2025, 12, 1, BERLIN, Locale.ENGLISH).name);
+
+        java.util.Collections.sort(names, String::compareToIgnoreCase);
+
+        assertEquals("2025-12 December", names.get(0));
+        assertEquals("2026-01 January", names.get(1));
+        assertEquals("2026-04 April", names.get(4));
+        assertEquals("2026-12 December", names.get(12));
     }
 
     @Test

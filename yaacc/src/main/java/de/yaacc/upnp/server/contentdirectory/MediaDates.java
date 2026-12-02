@@ -34,7 +34,8 @@ import java.util.TreeMap;
  * tested without a device.
  *
  * <p>The date of a file is the date it was taken; a file without one (a screenshot, a download) has the date it was modified, else the
- * date it was added. The ids are {@code 2026} for a year and {@code 2026-11} for a month; the folders are listed newest first.
+ * date it was added. The ids are {@code 2026} for a year and {@code 2026-11} for a month; the folders are listed newest first, a month is
+ * named "2026-11 November" so that sorting by name keeps the order of the months.
  */
 final class MediaDates {
     private MediaDates() {
@@ -114,11 +115,14 @@ final class MediaDates {
         return new Period(yearId(year), Integer.toString(year), count, startOf(year, 1, zone), startOf(year + 1, 1, zone));
     }
 
-    /** The time range of a month, named like "November 2026" in the language of the locale. */
+    /**
+     * The time range of a month, named like "2026-11 November" (the month in the language of the locale): the number first, so that the
+     * order of the names, which a client may sort by, is the order of the months.
+     */
     static Period month(int year, int month, int count, ZoneId zone, Locale locale) {
         long from = startOf(year, month, zone);
         long to = month == 12 ? startOf(year + 1, 1, zone) : startOf(year, month + 1, zone);
-        String name = DateTimeFormatter.ofPattern("LLLL yyyy", locale).format(ZonedDateTime.of(year, month, 1, 0, 0, 0, 0, zone));
+        String name = DateTimeFormatter.ofPattern("yyyy-MM LLLL", locale).format(ZonedDateTime.of(year, month, 1, 0, 0, 0, 0, zone));
         return new Period(monthId(year, month), name, count, from, to);
     }
 

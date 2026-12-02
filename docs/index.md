@@ -809,7 +809,7 @@ The shareable folders have to be configured using the server control view.
 All included files and folders are accessible for other devices in your network.
 
 The media of the phone are listed in the folders *Images*, *Videos* and *Music*. *Images* and *Videos* both
-offer *All images* / *All videos*, *Galleries* and *By date*. *By date* has a folder for every year and in it a folder for every month with the images or videos of that month, newest first, so that a big camera folder (3000 pictures in *DCIM*) can be browsed and played month by month; a file is in the month it was taken, or in the month it was last modified when it has no date taken. A gallery is one directory of the phone that holds images or videos
+offer *All images* / *All videos*, *Galleries* and *By date*. *By date* has a folder for every year and in it a folder for every month, named like *2026-11 November* so that sorting by name keeps the months in order, with the images or videos of that month, newest first, so that a big camera folder (3000 pictures in *DCIM*) can be browsed and played month by month; a file is in the month it was taken, or in the month it was last modified when it has no date taken. A gallery is one directory of the phone that holds images or videos
 (for example *Camera*, *Download*, *Movies*), named like the directory. In the galleries, two directories with
 the same name are told apart by a number (*Camera (2)*), files directly in the root of a storage volume are listed in a
 gallery named *(root folder)* (in the language of the app), and the media paths of the server settings apply to the list of
