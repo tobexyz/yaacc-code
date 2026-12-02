@@ -383,6 +383,27 @@ public class SnapcastReceiversTest {
     }
 
     @Test
+    public void aYaaccServerWhoseOnlyClientIsShownOnAnotherServerIsListedAsPlaceholderCard() throws Exception {
+        server(2);
+        server(3);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(groupWith("g1", offlineClient("c1", "Yaacc"))), true);
+        linkOf(3).update(status(groupWith("g2", client("c1", "Yaacc"))), true);
+
+        List<SnapcastGroupDevice> groups = receivers.groups();
+
+        assertEquals(2, groups.size());
+        int idle = 0;
+        for (SnapcastGroupDevice group : groups) {
+            if (group.isIdle()) {
+                idle++;
+                assertTrue(group.getServerKey().equals(key(2)));
+            }
+        }
+        assertEquals("one placeholder, for the YAACC server", 1, idle);
+    }
+
+    @Test
     public void aServerOfAnotherKindWithoutAnyGroupHasNoCard() throws Exception {
         server(2);
         receivers.pageStarted();

@@ -26,10 +26,11 @@ import de.yaacc.snapcast.control.SnapcastServerStatus;
 import de.yaacc.snapcast.control.SnapcastStream;
 
 /**
- * The placeholder group of a YAACC server that no client has connected to yet. A server has a group only when a client has joined, so
- * a running server of this phone with no client would have no card in the receiver lists, and the user would not know where it is.
- * The placeholder is made for the lists only (never sent to a server): one group with no member, on the first stream, with a reserved
- * id that a server of YAACC never gives (its group ids are UUIDs). Pure.
+ * The placeholder group of a YAACC server that shows no group in the lists: no client has connected to it yet, or the groups it keeps
+ * from earlier have no member that is listed (offline, or shown on another server). Without it a running server of this phone would
+ * have no card in the receiver lists, and the user would not know where it is. The placeholder is made for the lists only (never sent
+ * to a server): one group with no member, on the first stream, with a reserved id that a server of YAACC never gives (its group ids
+ * are UUIDs). Whether it is needed is the lists' decision ({@link SnapcastReceivers}). Pure.
  */
 public final class SnapcastIdleGroup {
 
@@ -40,10 +41,10 @@ public final class SnapcastIdleGroup {
     }
 
     /**
-     * @return the placeholder for this status: only for a YAACC server whose status has no group; null for any other status
+     * @return the placeholder for this status: only for a YAACC server; null for any other status
      */
     public static SnapcastGroup of(SnapcastServerStatus status) {
-        if (status == null || !status.getInfo().isYaacc() || !status.getGroups().isEmpty()) {
+        if (status == null || !status.getInfo().isYaacc()) {
             return null;
         }
         List<SnapcastStream> streams = status.getStreams();
