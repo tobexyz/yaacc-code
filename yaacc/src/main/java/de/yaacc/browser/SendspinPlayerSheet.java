@@ -126,7 +126,7 @@ final class SendspinPlayerSheet {
             dismiss(dialog);
             SendspinStreamReportDialog.show(context, device.getReceiverId());
         }));
-        SendspinColorSection.add(context, root, density, false);
+        SendspinColorSection.add(context, root, density, true, false);
         String name = SendspinRowText.clean(announced);
         android.widget.ScrollView scroll = new android.widget.ScrollView(context);
         scroll.addView(root);

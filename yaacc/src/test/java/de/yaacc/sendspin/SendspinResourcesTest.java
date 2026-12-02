@@ -260,6 +260,21 @@ public class SendspinResourcesTest {
     }
 
     @Test
+    public void theOwnCardOffersTheColourTuningOnlyWithItsServerAndTheScreenBrightnessOnlyWithTheColourDisplay() {
+        assertFalse(SendspinSettings.offersColorTuningOnOwnCard((key, def) -> def));
+        assertTrue(SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_ADVERTISE.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+        assertFalse(SendspinSettings.offersScreenBrightness((key, def) -> def));
+        assertFalse("the player alone is not enough", SendspinSettings.offersScreenBrightness((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+        assertTrue(SendspinSettings.offersScreenBrightness((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || SendspinSettings.KEY_PLAYER_SHOW_COLORS.equals(key) || def));
+    }
+
+    @Test
     public void theLegacyAndAdvertiseSettingsReadTheirValuesAndNeedTheMainSwitch() {
         assertFalse("off by default", SendspinSettings.isLegacyAllowed((key, def) -> def));
         assertTrue(SendspinSettings.isLegacyAllowed((key, def) -> SendspinSettings.KEY_LEGACY.equals(key) || def));

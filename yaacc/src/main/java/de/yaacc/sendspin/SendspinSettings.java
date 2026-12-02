@@ -237,6 +237,26 @@ public final class SendspinSettings {
         }
     }
 
+    /**
+     * @return whether the sheet of this phone's own card offers the sliders of the colours that this phone <i>makes</i> (a server's task):
+     * only while the server that players connect to is on; the cards of other players always offer them (the hub sends them colours)
+     */
+    public static boolean offersColorTuningOnOwnCard(BooleanSource source) {
+        return isAdvertiseEnabled(source);
+    }
+
+    /** @return whether the sheet of this phone's own card offers the brightness of its colour screen: the player and its colour display are on */
+    public static boolean offersScreenBrightness(BooleanSource source) {
+        if (!isPlayerEnabled(source)) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_PLAYER_SHOW_COLORS, false);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
+    }
+
     /** @return the display roles the phone offers a server, from the three switches; empty if none is on */
     public static java.util.List<String> playerDisplayRoles(BooleanSource source) {
         boolean metadata = false;

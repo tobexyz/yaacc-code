@@ -42,9 +42,24 @@ final class SendspinColorSection {
     private SendspinColorSection() {
     }
 
-    /** @param withScreen whether the brightness of the screen of this phone is shown too (the sheet of this phone's own card) */
-    static void add(final Context context, LinearLayout root, float density, boolean withScreen) {
+    /**
+     * @param withTuning whether the sliders of the colours are shown (a server's task; the sheet of this phone's own card shows them only
+     *                   while its server is on)
+     * @param withScreen whether the brightness of the screen of this phone is shown (the own card, with the colour display on)
+     */
+    static void add(final Context context, LinearLayout root, float density, boolean withTuning, boolean withScreen) {
         final SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
+        if (withTuning) {
+            addTuning(context, root, preferences, density);
+        }
+        if (withScreen) {
+            slider(context, root, preferences, R.string.sendspin_color_screen, SendspinSettings.KEY_PLAYER_COLOR_BRIGHTNESS,
+                    SendspinSettings.colorBrightnessPercent(preferences::getInt), DisplayLook.MIN_BRIGHTNESS_PERCENT,
+                    DisplayLook.MAX_BRIGHTNESS_PERCENT);
+        }
+    }
+
+    private static void addTuning(final Context context, LinearLayout root, SharedPreferences preferences, float density) {
         TextView title = new TextView(context);
         title.setText(R.string.sendspin_color_title);
         title.setTextAppearance(android.R.style.TextAppearance_Material_Medium);
@@ -68,11 +83,6 @@ final class SendspinColorSection {
             bars[3].setProgress(ColorTuning.DEFAULT_SWING);
         });
         root.addView(reset);
-        if (withScreen) {
-            slider(context, root, preferences, R.string.sendspin_color_screen, SendspinSettings.KEY_PLAYER_COLOR_BRIGHTNESS,
-                    SendspinSettings.colorBrightnessPercent(preferences::getInt), DisplayLook.MIN_BRIGHTNESS_PERCENT,
-                    DisplayLook.MAX_BRIGHTNESS_PERCENT);
-        }
     }
 
     /** A labelled slider that stores its value under {@code key} (the label is a format with the value in percent). */

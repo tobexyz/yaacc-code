@@ -102,7 +102,9 @@ final class SendspinSelfSheet {
             SendspinStreamReportDialog.show(context, device.getReceiverId());
         });
         root.addView(report);
-        SendspinColorSection.add(context, root, density, true);
+        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
+        SendspinColorSection.add(context, root, density, SendspinSettings.offersColorTuningOnOwnCard(settings::getBoolean),
+                SendspinSettings.offersScreenBrightness(settings::getBoolean));
         final Handler main = new Handler(Looper.getMainLooper());
         SendspinCodeSection.add(context, root, main, density);
         Button off = new Button(context);
