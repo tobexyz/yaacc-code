@@ -437,14 +437,21 @@ public class PlayerService extends MediaSessionService {
             }
         }
         YaaccLogger.d(getClass().getName(), "video:" + video + " image: " + image + " audio:" + music);
-        if (video || image || !music) {
+        if (!music) {
             // a Snapcast group plays music only: it is left out, and the user is told once
             devices = withoutSnapcastGroups(upnpClient, devices, true);
         }
         boolean toldNothingPlayable = false;
         for (Device<?, ?, ?> device : devices) {
+            // a receiver that plays music only (a Snapcast group, a Sendspin player) takes the songs of a folder that holds more than
+            // music (the covers beside the songs, a video), and ignores the rest
+            List<PlayableItem> songs = music && (video || image) && playsMusicOnly(device) ? PlayableCheck.audioOnly(items) : items;
+            boolean musicOnlyTarget = songs != items && !songs.isEmpty(); // nothing typed as audio: the receiver refuses the content as before
+            List<PlayableItem> forDevice = musicOnlyTarget ? songs : items;
+            boolean deviceVideo = video && !musicOnlyTarget;
+            boolean deviceImage = image && !musicOnlyTarget;
             // a player that reads and decodes on this phone can not play playlist files (an .m3u listed as audio)
-            List<PlayableItem> playable = readsOnThisPhone(device) ? PlayableCheck.withoutPlaylistFiles(items) : items;
+            List<PlayableItem> playable = readsOnThisPhone(device) ? PlayableCheck.withoutPlaylistFiles(forDevice) : forDevice;
             if (playable.isEmpty()) {
                 if (!toldNothingPlayable) {
                     toldNothingPlayable = true;
@@ -452,7 +459,7 @@ public class PlayerService extends MediaSessionService {
                 }
                 continue;
             }
-            Player result = createPlayer(upnpClient, device, video, image, music);
+            Player result = createPlayer(upnpClient, device, deviceVideo, deviceImage, music);
             if (result != null) {
                 addPlayer(result);
                 result.setItems(playable.toArray(new PlayableItem[0]));
@@ -460,6 +467,11 @@ public class PlayerService extends MediaSessionService {
             }
         }
         return resultList;
+    }
+
+    /** True for a receiver that plays music only: a Snapcast group and a Sendspin player or server. */
+    static boolean playsMusicOnly(Device<?, ?, ?> device) {
+        return device instanceof SnapcastGroupDevice || device instanceof SendspinReceiverDevice;
     }
 
     /**
