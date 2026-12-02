@@ -319,7 +319,7 @@ Stream all audio playing on your device to network speakers or receivers:
 * Works with most UPnP audio renderers
 * Multiple simultaneous clients supported
 
-**Note:** Some apps may block audio capture (DRM-protected content like Spotify, YouTube Premium).
+**Only audio that the playing app allows to be recorded can be streamed.** Android lets every app decide whether its sound may be captured by another app, and some apps forbid it, for example Spotify and other streaming apps with copy protection (DRM). For such an app the capture does not fail: YAACC and the receiver run as usual, but what arrives is silence. This is enforced by the system, YAACC has no way around it (and records no microphone sound instead). If the stream is silent, try another app that plays the same music, for example a browser or a local player.
 
 ### Screen casting
 
