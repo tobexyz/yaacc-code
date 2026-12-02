@@ -191,8 +191,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Muestra la carátula del álbum en la pantalla de visualización de este teléfono.</string>
     <string name="settings_sendspin_player_show_colors_title">Pantalla de colores</string>
     <string name="settings_sendspin_player_show_colors_summary">Muestra colores que siguen la música en la pantalla de visualización de este teléfono.</string>
-    <string name="settings_sendspin_player_color_brightness_title">Brillo de la pantalla</string>
-    <string name="settings_sendspin_player_color_brightness_summary">Cuánto brilla la pantalla mientras solo muestra colores.</string>
     <string name="settings_sendspin_services_title">Servicios de Sendspin</string>
     <string name="settings_sendspin_services_summary">Permite que este teléfono funcione como reproductor y/o servidor Sendspin, según lo ajustado abajo. La aplicación permanece abierta en segundo plano. Es también el interruptor de la primera página.</string>
     <string name="settings_sendspin_announce_title">El servidor Sendspin envía anuncios</string>

@@ -718,6 +718,14 @@
     <string name="sendspin_codepair_round">不正确。请读取设备上的新代码（第 %1$d 次）并输入。</string>
     <string name="sendspin_codepair_enter_now">输入设备显示的代码。</string>
     <string name="sendspin_codepair_working">正在与设备核对代码…</string>
+    <string name="sendspin_color_title">音乐的颜色</string>
+    <string name="sendspin_color_explain">本机播放时为显示设备生成的颜色。红、绿、蓝会把相应比例的基色加到每种颜色上；亮度幅度决定音量对亮度的影响有多大（70 % 为原始值）。</string>
+    <string name="sendspin_color_red">红色偏移：%1$d %%</string>
+    <string name="sendspin_color_green">绿色偏移：%1$d %%</string>
+    <string name="sendspin_color_blue">蓝色偏移：%1$d %%</string>
+    <string name="sendspin_color_swing">亮度随音量变化的幅度：%1$d %%</string>
+    <string name="sendspin_color_reset">重置颜色</string>
+    <string name="sendspin_color_screen">仅显示颜色时的屏幕亮度：%1$d %%</string>
     <string name="sendspin_self_code_title">代码配对</string>
     <string name="sendspin_self_code_explain">服务器可以用代码代替令牌与此手机配对。在此打开配对窗口，然后在服务器中输入出现的代码（或固定代码）。只有在此手机上的操作才能打开窗口。</string>
     <string name="sendspin_self_code_open">打开配对窗口</string>

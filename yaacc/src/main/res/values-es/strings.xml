@@ -726,6 +726,14 @@
     <string name="sendspin_codepair_round">No es correcto. Lee el nuevo código del dispositivo (intento %1$d) e introdúcelo.</string>
     <string name="sendspin_codepair_enter_now">Introduce el código que muestra el dispositivo.</string>
     <string name="sendspin_codepair_working">Comprobando el código con el dispositivo…</string>
+    <string name="sendspin_color_title">Colores de la música</string>
+    <string name="sendspin_color_explain">Los colores que este teléfono genera para las pantallas mientras reproduce. Rojo, verde y azul añaden esa parte del color base a cada color; la oscilación indica cuánto mueve el volumen el brillo (70 % es el valor original).</string>
+    <string name="sendspin_color_red">Desplazamiento del rojo: %1$d %%</string>
+    <string name="sendspin_color_green">Desplazamiento del verde: %1$d %%</string>
+    <string name="sendspin_color_blue">Desplazamiento del azul: %1$d %%</string>
+    <string name="sendspin_color_swing">Oscilación del brillo según el volumen: %1$d %%</string>
+    <string name="sendspin_color_reset">Restablecer los colores</string>
+    <string name="sendspin_color_screen">Brillo de la pantalla si solo muestra colores: %1$d %%</string>
     <string name="sendspin_self_code_title">Emparejar con código</string>
     <string name="sendspin_self_code_explain">Un servidor puede emparejarse con este teléfono mediante un código en lugar del token. Abre aquí la ventana de emparejamiento e introduce en el servidor el código que aparece (o el código fijo). Solo un gesto en este teléfono abre la ventana.</string>
     <string name="sendspin_self_code_open">Abrir ventana de emparejamiento</string>

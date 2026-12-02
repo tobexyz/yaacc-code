@@ -727,6 +727,14 @@
     <string name="sendspin_codepair_round">Not right. Read the new code on the device (attempt %1$d) and enter it.</string>
     <string name="sendspin_codepair_enter_now">Enter the code the device shows.</string>
     <string name="sendspin_codepair_working">Checking the code with the device…</string>
+    <string name="sendspin_color_title">Colours of the music</string>
+    <string name="sendspin_color_explain">The colours that this phone makes for displays while it plays. Red, green and blue add that much of the colour to every colour; the swing says how strongly the loudness moves the brightness (70 % is the original).</string>
+    <string name="sendspin_color_red">Red offset: %1$d %%</string>
+    <string name="sendspin_color_green">Green offset: %1$d %%</string>
+    <string name="sendspin_color_blue">Blue offset: %1$d %%</string>
+    <string name="sendspin_color_swing">Brightness swing with the loudness: %1$d %%</string>
+    <string name="sendspin_color_reset">Reset the colours</string>
+    <string name="sendspin_color_screen">Screen brightness while only colours show: %1$d %%</string>
     <string name="sendspin_self_code_title">Pairing with a code</string>
     <string name="sendspin_self_code_explain">A server can pair with this phone using a code instead of the token. Open the pairing window here, then enter the code that appears (or the fixed code) in the server. Only a gesture on this phone opens the window.</string>
     <string name="sendspin_self_code_open">Open pairing window</string>

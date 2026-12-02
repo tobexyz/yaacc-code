@@ -18,6 +18,7 @@
  */
 package de.yaacc.sendspin.control;
 
+import static org.junit.Assert.assertArrayEquals;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
@@ -342,5 +343,79 @@ public class ColorAnalyzerTest {
         analyzer.reset();
         ColorAnalyzer.Frame f = run(analyzer, new Tone(60, 0.6), 30, 0);
         assertTrue("warm again at once", hueOf(f.primary) < 60 || hueOf(f.primary) > 330);
+    }
+
+    private static int[] tunedPrimary(ColorTuning tuning, double amplitude) {
+        ColorAnalyzer analyzer = new ColorAnalyzer(RATE);
+        analyzer.setTuning(tuning);
+        return run(analyzer, new Tone(440, amplitude), 100, 0).primary;
+    }
+
+    @Test
+    public void noOffsetAndTheDefaultSwingLeaveThePaletteAsItWas() {
+        ColorAnalyzer plain = new ColorAnalyzer(RATE);
+        ColorAnalyzer tuned = new ColorAnalyzer(RATE);
+        tuned.setTuning(new ColorTuning(0, 0, 0, 70));
+        ColorAnalyzer.Frame a = run(plain, new Tone(440, 0.3), 100, 0);
+        ColorAnalyzer.Frame b = run(tuned, new Tone(440, 0.3), 100, 0);
+
+        assertArrayEquals(a.primary, b.primary);
+        assertArrayEquals(a.accent, b.accent);
+        assertArrayEquals(a.backgroundDark, b.backgroundDark);
+        assertArrayEquals(a.backgroundLight, b.backgroundLight);
+        assertArrayEquals(a.onDark, b.onDark);
+        assertArrayEquals(a.onLight, b.onLight);
+    }
+
+    @Test
+    public void anOffsetAddsItsBaseColourToTheColour() {
+        int[] plain = tunedPrimary(ColorTuning.DEFAULT, 0.05);
+        int[] red = tunedPrimary(new ColorTuning(100, 0, 0, 70), 0.05);
+        int[] blue = tunedPrimary(new ColorTuning(0, 0, 50, 70), 0.05);
+
+        assertEquals(255, red[0]);
+        assertEquals(plain[1], red[1]);
+        assertEquals(plain[2], red[2]);
+        assertEquals(plain[0], blue[0]);
+        assertTrue("half of blue is added: " + plain[2] + " to " + blue[2], blue[2] >= Math.min(255, plain[2] + 127));
+    }
+
+    @Test
+    public void theTextStaysReadableWhateverTheTuning() {
+        int[][] tunings = {{100, 100, 100, 100}, {100, 0, 0, 0}, {0, 100, 0, 100}, {0, 0, 100, 30}, {50, 50, 50, 70}};
+        for (int[] t : tunings) {
+            for (double hz : new double[]{60, 440, 6000}) {
+                for (double amplitude : new double[]{0.0, 0.05, 0.8}) {
+                    ColorAnalyzer analyzer = new ColorAnalyzer(RATE);
+                    analyzer.setTuning(new ColorTuning(t[0], t[1], t[2], t[3]));
+                    ColorAnalyzer.Frame f = run(analyzer, new Tone(hz, amplitude), 60, 0);
+                    for (int[] c : new int[][]{f.backgroundDark, f.backgroundLight, f.primary, f.accent, f.onDark, f.onLight}) {
+                        assertRgb(c);
+                    }
+                    String where = java.util.Arrays.toString(t) + " " + hz + "/" + amplitude;
+                    assertTrue("on dark " + where, contrast(f.onDark, f.backgroundDark) >= 7);
+                    assertTrue("on light " + where, contrast(f.onLight, f.backgroundLight) >= 7);
+                }
+            }
+        }
+    }
+
+    @Test
+    public void withoutSwingTheLoudnessDoesNotMoveTheBrightness() {
+        double quiet = luminance(tunedPrimary(new ColorTuning(0, 0, 0, 0), 0.02));
+        double loud = luminance(tunedPrimary(new ColorTuning(0, 0, 0, 0), 0.8));
+
+        assertEquals(loud, quiet, loud * 0.15);
+    }
+
+    @Test
+    public void aLargerSwingMakesQuietMusicDarkerAndLoudMusicStaysBright() {
+        double quietOriginal = luminance(tunedPrimary(new ColorTuning(0, 0, 0, 70), 0.02));
+        double quietFull = luminance(tunedPrimary(new ColorTuning(0, 0, 0, 100), 0.02));
+        double loudOriginal = luminance(tunedPrimary(new ColorTuning(0, 0, 0, 70), 0.8));
+        double loudFull = luminance(tunedPrimary(new ColorTuning(0, 0, 0, 100), 0.8));
+
+        assertTrue("quiet is darker: " + quietFull + " < " + quietOriginal, quietFull < quietOriginal);
+        assertEquals(loudOriginal, loudFull, loudOriginal * 0.2);
     }
 }

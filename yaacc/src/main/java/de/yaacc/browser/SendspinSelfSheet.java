@@ -102,6 +102,7 @@ final class SendspinSelfSheet {
             SendspinStreamReportDialog.show(context, device.getReceiverId());
         });
         root.addView(report);
+        SendspinColorSection.add(context, root, density, true);
         final Handler main = new Handler(Looper.getMainLooper());
         SendspinCodeSection.add(context, root, main, density);
         Button off = new Button(context);

@@ -722,6 +722,14 @@
     <string name="sendspin_codepair_round">Niet juist. Lees de nieuwe code op het apparaat af (poging %1$d) en voer hem in.</string>
     <string name="sendspin_codepair_enter_now">Voer de code in die het apparaat toont.</string>
     <string name="sendspin_codepair_working">Code wordt met het apparaat gecontroleerd…</string>
+    <string name="sendspin_color_title">Kleuren van de muziek</string>
+    <string name="sendspin_color_explain">De kleuren die deze telefoon voor displays maakt zolang hij speelt. Rood, groen en blauw voegen zoveel van de basiskleur aan elke kleur toe; de uitslag bepaalt hoe sterk het volume de helderheid beweegt (70 % is de oorspronkelijke waarde).</string>
+    <string name="sendspin_color_red">Verschuiving rood: %1$d %%</string>
+    <string name="sendspin_color_green">Verschuiving groen: %1$d %%</string>
+    <string name="sendspin_color_blue">Verschuiving blauw: %1$d %%</string>
+    <string name="sendspin_color_swing">Uitslag van de helderheid met het volume: %1$d %%</string>
+    <string name="sendspin_color_reset">Kleuren terugzetten</string>
+    <string name="sendspin_color_screen">Helderheid van het scherm als het alleen kleuren toont: %1$d %%</string>
     <string name="sendspin_self_code_title">Koppelen met code</string>
     <string name="sendspin_self_code_explain">Een server kan met dit telefoon koppelen met een code in plaats van het token. Open hier het koppelvenster en voer dan de getoonde code (of de vaste code) in op de server. Alleen een handeling op deze telefoon opent het venster.</string>
     <string name="sendspin_self_code_open">Koppelvenster openen</string>

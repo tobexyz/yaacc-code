@@ -259,8 +259,6 @@
     <string name="settings_sendspin_player_show_colors_title">Color display</string>
     <string name="settings_sendspin_player_show_colors_summary">Show colors that follow the music on this phone\'s display screen.</string>
     <string name="settings_sendspin_player_color_brightness" translatable="false">settings_sendspin_player_color_brightness</string>
-    <string name="settings_sendspin_player_color_brightness_title">Display brightness</string>
-    <string name="settings_sendspin_player_color_brightness_summary">How bright the screen is while it only shows colors.</string>
     <string name="settings_sendspin_services" translatable="false">settings_sendspin_services</string>
     <string name="settings_sendspin_services_title">Sendspin services</string>
     <string name="settings_sendspin_services_summary">Lets this phone work as a Sendspin player and/or server, as set below. The app then stays open in the background. This is also the switch on the first page.</string>

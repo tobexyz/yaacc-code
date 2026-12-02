@@ -191,8 +191,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Toont de albumhoes op het weergavescherm van deze telefoon.</string>
     <string name="settings_sendspin_player_show_colors_title">Kleurenweergave</string>
     <string name="settings_sendspin_player_show_colors_summary">Toont kleuren die de muziek volgen op het weergavescherm van deze telefoon.</string>
-    <string name="settings_sendspin_player_color_brightness_title">Helderheid van het scherm</string>
-    <string name="settings_sendspin_player_color_brightness_summary">Hoe helder het scherm is zolang het alleen kleuren toont.</string>
     <string name="settings_sendspin_services_title">Sendspin-diensten</string>
     <string name="settings_sendspin_services_summary">Laat deze telefoon werken als Sendspin-speler en/of -server, zoals hieronder ingesteld. De app blijft dan op de achtergrond open. Dit is ook de schakelaar op de eerste pagina.</string>
     <string name="settings_sendspin_announce_title">Sendspin-server stuurt aankondigingen</string>

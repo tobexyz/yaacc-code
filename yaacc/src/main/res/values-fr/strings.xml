@@ -726,6 +726,14 @@
     <string name="sendspin_codepair_round">Pas correct. Lisez le nouveau code sur l\'appareil (essai %1$d) et saisissez-le.</string>
     <string name="sendspin_codepair_enter_now">Saisissez le code affiché par l\'appareil.</string>
     <string name="sendspin_codepair_working">Vérification du code avec l\'appareil…</string>
+    <string name="sendspin_color_title">Couleurs de la musique</string>
+    <string name="sendspin_color_explain">Les couleurs que ce téléphone produit pour les écrans pendant la lecture. Rouge, vert et bleu ajoutent cette part de la couleur de base à chaque couleur ; l\'amplitude dit à quel point le volume fait varier la luminosité (70 % : valeur d\'origine).</string>
+    <string name="sendspin_color_red">Décalage du rouge : %1$d %%</string>
+    <string name="sendspin_color_green">Décalage du vert : %1$d %%</string>
+    <string name="sendspin_color_blue">Décalage du bleu : %1$d %%</string>
+    <string name="sendspin_color_swing">Amplitude de la luminosité selon le volume : %1$d %%</string>
+    <string name="sendspin_color_reset">Réinitialiser les couleurs</string>
+    <string name="sendspin_color_screen">Luminosité de l\'écran lorsqu\'il n\'affiche que des couleurs : %1$d %%</string>
     <string name="sendspin_self_code_title">Appairage par code</string>
     <string name="sendspin_self_code_explain">Un serveur peut s\'appairer avec ce téléphone par un code au lieu du jeton. Ouvrez ici la fenêtre d\'appairage, puis saisissez dans le serveur le code qui s\'affiche (ou le code fixe). Seul un geste sur ce téléphone ouvre la fenêtre.</string>
     <string name="sendspin_self_code_open">Ouvrir la fenêtre d\'appairage</string>
