@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+Highlights: YAACC is no longer only a UPnP/DLNA controller: it now also speaks Snapcast (control a snapserver, play to a group, be a client or a small server, choose the codec), Sendspin (play to players, control Music Assistant, be a player, pair with a code) and FCast (play on receivers), has galleries by date and plays a whole folder, and has a reorganised README and documentation.
+
 ### Added
 - **The buttons of the Snapcast notifications say what they do** (owner, release test): the server's button says *Disable* (it switches the server setting off), the client's says *Disconnect* (it ends the session; the setting stays on, as with the power button of the card), instead of *Stop* for both.
 - **The button of the Sendspin player notification says *Disable***, not *Switch off* (owner, release test): it turns the setting *Sendspin player* off, it does not only disconnect as the power button of the Snapcast client does (the French, Spanish and Portuguese labels said so already; the English, German, Dutch and Chinese ones now too).

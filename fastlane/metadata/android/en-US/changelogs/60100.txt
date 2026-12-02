@@ -1,0 +1,7 @@
+Version 6.1.0
+- Snapcast: control a snapserver, play to a group, be a client or a small server, choose the codec
+- Sendspin: play to players, control Music Assistant, be a player
+- FCast: play on FCast receivers
+- galleries by date (year and month), a played folder plays completely
+- Sendspin and Snapcast notifications in the app group
+- many fixes and a new README and documentation
