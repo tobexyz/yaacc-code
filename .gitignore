@@ -55,3 +55,6 @@ tools/fcast-rig/.rig-cert/
 
 # generated test music of the Music Assistant rig
 tools/sendspin-rig/music-assistant/music/
+
+# swap files of the Kate editor
+*.kate-swp
