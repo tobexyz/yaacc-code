@@ -175,8 +175,8 @@
     <string name="settings_sendspin_servers_summary">Adicionar um servidor por endereço ou removê-lo</string>
     <string name="settings_sendspin_legacy_title">Permitir dispositivos sem criptografia</string>
     <string name="settings_sendspin_legacy_summary">Aceita também players antigos que não criptografam a conexão. Outras pessoas na sua rede poderiam ler o que é enviado. Desativado por padrão.</string>
-    <string name="settings_sendspin_advertise_title">Permitir controle remoto</string>
-    <string name="settings_sendspin_advertise_summary">Outros dispositivos podem controlar o que este telefone toca, e players que procuram um servidor (como o Kodi) podem se conectar. Este telefone sempre pode tocar em players sem isso. Requer os serviços do Sendspin.</string>
+    <string name="settings_sendspin_advertise_title">Servidor Sendspin</string>
+    <string name="settings_sendspin_advertise_summary">Faz deste telefone um servidor Sendspin ao qual outros se conectam: players que procuram um servidor (como o Kodi) e controladores (como outro telefone YAACC) podem se conectar e controlar o que este telefone toca. Sem ele, este telefone continua tocando nos players que encontra ou que você adiciona, e só este telefone o controla. Requer os serviços do Sendspin.</string>
     <string name="settings_sendspin_player_title">Player Sendspin</string>
     <string name="settings_sendspin_player_summary">Outros dispositivos (um servidor como o Music Assistant ou outro telefone YAACC) podem tocar música neste telefone. Requer os serviços do Sendspin.</string>
     <string name="settings_sendspin_player_pcm_title">Suporte a PCM</string>

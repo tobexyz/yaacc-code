@@ -235,8 +235,8 @@
     <string name="settings_sendspin_legacy_title">Allow unencrypted devices</string>
     <string name="settings_sendspin_legacy_summary">Also accept older players that do not encrypt their connection. Others on your network could read what is sent. Off by default.</string>
     <string name="settings_sendspin_advertise" translatable="false">settings_sendspin_advertise</string>
-    <string name="settings_sendspin_advertise_title">Allow remote control</string>
-    <string name="settings_sendspin_advertise_summary">Other devices can control what this phone plays, and players that look for a server (such as Kodi) can connect. This phone can always play to players without this. Needs Sendspin services.</string>
+    <string name="settings_sendspin_advertise_title">Sendspin server</string>
+    <string name="settings_sendspin_advertise_summary">Makes this phone a Sendspin server that others connect to: players that look for a server (such as Kodi) and controllers (such as another YAACC phone) can connect, and control what this phone plays. Without it, this phone still plays to the players it finds or that you add, and only this phone controls it. Needs Sendspin services.</string>
     <string name="settings_sendspin_player" translatable="false">settings_sendspin_player</string>
     <string name="settings_sendspin_player_title">Sendspin player</string>
     <string name="settings_sendspin_player_summary">Other devices (a server such as Music Assistant, or another YAACC phone) can play music on this phone. Needs Sendspin services.</string>

@@ -747,7 +747,7 @@
     <string name="sendspin_report_copied">报告已复制</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Sendspin 设置</string>
-    <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、允许远程控制和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
+    <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、Sendspin 服务器和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
     <string name="sendspin_remote_connecting">正在连接那部手机的服务器。如需配对，请打开此卡片的齿轮。请稍后再试。</string>
     <string name="renderer_source_this_device">此设备</string>
     <string name="renderer_source_sendspin">Sendspin</string>

@@ -175,8 +175,8 @@
     <string name="settings_sendspin_servers_summary">Een server met adres toevoegen of verwijderen</string>
     <string name="settings_sendspin_legacy_title">Onversleutelde apparaten toestaan</string>
     <string name="settings_sendspin_legacy_summary">Accepteer ook oudere spelers die hun verbinding niet versleutelen. Anderen op je netwerk kunnen meelezen wat er wordt verstuurd. Standaard uit.</string>
-    <string name="settings_sendspin_advertise_title">Bediening op afstand toestaan</string>
-    <string name="settings_sendspin_advertise_summary">Andere apparaten kunnen bedienen wat deze telefoon afspeelt, en spelers die een server zoeken (zoals Kodi) kunnen verbinden. Deze telefoon kan altijd op spelers afspelen, ook zonder dit. Vereist de Sendspin-diensten.</string>
+    <string name="settings_sendspin_advertise_title">Sendspin-server</string>
+    <string name="settings_sendspin_advertise_summary">Maakt van deze telefoon een Sendspin-server waarmee anderen verbinden: spelers die een server zoeken (zoals Kodi) en bedieningsapparaten (zoals een andere YAACC-telefoon) kunnen verbinden en bedienen wat deze telefoon afspeelt. Zonder dit speelt deze telefoon nog steeds op de spelers die hij vindt of die je toevoegt, en alleen deze telefoon bedient hem. Vereist de Sendspin-diensten.</string>
     <string name="settings_sendspin_player_title">Sendspin-speler</string>
     <string name="settings_sendspin_player_summary">Andere apparaten (een server zoals Music Assistant of een andere YAACC-telefoon) kunnen muziek afspelen op deze telefoon. Vereist de Sendspin-diensten.</string>
     <string name="settings_sendspin_player_pcm_title">PCM-ondersteuning</string>

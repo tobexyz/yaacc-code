@@ -299,7 +299,7 @@ public class SendspinResourcesTest {
         String[][] expected = {
                 {"settings_sendspin_enabled_title", "Sendspin support"},
                 {"settings_sendspin_services_title", "Sendspin services"},
-                {"settings_sendspin_advertise_title", "Allow remote control"},
+                {"settings_sendspin_advertise_title", "Sendspin server"},
                 {"settings_sendspin_announce_title", "Sendspin server sends advertisements"},
                 {"settings_sendspin_player_title", "Sendspin player"},
                 {"settings_sendspin_unpaired_servers_title", "Allow unpaired servers"},

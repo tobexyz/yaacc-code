@@ -175,8 +175,8 @@
     <string name="settings_sendspin_servers_summary">Ajouter un serveur par adresse ou le supprimer</string>
     <string name="settings_sendspin_legacy_title">Autoriser les appareils non chiffrés</string>
     <string name="settings_sendspin_legacy_summary">Accepte aussi les anciens lecteurs qui ne chiffrent pas leur connexion. D\'autres personnes sur votre réseau pourraient lire ce qui est envoyé. Désactivé par défaut.</string>
-    <string name="settings_sendspin_advertise_title">Autoriser la télécommande</string>
-    <string name="settings_sendspin_advertise_summary">D\'autres appareils peuvent contrôler ce que ce téléphone lit, et les lecteurs qui cherchent un serveur (comme Kodi) peuvent se connecter. Ce téléphone peut toujours lire sur des lecteurs sans cela. Nécessite les services Sendspin.</string>
+    <string name="settings_sendspin_advertise_title">Serveur Sendspin</string>
+    <string name="settings_sendspin_advertise_summary">Fait de ce téléphone un serveur Sendspin auquel d\'autres se connectent : les lecteurs qui cherchent un serveur (comme Kodi) et les contrôleurs (comme un autre téléphone YAACC) peuvent se connecter et contrôler ce que ce téléphone lit. Sans lui, ce téléphone lit toujours sur les lecteurs qu\'il trouve ou que vous ajoutez, et seul ce téléphone le contrôle. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_title">Lecteur Sendspin</string>
     <string name="settings_sendspin_player_summary">D\'autres appareils (un serveur comme Music Assistant ou un autre téléphone YAACC) peuvent lire de la musique sur ce téléphone. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_pcm_title">Prise en charge de PCM</string>

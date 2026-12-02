@@ -175,8 +175,8 @@
     <string name="settings_sendspin_servers_summary">Server per Adresse hinzufügen oder entfernen</string>
     <string name="settings_sendspin_legacy_title">Unverschlüsselte Geräte erlauben</string>
     <string name="settings_sendspin_legacy_summary">Auch ältere Player akzeptieren, die ihre Verbindung nicht verschlüsseln. Andere in deinem Netzwerk könnten mitlesen, was gesendet wird. Standardmäßig aus.</string>
-    <string name="settings_sendspin_advertise_title">Fernsteuerung erlauben</string>
-    <string name="settings_sendspin_advertise_summary">Andere Geräte können steuern, was dieses Telefon abspielt, und Player, die einen Server suchen (etwa Kodi), können sich verbinden. Dieses Telefon kann auch ohne dies immer auf Player abspielen. Braucht die Sendspin-Dienste.</string>
+    <string name="settings_sendspin_advertise_title">Sendspin-Server</string>
+    <string name="settings_sendspin_advertise_summary">Macht dieses Telefon zu einem Sendspin-Server, mit dem sich andere verbinden: Player, die einen Server suchen (etwa Kodi), und Steuergeräte (etwa ein anderes YAACC-Telefon) können sich verbinden und steuern, was dieses Telefon abspielt. Ohne ihn spielt dieses Telefon weiterhin auf die Player, die es findet oder die du hinzufügst, und nur dieses Telefon steuert es. Braucht die Sendspin-Dienste.</string>
     <string name="settings_sendspin_player_title">Sendspin-Player</string>
     <string name="settings_sendspin_player_summary">Andere Geräte (ein Server wie Music Assistant oder ein anderes YAACC-Telefon) können auf diesem Telefon Musik abspielen. Braucht die Sendspin-Dienste.</string>
     <string name="settings_sendspin_player_pcm_title">PCM-Unterstützung</string>
