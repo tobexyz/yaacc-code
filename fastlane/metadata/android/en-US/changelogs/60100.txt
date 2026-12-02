@@ -5,4 +5,4 @@ Version 6.1.0
 - search on UPnP servers, also on the YAACC server
 - live audio and screen streams to receivers
 - galleries by date, a played folder plays completely
-- many fixes and a new README and documentation
+- bugfixes
