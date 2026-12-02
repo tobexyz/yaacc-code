@@ -332,6 +332,8 @@
     <string name="snapcast_row_no_stream">No stream</string>
     <string name="snapcast_row_clients_connected">Clients connected: %1$d of %2$d</string>
     <string name="snapcast_row_no_clients">No clients</string>
+    <string name="snapcast_server_idle_name">Snapcast server, no client yet</string>
+    <string name="snapcast_server_idle_hint">Waiting for a client. Switch on the Snapcast client of this phone or connect a Snapcast client; the gear opens the settings.</string>
     <string name="snapcast_row_volume">Volume %1$d%%</string>
     <string name="snapcast_row_muted">muted</string>
     <string name="snapcast_row_server_unreachable">server unreachable</string>

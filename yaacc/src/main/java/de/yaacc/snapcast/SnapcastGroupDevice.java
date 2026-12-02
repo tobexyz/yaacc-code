@@ -76,10 +76,17 @@ public final class SnapcastGroupDevice extends Device {
     public static final class Labels {
         private final String groupLabel;
         private final String offlineLabel;
+        private final String idleLabel;
 
         public Labels(String groupLabel, String offlineLabel) {
+            this(groupLabel, offlineLabel, "Snapcast server");
+        }
+
+        /** @param idleLabel the name of the placeholder card of a YAACC server that no client has connected to ({@link SnapcastIdleGroup}) */
+        public Labels(String groupLabel, String offlineLabel, String idleLabel) {
             this.groupLabel = groupLabel;
             this.offlineLabel = offlineLabel;
+            this.idleLabel = idleLabel;
         }
     }
 
@@ -140,6 +147,10 @@ public final class SnapcastGroupDevice extends Device {
     }
 
     static String nameOf(SnapcastGroup group, boolean offline, Labels labels, String serverName) {
+        if (SnapcastIdleGroup.is(group)) {
+            String idleServer = clean(serverName);
+            return labels.idleLabel + (idleServer.isEmpty() ? "" : "@" + idleServer);
+        }
         String base = clean(group.getName());
         if (base.isEmpty()) {
             for (SnapcastClient client : group.getClients()) {
@@ -213,6 +224,11 @@ public final class SnapcastGroupDevice extends Device {
 
     public String getGroupId() {
         return groupId;
+    }
+
+    /** True for the placeholder card of a YAACC server that no client has connected to: nothing to play to or to control, see {@link SnapcastIdleGroup}. */
+    public boolean isIdle() {
+        return SnapcastIdleGroup.ID.equals(groupId) && clientCount == 0;
     }
 
     /** True if a fresh snapshot with these values would look the same as this one (the id is equal already). */

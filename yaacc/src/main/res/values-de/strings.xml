@@ -327,6 +327,8 @@
     <string name="snapcast_row_no_stream">Kein Stream</string>
     <string name="snapcast_row_clients_connected">Clients verbunden: %1$d von %2$d</string>
     <string name="snapcast_row_no_clients">Keine Clients</string>
+    <string name="snapcast_server_idle_name">Snapcast-Server, noch kein Client</string>
+    <string name="snapcast_server_idle_hint">Wartet auf einen Client. Schalte den Snapcast-Client dieses Telefons ein oder verbinde einen Snapcast-Client; das Zahnrad öffnet die Einstellungen.</string>
     <string name="snapcast_row_volume">Lautstärke %1$d%%</string>
     <string name="snapcast_row_muted">stumm</string>
     <string name="snapcast_row_server_unreachable">Server nicht erreichbar</string>

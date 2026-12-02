@@ -113,7 +113,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
                         new SnapcastRpc.Config(), MonotonicClock.SYSTEM, null),
                 scheduler,
                 () -> new SnapcastGroupDevice.Labels(this.context.getString(R.string.snapcast_group),
-                        this.context.getString(R.string.snapcast_offline)),
+                        this.context.getString(R.string.snapcast_offline), this.context.getString(R.string.snapcast_server_idle_name)),
                 CLOSE_GRACE_MILLIS);
         // the phone's own client ids, the current one and the old per-server ones of this install (task 12.19), for the merge of the lists
         this.receivers.setOwnIdsSource(servers -> SnapcastClientIdentities.ownIds(this.context, servers));

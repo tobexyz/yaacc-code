@@ -273,4 +273,25 @@ public class SnapcastGroupDeviceTest {
         }
         return b.toString();
     }
+
+    @Test
+    public void thePlaceholderGroupOfAServerWithoutClientIsIdleAndNamedByTheServerLabel() {
+        SnapcastGroupDevice.Labels labels = new SnapcastGroupDevice.Labels("Snapcast group", "offline", "Snapcast server, no client yet");
+        SnapcastGroup idle = new SnapcastGroup(SnapcastIdleGroup.ID, "", false, "default", Collections.<SnapcastClient>emptyList());
+
+        SnapcastGroupDevice device = SnapcastGroupDevice.of(KEY, idle, true, labels, "Phone");
+
+        assertTrue(device.isIdle());
+        assertEquals("Snapcast server, no client yet@Phone", device.getDetails().getFriendlyName());
+        assertEquals(SnapcastGroupDevice.idOf(KEY, SnapcastIdleGroup.ID), device.getIdentity().getUdn().getIdentifierString());
+        assertNotNull(SnapcastGroupDevice.parseId(device.getIdentity().getUdn().getIdentifierString()));
+    }
+
+    @Test
+    public void aGroupWithClientsIsNeverIdleEvenWithThePlaceholderId() {
+        SnapcastGroup real = group(SnapcastIdleGroup.ID, "Kitchen", client("c1", "Kitchen", "kitchen"));
+
+        assertFalse(SnapcastGroupDevice.of(KEY, real, false, LABELS, "S").isIdle());
+        assertFalse(SnapcastGroupDevice.of(KEY, group(GROUP_ID, ""), false, LABELS, "S").isIdle());
+    }
 }

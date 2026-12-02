@@ -331,6 +331,8 @@
     <string name="snapcast_row_no_stream">Sem fluxo</string>
     <string name="snapcast_row_clients_connected">Clientes ligados: %1$d de %2$d</string>
     <string name="snapcast_row_no_clients">Sem clientes</string>
+    <string name="snapcast_server_idle_name">Servidor Snapcast, ainda sem cliente</string>
+    <string name="snapcast_server_idle_hint">À espera de um cliente. Ative o cliente Snapcast deste telefone ou ligue um cliente Snapcast; a engrenagem abre as definições.</string>
     <string name="snapcast_row_volume">Volume %1$d%%</string>
     <string name="snapcast_row_muted">silenciado</string>
     <string name="snapcast_row_server_unreachable">servidor inacessível</string>

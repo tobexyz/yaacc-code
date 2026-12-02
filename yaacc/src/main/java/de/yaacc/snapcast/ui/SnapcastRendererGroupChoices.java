@@ -139,8 +139,8 @@ public final class SnapcastRendererGroupChoices {
             return groups;
         }
         for (SnapcastGroupDevice device : devices) {
-            if (device == null) {
-                continue;
+            if (device == null || device.isIdle()) {
+                continue; // the placeholder of a server without a client is no group to choose
             }
             String name = SnapcastDisplayText.of(device.getDisplayString(), MAX_GROUP_NAME).trim();
             groups.add(new Group(SnapcastGroupDevice.idOf(device.getServerKey(), device.getGroupId()), name,
