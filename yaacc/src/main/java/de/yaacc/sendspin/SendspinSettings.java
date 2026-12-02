@@ -187,7 +187,7 @@ public final class SendspinSettings {
     }
 
     /** The name of the server when "network name for local server" is empty: the default of the UPnP server and of Snapcast. */
-    public static final String DEFAULT_SERVER_NAME = "Yaacc";
+    public static final String DEFAULT_SERVER_NAME = "YAACC";
     private static final int MAX_SERVER_NAME = 64;
 
     /**

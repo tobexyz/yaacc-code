@@ -46,6 +46,6 @@ public class SendspinClientNameTest {
 
     @Test
     public void theNameOfTheServerKeepsItsDefault() {
-        assertEquals("Yaacc", SendspinSettings.serverName(""));
+        assertEquals("YAACC", SendspinSettings.serverName(""));
     }
 }

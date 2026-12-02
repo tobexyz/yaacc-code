@@ -182,7 +182,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
 
     private String phoneName() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return preferences.getString(context.getString(R.string.settings_local_server_name_key), "Yaacc");
+        return preferences.getString(context.getString(R.string.settings_local_server_name_key), "YAACC");
     }
 
     /** The app-wide hub if it exists already, else null (the exit must not create it just to ask). */

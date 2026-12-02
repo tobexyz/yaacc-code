@@ -147,7 +147,7 @@ public final class SnapcastServerService extends Service {
             return;
         }
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String phone = preferences.getString(getString(R.string.settings_local_server_name_key), "Yaacc");
+        String phone = preferences.getString(getString(R.string.settings_local_server_name_key), "YAACC");
         state = new ServerState(phone, BuildConfig.VERSION_NAME, SnapcastServerSettings.DEFAULT_BUFFER_MS,
                 () -> UUID.randomUUID().toString(), System::currentTimeMillis);
         store = new ServerStore(new ServerStore.Backing() {

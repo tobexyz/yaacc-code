@@ -32,9 +32,9 @@ public class SendspinServerNameTest {
 
     @Test
     public void noNameOrABlankOneIsTheDefaultOfTheOtherProtocols() {
-        assertEquals("Yaacc", SendspinSettings.serverName(null));
-        assertEquals("Yaacc", SendspinSettings.serverName(""));
-        assertEquals("Yaacc", SendspinSettings.serverName("  \t "));
+        assertEquals("YAACC", SendspinSettings.serverName(null));
+        assertEquals("YAACC", SendspinSettings.serverName(""));
+        assertEquals("YAACC", SendspinSettings.serverName("  \t "));
     }
 
     @Test
