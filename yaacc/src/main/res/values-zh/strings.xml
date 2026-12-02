@@ -664,7 +664,7 @@
     <string name="sendspin_player_notification_title">Sendspin 播放器</string>
     <string name="sendspin_player_notification_waiting">等待服务器</string>
     <string name="sendspin_player_notification_playing">正在播放来自 %1$s</string>
-    <string name="sendspin_player_notification_stop">关闭</string>
+    <string name="sendspin_player_notification_stop">停用</string>
     <string name="sendspin_self_state_off">尚未监听</string>
     <string name="sendspin_self_state_waiting">等待服务器</string>
     <string name="sendspin_self_state_connected">已连接到 %1$s</string>
