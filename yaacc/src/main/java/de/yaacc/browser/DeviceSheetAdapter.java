@@ -292,13 +292,31 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         return ids;
     }
 
-    private boolean isSendspinSourceServer(String receiverId) {
-        de.yaacc.sendspin.hub.Endpoint server = de.yaacc.sendspin.SendspinAddress.serverEndpointOf(receiverId);
-        return server != null && de.yaacc.sendspin.SendspinHub.getShared(context).offersSource(server);
-    }
-
-    private boolean isSendspinGroupMember(String receiverId) {
-        return de.yaacc.sendspin.SendspinHub.getShared(context).groups().leaderOf(receiverId) != null;
+    /**
+     * The receivers that are listed (in the picker only the ones that can play the content), by id, in list order: the devices that
+     * offer AVTransport, resolved through {@link UpnpClient#getDevice(String)}. The same list the sheet shows and
+     * {@link ReceiverPickController} asks whether the picker is needed at all.
+     */
+    static Map<String, Device<?, ?, ?>> receiversById(Context context, UpnpClient upnpClient, boolean pickMode, PickContent content) {
+        Map<String, Device<?, ?, ?>> receiversById = new LinkedHashMap<>();
+        de.yaacc.sendspin.SendspinHub hub = de.yaacc.sendspin.SendspinHub.getShared(context);
+        for (Device<?, ?, ?> listed : ReceiverLiveUpdates.watched(upnpClient.getDevicesProvidingAvTransportService())) {
+            String id = listed.getIdentity().getUdn().getIdentifierString();
+            if (pickMode && !offersReceiver(listed, content, receiverId -> hub.groups().leaderOf(receiverId) != null,
+                    receiverId -> {
+                        de.yaacc.sendspin.hub.Endpoint server = de.yaacc.sendspin.SendspinAddress.serverEndpointOf(receiverId);
+                        return server != null && hub.offersSource(server);
+                    })) {
+                continue;
+            }
+            if (!receiversById.containsKey(id)) {
+                Device<?, ?, ?> device = upnpClient.getDevice(id);
+                if (device != null) {
+                    receiversById.put(id, device);
+                }
+            }
+        }
+        return receiversById;
     }
 
     /** Called after every {@link #refresh()} (main thread), e.g. to show or hide a hint about the list; may be null. */
@@ -314,19 +332,7 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
      */
     @Override
     public void refresh() {
-        Map<String, Device<?, ?, ?>> receiversById = new LinkedHashMap<>();
-        for (Device<?, ?, ?> listed : ReceiverLiveUpdates.watched(upnpClient.getDevicesProvidingAvTransportService())) {
-            String id = listed.getIdentity().getUdn().getIdentifierString();
-            if (pickMode && !offersReceiver(listed, content, this::isSendspinGroupMember, this::isSendspinSourceServer)) {
-                continue;
-            }
-            if (!receiversById.containsKey(id)) {
-                Device<?, ?, ?> device = upnpClient.getDevice(id);
-                if (device != null) {
-                    receiversById.put(id, device);
-                }
-            }
-        }
+        Map<String, Device<?, ?, ?>> receiversById = receiversById(context, upnpClient, pickMode, content);
 
         List<PlayerRef> refs = new ArrayList<>();
         Map<Integer, Player> playersById = new HashMap<>();

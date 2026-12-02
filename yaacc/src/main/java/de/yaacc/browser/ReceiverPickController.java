@@ -37,6 +37,7 @@ import de.yaacc.share.AfterStartSelection;
 import de.yaacc.share.GuardedPickedAction;
 import de.yaacc.share.PendingPick;
 import de.yaacc.share.PickContent;
+import de.yaacc.share.PickShortcut;
 import de.yaacc.share.PickedAction;
 import de.yaacc.share.ShareLimits;
 import de.yaacc.upnp.UpnpClient;
@@ -112,6 +113,16 @@ final class ReceiverPickController {
         if (pickId == null) {
             return false;
         }
+        // one receiver at all: the sink is clear, there is nothing to pick
+        String sole = soleReceiver(action.content());
+        if (sole != null) {
+            try {
+                pick.resolve(pickId, true, new LinkedHashSet<>(java.util.Collections.singleton(sole)));
+            } catch (RuntimeException e) {
+                YaaccLogger.w(TAG, "The action without the receiver picker failed (" + e.getClass().getSimpleName() + ")");
+            }
+            return true;
+        }
         boolean shown = false;
         try {
             // a normal sheet that is open must not stay behind the picker
@@ -130,6 +141,21 @@ final class ReceiverPickController {
             scheduleExpiry(pickId);
         }
         return true;
+    }
+
+    /** The id of the one receiver the picker would list for this content, or null (none or several: the picker is needed). */
+    private String soleReceiver(PickContent content) {
+        try {
+            UpnpClient upnpClient = ((de.yaacc.Yaacc) activity.getApplicationContext()).getUpnpClient();
+            if (upnpClient == null) {
+                return null;
+            }
+            return PickShortcut.soleReceiver(DeviceSheetAdapter.receiversById(activity, upnpClient, true,
+                    PickContent.offering(content == null || content.offersAudioOnlyReceivers())).keySet());
+        } catch (RuntimeException e) {
+            YaaccLogger.w(TAG, "Could not count the receivers (" + e.getClass().getSimpleName() + ")");
+            return null;
+        }
     }
 
     /** Whether the pick with this id is the open one. */

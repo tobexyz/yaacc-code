@@ -192,7 +192,11 @@ In the new layout the receiver is chosen for each action:
 1. Tap play, play all, an item row, or add to playlist. A sheet titled "Play on…"
    opens with every receiver, including this device, and a checkbox per row.
    The receivers of your last confirmed choice are ticked, so the usual receiver
-   is one tap away; on the very first use nothing is ticked.
+   is one tap away; on the very first use nothing is ticked. With a remote
+   control (D-pad) the focus starts on "OK" when something is ticked, so Enter
+   starts the playback. **If only one receiver is listed** (for this kind of
+   content: a Snapcast group, for example, is not offered for pictures), the
+   sheet does not open at all: the playback starts at once on that receiver.
 2. Tick one or more receivers and tap "OK". With nothing ticked "OK" only shows
    "Choose at least one receiver." and the list stays open.
 3. YAACC starts the playback on exactly those receivers. Afterwards nothing is
