@@ -396,7 +396,7 @@
     <string name="snapcast_client_host_hint">Adresse du serveur, :port facultatif (1704 par défaut)</string>
     <string name="snapcast_client_latency_hint">Latence manuelle en ms (positive = joue plus tôt)</string>
     <string name="snapcast_client_start">Démarrer</string>
-    <string name="snapcast_client_stop">Arrêter</string>
+    <string name="snapcast_client_stop">Déconnecter</string>
     <string name="snapcast_client_apply_latency">Appliquer la latence</string>
     <string name="snapcast_client_copy_trace">Copier la trace</string>
     <string name="snapcast_client_trace_copied">Trace copiée dans le presse-papiers</string>
@@ -762,5 +762,5 @@
     <string name="search_content">Rechercher sur ce serveur</string>
     <string name="snapcast_server_notification_title">Serveur Snapcast</string>
     <string name="snapcast_server_notification_text">Clients connectés : %1$d</string>
-    <string name="snapcast_server_stop">Arrêter</string>
+    <string name="snapcast_server_stop">Désactiver</string>
 </resources>

@@ -392,7 +392,7 @@
     <string name="snapcast_client_host_hint">Serveradres, optioneel :poort (standaard 1704)</string>
     <string name="snapcast_client_latency_hint">Handmatige latentie in ms (positief speelt eerder)</string>
     <string name="snapcast_client_start">Starten</string>
-    <string name="snapcast_client_stop">Stoppen</string>
+    <string name="snapcast_client_stop">Verbreken</string>
     <string name="snapcast_client_apply_latency">Latentie toepassen</string>
     <string name="snapcast_client_copy_trace">Trace kopiëren</string>
     <string name="snapcast_client_trace_copied">Trace naar het klembord gekopieerd</string>
@@ -758,5 +758,5 @@
     <string name="search_content">Zoeken op deze server</string>
     <string name="snapcast_server_notification_title">Snapcast-server</string>
     <string name="snapcast_server_notification_text">Verbonden clients: %1$d</string>
-    <string name="snapcast_server_stop">Stoppen</string>
+    <string name="snapcast_server_stop">Deactiveren</string>
 </resources>

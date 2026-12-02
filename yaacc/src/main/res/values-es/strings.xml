@@ -396,7 +396,7 @@
     <string name="snapcast_client_host_hint">Dirección del servidor, :puerto opcional (predeterminado 1704)</string>
     <string name="snapcast_client_latency_hint">Latencia manual en ms (positivo reproduce antes)</string>
     <string name="snapcast_client_start">Iniciar</string>
-    <string name="snapcast_client_stop">Detener</string>
+    <string name="snapcast_client_stop">Desconectar</string>
     <string name="snapcast_client_apply_latency">Aplicar latencia</string>
     <string name="snapcast_client_copy_trace">Copiar traza</string>
     <string name="snapcast_client_trace_copied">Traza copiada al portapapeles</string>
@@ -762,5 +762,5 @@
     <string name="search_content">Buscar en este servidor</string>
     <string name="snapcast_server_notification_title">Servidor Snapcast</string>
     <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
-    <string name="snapcast_server_stop">Detener</string>
+    <string name="snapcast_server_stop">Desactivar</string>
 </resources>
