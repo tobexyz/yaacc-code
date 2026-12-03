@@ -37,3 +37,52 @@ jobs:
 
       - name: Build the debug APK and run the unit tests
         run: ./gradlew :yaacc:assembleDebug :yaacc:testDebugUnitTest
+
+  # Lint runs next to the tests, on its own runner, so that it does not add to the time of the build. It never fails
+  # the check (abortOnError is false in yaacc/build.gradle): its job is to inform. The report is attached to the run,
+  # and the counts are in the summary of the run.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Change wrapper permissions
+        run: chmod +x ./gradlew
+
+      - name: Lint
+        run: ./gradlew :yaacc:lintDebug
+
+      - name: Count the findings
+        if: always()
+        run: |
+          xml=yaacc/build/reports/lint-results-debug.xml
+          if [ -f "$xml" ]; then
+            {
+              echo "### Lint (debug)"
+              echo
+              echo "| Severity | Findings |"
+              echo "| --- | ---: |"
+              for s in Fatal Error Warning Informational; do
+                echo "| $s | $(grep -c "severity=\"$s\"" "$xml") |"
+              done
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload the lint report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: lint-report
+          path: |
+            yaacc/build/reports/lint-results-debug.html
+            yaacc/build/reports/lint-results-debug.xml
+            yaacc/build/reports/lint-results-debug.txt
+          if-no-files-found: warn
