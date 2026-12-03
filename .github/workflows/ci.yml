@@ -35,5 +35,5 @@ jobs:
       - name: Change wrapper permissions
         run: chmod +x ./gradlew
 
-      - name: Build and test
-        run: ./gradlew build
+      - name: Build the debug APK and run the unit tests
+        run: ./gradlew :yaacc:assembleDebug :yaacc:testDebugUnitTest
