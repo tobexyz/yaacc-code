@@ -340,6 +340,79 @@ public class SnapcastReceiversTest {
     }
 
     @Test
+    public void aYaaccServerWithoutAnyGroupIsListedAsOnePlaceholderCard() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(), true);
+
+        List<SnapcastGroupDevice> groups = receivers.groups();
+
+        assertEquals(1, groups.size());
+        assertTrue(groups.get(0).isIdle());
+        assertFalse("the server answers: not offline", groups.get(0).isOffline());
+        assertEquals("Snapcast server@S2", groups.get(0).getDetails().getFriendlyName());
+        assertEquals(0, groups.get(0).getClientCount());
+    }
+
+    @Test
+    public void thePlaceholderCardIsFoundAndHasAState() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(), true);
+
+        SnapcastGroupDevice listed = receivers.groups().get(0);
+        String id = listed.getIdentity().getUdn().getIdentifierString();
+
+        assertSame(listed, receivers.findGroup(id));
+        assertNotNull(receivers.stateOf(id).getGroup());
+        assertTrue(receivers.stateOf(id).isOnline());
+    }
+
+    @Test
+    public void thePlaceholderCardGivesWayToTheGroupOfTheFirstClient() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(), true);
+        assertTrue(receivers.groups().get(0).isIdle());
+
+        linkOf(2).update(yaaccStatus(groupWith("g1", client("c1", "Kitchen"))), true);
+
+        assertEquals(1, receivers.groups().size());
+        assertFalse(receivers.groups().get(0).isIdle());
+        assertEquals("Kitchen (Snapcast)@S2", receivers.groups().get(0).getDetails().getFriendlyName());
+    }
+
+    @Test
+    public void aYaaccServerWhoseOnlyClientIsShownOnAnotherServerIsListedAsPlaceholderCard() throws Exception {
+        server(2);
+        server(3);
+        receivers.pageStarted();
+        linkOf(2).update(yaaccStatus(groupWith("g1", offlineClient("c1", "Yaacc"))), true);
+        linkOf(3).update(status(groupWith("g2", client("c1", "Yaacc"))), true);
+
+        List<SnapcastGroupDevice> groups = receivers.groups();
+
+        assertEquals(2, groups.size());
+        int idle = 0;
+        for (SnapcastGroupDevice group : groups) {
+            if (group.isIdle()) {
+                idle++;
+                assertTrue(group.getServerKey().equals(key(2)));
+            }
+        }
+        assertEquals("one placeholder, for the YAACC server", 1, idle);
+    }
+
+    @Test
+    public void aServerOfAnotherKindWithoutAnyGroupHasNoCard() throws Exception {
+        server(2);
+        receivers.pageStarted();
+        linkOf(2).update(status(), true);
+
+        assertTrue(receivers.groups().isEmpty());
+    }
+
+    @Test
     public void aGroupOfAnotherServerStaysHiddenWithoutAClientOnlineNextToAYaaccServer() throws Exception {
         server(2);
         server(3);

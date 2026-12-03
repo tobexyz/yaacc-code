@@ -304,6 +304,7 @@ public final class SendspinPlayerService extends Service {
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent stopIntent = PendingIntent.getService(this, 0, stop, flags);
         return new NotificationCompat.Builder(this, Yaacc.NOTIFICATION_CHANNEL_ID)
+                .setGroup(Yaacc.NOTIFICATION_GROUP_KEY) // with the notifications of the other services and players of the app
                 .setSmallIcon(R.drawable.ic_notification_default)
                 .setContentTitle(getString(R.string.sendspin_player_notification_title))
                 .setContentText(text)

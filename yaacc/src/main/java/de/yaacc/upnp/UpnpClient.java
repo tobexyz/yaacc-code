@@ -1445,16 +1445,17 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     }
 
     private List<Item> toItemList(DIDLObject didlObject, int currentResultSize) {
-        if (currentResultSize >= Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "1000"))) {
+        int maxResults = maxResults();
+        if (currentResultSize >= maxResults) {
             return new ArrayList<>();
         }
         List<Item> items = new ArrayList<>();
         if (didlObject instanceof Container) {
-            DIDLContent content = loadContainer((Container) didlObject);
+            DIDLContent content = loadContainer((Container) didlObject, maxResults - currentResultSize);
             if (content != null) {
                 items.addAll(content.getItems());
                 int itemCount = currentResultSize + items.size();
-                if (itemCount >= Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "1000"))) {
+                if (itemCount >= maxResults) {
                     return items;
                 }
                 for (Container includedContainer : content.getContainers()) {
@@ -1475,13 +1476,70 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
      * @param container the container to be loaded
      * @return the loaded content
      */
-    private DIDLContent loadContainer(Container container) {
-        ContentDirectoryBrowseResult result = browseSync(getProviderDevice(), container.getId());
-        if (result.getUpnpFailure() != null) {
-            YaaccLogger.e(getClass().getName(), "Error while loading container:" + result.getUpnpFailure().getDefaultMsg());
+    private DIDLContent loadContainer(Container container, int limit) {
+        // every child, page after page: one request gives at most what the server wants to give (a folder of 3000 images is not one page)
+        ChildPager.Result result = loadAll((first, count) -> browseSync(getProviderDevice(), container.getId(), BrowseFlag.DIRECT_CHILDREN, "*",
+                first, count), 0, limit);
+        if (result.isFailed() && result.getContent().getCount() == 0) {
+            YaaccLogger.e(getClass().getName(), "Error while loading container: " + container.getId());
             return null;
         }
-        return result.getResult();
+        if (result.isTruncated()) {
+            YaaccLogger.w(getClass().getName(), "The container has more children than the result set size allows: " + container.getId());
+            tellIfTruncated(result);
+        }
+        return result.getContent();
+    }
+
+    /** How many children one request of a full load asks for; a server that gives less is asked again for the rest. */
+    static final long FULL_LOAD_PAGE_SIZE = 500L;
+
+    /** The most children that are loaded to play a folder: the setting "result set size" (1000 by default). */
+    private int maxResults() {
+        try {
+            return Math.max(1, Integer.parseInt(getPreferences().getString(getContext().getString(R.string.settings_browse_max_results_key), "1000").trim()));
+        } catch (NumberFormatException damaged) {
+            return 1000;
+        }
+    }
+
+    /** The setting "result set size": the most items that are loaded from a server to play a folder or the result of a search. */
+    public int getResultSetSize() {
+        return maxResults();
+    }
+
+    /** Tells the user (once per load) that a folder or a search result is longer than the result set size, so that only its start plays. */
+    private void tellIfTruncated(ChildPager.Result result) {
+        final android.content.Context context = getContext();
+        if (result == null || !result.isTruncated() || context == null) {
+            return;
+        }
+        final int limit = maxResults();
+        new android.os.Handler(android.os.Looper.getMainLooper()).post(() -> android.widget.Toast.makeText(context,
+                context.getString(R.string.browse_truncated, limit), android.widget.Toast.LENGTH_LONG).show());
+    }
+
+    private ChildPager.Result loadAll(java.util.function.BiFunction<Long, Long, ContentDirectoryBrowseResult> browse, long start, long limit) {
+        return ChildPager.loadAll((first, count) -> {
+            ContentDirectoryBrowseResult answer = browse.apply(first, count);
+            if (answer == null || answer.getUpnpFailure() != null) {
+                YaaccLogger.d(getClass().getName(), "A page of a full load failed (first " + first + ")");
+                return null;
+            }
+            return answer.getResult() == null ? new DIDLContent() : answer.getResult();
+        }, start, FULL_LOAD_PAGE_SIZE, limit);
+    }
+
+    /**
+     * All children of a folder from {@code start} on, page after page, in the order the server gives them for {@code orderBy} (the screen
+     * loads a folder in batches of 50; what plays must be the whole folder). Blocks: not for the main thread.
+     *
+     * @param start the number of children the caller has already (they are skipped)
+     */
+    public ChildPager.Result loadAllChildren(Position position, long start, SortCriterion... orderBy) {
+        ChildPager.Result result = loadAll((first, count) -> browseSync(position, first, count, orderBy), start, Math.max(1, maxResults() - start));
+        tellIfTruncated(result);
+        return result;
     }
 
     /**
@@ -2544,11 +2602,17 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     }
 
     private static java.io.InputStream openAudioStream(YaaccUpnpServerService service) throws java.io.IOException {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return null; // the capture of the device audio needs Android 10
+        }
         de.yaacc.upnp.server.media.SystemAudioCaptureService capture = service.getAudioCapture();
         return capture == null ? null : capture.getInputStream();
     }
 
     private static java.io.InputStream openVideoStream(YaaccUpnpServerService service) throws java.io.IOException {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return null; // the screen cast stream needs Android 10
+        }
         de.yaacc.upnp.server.media.ScreenCastCaptureService capture = service.getVideoCapture();
         return capture == null || !capture.isCapturing() ? null : capture.createInputStream();
     }

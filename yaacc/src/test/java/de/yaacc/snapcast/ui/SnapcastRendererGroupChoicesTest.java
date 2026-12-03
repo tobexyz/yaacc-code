@@ -125,4 +125,14 @@ public class SnapcastRendererGroupChoicesTest {
         assertFalse(groups.get(0).name().contains("‮"));
         assertFalse("the id is never in the shown text", groups.get(0).name().contains("g-1"));
     }
+
+    @Test
+    public void thePlaceholderCardOfAServerWithoutClientIsNoGroupToChoose() throws Exception {
+        de.yaacc.snapcast.discovery.ServerKey key = de.yaacc.snapcast.discovery.SnapcastEndpoints.parse("192.168.1.5:1705").toKey();
+        de.yaacc.snapcast.control.SnapcastGroup idle = new de.yaacc.snapcast.control.SnapcastGroup(
+                de.yaacc.snapcast.SnapcastIdleGroup.ID, "", false, "", Collections.<de.yaacc.snapcast.control.SnapcastClient>emptyList());
+        SnapcastGroupDevice device = SnapcastGroupDevice.of(key, idle, true, new SnapcastGroupDevice.Labels("Group", "offline"), "S");
+
+        assertTrue(SnapcastRendererGroupChoices.groups(Collections.singletonList(device)).isEmpty());
+    }
 }

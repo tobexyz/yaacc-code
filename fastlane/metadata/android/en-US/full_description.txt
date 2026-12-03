@@ -1,26 +1,33 @@
-YAACC (Yet Another Android Client Controller) allows you to play media from UPNP/DLNA devices in your network on your android device or any capable UPNP/DLNA device in your network. It is also possible to start an UPNP/DLNA server on your device in order to play media from your device on any UPNP/DLNA renderer in your network.
+YAACC (Yet Another Android Client Controller) plays the media of your home network on the devices of your home network, from your Android phone, tablet or TV. It browses UPnP/DLNA media servers, plays music, video and pictures on UPnP/DLNA renderers, OpenHome and MusicCast devices, FCast receivers, Sendspin players and Snapcast multi-room groups, and it can be a media server and a media renderer itself.
 
+
+<b>Protocols</b>
+
+* UPnP/DLNA - control point, media server, media renderer and proxy
+* OpenHome - play on OpenHome players that keep the playlist, and let OpenHome control points play on your device
+* Yamaha MusicCast - link devices into a group, group volume, now playing, tuner and presets, device settings
+* Snapcast - control the groups of a snapserver, play music to a group, play as a client, or run a small Snapcast server on your device (FLAC, PCM and Opus)
+* Sendspin - play to Sendspin players in sync, control servers such as Music Assistant, play as a player, pair with a code or a QR code
+* FCast - play music, video and pictures on FCast receivers
 
 <b>Features</b>
 
-* UPNP/DLNA server - share files of your device in the network
-* Images and videos are shared in galleries by directory
-* UPNP/DLNA client - play media from a media server on your device
-* UPNP/DLNA media renderer - stream media from other devices to your device
-* UPNP/DLNA controller - control media renderer in the network
+* Browse UPnP/DLNA servers, sort by name or date and search a server
+* Images and videos in galleries by directory or by year and month; playing a folder plays all of it
+* Play on one or several receivers at once, with play, pause, stop, seek, volume, repeat, shuffle and a queue you can edit
+* UPnP/DLNA server - share files of your device in the network
 * Live streaming - stream system audio and screen to network devices (Android 10+)
 * SAF support - browse and share files from external storage, USB drives, SD cards
-* Lock screen controls - hardware volume buttons and media controls
-* Receiver controls - play/pause/stop directly from the receivers list
 * Single-screen layout (optional) - servers, receivers and the running players on one page
-* Control multiple media renderer
-* OpenHome devices - play on them, the device keeps and shows its playlist
-* Yamaha MusicCast devices: link them into a group, group volume, now playing, tuner and presets, device settings
+* Receiver controls - volume and play/pause/stop directly from the receivers list, on the lock screen and with the hardware volume buttons
 * Allow download files from a media server to the device
-* Allow sharing of urls with the app and sending them to the current media renderers
+* Allow sharing of urls with the app and sending them to the current receivers
 * Share items you browse with other apps, as a file or as a link
 * Pick files or a folder of your device and play them on the receivers you pick
+* Android TV support
 * Battery optimized with smart WiFi lock and foreground service management
 * Shutdown timer for app
 
-Android and Android TV are trademarks of Google LLC. Yamaha and MusicCast are trademarks or registered trademarks of Yamaha Corporation. UPnP and DLNA are trademarks or certification marks of their respective owners; YAACC is not UPnP or DLNA certified. Other product and company names are trademarks of their respective owners and are used only to identify compatible products. YAACC is an independent project and is not affiliated with, authorized or endorsed by any of them.
+UPnP/DLNA and Snapcast are neither encrypted nor authenticated, and FCast only from protocol version 4: use the app in a network you trust.
+
+Android and Android TV are trademarks of Google LLC. UPnP and DLNA are trademarks or certification marks of their respective owners; YAACC is not UPnP or DLNA certified. Yamaha and MusicCast are trademarks or registered trademarks of Yamaha Corporation. Snapcast is the name of an open source project of its authors. Sendspin is a trademark of the Open Home Foundation; YAACC implements the protocol and is not affiliated with the Open Home Foundation. FCast is a registered trademark of FUTO; YAACC is an independent community implementation of the FCast protocol and is not affiliated with FUTO. Home Assistant, Music Assistant and other product and company names are trademarks of their respective owners and are used only to identify compatible products. YAACC is an independent project and is not affiliated with, authorized or endorsed by any of them.

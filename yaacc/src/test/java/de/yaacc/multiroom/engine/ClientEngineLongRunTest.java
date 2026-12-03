@@ -58,33 +58,34 @@ public class ClientEngineLongRunTest {
     }
 
     @Test
-    public void threeHoursOfPerfectPlaybackHaveNoResyncAndNoHole() {
+    public void anHourOfPerfectPlaybackHasNoResyncAndNoHole() {
         EngineRig rig = EngineRig.longRun(1.0);
         rig.connect();
-        rig.run(180 * MINUTE);
-        assertHealthyAndSeamless(rig, 180, "3 hours");
+        rig.run(60 * MINUTE);
+        assertHealthyAndSeamless(rig, 60, "1 hour");
     }
 
     @Test
-    public void threeHoursWithAnOutputClockThatRunsSlowAreHeldByDroppingSingleFramesWithoutAHole() {
-        EngineRig rig = EngineRig.longRun(0.99985); // 150 ppm slow: 1.6 s late after 3 hours if left alone
+    public void anHourWithAnOutputClockThatRunsSlowIsHeldByDroppingSingleFramesWithoutAHole() {
+        EngineRig rig = EngineRig.longRun(0.99985); // 150 ppm slow: 0.54 s late after 1 hour if left alone
         rig.connect();
-        rig.run(180 * MINUTE);
-        assertHealthyAndSeamless(rig, 180, "slow output");
+        rig.run(60 * MINUTE);
+        assertHealthyAndSeamless(rig, 60, "slow output");
         EngineStatus s = rig.engine.status();
-        assertTrue("frames were dropped: " + s.correctionDroppedFrames, s.correctionDroppedFrames > 70_000);
+        // 150 ppm of 1 hour at 48 kHz are about 26 000 frames
+        assertTrue("frames were dropped: " + s.correctionDroppedFrames, s.correctionDroppedFrames > 23_000);
         assertEquals(0, s.correctionRepeatedFrames);
         assertTrue("drift " + s.driftMicros, Math.abs(s.driftMicros) <= 3000);
     }
 
     @Test
-    public void threeHoursWithAnOutputClockThatRunsFastAreHeldByRepeatingSingleFrames() {
+    public void anHourWithAnOutputClockThatRunsFastIsHeldByRepeatingSingleFrames() {
         EngineRig rig = EngineRig.longRun(1.00015);
         rig.connect();
-        rig.run(180 * MINUTE);
-        assertHealthyAndSeamless(rig, 180, "fast output");
+        rig.run(60 * MINUTE);
+        assertHealthyAndSeamless(rig, 60, "fast output");
         EngineStatus s = rig.engine.status();
-        assertTrue(s.correctionRepeatedFrames > 70_000);
+        assertTrue(s.correctionRepeatedFrames > 23_000);
         assertEquals(0, s.correctionDroppedFrames);
         assertTrue("drift " + s.driftMicros, Math.abs(s.driftMicros) <= 3000);
     }

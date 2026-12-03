@@ -24,6 +24,10 @@ import android.provider.DocumentsContract;
 
 import de.yaacc.util.YaaccLogger;
 
+import android.os.Build;
+
+import androidx.annotation.RequiresApi;
+
 /** What of the SAF content the server settings select: the check of {@link SafDocumentUris} with the answer of the document provider. */
 public final class SafSelection {
     private SafSelection() {
@@ -31,14 +35,20 @@ public final class SafSelection {
 
     /** @return true if the document is in a folder the user selected for the server (see {@link SafDocumentUris#isInSelectedTrees}) */
     public static boolean contains(Context context, String documentUri) {
-        return SafDocumentUris.isInSelectedTrees(documentUri, MediaPathFilter.getSelectedSafPathes(context),
-                (parent, child) -> {
-                    try {
-                        return DocumentsContract.isChildDocument(context.getContentResolver(), Uri.parse(parent), Uri.parse(child));
-                    } catch (Exception e) {
-                        YaaccLogger.d(SafSelection.class.getName(), "Provider could not tell whether a document is in a folder: " + e.getClass().getSimpleName());
-                        return false;
-                    }
-                });
+        // DocumentsContract.isChildDocument exists from API 29 (Android 10): before it the provider is not asked, and a document whose id is
+        // no path (so that only the provider can say) is found only when the whole tree is selected
+        SafDocumentUris.ChildCheck providerCheck = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
+                ? (parent, child) -> providerSaysChild(context, parent, child) : null;
+        return SafDocumentUris.isInSelectedTrees(documentUri, MediaPathFilter.getSelectedSafPathes(context), providerCheck);
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private static boolean providerSaysChild(Context context, String parent, String child) {
+        try {
+            return DocumentsContract.isChildDocument(context.getContentResolver(), Uri.parse(parent), Uri.parse(child));
+        } catch (Exception e) {
+            YaaccLogger.d(SafSelection.class.getName(), "Provider could not tell whether a document is in a folder: " + e.getClass().getSimpleName());
+            return false;
+        }
     }
 }

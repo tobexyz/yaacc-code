@@ -217,15 +217,29 @@ public class PlayerServiceSnapcastPlayTest {
     }
 
     @Test
-    public void withTheOptionOnImagesAndMixedContentAreRefusedToo() {
+    public void withTheOptionOnImagesAreRefusedToAGroup() {
         optionIs(true);
         service.createPlayerFor(client, Collections.singletonList(item("image/png")),
                 Collections.<Device<?, ?, ?>>singletonList(group("g1", "A")));
-        service.createPlayerFor(client, Arrays.asList(item("audio/mpeg"), item("image/png")),
+
+        verify(service, times(1)).notifySnapcastAudioOnly(client);
+        verify(service, never()).newSnapcastPlayer(any(), any());
+    }
+
+    @Test
+    public void aFolderOfSongsWithCoversPlaysItsSongsToAGroup() {
+        optionIs(true);
+        PlayableItem song = item("audio/mpeg");
+        PlayableItem cover = item("image/jpeg");
+        Player created = mock(Player.class);
+        doReturn(created).when(service).newSnapcastPlayer(any(), any());
+
+        List<Player> players = service.createPlayerFor(client, Arrays.asList(song, cover, item("image/png")),
                 Collections.<Device<?, ?, ?>>singletonList(group("g1", "A")));
 
-        verify(service, times(2)).notifySnapcastAudioOnly(client);
-        verify(service, never()).newSnapcastPlayer(any(), any());
+        assertEquals(1, players.size());
+        verify(service, never()).notifySnapcastAudioOnly(any());
+        verify(created).setItems(song);
     }
 
     @Test

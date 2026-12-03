@@ -108,6 +108,7 @@ public final class ColorAnalyzer {
 
     private final int sampleRate;
     private final long samplesPerFrame;
+    private volatile ColorTuning tuning = ColorTuning.DEFAULT;
     private final double[] ring = new double[WINDOW];
     private int head; // where the next sample goes
     private int filled;
@@ -128,6 +129,11 @@ public final class ColorAnalyzer {
         }
         this.sampleRate = sampleRate;
         this.samplesPerFrame = Math.max(1L, sampleRate * FRAME_MILLIS / 1000L);
+    }
+
+    /** The owner's tuning of the palette; it takes effect with the next frame (the sound and its smoothing are not touched). */
+    public void setTuning(ColorTuning tuning) {
+        this.tuning = tuning == null ? ColorTuning.DEFAULT : tuning;
     }
 
     /** Forgets the sound and the smoothing: the next frame starts from what is heard then. */
@@ -215,7 +221,7 @@ public final class ColorAnalyzer {
         frames++;
         double blend = Math.min(MAX_RELATIVE_WEIGHT, frames / (double) RELATIVE_RAMP_FRAMES);
         double position = (1 - blend) * absolute + blend * relative;
-        return palette(timestampMicros, HUE_SPAN * Math.pow(position, HUE_CURVE), level);
+        return palette(timestampMicros, HUE_SPAN * Math.pow(position, HUE_CURVE), level, tuning);
     }
 
     /** An in-place radix-2 FFT of {@link #re} and {@link #im}. */
@@ -255,16 +261,61 @@ public final class ColorAnalyzer {
         }
     }
 
-    /** The six colours of the colour role for a hue (degrees) and a brightness (0 to 1); the text colours keep a contrast of 7 or more. */
-    private static Frame palette(long timestampMicros, double hue, double level) {
-        double saturation = 0.5 + 0.4 * level;
-        return new Frame(timestampMicros,
-                hsv(hue, 0.55, 0.05 + 0.13 * level),
-                hsv(hue, 0.10, 0.93 + 0.05 * level),
-                hsv(hue, saturation, 0.25 + 0.70 * level),
-                hsv((hue + 150.0) % 360.0, saturation, 0.35 + 0.60 * level),
-                hsv(hue, 0.08, 0.97),
-                hsv(hue, 0.35, 0.12));
+    /**
+     * The six colours of the colour role for a hue (degrees) and a loudness (0 to 1). The loudness moves value and saturation of the
+     * colours: {@code (1 - level)} is how far the music is below its loudest, and the swing says how much of that is taken off the
+     * brightness (the default swing is the palette of the first version). Then the offset of each base colour is added to every colour,
+     * and the texts keep a contrast of 7 or more on their backgrounds: if an offset made a background or a text too light, that
+     * colour is darkened (its hue stays).
+     */
+    private static Frame palette(long timestampMicros, double hue, double level, ColorTuning tuning) {
+        double drop = tuning.swingGain() * (1 - level);
+        double saturation = Math.max(0.0, 0.9 - 0.4 * drop);
+        int[] backgroundDark = hsv(hue, 0.55, Math.max(0.0, 0.18 - 0.13 * drop));
+        int[] backgroundLight = hsv(hue, 0.10, 0.98 - 0.05 * (1 - level));
+        int[] primary = hsv(hue, saturation, Math.max(0.0, 0.95 - 0.70 * drop));
+        int[] accent = hsv((hue + 150.0) % 360.0, saturation, Math.max(0.0, 0.95 - 0.60 * drop));
+        int[] onDark = hsv(hue, 0.08, 0.97);
+        int[] onLight = hsv(hue, 0.35, 0.12);
+        backgroundDark = offset(backgroundDark, tuning);
+        backgroundLight = offset(backgroundLight, tuning);
+        primary = offset(primary, tuning);
+        accent = offset(accent, tuning);
+        onDark = offset(onDark, tuning);
+        onLight = offset(onLight, tuning);
+        backgroundDark = darkenUntilReadable(backgroundDark, onDark);
+        onLight = darkenUntilReadable(onLight, backgroundLight);
+        return new Frame(timestampMicros, backgroundDark, backgroundLight, primary, accent, onDark, onLight);
+    }
+
+    private static int[] offset(int[] c, ColorTuning tuning) {
+        return new int[]{Math.min(255, c[0] + tuning.offset(0)), Math.min(255, c[1] + tuning.offset(1)),
+                Math.min(255, c[2] + tuning.offset(2))};
+    }
+
+    /** The darker colour of a pair, scaled towards black (its hue stays) until its contrast with the lighter one is 7 or more. */
+    private static int[] darkenUntilReadable(int[] dark, int[] light) {
+        int[] c = dark;
+        for (int step = 0; step < 40 && contrast(c, light) < 7.0; step++) {
+            c = new int[]{(int) (c[0] * 0.9), (int) (c[1] * 0.9), (int) (c[2] * 0.9)};
+        }
+        return c;
+    }
+
+    private static double luminance(int[] rgb) {
+        double sum = 0;
+        double[] weight = {0.2126, 0.7152, 0.0722};
+        for (int i = 0; i < 3; i++) {
+            double v = rgb[i] / 255.0;
+            sum += weight[i] * (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4));
+        }
+        return sum;
+    }
+
+    private static double contrast(int[] a, int[] b) {
+        double la = luminance(a);
+        double lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
     }
 
     private static int[] hsv(double hue, double saturation, double value) {

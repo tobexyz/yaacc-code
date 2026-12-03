@@ -54,8 +54,16 @@ public final class SourceIngress {
     /** Twice what the specification allows a source to send in one chunk: a bit of slack, then it is an error. */
     private static final long MAX_CHUNK_MILLIS = 2L * SourceMessages.MAX_CHUNK_MILLIS;
 
+    /** More starts than this are never waiting for an answer: the server alternates start and stop, so a few are the most that can cross. */
+    private static final int MAX_PENDING_STARTS = 4;
+
     private final Target target;
-    private boolean authorised;
+    /**
+     * The starts of the server that the source has not answered with its {@code client-stream/start} yet. The server alternates start and
+     * stop, and a source answers each start with one stream and each stop with one end, in order: so the n-th stream of the source answers the
+     * n-th start, however late it arrives. A server that stops and starts again faster than the answers come back has more than one pending.
+     */
+    private int pendingStarts;
     private boolean stopped;
     private boolean open;
     /** A stream the source opened while the server's stop was on its way: nothing is opened, its audio is dropped until it ends. */
@@ -71,14 +79,13 @@ public final class SourceIngress {
 
     /** The server sent {@code start}: one opening of a stream is authorised. */
     public synchronized void startSent() {
-        authorised = true;
+        pendingStarts = Math.min(pendingStarts + 1, MAX_PENDING_STARTS);
         stopped = false;
     }
 
     /** The server sent {@code stop}: no new stream, and what is in flight is dropped until the source ends its stream. */
     public synchronized void stopSent() {
-        authorised = false;
-        stopped = true;
+        stopped = true; // the starts that are still unanswered stay counted: their answers are on the way and are tolerated
     }
 
     public synchronized boolean isOpen() {
@@ -87,12 +94,17 @@ public final class SourceIngress {
 
     /** @throws ProtocolException a stream nobody asked for, a codec or a format that is not taken */
     public synchronized void onStreamStart(SourceMessages.StreamStart start) throws ProtocolException {
-        if (!open && !authorised) {
+        if (!open) {
             if (stopped) {
+                if (pendingStarts > 0) {
+                    pendingStarts--; // it answers a start that the server has stopped since
+                }
                 late = true; // the start of the source crossed the stop of the server: tolerated, as everything in flight after a stop
                 return;
             }
-            throw new ProtocolException("client-stream/start without a start of the server");
+            if (pendingStarts == 0) {
+                throw new ProtocolException("client-stream/start without a start of the server");
+            }
         }
         if (!"pcm".equals(start.codec) || start.bitDepth != 16 || (start.channels != 1 && start.channels != 2)) {
             throw new ProtocolException("source format not taken");
@@ -103,7 +115,7 @@ public final class SourceIngress {
                 throw new ProtocolException("no group to feed");
             }
             open = true;
-            authorised = false; // a start authorises one opening
+            pendingStarts--; // a start authorises one opening
         }
         channels = start.channels;
         sourceRate = start.sampleRate;
@@ -138,11 +150,11 @@ public final class SourceIngress {
     /** {@code client-stream/end} of the source: the feed is closed; another stream needs another start. */
     public synchronized void onStreamEnd() {
         if (open) {
-            close(); // the end of an open stream: a start that the server sent meanwhile stays authorised
+            close(); // the end of an open stream: a start that the server sent meanwhile stays pending
         } else if (late) {
             late = false; // the end of a stream that crossed the stop: not a decline of the start that the server sent since
-        } else {
-            authorised = false; // an end with no open stream declines the pending start (specification)
+        } else if (pendingStarts > 0) {
+            pendingStarts--; // an end with no open stream declines a pending start (specification)
         }
     }
 

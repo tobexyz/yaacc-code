@@ -157,9 +157,9 @@
     <string name="settings_fcast_v4_summary">À partir d’Android 10, un récepteur dont la clé est connue (par son lien de connexion ou son annonce) est utilisé avec la version 4 chiffrée de FCast. Une clé qui ne correspond pas est refusée, jamais traitée avec la version non chiffrée. Désactivez cette option pour toujours utiliser la version 3 non chiffrée, par exemple si un récepteur ne fonctionne pas avec la version 4. Un récepteur ajouté uniquement par son adresse est toujours utilisé avec la version 3.</string>
     <string name="settings_sendspin_category">Sendspin</string>
     <string name="settings_sendspin_about_title">À propos de Sendspin</string>
-    <string name="settings_sendspin_about_summary">YAACC peut lire de la musique sur des lecteurs Sendspin de votre réseau (les lecteurs sont trouvés sur le réseau ou ajoutés par adresse). Un lecteur qui n\'accepte que des serveurs appairés est appairé avec le jeton d\'appairage qu\'il affiche. Cette application implémente le protocole Sendspin, sauf l\'appairage par code, et n\'est pas affiliée à l\'Open Home Foundation. Sendspin est une marque de l\'Open Home Foundation.</string>
+    <string name="settings_sendspin_about_summary">YAACC peut lire de la musique sur des lecteurs Sendspin de votre réseau (les lecteurs sont trouvés sur le réseau ou ajoutés par adresse). Un lecteur qui n\'accepte que des serveurs appairés est appairé avec le jeton d\'appairage qu\'il affiche. Cette application implémente le protocole Sendspin et n\'est pas affiliée à l\'Open Home Foundation. Sendspin est une marque de l\'Open Home Foundation.</string>
     <string name="settings_sendspin_enabled_title">Prise en charge de Sendspin</string>
-    <string name="settings_sendspin_enabled_summary">Trouvez les lecteurs et serveurs Sendspin de votre réseau, lisez-y de la musique et contrôlez-les. Sendspin est un standard ouvert de son multiroom, utilisé par exemple par Music Assistant.</string>
+    <string name="settings_sendspin_enabled_summary">Trouvez les lecteurs et serveurs Sendspin de votre réseau, lisez-y de la musique et contrôlez-les. Sendspin est un standard ouvert de son multiroom, utilisé par exemple par Music Assistant. Activée par défaut. Tant qu’une page qui affiche Sendspin est ouverte, YAACC envoie des requêtes mDNS sur le réseau et liste chaque lecteur et serveur qui s’annonce ; les annonces ne sont pas authentifiées, décochez donc la case sur les réseaux auxquels vous ne faites pas confiance. Rien n’est lu sur un lecteur avant que vous ne le choisissiez.</string>
     <string name="settings_sendspin_players_title">Lecteurs Sendspin</string>
     <string name="settings_sendspin_players_summary">Ajouter un lecteur par adresse ou le supprimer</string>
     <string name="sendspin_players_hint">Adresse, par exemple 192.168.0.7 ou cuisine.local:8928</string>
@@ -175,8 +175,8 @@
     <string name="settings_sendspin_servers_summary">Ajouter un serveur par adresse ou le supprimer</string>
     <string name="settings_sendspin_legacy_title">Autoriser les appareils non chiffrés</string>
     <string name="settings_sendspin_legacy_summary">Accepte aussi les anciens lecteurs qui ne chiffrent pas leur connexion. D\'autres personnes sur votre réseau pourraient lire ce qui est envoyé. Désactivé par défaut.</string>
-    <string name="settings_sendspin_advertise_title">Autoriser la télécommande</string>
-    <string name="settings_sendspin_advertise_summary">D\'autres appareils peuvent contrôler ce que ce téléphone lit, et les lecteurs qui cherchent un serveur (comme Kodi) peuvent se connecter. Ce téléphone peut toujours lire sur des lecteurs sans cela. Nécessite les services Sendspin.</string>
+    <string name="settings_sendspin_advertise_title">Serveur Sendspin</string>
+    <string name="settings_sendspin_advertise_summary">Fait de ce téléphone un serveur Sendspin auquel d\'autres se connectent : les lecteurs qui cherchent un serveur (comme Kodi) et les contrôleurs (comme un autre téléphone YAACC) peuvent se connecter et contrôler ce que ce téléphone lit. Sans lui, ce téléphone lit toujours sur les lecteurs qu\'il trouve ou que vous ajoutez, et seul ce téléphone le contrôle. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_title">Lecteur Sendspin</string>
     <string name="settings_sendspin_player_summary">D\'autres appareils (un serveur comme Music Assistant ou un autre téléphone YAACC) peuvent lire de la musique sur ce téléphone. Nécessite les services Sendspin.</string>
     <string name="settings_sendspin_player_pcm_title">Prise en charge de PCM</string>
@@ -191,8 +191,6 @@
     <string name="settings_sendspin_player_show_cover_summary">Affiche la pochette de l\'album sur l\'écran d\'affichage de ce téléphone.</string>
     <string name="settings_sendspin_player_show_colors_title">Affichage des couleurs</string>
     <string name="settings_sendspin_player_show_colors_summary">Affiche des couleurs qui suivent la musique sur l\'écran d\'affichage de ce téléphone.</string>
-    <string name="settings_sendspin_player_color_brightness_title">Luminosité de l\'affichage</string>
-    <string name="settings_sendspin_player_color_brightness_summary">La luminosité de l\'écran tant qu\'il n\'affiche que des couleurs.</string>
     <string name="settings_sendspin_services_title">Services Sendspin</string>
     <string name="settings_sendspin_services_summary">Permet à ce téléphone de fonctionner comme lecteur et/ou serveur Sendspin, selon les réglages ci-dessous. L\'application reste alors ouverte en arrière-plan. C\'est aussi l\'interrupteur de la première page.</string>
     <string name="settings_sendspin_announce_title">Le serveur Sendspin envoie des annonces</string>

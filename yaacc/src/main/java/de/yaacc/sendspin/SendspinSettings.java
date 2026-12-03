@@ -25,7 +25,7 @@ package de.yaacc.sendspin;
 public final class SendspinSettings {
     /** The key of the switch that makes the app list and use Sendspin players. */
     public static final String KEY_ENABLED = "settings_sendspin_enabled";
-    public static final boolean ENABLED_DEFAULT = false;
+    public static final boolean ENABLED_DEFAULT = true;
     /** The key of the switch that allows players of the older, unencrypted wire (a protocol that the specification does not define). */
     public static final String KEY_LEGACY = "settings_sendspin_legacy";
     /** Off: only the encrypted protocol of the specification is spoken. */
@@ -187,7 +187,7 @@ public final class SendspinSettings {
     }
 
     /** The name of the server when "network name for local server" is empty: the default of the UPnP server and of Snapcast. */
-    public static final String DEFAULT_SERVER_NAME = "Yaacc";
+    public static final String DEFAULT_SERVER_NAME = "YAACC";
     private static final int MAX_SERVER_NAME = 64;
 
     /**
@@ -234,6 +234,26 @@ public final class SendspinSettings {
             return Math.max(5, Math.min(100, v));
         } catch (RuntimeException damaged) {
             return DEFAULT_COLOR_BRIGHTNESS;
+        }
+    }
+
+    /**
+     * @return whether the sheet of this phone's own card offers the sliders of the colours that this phone <i>makes</i> (a server's task):
+     * only while the server that players connect to is on; the cards of other players always offer them (the hub sends them colours)
+     */
+    public static boolean offersColorTuningOnOwnCard(BooleanSource source) {
+        return isAdvertiseEnabled(source);
+    }
+
+    /** @return whether the sheet of this phone's own card offers the brightness of its colour screen: the player and its colour display are on */
+    public static boolean offersScreenBrightness(BooleanSource source) {
+        if (!isPlayerEnabled(source)) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_PLAYER_SHOW_COLORS, false);
+        } catch (RuntimeException damaged) {
+            return false;
         }
     }
 

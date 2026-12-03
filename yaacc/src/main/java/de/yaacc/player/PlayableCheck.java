@@ -73,6 +73,25 @@ public final class PlayableCheck {
         return isPlaylistFile(item.getMimeType(), item.getUri() == null ? null : item.getUri().toString(), item.getTitle());
     }
 
+    /**
+     * The audio items of a queue, in the same order (a new list, never null): what a player that plays music only (a Snapcast group, a
+     * Sendspin player) takes from a folder that holds more than music, such as the covers of the albums ({@code folder.jpg}) beside
+     * the songs. An item whose type is not known is not taken.
+     */
+    public static List<PlayableItem> audioOnly(List<PlayableItem> items) {
+        List<PlayableItem> kept = new ArrayList<>();
+        if (items == null) {
+            return kept;
+        }
+        for (PlayableItem item : items) {
+            String type = item == null ? null : normalizedType(item.getMimeType());
+            if (type != null && type.startsWith("audio")) {
+                kept.add(item);
+            }
+        }
+        return kept;
+    }
+
     /** The items that can be played as audio: the list without its playlist files, in the same order (a new list, never null). */
     public static List<PlayableItem> withoutPlaylistFiles(List<PlayableItem> items) {
         List<PlayableItem> kept = new ArrayList<>();

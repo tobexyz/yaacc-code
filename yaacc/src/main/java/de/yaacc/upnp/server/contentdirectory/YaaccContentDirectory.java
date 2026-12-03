@@ -549,6 +549,14 @@ public class YaaccContentDirectory {
             result = new ImagesFolderBrowser(getContext());
         } else if (ContentDirectoryIDs.VIDEOS_FOLDER.getId().equals(objectID)) {
             result = new VideosFolderBrowser(getContext());
+        } else if (objectID.startsWith(ContentDirectoryIDs.IMAGES_BY_DATE_FOLDER.getId())
+                || objectID.startsWith(ContentDirectoryIDs.IMAGES_YEAR_PREFIX.getId())
+                || objectID.startsWith(ContentDirectoryIDs.IMAGES_MONTH_PREFIX.getId())) {
+            result = new MediaByDateBrowser(getContext(), MediaByDateBrowser.Kind.IMAGES);
+        } else if (objectID.startsWith(ContentDirectoryIDs.VIDEOS_BY_DATE_FOLDER.getId())
+                || objectID.startsWith(ContentDirectoryIDs.VIDEOS_YEAR_PREFIX.getId())
+                || objectID.startsWith(ContentDirectoryIDs.VIDEOS_MONTH_PREFIX.getId())) {
+            result = new MediaByDateBrowser(getContext(), MediaByDateBrowser.Kind.VIDEOS);
         } else if (ContentDirectoryIDs.VIDEOS_ALL_FOLDER.getId().equals(objectID)) {
             result = new VideosAllFolderBrowser(getContext());
         } else if (ContentDirectoryIDs.VIDEOS_BY_BUCKET_NAMES_FOLDER.getId().equals(objectID)) {

@@ -145,6 +145,8 @@ android {
     testOptions {
         unitTests.returnDefaultValues = true
         unitTests.all { testTask ->
+            // the tests are CPU-bound and independent: half of the cores run test classes at the same time (a class stays on one fork)
+            testTask.maxParallelForks = Math.max(1, (int) (Runtime.runtime.availableProcessors() / 2))
             // opt-in rig tests (tools/snapcast-rig): -Dsnapcast.rig=<host> on the Gradle command line is handed on to
             // the test JVM; without it nothing is set and the rig tests are skipped
             // (snapcast.rig.seconds and snapcast.rig.expectChunks tune the binary protocol rig test); sendspin.rig=<host:port> and

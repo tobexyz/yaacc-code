@@ -75,7 +75,7 @@
     <string name="title_activity_avtransport_player">YAACC externe speler</string>
     <string name="title_activity_multi_content_player">YAACC standaardspeler</string>
     <string name="can_not_start_activity">Kan app niet starten! Reden: </string>
-    <string name="app_descrip">Breng uw UPnP-apparaten samen met Android in uw lokale netwerk!\n<a href="https://www.yaacc.de">www.yaac.de</a>\n\nYAACC is ontwikkeld onder GPLv3. Voel je vrij om het te gebruiken en te delen zonder enige garantie. Licentiedetails zijn gedocumenteerd op (www.gnu.org/licenses/gpl-3.0)\n\nVerdere licenties zijn:\nDe UPnP-implementatie is gebaseerd op Cling (https://github.com/4thline/cling)\nMateriaalontwerppictogrammen en symbolen worden gebruikt (https://github.com/google/material-design-icons) (Apache License 2.0). Bronvermelding van de pictogrammen: https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md\n. Android is een handelsmerk van Google LLC (developer.android.com/about/index.html) Deze toepassing is een onafhankelijke community-implementatie van het FCast-protocol. Ze is niet gelieerd aan FUTO. FCast is een geregistreerd handelsmerk van FUTO.</string>
+    <string name="app_descrip">Breng de mediaapparaten in uw lokale netwerk samen met Android: UPnP/DLNA, OpenHome, MusicCast, Snapcast, Sendspin en FCast!\\n<a href="https://www.yaacc.de">www.yaac.de</a>\n\nYAACC is ontwikkeld onder GPLv3. Voel je vrij om het te gebruiken en te delen zonder enige garantie. Licentiedetails zijn gedocumenteerd op (www.gnu.org/licenses/gpl-3.0)\n\nVerdere licenties zijn:\nDe UPnP-implementatie is gebaseerd op Cling (https://github.com/4thline/cling)\nMateriaalontwerppictogrammen en symbolen worden gebruikt (https://github.com/google/material-design-icons) (Apache License 2.0). Bronvermelding van de pictogrammen: https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md\n. Android is een handelsmerk van Google LLC (developer.android.com/about/index.html) Deze toepassing is een onafhankelijke community-implementatie van het FCast-protocol. Ze is niet gelieerd aan FUTO. FCast is een geregistreerd handelsmerk van FUTO.</string>
     <string name="title_activity_yaacc_upnp_server_control">YAACC UPnP-servercontrole</string>
     <string name="yaacc_upnp_server_stop_server">server stoppen</string>
     <string name="yaacc_upnp_server_start_server">startserver</string>
@@ -87,6 +87,9 @@
     <string name="playerTimeDuration">Duur</string>
     <string name="playerTimeElapsed">Verstreken</string>
     <string name="bucket_names">Galerijen</string>
+    <string name="by_date">Op datum</string>
+    <string name="browse_truncated">Er zijn meer items dan de grootte van de resultatenset toestaat: alleen de eerste %1$d worden gebruikt.</string>
+    <string name="browse_loading_whole_folder">Alle items worden geladen voordat het afspelen begint, tot de grootte van de resultatenset (%1$d) …</string>
     <string name="all_images">Alle afbeeldingen</string>
     <string name="all_videos">Alle video\'s</string>
     <string name="gallery_unnamed">(hoofdmap)</string>
@@ -324,6 +327,8 @@
     <string name="snapcast_row_no_stream">Geen stream</string>
     <string name="snapcast_row_clients_connected">Clients verbonden: %1$d van %2$d</string>
     <string name="snapcast_row_no_clients">Geen clients</string>
+    <string name="snapcast_server_idle_name">Snapcast-server, nog geen client</string>
+    <string name="snapcast_server_idle_hint">Wacht op een client. Zet de Snapcast-client van deze telefoon aan of verbind een Snapcast-client; het tandwiel opent de instellingen.</string>
     <string name="snapcast_row_volume">Volume %1$d%%</string>
     <string name="snapcast_row_muted">gedempt</string>
     <string name="snapcast_row_server_unreachable">server niet bereikbaar</string>
@@ -390,7 +395,7 @@
     <string name="snapcast_client_host_hint">Serveradres, optioneel :poort (standaard 1704)</string>
     <string name="snapcast_client_latency_hint">Handmatige latentie in ms (positief speelt eerder)</string>
     <string name="snapcast_client_start">Starten</string>
-    <string name="snapcast_client_stop">Stoppen</string>
+    <string name="snapcast_client_stop">Verbreken</string>
     <string name="snapcast_client_apply_latency">Latentie toepassen</string>
     <string name="snapcast_client_copy_trace">Trace kopiëren</string>
     <string name="snapcast_client_trace_copied">Trace naar het klembord gekopieerd</string>
@@ -666,7 +671,7 @@
     <string name="sendspin_player_notification_title">Sendspin-speler</string>
     <string name="sendspin_player_notification_waiting">Wacht op een server</string>
     <string name="sendspin_player_notification_playing">Speelt van %1$s</string>
-    <string name="sendspin_player_notification_stop">Uitschakelen</string>
+    <string name="sendspin_player_notification_stop">Deactiveren</string>
     <string name="sendspin_self_state_off">luistert nog niet</string>
     <string name="sendspin_self_state_waiting">wacht op een server</string>
     <string name="sendspin_self_state_connected">verbonden met %1$s</string>
@@ -720,6 +725,14 @@
     <string name="sendspin_codepair_round">Niet juist. Lees de nieuwe code op het apparaat af (poging %1$d) en voer hem in.</string>
     <string name="sendspin_codepair_enter_now">Voer de code in die het apparaat toont.</string>
     <string name="sendspin_codepair_working">Code wordt met het apparaat gecontroleerd…</string>
+    <string name="sendspin_color_title">Kleuren van de muziek</string>
+    <string name="sendspin_color_explain" formatted="false">De kleuren die deze telefoon voor displays maakt zolang hij speelt. Rood, groen en blauw voegen zoveel van de basiskleur aan elke kleur toe; de uitslag bepaalt hoe sterk het volume de helderheid beweegt (70 % is de oorspronkelijke waarde).</string>
+    <string name="sendspin_color_red">Verschuiving rood: %1$d %%</string>
+    <string name="sendspin_color_green">Verschuiving groen: %1$d %%</string>
+    <string name="sendspin_color_blue">Verschuiving blauw: %1$d %%</string>
+    <string name="sendspin_color_swing">Uitslag van de helderheid met het volume: %1$d %%</string>
+    <string name="sendspin_color_reset">Kleuren terugzetten</string>
+    <string name="sendspin_color_screen">Helderheid van het scherm als het alleen kleuren toont: %1$d %%</string>
     <string name="sendspin_self_code_title">Koppelen met code</string>
     <string name="sendspin_self_code_explain">Een server kan met dit telefoon koppelen met een code in plaats van het token. Open hier het koppelvenster en voer dan de getoonde code (of de vaste code) in op de server. Alleen een handeling op deze telefoon opent het venster.</string>
     <string name="sendspin_self_code_open">Koppelvenster openen</string>
@@ -741,7 +754,7 @@
     <string name="sendspin_report_copied">Rapport gekopieerd</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Instellingen van Sendspin</string>
-    <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon Sendspin-diensten, Bediening op afstand toestaan en Sendspin-server stuurt aankondigingen aan. Wordt hij nog steeds niet gevonden, open dan op deze telefoon Instellingen > Sendspin voor het zoekrapport.</string>
+    <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon Sendspin-diensten, Sendspin-server en Sendspin-server stuurt aankondigingen aan. Wordt hij nog steeds niet gevonden, open dan op deze telefoon Instellingen > Sendspin voor het zoekrapport.</string>
     <string name="sendspin_remote_connecting">Verbinden met de server van die telefoon. Is koppelen nodig, open dan het tandwiel van deze kaart. Probeer het zo opnieuw.</string>
     <string name="renderer_source_this_device">Dit apparaat</string>
     <string name="renderer_source_sendspin">Sendspin</string>
@@ -756,5 +769,5 @@
     <string name="search_content">Zoeken op deze server</string>
     <string name="snapcast_server_notification_title">Snapcast-server</string>
     <string name="snapcast_server_notification_text">Verbonden clients: %1$d</string>
-    <string name="snapcast_server_stop">Stoppen</string>
+    <string name="snapcast_server_stop">Deactiveren</string>
 </resources>

@@ -30,6 +30,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 
 import de.yaacc.R;
+import de.yaacc.settings.SettingsActivity;
 import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.snapcast.SnapcastHub;
 import de.yaacc.snapcast.SnapcastReceivers;
@@ -104,12 +105,19 @@ final class SnapcastRowBinder {
             views.yxcSettings.setContentDescription(context.getString(R.string.snapcast_row_settings));
             views.yxcSettings.setOnClickListener(v -> {
                 keyFocus.touched(id);
+                if (device.isIdle()) {
+                    // the server of this phone has no client yet: there is no group to manage, the gear leads to the Snapcast settings
+                    v.getContext().startActivity(SettingsActivity.snapcastIntent(v.getContext()));
+                    return;
+                }
                 if (sheet != null && sheet.isShowing()) {
                     return; // a second tap does not open another sheet
                 }
                 sheet = SnapcastGroupSheet.show(context, device);
             });
-            if (views.yxcToggle != null) {
+            if (views.yxcToggle != null && device.isIdle()) {
+                views.yxcToggle.setVisibility(View.GONE); // no group to link clients to
+            } else if (views.yxcToggle != null) {
                 // the link icon of the MusicCast card: it opens the sheet that links clients to the group and unlinks them
                 views.yxcToggle.setVisibility(View.VISIBLE);
                 views.yxcToggle.setContentDescription(context.getString(R.string.snapcast_row_link));
@@ -123,8 +131,8 @@ final class SnapcastRowBinder {
             }
         }
         for (View button : new View[]{views.btnPlay, views.btnPause, views.btnStop}) {
-            button.setEnabled(true);
-            button.setAlpha(1f);
+            button.setEnabled(!device.isIdle()); // nobody listens to the server yet: there is nothing to play to
+            button.setAlpha(device.isIdle() ? 0.4f : 1f);
         }
         final SnapcastControls controls = SnapcastUi.controls(context);
         views.volume.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
@@ -265,8 +273,9 @@ final class SnapcastRowBinder {
         SnapcastRowText.Row row = rowOf(device);
         if (views.yxcText != null) {
             // the endpoint and the stream name are the server's words: cleaned by SnapcastRowText, plain setText
-            if (!row.getText().contentEquals(views.yxcText.getText())) {
-                views.yxcText.setText(row.getText());
+            CharSequence text = device.isIdle() ? context.getString(R.string.snapcast_server_idle_hint) : row.getText();
+            if (!text.toString().contentEquals(views.yxcText.getText())) {
+                views.yxcText.setText(text);
             }
             views.yxcText.setVisibility(View.VISIBLE);
         }

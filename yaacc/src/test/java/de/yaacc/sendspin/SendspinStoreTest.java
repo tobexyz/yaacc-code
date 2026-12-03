@@ -145,8 +145,8 @@ public class SendspinStoreTest {
 
     @Test
     public void theSearchRunsWheneverSendspinSupportIsOn() {
-        assertFalse("everything at its default: Sendspin is off", SendspinSettings.isDiscoveryEnabled((key, def) -> def));
-        assertTrue(SendspinSettings.isDiscoveryEnabled((key, def) -> SendspinSettings.KEY_ENABLED.equals(key) || def));
+        assertTrue("everything at its default: Sendspin is on (owner, release test)", SendspinSettings.isDiscoveryEnabled((key, def) -> def));
+        assertFalse("cleared: off", SendspinSettings.isDiscoveryEnabled((key, def) -> !SendspinSettings.KEY_ENABLED.equals(key) && def));
         assertFalse(SendspinSettings.isDiscoveryEnabled(null));
         assertFalse(SendspinSettings.isDiscoveryEnabled((key, def) -> {
             throw new ClassCastException();
@@ -156,9 +156,10 @@ public class SendspinStoreTest {
     }
 
     @Test
-    public void theSwitchIsOffByDefaultAndForAnUnreadableValue() {
+    public void theSwitchIsOnByDefaultAndOffForAnUnreadableValue() {
         assertFalse(SendspinSettings.isEnabled(null));
-        assertFalse(SendspinSettings.isEnabled((key, def) -> def));
+        assertTrue(SendspinSettings.isEnabled((key, def) -> def));
+        assertFalse(SendspinSettings.isEnabled((key, def) -> false));
         assertTrue(SendspinSettings.isEnabled((key, def) -> true));
         assertFalse(SendspinSettings.isEnabled((key, def) -> {
             throw new ClassCastException();

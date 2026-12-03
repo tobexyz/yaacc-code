@@ -52,6 +52,9 @@ local.properties
 
 # the self-signed test key of the FCast test receiver (tools/fcast-rig, --speaks 4)
 tools/fcast-rig/.rig-cert/
-
+.sendspin-rig
 # generated test music of the Music Assistant rig
 tools/sendspin-rig/music-assistant/music/
+
+# swap files of the Kate editor
+*.kate-swp

@@ -76,7 +76,7 @@
     <string name="title_activity_avtransport_player">YAACC remote player</string>
     <string name="title_activity_multi_content_player">YAACC default player</string>
     <string name="can_not_start_activity">"Can not start app! Reason: "</string>
-    <string name="app_descrip">Bring your UPnP devices in your local network together with android!  <a href="https://www.yaacc.de">www.yaacc.de</a>  YAACC is developed under GPLv3. Feel free to use and share it without any warranty. Licence details are documented at (www.gnu.org/licenses/gpl-3.0)  Further licences are: The UPnP implementation is based on Cling (https://github.com/4thline/cling) Material design icons and symbols are used (https://github.com/google/material-design-icons) (Apache License 2.0). Icon credits: https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md . Android is a trademark of Google LLC (developer.android.com/about/index.html ) This application is an independent community implementation of the FCast protocol. It is not affiliated with FUTO. FCast is a registered trademark of FUTO.</string>
+    <string name="app_descrip">Bring the media devices in your local network together with Android: UPnP/DLNA, OpenHome, MusicCast, Snapcast, Sendspin and FCast!  <a href="https://www.yaacc.de">www.yaacc.de</a>  YAACC is developed under GPLv3. Feel free to use and share it without any warranty. Licence details are documented at (www.gnu.org/licenses/gpl-3.0)  Further licences are: The UPnP implementation is based on Cling (https://github.com/4thline/cling) Material design icons and symbols are used (https://github.com/google/material-design-icons) (Apache License 2.0). Icon credits: https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md . Android is a trademark of Google LLC (developer.android.com/about/index.html ) This application is an independent community implementation of the FCast protocol. It is not affiliated with FUTO. FCast is a registered trademark of FUTO.</string>
     <string name="title_activity_yaacc_upnp_server_control">YAACC UPnP server control</string>
     <string name="yaacc_upnp_server_stop_server">stop server</string>
     <string name="yaacc_upnp_server_start_server">start server</string>
@@ -89,6 +89,9 @@
     <string name="playerTimeSeparator" translatable="false"> / </string>
     <string name="playerTimeElapsed">Elapsed</string>
     <string name="bucket_names">Galleries</string>
+    <string name="by_date">By date</string>
+    <string name="browse_truncated">There are more items than the result set size allows: only the first %1$d are used.</string>
+    <string name="browse_loading_whole_folder">Loading all items before playing, up to the result set size (%1$d) …</string>
     <string name="all_images">All images</string>
     <string name="all_videos">All videos</string>
     <string name="gallery_unnamed">(root folder)</string>
@@ -329,6 +332,8 @@
     <string name="snapcast_row_no_stream">No stream</string>
     <string name="snapcast_row_clients_connected">Clients connected: %1$d of %2$d</string>
     <string name="snapcast_row_no_clients">No clients</string>
+    <string name="snapcast_server_idle_name">Snapcast server, no client yet</string>
+    <string name="snapcast_server_idle_hint">Waiting for a client. Switch on the Snapcast client of this phone or connect a Snapcast client; the gear opens the settings.</string>
     <string name="snapcast_row_volume">Volume %1$d%%</string>
     <string name="snapcast_row_muted">muted</string>
     <string name="snapcast_row_server_unreachable">server unreachable</string>
@@ -395,7 +400,7 @@
     <string name="snapcast_client_host_hint">Server address, optional :port (default 1704)</string>
     <string name="snapcast_client_latency_hint">Manual latency in ms (positive plays earlier)</string>
     <string name="snapcast_client_start">Start</string>
-    <string name="snapcast_client_stop">Stop</string>
+    <string name="snapcast_client_stop">Disconnect</string>
     <string name="snapcast_client_apply_latency">Apply latency</string>
     <string name="snapcast_client_copy_trace">Copy trace</string>
     <string name="snapcast_client_trace_copied">Trace copied to the clipboard</string>
@@ -671,7 +676,7 @@
     <string name="sendspin_player_notification_title">Sendspin player</string>
     <string name="sendspin_player_notification_waiting">Waiting for a server</string>
     <string name="sendspin_player_notification_playing">Playing from %1$s</string>
-    <string name="sendspin_player_notification_stop">Switch off</string>
+    <string name="sendspin_player_notification_stop">Disable</string>
     <string name="sendspin_self_state_off">not listening yet</string>
     <string name="sendspin_self_state_waiting">waiting for a server</string>
     <string name="sendspin_self_state_connected">connected to %1$s</string>
@@ -725,6 +730,14 @@
     <string name="sendspin_codepair_round">Not right. Read the new code on the device (attempt %1$d) and enter it.</string>
     <string name="sendspin_codepair_enter_now">Enter the code the device shows.</string>
     <string name="sendspin_codepair_working">Checking the code with the device…</string>
+    <string name="sendspin_color_title">Colours of the music</string>
+    <string name="sendspin_color_explain" formatted="false">The colours that this phone makes for displays while it plays. Red, green and blue add that much of the colour to every colour; the swing says how strongly the loudness moves the brightness (70 % is the original).</string>
+    <string name="sendspin_color_red">Red offset: %1$d %%</string>
+    <string name="sendspin_color_green">Green offset: %1$d %%</string>
+    <string name="sendspin_color_blue">Blue offset: %1$d %%</string>
+    <string name="sendspin_color_swing">Brightness swing with the loudness: %1$d %%</string>
+    <string name="sendspin_color_reset">Reset the colours</string>
+    <string name="sendspin_color_screen">Screen brightness while only colours show: %1$d %%</string>
     <string name="sendspin_self_code_title">Pairing with a code</string>
     <string name="sendspin_self_code_explain">A server can pair with this phone using a code instead of the token. Open the pairing window here, then enter the code that appears (or the fixed code) in the server. Only a gesture on this phone opens the window.</string>
     <string name="sendspin_self_code_open">Open pairing window</string>
@@ -746,7 +759,7 @@
     <string name="sendspin_report_copied">Report copied</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Sendspin settings</string>
-    <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch on Sendspin services, Allow remote control and Sendspin server sends advertisements. If it still is not found, open Settings > Sendspin on this phone for the discovery report.</string>
+    <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch on Sendspin services, Sendspin server and Sendspin server sends advertisements. If it still is not found, open Settings > Sendspin on this phone for the discovery report.</string>
     <string name="sendspin_remote_connecting">Connecting to the server of that phone. If it needs pairing, open the gear of this card. Try again in a moment.</string>
     <string name="renderer_source_this_device">This device</string>
     <string name="renderer_source_sendspin">Sendspin</string>
@@ -761,5 +774,5 @@
     <string name="search_content">Search on this server</string>
     <string name="snapcast_server_notification_title">Snapcast server</string>
     <string name="snapcast_server_notification_text">Clients connected: %1$d</string>
-    <string name="snapcast_server_stop">Stop</string>
+    <string name="snapcast_server_stop">Disable</string>
 </resources>

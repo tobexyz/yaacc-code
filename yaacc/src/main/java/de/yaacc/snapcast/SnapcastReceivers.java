@@ -579,6 +579,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
                 if (view == null || view.status == null) {
                     continue;
                 }
+                boolean anyListed = false;
                 for (SnapcastGroup group : view.status.getGroups()) {
                     if (result.size() >= MAX_GROUPS) {
                         break servers; // the rest would be cut anyway: do not build it
@@ -592,6 +593,17 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
                         continue; // every client of the group has been offline for a while: nothing to play to
                     }
                     SnapcastGroupDevice device = deviceLocked(entry.getKey(), shown, offlineLocked(view, shown), texts, serverNameOf(entry));
+                    if (device != null) {
+                        result.add(device);
+                        seen.add(device.getIdentity().getUdn().getIdentifierString());
+                        anyListed = true;
+                    }
+                }
+                // a YAACC server with no group in the list (no client yet, or only offline or elsewhere shown ones from earlier) has
+                // a placeholder card, so that the running server can be found
+                SnapcastGroup idle = anyListed || result.size() >= MAX_GROUPS ? null : SnapcastIdleGroup.of(view.status);
+                if (idle != null) {
+                    SnapcastGroupDevice device = deviceLocked(entry.getKey(), idle, offlineLocked(view, idle), texts, serverNameOf(entry));
                     if (device != null) {
                         result.add(device);
                         seen.add(device.getIdentity().getUdn().getIdentifierString());
@@ -641,6 +653,16 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             return true;
         }
         return now - since < OFFLINE_CLIENT_GRACE_MILLIS;
+    }
+
+    /** The group of this id in the status, the placeholder group of an empty YAACC server included. */
+    private static SnapcastGroup findGroupOf(SnapcastServerStatus status, String groupId) {
+        SnapcastGroup found = status.findGroup(groupId);
+        if (found != null) {
+            return found;
+        }
+        SnapcastGroup idle = SnapcastIdleGroup.of(status); // only for a YAACC server
+        return idle != null && idle.getId().equals(groupId) ? idle : null;
     }
 
     /** A group with no client at all is kept (the server decides what it holds); a group of clients is listed while one of them is online. */
@@ -759,7 +781,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
             if (view == null || view.status == null) {
                 return null;
             }
-            SnapcastGroup group = view.status.findGroup(id.getGroupId());
+            SnapcastGroup group = findGroupOf(view.status, id.getGroupId());
             if (group == null) {
                 return null;
             }
@@ -854,7 +876,7 @@ public final class SnapcastReceivers implements SnapcastGroupSource {
         synchronized (lock) {
             View view = views.get(id.getServerKey());
             SnapcastServerStatus status = view == null ? null : view.status;
-            SnapcastGroup group = status == null ? null : status.findGroup(id.getGroupId());
+            SnapcastGroup group = status == null ? null : findGroupOf(status, id.getGroupId());
             SnapcastMergedClients merged = mergedLocked(entries);
             return new GroupState(id.getServerKey(), id.getGroupId(), group, status, view != null && view.online,
                     group == null ? null : merged.visible(id.getServerKey(), group),

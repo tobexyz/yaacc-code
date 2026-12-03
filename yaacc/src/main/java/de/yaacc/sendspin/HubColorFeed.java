@@ -25,6 +25,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
+import java.util.function.Supplier;
+
+import de.yaacc.sendspin.control.ColorTuning;
 
 /**
  * The colours of the music, per group (the colour role of the server). The streamer of a group hands every chunk of its stream to
@@ -55,6 +58,7 @@ public final class HubColorFeed {
     private final BooleanSupplier wanted;
     private final LongSupplier nowMillis;
     private final LongSupplier serverMicros;
+    private final Supplier<ColorTuning> tuning;
     private final Map<String, Entry> entries = new HashMap<>();
 
     /**
@@ -63,6 +67,12 @@ public final class HubColorFeed {
      * @param serverMicros the clock of the stream: the time the chunks are stamped with
      */
     public HubColorFeed(BooleanSupplier wanted, LongSupplier nowMillis, LongSupplier serverMicros) {
+        this(wanted, nowMillis, serverMicros, () -> ColorTuning.DEFAULT);
+    }
+
+    /** @param tuning what the owner set for the colours; read with every chunk, so a change is heard within a frame */
+    public HubColorFeed(BooleanSupplier wanted, LongSupplier nowMillis, LongSupplier serverMicros, Supplier<ColorTuning> tuning) {
+        this.tuning = tuning;
         this.wanted = wanted;
         this.nowMillis = nowMillis;
         this.serverMicros = serverMicros;
@@ -91,6 +101,7 @@ public final class HubColorFeed {
             }
             analyzer = entry.analyzer;
         }
+        analyzer.setTuning(tuning.get());
         // the analysis is the streamer thread's alone (one thread feeds a group); only the result is shared
         ColorAnalyzer.Frame frame = analyzer.feed(timestampMicros, pcm, offset, length);
         if (frame != null) {

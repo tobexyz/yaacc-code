@@ -113,7 +113,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
                         new SnapcastRpc.Config(), MonotonicClock.SYSTEM, null),
                 scheduler,
                 () -> new SnapcastGroupDevice.Labels(this.context.getString(R.string.snapcast_group),
-                        this.context.getString(R.string.snapcast_offline)),
+                        this.context.getString(R.string.snapcast_offline), this.context.getString(R.string.snapcast_server_idle_name)),
                 CLOSE_GRACE_MILLIS);
         // the phone's own client ids, the current one and the old per-server ones of this install (task 12.19), for the merge of the lists
         this.receivers.setOwnIdsSource(servers -> SnapcastClientIdentities.ownIds(this.context, servers));
@@ -182,7 +182,7 @@ public final class SnapcastHub implements SnapcastGroupSource {
 
     private String phoneName() {
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(context);
-        return preferences.getString(context.getString(R.string.settings_local_server_name_key), "Yaacc");
+        return preferences.getString(context.getString(R.string.settings_local_server_name_key), "YAACC");
     }
 
     /** The app-wide hub if it exists already, else null (the exit must not create it just to ask). */

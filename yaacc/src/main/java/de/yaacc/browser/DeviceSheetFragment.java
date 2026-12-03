@@ -270,17 +270,24 @@ public class DeviceSheetFragment extends BottomSheetDialogFragment {
                 args == null ? null : args.getStringArrayList(ARG_INITIAL_IDS),
                 PickContent.offering(args == null || args.getBoolean(ARG_OFFER_AUDIO_ONLY, true)))
                 : new DeviceSheetAdapter(requireContext(), upnpClient);
-        if (!isTouchInput()) {
-            adapter.requestInitialFocus();
-        }
         list.setAdapter(adapter);
         adapter.refresh();
         listFresh = true;
+        // the remote control (D-pad): in the picker the focus starts on OK when a receiver is ticked already (the choice of last time),
+        // so that Enter starts the playback; otherwise, and in the normal sheet, on the first receiver
+        boolean focusOk = isPickMode() && !adapter.pickedIds().isEmpty();
+        if (!isTouchInput() && !focusOk) {
+            adapter.requestInitialFocus();
+        }
         if (!isPickMode()) {
             live = new ReceiverLiveUpdates(ReceiverLiveUpdates.forApp(upnpClient, handler), adapter);
         }
         if (isPickMode()) {
             setUpPickViews(view);
+            if (!isTouchInput() && focusOk) {
+                View confirm = view.findViewById(R.id.deviceSheetPickConfirm);
+                confirm.post(confirm::requestFocus);
+            }
         }
     }
 

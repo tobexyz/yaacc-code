@@ -32,6 +32,7 @@ public final class OpusSupport {
     }
 
     /** True when the platform of this API level has an Opus encoder (the device may still lack it: the factory says). */
+    @androidx.annotation.ChecksSdkIntAtLeast(api = 29, parameter = 0)
     public static boolean platformHasEncoder(int sdkInt) {
         return sdkInt >= FIRST_API_WITH_ENCODER;
     }

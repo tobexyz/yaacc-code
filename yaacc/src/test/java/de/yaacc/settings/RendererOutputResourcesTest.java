@@ -242,7 +242,7 @@ public class RendererOutputResourcesTest {
     @Test
     public void theDocumentationTellsTheDisclosureWhereTheOutputIsDescribed() throws Exception {
         // the docs live one level above the module directory
-        for (String file : new String[]{"../README.md", "../CHANGELOG.md", "../docs/settings.md"}) {
+        for (String file : new String[]{"../CHANGELOG.md", "../docs/settings.md"}) { // the README only points to the documentation since 2026-12-01
             String text = read(file);
             int at = text.indexOf("renderer_output");
             String paragraph = at >= 0 ? text.substring(at) : text;

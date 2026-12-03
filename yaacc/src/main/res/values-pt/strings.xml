@@ -76,7 +76,7 @@
     <string name="title_activity_avtransport_player">Leitor remoto YAACC</string>
     <string name="title_activity_multi_content_player">Jogador padrão YAACC</string>
     <string name="can_not_start_activity">Não é possível iniciar o aplicativo! Razão:</string>
-    <string name="app_descrip">Reúna seus dispositivos UPnP em sua rede local com o Android!  <a href="https://www.yaacc.de">www.yaacc.de</a> YAACC é desenvolvido sob GPLv3. Sinta-se à vontade para usá-lo e compartilhá-lo sem qualquer garantia. Os detalhes da licença estão documentados em (www.gnu.org/licenses/gpl-3.0) Outras licenças são: A implementação UPnP é baseada em Cling (https://github.com/4thline/cling) Ícones e símbolos de design de material são usados ​​( https://github.com/google/material-design-icons) (Apache License 2.0). Créditos dos ícones: https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md. Android é uma marca registrada da Google LLC (developer.android.com/about/index.html) Esta aplicação é uma implementação comunitária independente do protocolo FCast. Não é afiliada à FUTO. FCast é uma marca registada da FUTO.</string>
+    <string name="app_descrip">Reúna os dispositivos multimédia da sua rede local com o Android: UPnP/DLNA, OpenHome, MusicCast, Snapcast, Sendspin e FCast!  <a href="https://www.yaacc.de">www.yaacc.de</a> YAACC é desenvolvido sob GPLv3. Sinta-se à vontade para usá-lo e compartilhá-lo sem qualquer garantia. Os detalhes da licença estão documentados em (www.gnu.org/licenses/gpl-3.0) Outras licenças são: A implementação UPnP é baseada em Cling (https://github.com/4thline/cling) Ícones e símbolos de design de material são usados ​​( https://github.com/google/material-design-icons) (Apache License 2.0). Créditos dos ícones: https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md. Android é uma marca registrada da Google LLC (developer.android.com/about/index.html) Esta aplicação é uma implementação comunitária independente do protocolo FCast. Não é afiliada à FUTO. FCast é uma marca registada da FUTO.</string>
     <string name="title_activity_yaacc_upnp_server_control">Controle de servidor YAACC UPnP</string>
     <string name="yaacc_upnp_server_stop_server">parar servidor</string>
     <string name="yaacc_upnp_server_start_server">iniciar servidor</string>
@@ -88,6 +88,9 @@
     <string name="playerTimeDuration">Duração</string>
     <string name="playerTimeElapsed">Decorrido</string>
     <string name="bucket_names">Galerias</string>
+    <string name="by_date">Por data</string>
+    <string name="browse_truncated">Há mais itens do que o tamanho do conjunto de resultados permite: só os primeiros %1$d são usados.</string>
+    <string name="browse_loading_whole_folder">A carregar todos os itens antes de reproduzir, até ao tamanho do conjunto de resultados (%1$d) …</string>
     <string name="all_images">Todas as imagens</string>
     <string name="all_videos">Todos os vídeos</string>
     <string name="gallery_unnamed">(pasta raiz)</string>
@@ -328,6 +331,8 @@
     <string name="snapcast_row_no_stream">Sem fluxo</string>
     <string name="snapcast_row_clients_connected">Clientes ligados: %1$d de %2$d</string>
     <string name="snapcast_row_no_clients">Sem clientes</string>
+    <string name="snapcast_server_idle_name">Servidor Snapcast, ainda sem cliente</string>
+    <string name="snapcast_server_idle_hint">À espera de um cliente. Ative o cliente Snapcast deste telefone ou ligue um cliente Snapcast; a engrenagem abre as definições.</string>
     <string name="snapcast_row_volume">Volume %1$d%%</string>
     <string name="snapcast_row_muted">silenciado</string>
     <string name="snapcast_row_server_unreachable">servidor inacessível</string>
@@ -394,7 +399,7 @@
     <string name="snapcast_client_host_hint">Endereço do servidor, :porta opcional (predefinição 1704)</string>
     <string name="snapcast_client_latency_hint">Latência manual em ms (positivo reproduz mais cedo)</string>
     <string name="snapcast_client_start">Iniciar</string>
-    <string name="snapcast_client_stop">Parar</string>
+    <string name="snapcast_client_stop">Desconectar</string>
     <string name="snapcast_client_apply_latency">Aplicar latência</string>
     <string name="snapcast_client_copy_trace">Copiar rastreio</string>
     <string name="snapcast_client_trace_copied">Rastreio copiado para a área de transferência</string>
@@ -724,6 +729,14 @@
     <string name="sendspin_codepair_round">Não está certo. Leia o novo código no dispositivo (tentativa %1$d) e digite-o.</string>
     <string name="sendspin_codepair_enter_now">Digite o código mostrado pelo dispositivo.</string>
     <string name="sendspin_codepair_working">Verificando o código com o dispositivo…</string>
+    <string name="sendspin_color_title">Cores da música</string>
+    <string name="sendspin_color_explain" formatted="false">As cores que este telemóvel cria para os ecrãs enquanto reproduz. Vermelho, verde e azul juntam essa parte da cor de base a cada cor; a oscilação indica quanto o volume move o brilho (70 % é o valor original).</string>
+    <string name="sendspin_color_red">Desvio do vermelho: %1$d %%</string>
+    <string name="sendspin_color_green">Desvio do verde: %1$d %%</string>
+    <string name="sendspin_color_blue">Desvio do azul: %1$d %%</string>
+    <string name="sendspin_color_swing">Oscilação do brilho com o volume: %1$d %%</string>
+    <string name="sendspin_color_reset">Repor as cores</string>
+    <string name="sendspin_color_screen">Brilho do ecrã quando só mostra cores: %1$d %%</string>
     <string name="sendspin_self_code_title">Pareamento com código</string>
     <string name="sendspin_self_code_explain">Um servidor pode parear com este telefone por um código em vez do token. Abra aqui a janela de pareamento e digite no servidor o código que aparece (ou o código fixo). Somente um gesto neste telefone abre a janela.</string>
     <string name="sendspin_self_code_open">Abrir janela de pareamento</string>
@@ -745,7 +758,7 @@
     <string name="sendspin_report_copied">Relatório copiado</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Definições do Sendspin</string>
-    <string name="sendspin_remote_none">Nenhum servidor de outro telefone YAACC foi encontrado para controlar. Nesse telefone, ative Serviços do Sendspin, Permitir controle remoto e O servidor Sendspin envia anúncios. Se ainda não for encontrado, abra Configurações > Sendspin neste telefone para ver o relatório de busca.</string>
+    <string name="sendspin_remote_none">Nenhum servidor de outro telefone YAACC foi encontrado para controlar. Nesse telefone, ative Serviços do Sendspin, Servidor Sendspin e O servidor Sendspin envia anúncios. Se ainda não for encontrado, abra Configurações > Sendspin neste telefone para ver o relatório de busca.</string>
     <string name="sendspin_remote_connecting">Conectando ao servidor desse telefone. Se precisar de emparelhamento, abra a engrenagem deste cartão. Tente de novo em instantes.</string>
     <string name="renderer_source_this_device">Este dispositivo</string>
     <string name="renderer_source_sendspin">Sendspin</string>
@@ -760,5 +773,5 @@
     <string name="search_content">Pesquisar neste servidor</string>
     <string name="snapcast_server_notification_title">Servidor Snapcast</string>
     <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
-    <string name="snapcast_server_stop">Parar</string>
+    <string name="snapcast_server_stop">Desativar</string>
 </resources>

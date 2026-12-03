@@ -75,7 +75,7 @@
     <string name="title_activity_avtransport_player">YAACC 远程播放器</string>
     <string name="title_activity_multi_content_player">YAACC 默认播放器</string>
     <string name="can_not_start_activity">"无法启动应用！原因： "</string>
-    <string name="app_descrip">用安卓把本地网络的 UPnP 设备聚合到一处。 <a href="https://www.yaacc.de">www.yaacc.de</a>  YAACC 在 GPLv3 许可证下开发。请随意使用和分享，没有任何担保。许可证详情位于 (www.gnu.org/licenses/gpl-3.0)  。进一步许可证：UPnP 实现基于 Cling (https://github.com/4thline/cling) 使用了 Material 设计图标和符号 (https://github.com/google/material-design-icons) (Apache License 2.0). 图标来源说明：https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md 。Android 是 Google LLC 的商标 (developer.android.com/about/index.html ) 本应用是 FCast 协议的独立社区实现，与 FUTO 无关联。FCast 是 FUTO 的注册商标。</string>
+    <string name="app_descrip">用安卓把本地网络中的媒体设备聚合到一处：UPnP/DLNA、OpenHome、MusicCast、Snapcast、Sendspin 和 FCast。 <a href="https://www.yaacc.de">www.yaacc.de</a>  YAACC 在 GPLv3 许可证下开发。请随意使用和分享，没有任何担保。许可证详情位于 (www.gnu.org/licenses/gpl-3.0)  。进一步许可证：UPnP 实现基于 Cling (https://github.com/4thline/cling) 使用了 Material 设计图标和符号 (https://github.com/google/material-design-icons) (Apache License 2.0). 图标来源说明：https://github.com/tobexyz/yaacc-code/blob/develop/ICONS.md 。Android 是 Google LLC 的商标 (developer.android.com/about/index.html ) 本应用是 FCast 协议的独立社区实现，与 FUTO 无关联。FCast 是 FUTO 的注册商标。</string>
     <string name="title_activity_yaacc_upnp_server_control">YAACC UPnP 服务器控制</string>
     <string name="yaacc_upnp_server_stop_server">停止服务器</string>
     <string name="yaacc_upnp_server_start_server">启动服务器</string>
@@ -87,6 +87,9 @@
     <string name="playerTimeDuration">时长</string>
     <string name="playerTimeElapsed">已播放时间</string>
     <string name="bucket_names">图库</string>
+    <string name="by_date">按日期</string>
+    <string name="browse_truncated">项目数超过结果集大小的限制：仅使用前 %1$d 个。</string>
+    <string name="browse_loading_whole_folder">播放前正在加载所有项目，最多为结果集大小（%1$d）……</string>
     <string name="all_images">所有图片</string>
     <string name="all_videos">所有视频</string>
     <string name="gallery_unnamed">（根目录）</string>
@@ -320,6 +323,8 @@
     <string name="snapcast_row_no_stream">无音频流</string>
     <string name="snapcast_row_clients_connected">已连接客户端：%1$d / %2$d</string>
     <string name="snapcast_row_no_clients">没有客户端</string>
+    <string name="snapcast_server_idle_name">Snapcast 服务器，尚无客户端</string>
+    <string name="snapcast_server_idle_hint">正在等待客户端。请开启本手机的 Snapcast 客户端，或连接一个 Snapcast 客户端；齿轮图标可打开设置。</string>
     <string name="snapcast_row_volume">音量 %1$d%%</string>
     <string name="snapcast_row_muted">已静音</string>
     <string name="snapcast_row_server_unreachable">服务器无法连接</string>
@@ -386,7 +391,7 @@
     <string name="snapcast_client_host_hint">服务器地址，可选 :端口（默认 1704）</string>
     <string name="snapcast_client_latency_hint">手动延迟（毫秒，正值提前播放）</string>
     <string name="snapcast_client_start">开始</string>
-    <string name="snapcast_client_stop">停止</string>
+    <string name="snapcast_client_stop">断开连接</string>
     <string name="snapcast_client_apply_latency">应用延迟</string>
     <string name="snapcast_client_copy_trace">复制跟踪</string>
     <string name="snapcast_client_trace_copied">跟踪已复制到剪贴板</string>
@@ -662,7 +667,7 @@
     <string name="sendspin_player_notification_title">Sendspin 播放器</string>
     <string name="sendspin_player_notification_waiting">等待服务器</string>
     <string name="sendspin_player_notification_playing">正在播放来自 %1$s</string>
-    <string name="sendspin_player_notification_stop">关闭</string>
+    <string name="sendspin_player_notification_stop">停用</string>
     <string name="sendspin_self_state_off">尚未监听</string>
     <string name="sendspin_self_state_waiting">等待服务器</string>
     <string name="sendspin_self_state_connected">已连接到 %1$s</string>
@@ -716,6 +721,14 @@
     <string name="sendspin_codepair_round">不正确。请读取设备上的新代码（第 %1$d 次）并输入。</string>
     <string name="sendspin_codepair_enter_now">输入设备显示的代码。</string>
     <string name="sendspin_codepair_working">正在与设备核对代码…</string>
+    <string name="sendspin_color_title">音乐的颜色</string>
+    <string name="sendspin_color_explain" formatted="false">本机播放时为显示设备生成的颜色。红、绿、蓝会把相应比例的基色加到每种颜色上；亮度幅度决定音量对亮度的影响有多大（70 % 为原始值）。</string>
+    <string name="sendspin_color_red">红色偏移：%1$d %%</string>
+    <string name="sendspin_color_green">绿色偏移：%1$d %%</string>
+    <string name="sendspin_color_blue">蓝色偏移：%1$d %%</string>
+    <string name="sendspin_color_swing">亮度随音量变化的幅度：%1$d %%</string>
+    <string name="sendspin_color_reset">重置颜色</string>
+    <string name="sendspin_color_screen">仅显示颜色时的屏幕亮度：%1$d %%</string>
     <string name="sendspin_self_code_title">代码配对</string>
     <string name="sendspin_self_code_explain">服务器可以用代码代替令牌与此手机配对。在此打开配对窗口，然后在服务器中输入出现的代码（或固定代码）。只有在此手机上的操作才能打开窗口。</string>
     <string name="sendspin_self_code_open">打开配对窗口</string>
@@ -737,7 +750,7 @@
     <string name="sendspin_report_copied">报告已复制</string>
     <string name="sendspin_switch_label">Sendspin</string>
     <string name="sendspin_switch_settings">Sendspin 设置</string>
-    <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、允许远程控制和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
+    <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、Sendspin 服务器和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
     <string name="sendspin_remote_connecting">正在连接那部手机的服务器。如需配对，请打开此卡片的齿轮。请稍后再试。</string>
     <string name="renderer_source_this_device">此设备</string>
     <string name="renderer_source_sendspin">Sendspin</string>
@@ -752,5 +765,5 @@
     <string name="search_content">在此服务器上搜索</string>
     <string name="snapcast_server_notification_title">Snapcast 服务器</string>
     <string name="snapcast_server_notification_text">已连接的客户端：%1$d</string>
-    <string name="snapcast_server_stop">停止</string>
+    <string name="snapcast_server_stop">停用</string>
 </resources>

@@ -987,7 +987,7 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
     }
 
     private String getLocalServerName() {
-        return preferences.getString(getApplicationContext().getString(R.string.settings_local_server_name_key), "Yaacc");
+        return preferences.getString(getApplicationContext().getString(R.string.settings_local_server_name_key), "YAACC");
     }
 
     /**

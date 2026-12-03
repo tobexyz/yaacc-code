@@ -25,6 +25,7 @@ import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -193,6 +194,30 @@ public class PlayableCheckTest {
         item.setMimeType(mime);
         item.setTitle(title);
         return item;
+    }
+
+    @Test
+    public void onlyTheAudioItemsOfAMixedFolderAreKeptInTheirOrder() {
+        PlayableItem one = item("audio/mpeg", "One");
+        PlayableItem cover = item("image/jpeg", "folder.jpg");
+        PlayableItem two = item("Audio/FLAC; x=1", "Two");
+        PlayableItem video = item("video/mp4", "Clip");
+        PlayableItem unknown = item(null, "?");
+
+        List<PlayableItem> kept = PlayableCheck.audioOnly(Arrays.asList(one, cover, two, video, unknown, null));
+
+        assertEquals(Arrays.asList(one, two), kept);
+        assertTrue(PlayableCheck.audioOnly(Collections.singletonList(cover)).isEmpty());
+        assertTrue(PlayableCheck.audioOnly(null).isEmpty());
+    }
+
+    @Test
+    public void aSnapcastGroupAndASendspinPlayerPlayMusicOnly() {
+        de.yaacc.sendspin.hub.Endpoint endpoint = de.yaacc.sendspin.hub.Endpoint.inbound("192.168.1.8");
+
+        assertTrue(PlayerService.playsMusicOnly(de.yaacc.sendspin.SendspinReceiverDevice.of(endpoint, "Kitchen")));
+        assertTrue(PlayerService.playsMusicOnly(de.yaacc.sendspin.SendspinReceiverDevice.ofServer(endpoint, "Music Assistant")));
+        assertFalse(PlayerService.playsMusicOnly(null));
     }
 
     @Test

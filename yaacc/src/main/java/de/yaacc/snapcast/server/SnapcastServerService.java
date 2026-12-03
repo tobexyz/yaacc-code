@@ -58,7 +58,10 @@ import de.yaacc.util.YaaccLogger;
 public final class SnapcastServerService extends Service {
 
     static final String ACTION_START = "de.yaacc.multiroom.server.START";
+    /** The stop button of the notification: the user switches the server off, so its own switch goes off, too. */
     static final String ACTION_STOP = "de.yaacc.multiroom.server.STOP";
+    /** Ends the server because the settings say it does not run (for example the services are off); the switch of the server stays as the user set it. */
+    static final String ACTION_END = "de.yaacc.multiroom.server.END";
 
     private static final int STREAM_PORT = 1704;
     private static final int CONTROL_PORT = 1705;
@@ -86,7 +89,7 @@ public final class SnapcastServerService extends Service {
             if (de.yaacc.snapcast.SnapcastSettings.serverRuns(preferences::getBoolean)) {
                 ContextCompat.startForegroundService(app, new Intent(app, SnapcastServerService.class).setAction(ACTION_START));
             } else if (SnapcastServerRuntime.isRunning()) {
-                app.startService(new Intent(app, SnapcastServerService.class).setAction(ACTION_STOP));
+                app.startService(new Intent(app, SnapcastServerService.class).setAction(ACTION_END));
             }
         } catch (IllegalStateException backgroundStartRefused) {
             YaaccLogger.w(SnapcastServerService.class.getName(), "the start of the Snapcast server was refused: "
@@ -108,6 +111,11 @@ public final class SnapcastServerService extends Service {
         if (ACTION_STOP.equals(intent.getAction())) {
             // the stop button of the notification switches the server off, so that it does not come back with the app
             PreferenceManager.getDefaultSharedPreferences(this).edit().putBoolean(SnapcastServerSettings.KEY_ENABLED, false).apply();
+            shutDown();
+            stopSelf();
+            return START_NOT_STICKY;
+        }
+        if (ACTION_END.equals(intent.getAction())) {
             shutDown();
             stopSelf();
             return START_NOT_STICKY;
@@ -139,7 +147,7 @@ public final class SnapcastServerService extends Service {
             return;
         }
         SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(this);
-        String phone = preferences.getString(getString(R.string.settings_local_server_name_key), "Yaacc");
+        String phone = preferences.getString(getString(R.string.settings_local_server_name_key), "YAACC");
         state = new ServerState(phone, BuildConfig.VERSION_NAME, SnapcastServerSettings.DEFAULT_BUFFER_MS,
                 () -> UUID.randomUUID().toString(), System::currentTimeMillis);
         store = new ServerStore(new ServerStore.Backing() {

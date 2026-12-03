@@ -857,6 +857,6 @@ public final class SnapcastClientService extends Service {
      * The name the UPnP server announces (the same preference and default as the Snapcast feed uses).
      */
     private String phoneName() {
-        return PreferenceManager.getDefaultSharedPreferences(this).getString(getString(R.string.settings_local_server_name_key), "Yaacc");
+        return PreferenceManager.getDefaultSharedPreferences(this).getString(getString(R.string.settings_local_server_name_key), "YAACC");
     }
 }

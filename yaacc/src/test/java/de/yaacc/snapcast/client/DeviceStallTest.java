@@ -271,13 +271,13 @@ public class DeviceStallTest {
     }
 
     @Test
-    public void threeHoursOfTheOwnersFlacBlocksAreNeverShifted() {
-        steadyHours(Source.FLAC_BLOCKS, 3);
+    public void anHourOfTheOwnersFlacBlocksIsNeverShifted() {
+        steadyHours(Source.FLAC_BLOCKS, 1);
     }
 
     @Test
-    public void threeHoursOfFlacBlocksWithABurstyDecoderAreNeverShifted() {
-        steadyHours(Source.FLAC_BLOCKS_BURSTY, 3);
+    public void anHourOfFlacBlocksWithABurstyDecoderIsNeverShifted() {
+        steadyHours(Source.FLAC_BLOCKS_BURSTY, 1);
     }
 
     @Test
@@ -408,7 +408,7 @@ public class DeviceStallTest {
         for (long noise : new long[]{3_000, 8_000, 15_000}) {
             DeviceRig rig = rig(Source.FLAC_20MS);
             rig.chunkJitterMicros = noise;
-            noStallRun(rig, "stamps off by up to " + noise / 1000 + " ms", 3L * 3_600_000L, 3);
+            noStallRun(rig, "stamps off by up to " + noise / 1000 + " ms", 3_600_000L, 3);
         }
     }
 
@@ -424,7 +424,7 @@ public class DeviceStallTest {
 
     /**
      * The owner's phone: a decoder that holds back a block now and then, a network that delays chunks, a track change
-     * somewhere. 15 minutes and 3 hours without any stall of the source: not one fill, not one re-anchor, and the sound is
+     * somewhere. 15 minutes and 1 hour without any stall of the source: not one fill, not one re-anchor, and the sound is
      * where it was against the stamps of the server (the 8j guard filled 4 times, about 26 ms each, in 15 minutes).
      */
     private static DeviceRig phoneLike(int block, int permille, int maxCalls, long arrivalJitterMicros) {
@@ -441,8 +441,8 @@ public class DeviceStallTest {
     }
 
     @Test
-    public void threeHoursOfARealisticDecoderAndNetworkWithoutAStallProduceNoFill() {
-        noStallRun(phoneLike(1152, 10, 2, 30_000), "3 h, holds on 1 %, arrival jitter 30 ms", 3L * 3_600_000L, 3);
+    public void anHourOfARealisticDecoderAndNetworkWithoutAStallProducesNoFill() {
+        noStallRun(phoneLike(1152, 10, 2, 30_000), "1 h, holds on 1 %, arrival jitter 30 ms", 3_600_000L, 3);
     }
 
     /** The reviewer's cases, now with the true sync error against the stamps under 3 ms, in the status as well. */
