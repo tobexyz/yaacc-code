@@ -131,7 +131,7 @@
     <string name="settings_snapcast_servers_title">Snapcast 服务器</string>
     <string name="settings_snapcast_servers_summary">按地址添加服务器，或移除服务器</string>
     <string name="settings_snapcast_about_title">Snapcast 的要求</string>
-    <string name="settings_snapcast_about_summary">YAACC 向现有的 Snapcast 服务器播放；你的网络中需要有一台可访问的服务器。</string>
+    <string name="settings_snapcast_about_summary">YAACC 向现有的 Snapcast 服务器播放；你的网络中需要有一台可访问的服务器。Snapcast 是其作者的开源项目的名称；YAACC 与其无关联。</string>
     <string name="settings_snapcast_client_title">Snapcast 客户端</string>
     <string name="settings_snapcast_client_summary">让这部手机作为 Snapcast 客户端工作：其卡片会出现在接收设备中，卡片上的电源按钮可连接和断开它。它会随应用重新连接（如果启用了开机启动，重启后也会）。默认关闭。音频和控制均未加密发送。需要 Snapcast 服务。</string>
     <string name="settings_snapcast_client_open_title">Snapcast 客户端详情</string>
