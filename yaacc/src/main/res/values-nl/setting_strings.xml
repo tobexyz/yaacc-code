@@ -131,7 +131,7 @@
     <string name="settings_snapcast_servers_title">Snapcast-servers</string>
     <string name="settings_snapcast_servers_summary">Servers op adres toevoegen of verwijderen</string>
     <string name="settings_snapcast_about_title">Wat Snapcast nodig heeft</string>
-    <string name="settings_snapcast_about_summary">YAACC speelt af naar een bestaande Snapcast-server; er moet er een bereikbaar zijn in uw netwerk.</string>
+    <string name="settings_snapcast_about_summary">YAACC speelt af naar een bestaande Snapcast-server; er moet er een bereikbaar zijn in uw netwerk. Snapcast is de naam van een open-sourceproject van zijn auteurs; YAACC is er niet aan gelieerd.</string>
     <string name="settings_snapcast_client_title">Snapcast-client</string>
     <string name="settings_snapcast_client_summary">Laat deze telefoon als Snapcast-client werken: de kaart verschijnt bij de ontvangers en de aan/uit-knop van de kaart verbindt en verbreekt de verbinding. Hij verbindt opnieuw met de app (en na een herstart als starten bij het opstarten aan staat). Standaard uit. Audio en besturing worden onversleuteld verzonden. Vereist de Snapcast-diensten.</string>
     <string name="settings_snapcast_client_open_title">Details van de Snapcast-client</string>

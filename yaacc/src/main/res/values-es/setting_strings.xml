@@ -131,7 +131,7 @@
     <string name="settings_snapcast_servers_title">Servidores Snapcast</string>
     <string name="settings_snapcast_servers_summary">Añadir servidores por dirección o quitarlos</string>
     <string name="settings_snapcast_about_title">Qué necesita Snapcast</string>
-    <string name="settings_snapcast_about_summary">YAACC reproduce en un servidor Snapcast existente; necesita uno accesible en su red.</string>
+    <string name="settings_snapcast_about_summary">YAACC reproduce en un servidor Snapcast existente; necesita uno accesible en su red. Snapcast es el nombre de un proyecto de código abierto de sus autores; YAACC no está afiliado a él.</string>
     <string name="settings_snapcast_client_title">Cliente Snapcast</string>
     <string name="settings_snapcast_client_summary">Permite que este teléfono actúe como cliente Snapcast: su tarjeta aparece entre los receptores y el botón de encendido de la tarjeta lo conecta y desconecta. Se vuelve a conectar con la app (y tras un reinicio si el inicio al arrancar está activado). Desactivado de forma predeterminada. El audio y el control se envían sin cifrar. Necesita los servicios de Snapcast.</string>
     <string name="settings_snapcast_client_open_title">Detalles del cliente Snapcast</string>
