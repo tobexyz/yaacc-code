@@ -158,7 +158,8 @@ final class LocalPickController {
     /** The system's permissions for a stream of our own: the screen capture, and for the device audio the recording permission too. */
     private boolean livePermissionsAvailable(boolean audio) {
         Context context = app.getApplicationContext();
-        return de.yaacc.upnp.server.media.MediaProjectionHelper.hasPermission()
+        return android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q
+                && de.yaacc.upnp.server.media.MediaProjectionHelper.hasPermission()
                 && (!audio || androidx.core.content.ContextCompat.checkSelfPermission(context,
                 android.Manifest.permission.RECORD_AUDIO) == android.content.pm.PackageManager.PERMISSION_GRANTED);
     }

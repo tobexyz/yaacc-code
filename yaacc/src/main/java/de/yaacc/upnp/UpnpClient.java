@@ -2602,11 +2602,17 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     }
 
     private static java.io.InputStream openAudioStream(YaaccUpnpServerService service) throws java.io.IOException {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return null; // the capture of the device audio needs Android 10
+        }
         de.yaacc.upnp.server.media.SystemAudioCaptureService capture = service.getAudioCapture();
         return capture == null ? null : capture.getInputStream();
     }
 
     private static java.io.InputStream openVideoStream(YaaccUpnpServerService service) throws java.io.IOException {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return null; // the screen cast stream needs Android 10
+        }
         de.yaacc.upnp.server.media.ScreenCastCaptureService capture = service.getVideoCapture();
         return capture == null || !capture.isCapturing() ? null : capture.createInputStream();
     }

@@ -120,7 +120,9 @@ public class ServerListFragment extends Fragment implements
                         StreamingPermissionHelper.REQUEST_CODE_RECORD_AUDIO);
                 return;
             }
-            requestScreenCapturePermission();
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                requestScreenCapturePermission(); // the live streams of this phone need Android 10
+            }
         });
     }
 
