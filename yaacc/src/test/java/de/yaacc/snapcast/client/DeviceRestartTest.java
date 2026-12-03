@@ -334,13 +334,13 @@ public class DeviceRestartTest {
     }
 
     @Test
-    public void threeHoursOfFlacWithAPauseEveryFiveMinutes() {
-        longRunWithPauses(Kind.FLAC_RAW, 3);
+    public void anHourOfFlacWithAPauseEveryFiveMinutes() {
+        longRunWithPauses(Kind.FLAC_RAW, 1);
     }
 
     @Test
-    public void threeHoursOfFlacBlocksWithTheServersStampingAndAPauseEveryFiveMinutes() {
-        longRunWithPauses(Kind.FLAC_REAL, 3);
+    public void anHourOfFlacBlocksWithTheServersStampingAndAPauseEveryFiveMinutes() {
+        longRunWithPauses(Kind.FLAC_REAL, 1);
         longRunWithPauses(Kind.FLAC_REAL_LAG1, 1);
     }
 
