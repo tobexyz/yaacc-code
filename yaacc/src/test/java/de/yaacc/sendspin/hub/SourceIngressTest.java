@@ -138,6 +138,40 @@ public class SourceIngressTest {
         assertEquals(1, recorder.opened);
     }
 
+    /**
+     * The operator pauses and plays again faster than the answers of the source come back (found as a rare failure of the end to end test
+     * under load): start, stop and start are sent, and the source answers with a stream, an end and a stream, in this order.
+     */
+    @Test
+    public void aStopAndANewStartSentBeforeTheAnswersOfTheSourceAreAnsweredInOrder() throws Exception {
+        ingress.startSent();
+        ingress.stopSent();
+        ingress.startSent();
+        ingress.onStreamStart(start("pcm", 2, 48000, 16)); // the answer to the first start
+        ingress.onStreamEnd(); // the answer to the stop
+        ingress.onStreamStart(start("pcm", 2, 48000, 16)); // the answer to the second start: not "a stream nobody asked for"
+        assertEquals(2, recorder.opened);
+        assertEquals(1, recorder.closed);
+        assertTrue(ingress.onChunk(chunk(480, 2)));
+        assertTrue("the audio of the second stream is played", recorder.written.size() > 0);
+    }
+
+    @Test
+    public void aStartAndTwoStopsAndStartsThatAllCrossAreToleratedAndNothingIsOpened() throws Exception {
+        ingress.startSent();
+        ingress.stopSent();
+        ingress.startSent();
+        ingress.stopSent();
+        ingress.onStreamStart(start("pcm", 2, 48000, 16));
+        ingress.onStreamEnd();
+        ingress.onStreamStart(start("pcm", 2, 48000, 16));
+        ingress.onStreamEnd();
+        assertEquals(0, recorder.opened);
+        ingress.startSent(); // the operator takes the source again after all the answers came
+        ingress.onStreamStart(start("pcm", 2, 48000, 16));
+        assertEquals("a later start opens the feed", 1, recorder.opened);
+    }
+
     @Test
     public void anEndWhileNoStreamIsOpenDeclinesTheStart() throws Exception {
         ingress.startSent();
