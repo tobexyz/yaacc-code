@@ -731,7 +731,7 @@
     <string name="sendspin_codepair_enter_now">Enter the code the device shows.</string>
     <string name="sendspin_codepair_working">Checking the code with the device…</string>
     <string name="sendspin_color_title">Colours of the music</string>
-    <string name="sendspin_color_explain">The colours that this phone makes for displays while it plays. Red, green and blue add that much of the colour to every colour; the swing says how strongly the loudness moves the brightness (70 % is the original).</string>
+    <string name="sendspin_color_explain" formatted="false">The colours that this phone makes for displays while it plays. Red, green and blue add that much of the colour to every colour; the swing says how strongly the loudness moves the brightness (70 % is the original).</string>
     <string name="sendspin_color_red">Red offset: %1$d %%</string>
     <string name="sendspin_color_green">Green offset: %1$d %%</string>
     <string name="sendspin_color_blue">Blue offset: %1$d %%</string>

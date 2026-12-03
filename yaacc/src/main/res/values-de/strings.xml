@@ -726,7 +726,7 @@
     <string name="sendspin_codepair_enter_now">Gib den Code ein, den das Gerät anzeigt.</string>
     <string name="sendspin_codepair_working">Code wird mit dem Gerät geprüft …</string>
     <string name="sendspin_color_title">Farben der Musik</string>
-    <string name="sendspin_color_explain">Die Farben, die dieses Telefon für Anzeigen erzeugt, solange es spielt. Rot, Grün und Blau fügen jeder Farbe so viel von der Grundfarbe hinzu; der Ausschlag sagt, wie stark die Lautstärke die Helligkeit bewegt (70 % ist der ursprüngliche Wert).</string>
+    <string name="sendspin_color_explain" formatted="false">Die Farben, die dieses Telefon für Anzeigen erzeugt, solange es spielt. Rot, Grün und Blau fügen jeder Farbe so viel von der Grundfarbe hinzu; der Ausschlag sagt, wie stark die Lautstärke die Helligkeit bewegt (70 % ist der ursprüngliche Wert).</string>
     <string name="sendspin_color_red">Rot-Versatz: %1$d %%</string>
     <string name="sendspin_color_green">Grün-Versatz: %1$d %%</string>
     <string name="sendspin_color_blue">Blau-Versatz: %1$d %%</string>

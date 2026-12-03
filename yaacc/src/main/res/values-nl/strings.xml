@@ -726,7 +726,7 @@
     <string name="sendspin_codepair_enter_now">Voer de code in die het apparaat toont.</string>
     <string name="sendspin_codepair_working">Code wordt met het apparaat gecontroleerd…</string>
     <string name="sendspin_color_title">Kleuren van de muziek</string>
-    <string name="sendspin_color_explain">De kleuren die deze telefoon voor displays maakt zolang hij speelt. Rood, groen en blauw voegen zoveel van de basiskleur aan elke kleur toe; de uitslag bepaalt hoe sterk het volume de helderheid beweegt (70 % is de oorspronkelijke waarde).</string>
+    <string name="sendspin_color_explain" formatted="false">De kleuren die deze telefoon voor displays maakt zolang hij speelt. Rood, groen en blauw voegen zoveel van de basiskleur aan elke kleur toe; de uitslag bepaalt hoe sterk het volume de helderheid beweegt (70 % is de oorspronkelijke waarde).</string>
     <string name="sendspin_color_red">Verschuiving rood: %1$d %%</string>
     <string name="sendspin_color_green">Verschuiving groen: %1$d %%</string>
     <string name="sendspin_color_blue">Verschuiving blauw: %1$d %%</string>

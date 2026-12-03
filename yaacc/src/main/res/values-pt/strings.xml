@@ -730,7 +730,7 @@
     <string name="sendspin_codepair_enter_now">Digite o código mostrado pelo dispositivo.</string>
     <string name="sendspin_codepair_working">Verificando o código com o dispositivo…</string>
     <string name="sendspin_color_title">Cores da música</string>
-    <string name="sendspin_color_explain">As cores que este telemóvel cria para os ecrãs enquanto reproduz. Vermelho, verde e azul juntam essa parte da cor de base a cada cor; a oscilação indica quanto o volume move o brilho (70 % é o valor original).</string>
+    <string name="sendspin_color_explain" formatted="false">As cores que este telemóvel cria para os ecrãs enquanto reproduz. Vermelho, verde e azul juntam essa parte da cor de base a cada cor; a oscilação indica quanto o volume move o brilho (70 % é o valor original).</string>
     <string name="sendspin_color_red">Desvio do vermelho: %1$d %%</string>
     <string name="sendspin_color_green">Desvio do verde: %1$d %%</string>
     <string name="sendspin_color_blue">Desvio do azul: %1$d %%</string>

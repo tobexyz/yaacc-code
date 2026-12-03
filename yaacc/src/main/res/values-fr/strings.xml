@@ -730,7 +730,7 @@
     <string name="sendspin_codepair_enter_now">Saisissez le code affiché par l\'appareil.</string>
     <string name="sendspin_codepair_working">Vérification du code avec l\'appareil…</string>
     <string name="sendspin_color_title">Couleurs de la musique</string>
-    <string name="sendspin_color_explain">Les couleurs que ce téléphone produit pour les écrans pendant la lecture. Rouge, vert et bleu ajoutent cette part de la couleur de base à chaque couleur ; l\'amplitude dit à quel point le volume fait varier la luminosité (70 % : valeur d\'origine).</string>
+    <string name="sendspin_color_explain" formatted="false">Les couleurs que ce téléphone produit pour les écrans pendant la lecture. Rouge, vert et bleu ajoutent cette part de la couleur de base à chaque couleur ; l\'amplitude dit à quel point le volume fait varier la luminosité (70 % : valeur d\'origine).</string>
     <string name="sendspin_color_red">Décalage du rouge : %1$d %%</string>
     <string name="sendspin_color_green">Décalage du vert : %1$d %%</string>
     <string name="sendspin_color_blue">Décalage du bleu : %1$d %%</string>

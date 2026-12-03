@@ -722,7 +722,7 @@
     <string name="sendspin_codepair_enter_now">输入设备显示的代码。</string>
     <string name="sendspin_codepair_working">正在与设备核对代码…</string>
     <string name="sendspin_color_title">音乐的颜色</string>
-    <string name="sendspin_color_explain">本机播放时为显示设备生成的颜色。红、绿、蓝会把相应比例的基色加到每种颜色上；亮度幅度决定音量对亮度的影响有多大（70 % 为原始值）。</string>
+    <string name="sendspin_color_explain" formatted="false">本机播放时为显示设备生成的颜色。红、绿、蓝会把相应比例的基色加到每种颜色上；亮度幅度决定音量对亮度的影响有多大（70 % 为原始值）。</string>
     <string name="sendspin_color_red">红色偏移：%1$d %%</string>
     <string name="sendspin_color_green">绿色偏移：%1$d %%</string>
     <string name="sendspin_color_blue">蓝色偏移：%1$d %%</string>
