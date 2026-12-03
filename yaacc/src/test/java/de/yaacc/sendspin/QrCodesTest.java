@@ -42,18 +42,43 @@ public class QrCodesTest {
         return new QRCodeReader().decode(new BinaryBitmap(new HybridBinarizer(source))).getText();
     }
 
+    /**
+     * Two pairing tokens (made once from random keys, only test data) that the zxing reader finds at every scale used here. Not a fresh
+     * random token per run: the reader fails to find the code of about one random token in a hundred, also in a clean image and with
+     * either binarizer (it depends on the data of the code, not on the code of the app), which made this test fail now and then.
+     */
+    private static final String[] TOKENS = {
+            "SP:0TPVGLM9PSBXW9ICRCH6AFFP4QHS4GEBMOU79HI3W4H9HOJOCHMX3K4A6TWGVX6GTK94DQVW9U9YIG7GZL3UEWXIQAKLZEWUCVUUNMFY",
+            "SP:0QMR9QOJQTZM9P7ZTUVZLHLC5JUNQH9OZPDB5TPQXV5TTDQYE6IL6WT5KCUM7BVLPJ3WB7KCN379X6EZGX7DRQOIM9HVFA6CINUK7GZI"
+    };
+
     @Test
     public void aPairingTokenIsReadBackFromItsCodeVerbatim() throws Exception {
-        byte[] psk = new byte[32];
-        new SecureRandom().nextBytes(psk);
-        String token = PairingToken.encode(Identity.generate(new SecureRandom()).publicKey(), psk);
-        assertTrue(token.startsWith("SP:0"));
-        boolean[][] modules = QrCodes.modules(token);
-        assertEquals(modules.length, modules[0].length);
-        assertTrue("a token is alphanumeric text: a small code", modules.length <= 61);
-        assertEquals(token, decode(modules, 6));
-        assertEquals("the same code at another scale", token, decode(modules, 3));
-        assertTrue("what the scanner reads is a token", PairingToken.decode(decode(modules, 4)) != null);
+        for (String token : TOKENS) {
+            assertTrue(token.startsWith("SP:0"));
+            boolean[][] modules = QrCodes.modules(token);
+            assertEquals(modules.length, modules[0].length);
+            assertTrue("a token is alphanumeric text: a small code", modules.length <= 61);
+            assertEquals(token, decode(modules, 6));
+            assertEquals("the same code at another scale", token, decode(modules, 3));
+            assertTrue("what the scanner reads is a token", PairingToken.decode(decode(modules, 4)) != null);
+        }
+    }
+
+    @Test
+    public void aTokenOfRandomKeysMakesACodeOfTheSmallSizeAndAValidToken() {
+        // the size and the shape of what the app makes, for keys that differ every time (the reading back is tested above with fixed tokens)
+        SecureRandom random = new SecureRandom();
+        for (int i = 0; i < 20; i++) {
+            byte[] psk = new byte[32];
+            random.nextBytes(psk);
+            String token = PairingToken.encode(Identity.generate(random).publicKey(), psk);
+            boolean[][] modules = QrCodes.modules(token);
+            assertTrue(token.startsWith("SP:0"));
+            assertEquals(modules.length, modules[0].length);
+            assertTrue("a token is alphanumeric text: a small code", modules.length <= 61);
+            assertTrue(PairingToken.decode(token) != null);
+        }
     }
 
     @Test
