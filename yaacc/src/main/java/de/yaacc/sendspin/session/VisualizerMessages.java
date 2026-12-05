@@ -220,6 +220,15 @@ public final class VisualizerMessages {
 
     // ------------------------------------------------------------------ the messages of the client
 
+    /** The bytes of frames a client of this app holds ahead of their time: a second of every type at the highest rate is a few kilobytes. */
+    public static final long CLIENT_BUFFER_CAPACITY = 64 * 1024L;
+
+    /** True if a {@code stream/clear} concerns the visualizer: it names the role or no role at all. */
+    public static boolean clearsRole(JSONObject p) throws ProtocolException {
+        List<String> roles = ControllerMessages.parseStreamEndRoles(p);
+        return roles == null || roles.contains(ROLE);
+    }
+
     /** The {@code visualizer@v1_support} object of {@code client/hello}: the size of the buffer for the frames that are sent ahead. */
     public static JSONObject supportObject(long bufferCapacityBytes) {
         try {
