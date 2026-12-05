@@ -267,6 +267,33 @@ public class VisualizerStreamTest {
     }
 
     @Test
+    public void theMemoryOfTheBufferIsBoundedAlsoForALargeSpectrum() throws Exception {
+        VisualizerStream stream = new VisualizerStream();
+        String start = VisualizerMessages.streamStart(NOW, Arrays.asList("spectrum"), 30,
+                new VisualizerMessages.Spectrum(VisualizerMessages.MAX_CLIENT_BINS, "lin", 0, 20000), null);
+        stream.start(VisualizerMessages.parseStreamStart(new JSONObject(start).getJSONObject("payload")));
+        int[] bins = new int[VisualizerMessages.MAX_CLIENT_BINS];
+        for (int i = 0; i < VisualizerStream.MAX_BUFFERED; i++) {
+            give(stream, spectrum(NOW + 1_000 + i, bins), NOW);
+        }
+        assertTrue("at most " + VisualizerStream.MAX_BUFFERED_VALUES + " values are kept: " + stream.buffered(),
+                (long) stream.buffered() * VisualizerMessages.MAX_CLIENT_BINS <= VisualizerStream.MAX_BUFFERED_VALUES);
+        assertTrue(stream.buffered() > 0);
+    }
+
+    @Test
+    public void aServerThatAnnouncesMoreBinsThanTheClientTakesIsAProtocolError() throws Exception {
+        String start = VisualizerMessages.streamStart(NOW, Arrays.asList("spectrum"), 30,
+                new VisualizerMessages.Spectrum(VisualizerMessages.MAX_CLIENT_BINS + 1, "lin", 0, 20000), null);
+        try {
+            VisualizerMessages.parseStreamStart(new JSONObject(start).getJSONObject("payload"));
+            fail("the object is refused");
+        } catch (ProtocolException expected) {
+            // closed
+        }
+    }
+
+    @Test
     public void theVersionChangesOnlyWhenWhatIsShownChanges() throws Exception {
         VisualizerStream stream = started("loudness");
         long v0 = stream.version();
