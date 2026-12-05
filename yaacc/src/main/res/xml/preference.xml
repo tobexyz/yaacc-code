@@ -250,6 +250,14 @@
             android:key="@string/settings_sendspin_player_show_visualizer"
             android:summary="@string/settings_sendspin_player_show_visualizer_summary"
             android:title="@string/settings_sendspin_player_show_visualizer_title" />
+        <ListPreference
+            android:defaultValue="bars"
+            android:dependency="@string/settings_sendspin_player_show_visualizer"
+            android:entries="@array/visualizer_style_entries"
+            android:entryValues="@array/visualizer_style_values"
+            android:key="@string/settings_sendspin_player_visualizer_style"
+            android:summary="@string/settings_sendspin_player_visualizer_style_summary"
+            android:title="@string/settings_sendspin_player_visualizer_style_title" />
         <Preference
             android:key="@string/settings_sendspin_players"
             android:summary="@string/settings_sendspin_players_summary"

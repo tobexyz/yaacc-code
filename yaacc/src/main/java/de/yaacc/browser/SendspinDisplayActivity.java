@@ -25,6 +25,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -39,6 +40,7 @@ import de.yaacc.sendspin.player.DisplayLook;
 import de.yaacc.sendspin.player.DisplaySnapshot;
 import de.yaacc.sendspin.player.SendspinPlayerHost;
 import de.yaacc.sendspin.player.SendspinPlayerRuntime;
+import de.yaacc.sendspin.player.VisualizerStyle;
 
 /**
  * The display of this phone as a Sendspin player (issue #325, task 11.5): what a server shows on it through the metadata, artwork and
@@ -56,7 +58,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout root;
     private ImageView cover;
-    private VisualizerBarsView visualizer;
+    private VisualizerCanvasView visualizer;
     private TextView title;
     private TextView artist;
     private TextView album;
@@ -65,6 +67,8 @@ public class SendspinDisplayActivity extends AppCompatActivity {
     private long shownVersion = -1;
     private de.yaacc.sendspin.control.ColorTuning tuning;
     private long tuningReadAt;
+    private VisualizerStyle style;
+    private long styleReadAt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -84,7 +88,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         cover.setAdjustViewBounds(true);
         cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(cover, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
-        visualizer = new VisualizerBarsView(this);
+        visualizer = new VisualizerCanvasView(this);
         visualizer.setVisibility(View.GONE);
         root.addView(visualizer, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (160 * density)));
         title = text(28f, true);
@@ -100,6 +104,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         hint.setText(R.string.sendspin_display_waiting);
         root.addView(hint);
         root.setOnClickListener(v -> finish());
+        root.setOnLongClickListener(v -> cycleStyle(true));
         setContentView(root);
         hideSystemBars();
     }
@@ -178,7 +183,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         int foreground = look.foreground;
         if (s.visualizer != null) {
             visualizer.setVisibility(View.VISIBLE);
-            visualizer.show(s.visualizer, colourTuning());
+            visualizer.show(s.visualizer, colourTuning(), visualizerStyle());
             // with a cover the bars are a strip under it; without one they have the screen
             boolean alone = s.artwork == null;
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) visualizer.getLayoutParams();
@@ -221,6 +226,34 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             tuningReadAt = now;
         }
         return tuning;
+    }
+
+    /** The style of the visualizer (setting), read at most once a second. */
+    private VisualizerStyle visualizerStyle() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (style == null || now - styleReadAt > 1000L) {
+            style = VisualizerStyle.fromStored(android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                    .getString(VisualizerStyle.KEY, VisualizerStyle.DEFAULT.stored()));
+            styleReadAt = now;
+        }
+        return style;
+    }
+
+    /** The next (or the previous) style, kept as the setting; D-pad left and right, a long press. */
+    private boolean cycleStyle(boolean forward) {
+        VisualizerStyle current = visualizerStyle();
+        style = forward ? current.next() : current.previous();
+        styleReadAt = android.os.SystemClock.elapsedRealtime();
+        android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit().putString(VisualizerStyle.KEY, style.stored()).apply();
+        return true;
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+            return cycleStyle(keyCode == KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     /**

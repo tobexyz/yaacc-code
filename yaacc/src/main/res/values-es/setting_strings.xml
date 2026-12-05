@@ -193,6 +193,13 @@
     <string name="settings_sendspin_player_show_colors_summary">Muestra colores que siguen la música en la pantalla de visualización de este teléfono.</string>
     <string name="settings_sendspin_player_show_visualizer_title">Visualizador</string>
     <string name="settings_sendspin_player_show_visualizer_summary">Muestra el espectro, el volumen y los golpes de la música en la pantalla de visualización de este teléfono.</string>
+    <string name="settings_sendspin_player_visualizer_style_title">Estilo del visualizador</string>
+    <string name="settings_sendspin_player_visualizer_style_summary">Cómo se dibuja el visualizador. En la pantalla de visualización, izquierda y derecha del mando direccional o una pulsación larga cambian al siguiente estilo.</string>
+    <string name="settings_sendspin_player_visualizer_style_bars">Barras</string>
+    <string name="settings_sendspin_player_visualizer_style_mirror">Espejo</string>
+    <string name="settings_sendspin_player_visualizer_style_circle">Círculo</string>
+    <string name="settings_sendspin_player_visualizer_style_waterfall">Cascada</string>
+    <string name="settings_sendspin_player_visualizer_style_pulse">Pulso</string>
     <string name="settings_sendspin_services_title">Servicios de Sendspin</string>
     <string name="settings_sendspin_services_summary">Permite que este teléfono funcione como reproductor y/o servidor Sendspin, según lo ajustado abajo. La aplicación permanece abierta en segundo plano. Es también el interruptor de la primera página.</string>
     <string name="settings_sendspin_announce_title">El servidor Sendspin envía anuncios</string>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The stored values are fixed strings read only by VisualizerStyle.fromStored -->
+    <string-array name="visualizer_style_entries">
+        <item>@string/settings_sendspin_player_visualizer_style_bars</item>
+        <item>@string/settings_sendspin_player_visualizer_style_mirror</item>
+        <item>@string/settings_sendspin_player_visualizer_style_circle</item>
+        <item>@string/settings_sendspin_player_visualizer_style_waterfall</item>
+        <item>@string/settings_sendspin_player_visualizer_style_pulse</item>
+    </string-array>
+
+    <string-array name="visualizer_style_values" translatable="false">
+        <item>bars</item>
+        <item>mirror</item>
+        <item>circle</item>
+        <item>waterfall</item>
+        <item>pulse</item>
+    </string-array>
+</resources>

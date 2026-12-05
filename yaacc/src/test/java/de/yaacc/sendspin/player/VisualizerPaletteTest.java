@@ -53,7 +53,7 @@ public class VisualizerPaletteTest {
     @Test
     public void everyColourIsOpaque() {
         assertEquals(0xFF, VisualizerPalette.bar(3, 32, 0.5f, DEFAULT) >>> 24);
-        assertEquals(0xFF, VisualizerPalette.loudness(0.5f, DEFAULT) >>> 24);
+        assertEquals(0xFF, VisualizerPalette.pulse(0.5f, 0.5f, DEFAULT) >>> 24);
         assertEquals(0xFF, VisualizerPalette.flash(DEFAULT) >>> 24);
     }
 
@@ -143,20 +143,30 @@ public class VisualizerPaletteTest {
     }
 
     @Test
-    public void theLoudnessGoesFromGreenThroughYellowToRed() {
-        int quiet = VisualizerPalette.loudness(0f, DEFAULT);
-        int loud = VisualizerPalette.loudness(1f, DEFAULT);
-        assertTrue(g(quiet) > r(quiet));
-        assertTrue(r(loud) > g(loud));
-        int middle = VisualizerPalette.loudness(0.5f, DEFAULT);
-        assertTrue("yellow: both red and green are strong", r(middle) > 150 && g(middle) > 150);
+    public void theCentroidIsWhereTheEnergySits() {
+        assertEquals(0.0f, VisualizerPalette.centroid(new int[]{60000, 0, 0, 0}), 1e-6f);
+        assertEquals(1.0f, VisualizerPalette.centroid(new int[]{0, 0, 0, 60000}), 1e-6f);
+        assertEquals(0.5f, VisualizerPalette.centroid(new int[]{0, 30000, 30000, 0}), 1e-6f);
+        assertEquals("silence is the middle", 0.5f, VisualizerPalette.centroid(new int[]{0, 0, 0}), 0f);
+        assertEquals("no bands is the middle", 0.5f, VisualizerPalette.centroid(null), 0f);
+        assertEquals("one band is the start", 0.0f, VisualizerPalette.centroid(new int[]{5}), 0f);
+    }
+
+    @Test
+    public void thePulseColourFollowsTheCentroidAndTheLevel() {
+        int bass = VisualizerPalette.pulse(1f, 0f, DEFAULT);
+        int treble = VisualizerPalette.pulse(1f, 1f, DEFAULT);
+        assertTrue(r(bass) > b(bass));
+        assertTrue(b(treble) > r(treble));
+        assertTrue(brightness(VisualizerPalette.pulse(1f, 0.5f, DEFAULT)) > brightness(VisualizerPalette.pulse(0.1f, 0.5f, DEFAULT)));
+        assertEquals(0xFF, VisualizerPalette.pulse(0.3f, 0.3f, DEFAULT) >>> 24);
     }
 
     @Test
     public void aLevelOutsideTheRangeIsKept() {
         assertEquals(VisualizerPalette.bar(2, 8, 1f, DEFAULT), VisualizerPalette.bar(2, 8, 7f, DEFAULT));
         assertEquals(VisualizerPalette.bar(2, 8, 0f, DEFAULT), VisualizerPalette.bar(2, 8, -3f, DEFAULT));
-        assertEquals(VisualizerPalette.loudness(1f, DEFAULT), VisualizerPalette.loudness(9f, DEFAULT));
+        assertEquals(VisualizerPalette.pulse(1f, 0.4f, DEFAULT), VisualizerPalette.pulse(9f, 0.4f, DEFAULT));
     }
 
     @Test
