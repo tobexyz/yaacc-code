@@ -51,10 +51,12 @@ public class SendspinDisplayActivity extends AppCompatActivity {
     /** The longest side of the decoded cover: the server delivers 512 pixels, a larger image is subsampled. */
     private static final int MAX_SIDE = 1024;
     private static final long REFRESH_MILLIS = 200L; // the colours follow the music: they are looked at several times a second
+    private static final long VISUALIZER_REFRESH_MILLIS = 33L; // the visualizer streams up to 30 sets a second
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout root;
     private ImageView cover;
+    private VisualizerBarsView visualizer;
     private TextView title;
     private TextView artist;
     private TextView album;
@@ -80,6 +82,9 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         cover.setAdjustViewBounds(true);
         cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(cover, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        visualizer = new VisualizerBarsView(this);
+        visualizer.setVisibility(View.GONE);
+        root.addView(visualizer, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (160 * density)));
         title = text(28f, true);
         artist = text(20f, false);
         album = text(16f, false);
@@ -133,7 +138,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             SendspinPlayerHost host = SendspinPlayerRuntime.host();
             DisplaySnapshot snapshot = host == null ? null : host.displaySnapshot();
             draw(snapshot);
-            main.postDelayed(this, REFRESH_MILLIS);
+            main.postDelayed(this, snapshot != null && snapshot.visualizer != null ? VISUALIZER_REFRESH_MILLIS : REFRESH_MILLIS);
         }
     };
 
@@ -146,6 +151,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             album.setText("");
             progress.setVisibility(View.INVISIBLE);
             cover.setImageDrawable(null);
+            visualizer.setVisibility(View.GONE);
             shownVersion = -1;
             root.setBackgroundColor(Color.BLACK);
             return;
@@ -163,10 +169,29 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             album.setText("");
             progress.setVisibility(View.INVISIBLE);
             cover.setImageDrawable(null);
+            visualizer.setVisibility(View.GONE);
             shownVersion = -1;
             return;
         }
         int foreground = look.foreground;
+        if (s.visualizer != null) {
+            visualizer.setVisibility(View.VISIBLE);
+            visualizer.show(s.visualizer, foreground);
+            // with a cover the bars are a strip under it; without one they have the screen
+            boolean alone = s.artwork == null;
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) visualizer.getLayoutParams();
+            int wantedHeight = alone ? 0 : (int) (160 * getResources().getDisplayMetrics().density);
+            float wantedWeight = alone ? 1f : 0f;
+            if (params.height != wantedHeight || params.weight != wantedWeight) {
+                params.height = wantedHeight;
+                params.weight = wantedWeight;
+                visualizer.setLayoutParams(params);
+            }
+            cover.setVisibility(alone ? View.GONE : View.VISIBLE);
+        } else {
+            visualizer.setVisibility(View.GONE);
+            cover.setVisibility(View.VISIBLE);
+        }
         for (TextView t : new TextView[]{title, artist, album, hint}) {
             t.setTextColor(foreground);
         }

@@ -191,6 +191,8 @@
     <string name="settings_sendspin_player_show_cover_summary">在此手机的显示屏幕上显示专辑封面。</string>
     <string name="settings_sendspin_player_show_colors_title">颜色显示</string>
     <string name="settings_sendspin_player_show_colors_summary">在此手机的显示屏幕上显示随音乐变化的颜色。</string>
+    <string name="settings_sendspin_player_show_visualizer_title">可视化显示</string>
+    <string name="settings_sendspin_player_show_visualizer_summary">在此手机的显示屏幕上显示音乐的频谱、响度和节拍。</string>
     <string name="settings_sendspin_services_title">Sendspin 服务</string>
     <string name="settings_sendspin_services_summary">允许此手机按下面的设置作为 Sendspin 播放器和/或服务器工作。应用将在后台保持打开。这也是首页上的开关。</string>
     <string name="settings_sendspin_announce_title">Sendspin 服务器发送通告</string>

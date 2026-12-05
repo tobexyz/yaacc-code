@@ -193,6 +193,11 @@ public final class DisplayRoles {
         public final int[] spectrum;
         public final float peak;
 
+        /** A value of a frame (0 at -60 dB or below to 65535 at 0 dB) as the share of a bar: 0 to 1; a value that is not one is 0. */
+        public static float level(int value) {
+            return value <= 0 ? 0f : value >= 65535 ? 1f : value / 65535f;
+        }
+
         VisualizerView(int loudness, int[] spectrum, float peak) {
             this.loudness = loudness;
             this.spectrum = spectrum;
