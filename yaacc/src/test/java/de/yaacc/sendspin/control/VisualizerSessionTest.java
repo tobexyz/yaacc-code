@@ -483,6 +483,36 @@ public class VisualizerSessionTest {
         assertEquals("group-2", rig.session.frameKey());
     }
 
+    @Test
+    public void endNowWaitsUntilTheEndHasBeenSentSoThatItGoesOutBeforeTheActivityIsDropped() throws Exception {
+        final Rig rig = player();
+        rig.ask("[\"loudness\"]", 50, null);
+        rig.send();
+        Thread sender = new Thread(() -> {
+            try {
+                Thread.sleep(80);
+                rig.send();
+            } catch (Exception ignored) {
+                // the test fails by its assertions
+            }
+        });
+        sender.start();
+        rig.session.endNow(5000L);
+        // when endNow returns the message has been written, not only taken from the queue
+        assertEquals(Arrays.asList("json:stream/start", "json:stream/end"), new ArrayList<>(rig.out.events));
+        sender.join();
+        assertFalse(rig.session.streaming());
+    }
+
+    @Test
+    public void endNowOfASessionThatDoesNotStreamReturnsAtOnce() throws Exception {
+        Rig rig = player();
+        long start = System.nanoTime();
+        rig.session.endNow(5000L);
+        assertTrue((System.nanoTime() - start) / 1_000_000L < 1000L);
+        assertTrue(rig.out.events.isEmpty());
+    }
+
     // ------------------------------------------------------------------ the buffer capacity and the queue
 
     @Test

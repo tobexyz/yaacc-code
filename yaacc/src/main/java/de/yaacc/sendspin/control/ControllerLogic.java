@@ -270,6 +270,28 @@ public final class ControllerLogic {
         return g == null ? null : g.color();
     }
 
+    /**
+     * The group of this attachment now for the visualizer role: the key of its audio feed (the id of the group) and whether it plays; null if the
+     * attachment has no group. Asked about several times a second, like the colours: the groups are built at most once a second, what they say is live.
+     */
+    VisualizerSession.GroupRef visualizerGroup(Attachment attachment) {
+        final PlaybackBridge.Group g = resolve(attachment, groupsForColors());
+        if (g == null) {
+            return null;
+        }
+        return new VisualizerSession.GroupRef() {
+            @Override
+            public String key() {
+                return g.id();
+            }
+
+            @Override
+            public boolean playing() {
+                return g.isPlaying();
+            }
+        };
+    }
+
     /** The groups for the colour role, which asks about ten times a second: built at most once a second (their colours are read live). */
     private synchronized List<PlaybackBridge.Group> groupsForColors() {
         long now = System.nanoTime() / 1_000_000L;

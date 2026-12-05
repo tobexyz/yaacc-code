@@ -234,6 +234,8 @@ public final class SendspinMessages {
         public final List<String> codeFormats;
         /** Whether the client offers {@code static_pairing_code}. */
         public final boolean staticCodeOffered;
+        /** The {@code buffer_capacity} of the {@code visualizer@v1_support} object in bytes, -1 if the client does not list the role. */
+        public final long visualizerBufferCapacity;
 
         /** Whether the client offers any code-based pairing method. */
         public boolean offersCodePairing() {
@@ -241,7 +243,9 @@ public final class SendspinMessages {
         }
 
         ClientHello(String name, List<String> roles, List<Format> formats, long bufferCapacity, boolean unpaired, List<String> pairMethods,
-                    String productName, String clientId, List<String> playerCommands, List<String> codeFormats, boolean staticCodeOffered) {
+                    String productName, String clientId, List<String> playerCommands, List<String> codeFormats, boolean staticCodeOffered,
+                    long visualizerBufferCapacity) {
+            this.visualizerBufferCapacity = visualizerBufferCapacity;
             this.codeFormats = Collections.unmodifiableList(codeFormats);
             this.staticCodeOffered = staticCodeOffered;
             this.clientId = clientId;
@@ -280,9 +284,14 @@ public final class SendspinMessages {
             return supportedRoles.contains("color@v1");
         }
 
-        /** True if the client lists a role that shows what plays (metadata, artwork or colour) besides what it plays. */
+        /** True if the client lists the visualizer role (it shows the analysis of the audio of its group). */
+        public boolean supportsVisualizer() {
+            return visualizerBufferCapacity >= 0;
+        }
+
+        /** True if the client lists a role that shows what plays (metadata, artwork, colour or the visualizer) besides what it plays. */
         public boolean supportsDisplay() {
-            return supportsMetadata() || supportsArtwork() || supportsColor();
+            return supportsMetadata() || supportsArtwork() || supportsColor() || supportsVisualizer();
         }
     }
 
@@ -396,7 +405,9 @@ public final class SendspinMessages {
         }
         JSONObject device = p.optJSONObject("device_info");
         String product = device == null ? null : text(device, "product_name", 64, false);
-        return new ClientHello(name, roles, formats, bufferCapacity, unpaired, methods, product, clientId, playerCommands, codeFormats, staticCode);
+        long visualizerCapacity = VisualizerMessages.parseBufferCapacity(p);
+        return new ClientHello(name, roles, formats, bufferCapacity, unpaired, methods, product, clientId, playerCommands, codeFormats, staticCode,
+                visualizerCapacity);
     }
 
     /** The player object of {@code client/state}. */

@@ -60,7 +60,17 @@ public final class ControllerHost implements AutoCloseable {
                 f.accent, f.onDark, f.onLight);
     }
 
+    /** What the visualizer role of a connection needs to know about the {@code 'playback'} activity and may do to it. */
+    public interface PlaybackActivity {
+        /** Whether the connection has the {@code 'playback'} activity now. */
+        boolean declared();
+
+        /** A display declares or drops the activity; for a player it is the app's and this does nothing. */
+        void declare(boolean on);
+    }
+
     private final ArtworkEncoder encoder;
+    private volatile VisualizerFeed visualizerFeed;
     private final List<Session> sessions = new CopyOnWriteArrayList<>();
     private Thread poller;
     private volatile boolean closed;
@@ -82,6 +92,11 @@ public final class ControllerHost implements AutoCloseable {
         this.maxSessions = maxSessions;
     }
 
+    /** The feed of the audio of the groups for the visualizer role; without it the role is not offered. */
+    public void setVisualizerFeed(VisualizerFeed feed) {
+        this.visualizerFeed = feed;
+    }
+
     /** Whether a controller that is not paired may be served. */
     public boolean unpairedAllowed() {
         return unpairedAllowed.getAsBoolean();
@@ -89,12 +104,26 @@ public final class ControllerHost implements AutoCloseable {
 
     /** @return the session of a controller with these roles, or null if there is no room or the host is closed */
     public synchronized Session open(SecureChannel channel, SendspinMessages.ClientHello hello) {
+        return open(channel, hello, null);
+    }
+
+    /**
+     * As {@link #open(SecureChannel, SendspinMessages.ClientHello)}, with the activity of the connection: a client that lists the visualizer role
+     * is served that role too, and a display declares the {@code 'playback'} activity itself while it streams.
+     */
+    public synchronized Session open(SecureChannel channel, SendspinMessages.ClientHello hello, PlaybackActivity activity) {
         if (closed || sessions.size() >= maxSessions) {
             return null;
         }
         Session session = new Session(channel, hello.supportsController(), hello.supportsMetadata(), hello.supportsColor(),
-                hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null, null);
+                hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null, null,
+                visualizerCapacity(hello, activity), activity);
         return added(session);
+    }
+
+    /** The buffer capacity of the visualizer role of this client, or -1 if the role is not served for it. */
+    private long visualizerCapacity(SendspinMessages.ClientHello hello, PlaybackActivity activity) {
+        return hello.supportsVisualizer() && visualizerFeed != null && activity != null ? hello.visualizerBufferCapacity : -1L;
     }
 
     /**
@@ -106,14 +135,21 @@ public final class ControllerHost implements AutoCloseable {
      * @return the session, or null if there is no room, the host is closed or the client lists none of the roles
      */
     public synchronized Session openDisplay(SecureChannel channel, SendspinMessages.ClientHello hello, java.util.function.Supplier<String> groupId) {
+        return openDisplay(channel, hello, groupId, null);
+    }
+
+    /** As above, with the activity of the connection (a player's own) for the visualizer role. */
+    public synchronized Session openDisplay(SecureChannel channel, SendspinMessages.ClientHello hello, java.util.function.Supplier<String> groupId,
+                                            PlaybackActivity activity) {
         if (closed || sessions.size() >= maxSessions || !hello.supportsDisplay()) {
             return null;
         }
         ArtworkFeed feed = hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null;
-        if (!hello.supportsMetadata() && !hello.supportsColor() && feed == null) {
+        long visualizer = visualizerCapacity(hello, activity);
+        if (!hello.supportsMetadata() && !hello.supportsColor() && feed == null && visualizer < 0) {
             return null;
         }
-        return added(new Session(channel, false, hello.supportsMetadata(), hello.supportsColor(), feed, groupId));
+        return added(new Session(channel, false, hello.supportsMetadata(), hello.supportsColor(), feed, groupId, visualizer, activity));
     }
 
     private Session added(Session session) {
@@ -170,6 +206,7 @@ public final class ControllerHost implements AutoCloseable {
                     } else if (s.colorRole) {
                         s.refreshColor(); // the colours follow the music: they are looked at several times a second
                     }
+                    s.refreshVisualizer(); // the stream of the analysis starts and ends with the music
                 }
             }
         } catch (InterruptedException e) {
@@ -180,6 +217,9 @@ public final class ControllerHost implements AutoCloseable {
     @Override
     public synchronized void close() {
         closed = true;
+        for (Session s : sessions) {
+            s.closeVisualizer();
+        }
         sessions.clear();
         if (poller != null) {
             poller.interrupt();
@@ -202,10 +242,12 @@ public final class ControllerHost implements AutoCloseable {
         private ControllerLogic.View toldController;
         private ControllerLogic.View toldMetadata;
         private final ArtworkFeed artwork;
+        /** The stream of the analysis of the audio for a client with the visualizer role, null if the role is not served. */
+        private final VisualizerSession visualizer;
         private boolean open = true;
 
         Session(SecureChannel channel, boolean controllerRole, boolean metadataRole, boolean colorRole, ArtworkFeed artwork,
-                java.util.function.Supplier<String> pinnedGroup) {
+                java.util.function.Supplier<String> pinnedGroup, long visualizerCapacity, PlaybackActivity activity) {
             this.channel = channel;
             this.controllerRole = controllerRole;
             this.metadataRole = metadataRole;
@@ -214,6 +256,69 @@ public final class ControllerHost implements AutoCloseable {
             this.displayOnly = pinnedGroup != null;
             if (pinnedGroup != null) {
                 attachment.pinTo(pinnedGroup);
+            }
+            VisualizerFeed feed = visualizerFeed;
+            if (visualizerCapacity >= 0 && feed != null && activity != null) {
+                // a display with no player declares the playback activity itself; a player has the one of the app
+                final PlaybackActivity declaring = activity;
+                visualizer = new VisualizerSession(new VisualizerSession.Out() {
+                    @Override
+                    public void json(String message) throws IOException {
+                        channel.sendJson(message);
+                    }
+
+                    @Override
+                    public void binary(int type, byte[] body) throws IOException {
+                        channel.sendMessage(type, body);
+                    }
+                }, clock, visualizerCapacity, () -> {
+                    synchronized (Session.this) { // the attachment is the session's: the controller commands and the colours use it under this lock too
+                        return logic.visualizerGroup(attachment);
+                    }
+                }, declaring::declared,
+                        pinnedGroup == null ? on -> declaring.declare(on) : null, true);
+                feed.add(visualizer);
+            } else {
+                visualizer = null;
+            }
+        }
+
+        /** The stream of the analysis is looked at again: the group plays or not, the activity is there or not. */
+        void refreshVisualizer() {
+            if (visualizer != null) {
+                visualizer.refresh();
+            }
+        }
+
+        /**
+         * Ends the stream of the analysis now and waits until its {@code stream/end} has gone out (at most a second): a connection that drops the
+         * {@code 'playback'} activity sends the end first, as the specification asks.
+         */
+        public void endVisualizer() {
+            if (visualizer != null) {
+                visualizer.endNow(1000L);
+            }
+        }
+
+        void closeVisualizer() {
+            if (visualizer != null) {
+                visualizer.close();
+                VisualizerFeed feed = visualizerFeed;
+                if (feed != null) {
+                    feed.remove(visualizer);
+                }
+            }
+        }
+
+        /**
+         * A {@code client/state} of the client: the {@code visualizer} object, if the role is active (otherwise it is left unvalidated, the
+         * client may not yet know that the role is not active), and whether the client is available.
+         *
+         * @throws ProtocolException the object breaks a rule of the specification: the connection is closed
+         */
+        public void visualizerState(JSONObject payload, boolean available) throws ProtocolException {
+            if (visualizer != null) {
+                visualizer.clientState(de.yaacc.sendspin.session.VisualizerMessages.parseState(payload), available);
             }
         }
 
@@ -231,6 +336,9 @@ public final class ControllerHost implements AutoCloseable {
             }
             if (colorRole) {
                 roles.add("color@v1");
+            }
+            if (visualizer != null) {
+                roles.add(de.yaacc.sendspin.session.VisualizerMessages.ROLE);
             }
             return roles;
         }
@@ -357,6 +465,7 @@ public final class ControllerHost implements AutoCloseable {
             if (artwork != null) {
                 artwork.close();
             }
+            closeVisualizer();
             sessions.remove(this);
         }
     }
