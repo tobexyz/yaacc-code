@@ -176,6 +176,7 @@ public final class SendspinSettings {
     public static final String KEY_PLAYER_SHOW_NOW_PLAYING = "settings_sendspin_player_show_now_playing";
     public static final String KEY_PLAYER_SHOW_COVER = "settings_sendspin_player_show_cover";
     public static final String KEY_PLAYER_SHOW_COLORS = "settings_sendspin_player_show_colors";
+    public static final String KEY_PLAYER_SHOW_VISUALIZER = "settings_sendspin_player_show_visualizer";
 
     /** How bright the colour screen is, in percent (5 to 100; 100 shows the colour as the server sent it). */
     public static final String KEY_PLAYER_COLOR_BRIGHTNESS = "settings_sendspin_player_color_brightness";
@@ -257,21 +258,23 @@ public final class SendspinSettings {
         }
     }
 
-    /** @return the display roles the phone offers a server, from the three switches; empty if none is on */
+    /** @return the display roles the phone offers a server, from the four switches; empty if none is on */
     public static java.util.List<String> playerDisplayRoles(BooleanSource source) {
         boolean metadata = false;
         boolean cover = false;
         boolean colors = false;
+        boolean visualizer = false;
         if (source != null) {
             try {
                 metadata = source.getBoolean(KEY_PLAYER_SHOW_NOW_PLAYING, false);
                 cover = source.getBoolean(KEY_PLAYER_SHOW_COVER, false);
                 colors = source.getBoolean(KEY_PLAYER_SHOW_COLORS, false);
+                visualizer = source.getBoolean(KEY_PLAYER_SHOW_VISUALIZER, false);
             } catch (RuntimeException damaged) {
                 return java.util.Collections.emptyList();
             }
         }
-        return de.yaacc.sendspin.client.DisplayRoles.roles(metadata, cover, colors);
+        return de.yaacc.sendspin.client.DisplayRoles.roles(metadata, cover, colors, visualizer);
     }
 
     /** The codecs to offer, in the order of the offer (see {@link SendspinCodecs}); all of them when the settings can not be read. */

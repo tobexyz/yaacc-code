@@ -252,12 +252,15 @@
     <string name="settings_sendspin_player_show_now_playing" translatable="false">settings_sendspin_player_show_now_playing</string>
     <string name="settings_sendspin_player_show_cover" translatable="false">settings_sendspin_player_show_cover</string>
     <string name="settings_sendspin_player_show_colors" translatable="false">settings_sendspin_player_show_colors</string>
+    <string name="settings_sendspin_player_show_visualizer" translatable="false">settings_sendspin_player_show_visualizer</string>
     <string name="settings_sendspin_player_show_now_playing_title">Metadata display</string>
     <string name="settings_sendspin_player_show_now_playing_summary">Show title, artist, album and progress on this phone\'s display screen.</string>
     <string name="settings_sendspin_player_show_cover_title">Cover display</string>
     <string name="settings_sendspin_player_show_cover_summary">Show the album cover on this phone\'s display screen.</string>
     <string name="settings_sendspin_player_show_colors_title">Color display</string>
     <string name="settings_sendspin_player_show_colors_summary">Show colors that follow the music on this phone\'s display screen.</string>
+    <string name="settings_sendspin_player_show_visualizer_title">Visualizer display</string>
+    <string name="settings_sendspin_player_show_visualizer_summary">Show a spectrum, the loudness and the beats of the music on this phone\'s display screen.</string>
     <string name="settings_sendspin_player_color_brightness" translatable="false">settings_sendspin_player_color_brightness</string>
     <string name="settings_sendspin_services" translatable="false">settings_sendspin_services</string>
     <string name="settings_sendspin_services_title">Sendspin services</string>
