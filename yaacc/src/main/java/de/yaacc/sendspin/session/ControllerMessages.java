@@ -122,7 +122,16 @@ public final class ControllerMessages {
      * the {@code source} object ({@code signal} not null: {@code present} or {@code absent}).
      */
     public static String clientState(boolean available, String artworkFormat, int width, int height, String signal) {
+        return clientState(available, artworkFormat, width, height, signal, null);
+    }
+
+    /** As above, with the {@code visualizer} object of the visualizer role ({@code visualizer} not null). */
+    public static String clientState(boolean available, String artworkFormat, int width, int height, String signal,
+                                     VisualizerMessages.Request visualizer) {
         JSONObject payload = SendspinMessages.json("available", available);
+        if (visualizer != null) {
+            SendspinMessages.put(payload, "visualizer", VisualizerMessages.stateObject(visualizer));
+        }
         if (artworkFormat != null) {
             JSONObject channel = SendspinMessages.json("source", "album", "format", artworkFormat, "width", width, "height", height);
             SendspinMessages.put(payload, "artwork", SendspinMessages.json("channels", new JSONArray(Collections.singletonList(channel))));

@@ -89,6 +89,9 @@ public final class PlayerMessages {
             SendspinMessages.put(payload, "player@v1_support", SendspinMessages.json("supported_formats", formatArray,
                     "buffer_capacity", bufferCapacity));
         }
+        if (roles.contains(VisualizerMessages.ROLE)) {
+            SendspinMessages.put(payload, "visualizer@v1_support", VisualizerMessages.supportObject(VisualizerMessages.CLIENT_BUFFER_CAPACITY));
+        }
         if (roles.contains(SourceMessages.ROLE)) {
             // as in the hello of the controller session: servers of an earlier revision do not activate the role without the object
             SendspinMessages.put(payload, "source@v1_support", SendspinMessages.json("features", SendspinMessages.json("line_sense", true)));

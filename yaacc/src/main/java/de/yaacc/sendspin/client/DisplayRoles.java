@@ -22,6 +22,7 @@ import java.util.List;
 
 import de.yaacc.sendspin.session.ControllerMessages;
 import de.yaacc.sendspin.session.ProtocolException;
+import de.yaacc.sendspin.session.VisualizerMessages;
 
 /**
  * What a client with the display roles shows (issue #325, task 11.5): the {@code metadata} (title, artist, album, progress; a scheduled
@@ -35,6 +36,12 @@ public final class DisplayRoles {
     public static final String METADATA = "metadata@v1";
     public static final String ARTWORK = "artwork@v1";
     public static final String COLOR = "color@v1";
+    public static final String VISUALIZER = VisualizerMessages.ROLE;
+
+    /** What this client asks of the visualizer role: the loudness, 32 spectrum bins on the mel scale from 40 Hz to 16 kHz, the onsets, 30 sets a second. */
+    public static final VisualizerMessages.Request VISUALIZER_REQUEST = new VisualizerMessages.Request(
+            java.util.Arrays.asList(VisualizerMessages.LOUDNESS, VisualizerMessages.SPECTRUM, VisualizerMessages.PEAK), 30,
+            new VisualizerMessages.Spectrum(32, "mel", 40, 16000));
 
     /** The one artwork channel this client asks for: the album image, JPEG, a square the server scales to fit and pads with black. */
     public static final String ARTWORK_FORMAT = "jpeg";
@@ -42,6 +49,7 @@ public final class DisplayRoles {
 
     private final TrackPosition.Tracker metadata = new TrackPosition.Tracker();
     private final ArtworkStream artwork = new ArtworkStream();
+    private final VisualizerStream visualizer = new VisualizerStream();
     private ControllerMessages.Color color;
     /** Colours that take effect later, oldest first: a server may schedule the colours of the next second or more, each for its own time. */
     private final java.util.ArrayList<ControllerMessages.Color> pendingColors = new java.util.ArrayList<>();
@@ -49,7 +57,12 @@ public final class DisplayRoles {
 
     /** @return the display roles of the given choices, in the order the roles are listed in {@code client/hello} */
     public static List<String> roles(boolean showMetadata, boolean showArtwork, boolean showColor) {
-        List<String> roles = new java.util.ArrayList<>(3);
+        return roles(showMetadata, showArtwork, showColor, false);
+    }
+
+    /** As above, with the visualizer role. */
+    public static List<String> roles(boolean showMetadata, boolean showArtwork, boolean showColor, boolean showVisualizer) {
+        List<String> roles = new java.util.ArrayList<>(4);
         if (showMetadata) {
             roles.add(METADATA);
         }
@@ -58,6 +71,9 @@ public final class DisplayRoles {
         }
         if (showColor) {
             roles.add(COLOR);
+        }
+        if (showVisualizer) {
+            roles.add(VISUALIZER);
         }
         return roles;
     }
@@ -134,8 +150,66 @@ public final class DisplayRoles {
         return artwork.version();
     }
 
-    /** Forgets what a role showed when the server takes that role away. */
+    /** A {@code stream/start} with a {@code visualizer} object: the visualizer is active with this configuration. */
+    public synchronized void startVisualizer(VisualizerMessages.StreamConfig config) {
+        visualizer.start(config);
+    }
+
+    /** A {@code stream/end} for the visualizer, or the end of its activity: nothing is shown. */
+    public synchronized void endVisualizer() {
+        visualizer.end();
+    }
+
+    /** A {@code stream/clear} for the visualizer: the frames from this time on (null: all) are dropped. */
+    public synchronized void clearVisualizer(Long fromTimestamp) {
+        visualizer.clear(fromTimestamp);
+    }
+
+    /** A binary message of the visualizer (types 16 to 20); a message that is too short is a protocol error (the connection ends). */
+    public synchronized void onVisualizerMessage(int id, byte[] body, long serverNowMicros) throws ProtocolException {
+        visualizer.receive(id, body, serverNowMicros);
+    }
+
+    public synchronized boolean visualizerActive() {
+        return visualizer.isActive();
+    }
+
+    /**
+     * What the visualizer shows at this time: the frames that are due are taken over first.
+     *
+     * @return null while the visualizer is not streaming
+     */
+    public synchronized VisualizerView visualizer(long serverNowMicros) {
+        if (!visualizer.isActive()) {
+            return null;
+        }
+        visualizer.advance(serverNowMicros);
+        return new VisualizerView(visualizer.loudness(), visualizer.spectrum(), visualizer.peakLevel(serverNowMicros));
+    }
+
+    /** What the visualizer shows: the loudness (0 to 65535, -1 none), the spectrum bins (null none), the flash of a peak (0 to 1). */
+    public static final class VisualizerView {
+        public final int loudness;
+        public final int[] spectrum;
+        public final float peak;
+
+        VisualizerView(int loudness, int[] spectrum, float peak) {
+            this.loudness = loudness;
+            this.spectrum = spectrum;
+            this.peak = peak;
+        }
+    }
+
+    /** Forgets what a role showed when the server takes that role away; the visualizer is kept. */
     public synchronized void clear(boolean keepMetadata, boolean keepArtwork, boolean keepColor) {
+        clear(keepMetadata, keepArtwork, keepColor, true);
+    }
+
+    /** Forgets what a role showed when the server takes that role away. */
+    public synchronized void clear(boolean keepMetadata, boolean keepArtwork, boolean keepColor, boolean keepVisualizer) {
+        if (!keepVisualizer) {
+            visualizer.end();
+        }
         if (!keepMetadata) {
             metadata.clear();
         }
