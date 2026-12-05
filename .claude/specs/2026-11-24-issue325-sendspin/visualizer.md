@@ -1,6 +1,6 @@
 # Visualizer role (task 11.17): the server first, then the player
 
-Status: IMPLEMENTED 2026-12-05 (server and player), JVM-tested; owner's task. Normative source: the Sendspin specification, section 19 "Visualizer messages" and the places in
+Status: IMPLEMENTED 2026-12-05 (server and player), JVM-tested; owner's task, issue #356. Normative source: the Sendspin specification, section 19 "Visualizer messages" and the places in
 section 10 that name the role, **as of the README.md of `github.com/Sendspin/spec` main on 2026-12-05** (sha256
 `bfa5eb231370019ce9963723e90b68fa217289e8ef91c0ec08367c760513b83f`, 227 563 bytes; the commit id could not be read, the API of the
 repository is not reachable from the session). The pin of this spec folder (`2cfe197`, 2026-11-24) is older and its visualizer section
