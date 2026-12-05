@@ -1,1 +1,1 @@
-UPNP/DLNA client and server 
+Media controller for UPnP/DLNA, Snapcast, Sendspin, FCast and more

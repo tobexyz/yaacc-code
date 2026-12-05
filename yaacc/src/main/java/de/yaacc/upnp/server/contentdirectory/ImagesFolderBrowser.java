@@ -56,7 +56,7 @@ public class ImagesFolderBrowser extends ContentBrowser {
 
     @Override
     public Integer getSize(YaaccContentDirectory contentDirectory, String myId) {
-        return 2;
+        return 3;
     }
 
     @Override
@@ -64,12 +64,14 @@ public class ImagesFolderBrowser extends ContentBrowser {
         List<Container> result = new ArrayList<>();
         result.add((Container) new ImagesAllFolderBrowser(getContext()).browseMeta(contentDirectory, ContentDirectoryIDs.IMAGES_ALL_FOLDER.getId(), 0, 1, orderby));
         result.add((Container) new ImagesByBucketNamesFolderBrowser(getContext()).browseMeta(contentDirectory, ContentDirectoryIDs.IMAGES_BY_BUCKET_NAMES_FOLDER.getId(), 0, 1, orderby));
+        result.add((Container) new MediaByDateBrowser(getContext(), MediaByDateBrowser.Kind.IMAGES).browseMeta(contentDirectory,
+                ContentDirectoryIDs.IMAGES_BY_DATE_FOLDER.getId(), 0, 1, orderby));
 
         Map<String, Function<DIDLObject, String>> accessorMap = new HashMap<>();
         accessorMap.put(SortSupport.PROPERTY_TITLE, MediaGalleries::titleKey);
         // No natural "default" sort key for this fixed, hand-picked list of top-level
         // image folders - a no-op comparator relies on List.sort's stability to keep
-        // today's existing fixed order ("All images", "Galleries") unchanged
+        // today's existing fixed order ("All images", "Galleries", "By date") unchanged
         // when no SortCriteria was requested.
         Comparator<DIDLObject> defaultComparator = (a, b) -> 0;
         result.sort(SortSupport.toComparator(orderby, accessorMap, defaultComparator));

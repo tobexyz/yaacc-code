@@ -64,6 +64,7 @@ public class ImagesFolderBrowserTest {
             int id = invocation.getArgument(0);
             if (id == R.string.all_images) return "All images";
             if (id == R.string.bucket_names) return "Galleries";
+            if (id == R.string.by_date) return "By date";
             return "text " + id;
         });
         ContentResolver resolver = mock(ContentResolver.class);
@@ -93,23 +94,24 @@ public class ImagesFolderBrowserTest {
 
     @Test
     public void theFolderHoldsAllImagesAndTheGalleriesInThisOrder() {
-        assertEquals(Arrays.asList("All images", "Galleries"), titles(0, Long.MAX_VALUE));
-        assertEquals(Arrays.asList("All images", "Galleries"), titles(0, 50));
-        assertEquals(2, (int) new ImagesFolderBrowser(context).getSize(directory, "100999"));
+        assertEquals(Arrays.asList("All images", "Galleries", "By date"), titles(0, Long.MAX_VALUE));
+        assertEquals(Arrays.asList("All images", "Galleries", "By date"), titles(0, 50));
+        assertEquals(3, (int) new ImagesFolderBrowser(context).getSize(directory, "100999"));
     }
 
     @Test
-    public void aPageIsCutFromTheTwoFolders() {
+    public void aPageIsCutFromTheThreeFolders() {
         assertEquals(Arrays.asList("All images"), titles(0, 1));
         assertEquals(Arrays.asList("Galleries"), titles(1, 1));
-        assertEquals(Arrays.asList("Galleries"), titles(1, Long.MAX_VALUE));
+        assertEquals(Arrays.asList("Galleries", "By date"), titles(1, Long.MAX_VALUE));
+        assertEquals(Arrays.asList("By date"), titles(2, 1));
         assertTrue(titles(0, 0).isEmpty());
     }
 
     @Test
     public void aPagePastTheEndIsEmptyNotTheLastFolderAgain() {
-        assertTrue(titles(2, 50).isEmpty());
-        assertTrue(titles(2, Long.MAX_VALUE).isEmpty());
+        assertTrue(titles(3, 50).isEmpty());
+        assertTrue(titles(3, Long.MAX_VALUE).isEmpty());
         assertTrue(titles(Long.MAX_VALUE, 1).isEmpty());
     }
 
@@ -117,20 +119,20 @@ public class ImagesFolderBrowserTest {
     public void oddRequestsGiveNoErrorAndNoFolderTwice() {
         assertTrue(titles(0, Long.MIN_VALUE).isEmpty());
         assertTrue(titles(0, -1).isEmpty());
-        assertEquals(Arrays.asList("All images", "Galleries"), titles(Long.MIN_VALUE, Long.MAX_VALUE));
+        assertEquals(Arrays.asList("All images", "Galleries", "By date"), titles(Long.MIN_VALUE, Long.MAX_VALUE));
         assertTrue(titles(Long.MAX_VALUE, Long.MAX_VALUE).isEmpty());
     }
 
     @Test
-    public void aHugeCountGivesBothFolders() {
-        assertEquals(Arrays.asList("All images", "Galleries"), titles(0, 4294967297L));
+    public void aHugeCountGivesAllFolders() {
+        assertEquals(Arrays.asList("All images", "Galleries", "By date"), titles(0, 4294967297L));
     }
 
     @Test
     public void theFoldersCanBeSortedAndPaged() {
         SortCriterion descending = new SortCriterion(false, "dc:title");
 
-        assertEquals(Arrays.asList("Galleries", "All images"), titles(0, Long.MAX_VALUE, descending));
-        assertEquals(Arrays.asList("All images"), titles(1, 1, descending));
+        assertEquals(Arrays.asList("Galleries", "By date", "All images"), titles(0, Long.MAX_VALUE, descending));
+        assertEquals(Arrays.asList("By date"), titles(1, 1, descending));
     }
 }

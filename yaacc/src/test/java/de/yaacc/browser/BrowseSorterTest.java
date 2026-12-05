@@ -46,6 +46,55 @@ import java.util.Random;
  */
 public class BrowseSorterTest {
 
+    // ---- the folder completed with the rest from the server (owner, 2026-12-02: play all played only the first 50) ----
+
+    private static DIDLObject photo(int number) {
+        return new org.fourthline.cling.support.model.item.Photo("p" + number, "folder", String.format("photo %04d", number), "", null);
+    }
+
+    @Test
+    public void theCompletedFolderIsTheWholeFolderInTheOrderOfTheScreen() {
+        List<DIDLObject> loaded = new ArrayList<>();
+        for (int i = 0; i < 50; i++) {
+            loaded.add(photo(i));
+        }
+        org.fourthline.cling.support.model.DIDLContent rest = new org.fourthline.cling.support.model.DIDLContent();
+        for (int i = 3000; i > 49; i--) { // the rest arrives in another order than the names
+            rest.addItem((org.fourthline.cling.support.model.item.Item) photo(i));
+        }
+
+        List<DIDLObject> all = BrowseSorter.complete(loaded, rest, BrowseContentItemAdapter.SortMode.NAME, true, true);
+
+        assertEquals(3001, all.size());
+        assertEquals("p0", all.get(0).getId());
+        assertEquals("p1500", all.get(1500).getId());
+        assertEquals("p3000", all.get(3000).getId());
+    }
+
+    @Test
+    public void anObjectThatIsInTheLoadedPartAndInTheRestCountsOnce() {
+        List<DIDLObject> loaded = new ArrayList<>(java.util.Arrays.asList(photo(1), photo(2)));
+        org.fourthline.cling.support.model.DIDLContent rest = new org.fourthline.cling.support.model.DIDLContent();
+        rest.addItem((org.fourthline.cling.support.model.item.Item) photo(2));
+        rest.addItem((org.fourthline.cling.support.model.item.Item) photo(3));
+
+        List<DIDLObject> all = BrowseSorter.complete(loaded, rest, BrowseContentItemAdapter.SortMode.NAME, true, true);
+
+        assertEquals(3, all.size());
+    }
+
+    @Test
+    public void descendingNamesGiveTheOppositeOrder() {
+        List<DIDLObject> loaded = new ArrayList<>(java.util.Arrays.asList(photo(1), photo(2)));
+        org.fourthline.cling.support.model.DIDLContent rest = new org.fourthline.cling.support.model.DIDLContent();
+        rest.addItem((org.fourthline.cling.support.model.item.Item) photo(3));
+
+        List<DIDLObject> all = BrowseSorter.complete(loaded, rest, BrowseContentItemAdapter.SortMode.NAME, false, true);
+
+        assertEquals("p3", all.get(0).getId());
+        assertEquals("p1", all.get(2).getId());
+    }
+
     // ---- the former implementation, unchanged, as reference ----
 
     private static void referenceSort(List<DIDLObject> objects, BrowseContentItemAdapter.SortMode mode, boolean nameAscending, boolean dateAscending) {

@@ -84,6 +84,9 @@ public class ServerListFragment extends Fragment implements
     // the running players as the third section (the mini-player rows); the header shows while a player exists
     private MiniPlayerBar playersBar;
     private SectionHeaderAdapter playersHeader;
+    // top-level layout only: the switch of the phone's own Snapcast client (task 12.17), null in the classic layout
+    private SnapcastSwitchBar snapcastBar;
+    private SendspinSwitchBar sendspinBar;
 
 
     /**
@@ -107,6 +110,19 @@ public class ServerListFragment extends Fragment implements
             if (bDeviceAdapter != null) {
                 bDeviceAdapter.notifyDataSetChanged();
             }
+            // a live stream that the card "Play from this device" waited for goes on to the receivers
+            localPick.onLiveStreamingChanged();
+        });
+        localPick.setLivePermissionRequest(() -> {
+            // the audio capture needs RECORD_AUDIO on top of the screen capture permission (as on the server card)
+            if (!streamingPermissionHelper.hasRecordAudioPermission()) {
+                requestPermissions(new String[]{android.Manifest.permission.RECORD_AUDIO},
+                        StreamingPermissionHelper.REQUEST_CODE_RECORD_AUDIO);
+                return;
+            }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                requestScreenCapturePermission(); // the live streams of this phone need Android 10
+            }
         });
     }
 
@@ -124,6 +140,9 @@ public class ServerListFragment extends Fragment implements
         }
         if (playersBar != null) {
             playersBar.bind();
+        }
+        if (snapcastBar != null) {
+            snapcastBar.bind();
         }
     }
 
@@ -146,6 +165,8 @@ public class ServerListFragment extends Fragment implements
     public void onDestroyView() {
         // the display lambda holds this view hierarchy; the fragment instance can outlive it
         shutdownTimerDisplay = null;
+        snapcastBar = null;
+        sendspinBar = null;
         if (playersBar != null) {
             playersBar.unbind();
             playersBar = null;
@@ -171,11 +192,15 @@ public class ServerListFragment extends Fragment implements
         super.onDestroyView();
     }
 
+    /**
+     * The server list is the top of the app: back is not handled here, the activity puts the app in the background (task 12.1). The
+     * app is not closed by back; the exit button and the idle timer close it.
+     *
+     * @return false: not consumed
+     */
     public boolean onBackPressed() {
         YaaccLogger.d(ServerListFragment.class.getName(), "onBackPressed()");
-        ((Yaacc) requireActivity().getApplicationContext()).exit();
-        ServerListFragment.super.requireActivity().finish();
-        return true;
+        return false;
     }
 
     /**
@@ -210,7 +235,8 @@ public class ServerListFragment extends Fragment implements
                                 this::searchDevices, false));
                     }
                     parts.add(bDeviceAdapter);
-                    parts.add(new PickCardAdapter(localPick::pickFiles, localPick::pickFolder));
+                    parts.add(new PickCardAdapter(localPick::pickFiles, localPick::pickFolder,
+                            () -> localPick.playLiveStream(true), () -> localPick.playLiveStream(false)));
                     if (receiverAdapter != null) {
                         parts.add(new SectionHeaderAdapter(R.string.browser_receivers_header, R.drawable.ic_baseline_devices_32,
                                 null, true));
@@ -323,6 +349,12 @@ public class ServerListFragment extends Fragment implements
         Thread thread = new Thread(this::populateDeviceList);
         thread.start();
         setLocalServerState(getView());
+        if (snapcastBar != null) {
+            snapcastBar.bind(); // the settings may have switched Snapcast or its services on or off
+        }
+        if (sendspinBar != null) {
+            sendspinBar.bind(); // the settings may have switched Sendspin or the player on or off
+        }
     }
 
     private void init(Bundle savedInstanceState, View view) {
@@ -369,6 +401,11 @@ public class ServerListFragment extends Fragment implements
                 }
             });
             // started by onStart, which always follows the creation of the view
+        }
+        snapcastBar = SnapcastSwitchBar.of(requireContext(), view);
+        sendspinBar = SendspinSwitchBar.of(requireContext(), view);
+        if (sendspinBar != null) {
+            sendspinBar.bind();
         }
         setLocalServerState(view);
         SwitchMaterial localServerEnabledSwitch = view.findViewById(R.id.serverListLocalServerEnabled);

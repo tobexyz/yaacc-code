@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools"
-    android:versionCode="60000"
-    android:versionName="6.0.0">
+    android:versionCode="60100"
+    android:versionName="6.1.0">
 
     <!-- Phones have a touchscreen, Android TV boxes usually do not: do not hide the app from TVs -->
     <uses-feature
@@ -51,6 +51,10 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION" />
+    <!-- Snapcast client spike: a foreground service of type mediaPlayback; from target SDK 34 on this permission is required
+         for that type (a normal permission, granted at install). Wake lock, Wi-Fi lock, network and notification
+         permissions it also uses are declared above. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <!-- Live stream of the device audio (AudioPlaybackCapture needs it, requested when the stream is started) -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
 
@@ -69,6 +73,24 @@
         android:usesCleartextTraffic="true"
         android:requestLegacyExternalStorage="true">
 
+        <activity
+            android:name=".browser.FCastLinkActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:label="@string/fcast_link_title"
+            android:launchMode="singleTop"
+            android:theme="@style/AppTheme.Translucent">
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+
+                <data
+                    android:host="r"
+                    android:scheme="fcast" />
+            </intent-filter>
+        </activity>
         <activity
             android:name=".LauncherActivity"
             android:exported="true"
@@ -103,6 +125,11 @@
             android:exported="true"
             android:label="@string/title_activity_main" />
         <activity
+            android:name=".browser.SendspinDisplayActivity"
+            android:exported="false"
+            android:label="@string/sendspin_display_title"
+            android:theme="@style/AppTheme" />
+        <activity
             android:name=".browser.BrowserActivity"
             android:exported="false"
             android:label="@string/title_activity_main" />
@@ -116,6 +143,21 @@
                 <action android:name="androidx.media3.session.MediaSessionService" />
             </intent-filter>
         </service>
+        <service
+            android:name=".snapcast.server.SnapcastServerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".snapcast.client.SnapcastClientService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
+        <service
+            android:name=".sendspin.player.SendspinPlayerService"
+            android:enabled="true"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <service
             android:name=".upnp.server.YaaccUpnpServerService"
             android:enabled="true"
@@ -163,7 +205,7 @@
 
         <receiver
             android:name=".upnp.server.ServerAutostart"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:label="YAACC ServerAutoStart">
             <intent-filter>
@@ -234,6 +276,12 @@
             </intent-filter>
         </activity>
 
+
+        <!-- the QR scanner of the library is landscape only by default; the phone is held upright to scan a pairing token -->
+        <activity
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
     </application>
 
 </manifest>

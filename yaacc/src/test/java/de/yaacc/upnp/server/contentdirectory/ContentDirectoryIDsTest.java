@@ -109,8 +109,8 @@ public class ContentDirectoryIDsTest {
 
     @Test
     public void testValuesLength() {
-        // Should have 31 values
-        assertEquals(31, ContentDirectoryIDs.values().length);
+        // Should have 37 values
+        assertEquals(37, ContentDirectoryIDs.values().length);
     }
 
     @Test

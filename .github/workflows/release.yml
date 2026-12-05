@@ -1,0 +1,100 @@
+name: Release APK
+
+# When a release is published on GitHub, this builds the release APK from the tag of that release, signs it with the key of the
+# project and attaches it (and its SHA-256 checksum) to the release. No debug APK is attached to a release any more.
+#
+# Secrets to set once (Settings > Secrets and variables > Actions > Repository secrets):
+#   SIGNING_KEYSTORE_BASE64    the keystore file, as one line of base64 (base64 -w0 yaacc.jks)
+#   SIGNING_KEYSTORE_PASSWORD  the password of the keystore
+#   SIGNING_KEY_ALIAS          the alias of the key in the keystore
+#   SIGNING_KEY_PASSWORD       the password of the key (the same as the keystore's for a PKCS12 keystore)
+#
+# Run it by hand (Actions > Release APK > Run workflow, with the tag of an existing release) to build and attach the APK again,
+# for example when a run failed. An asset with the same name is replaced.
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag of the existing release to build and attach the APK to'
+        required: true
+        type: string
+
+permissions:
+  contents: write # attach the APK to the release
+
+concurrency:
+  group: release-apk-${{ inputs.tag || github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    env:
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+    steps:
+      - name: Checkout the tag of the release
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+          cache: 'gradle'
+
+      - name: Change wrapper permissions
+        run: chmod +x ./gradlew
+
+      - name: Build the release APK (unsigned)
+        run: ./gradlew :yaacc:assembleRelease --no-daemon
+
+      - name: Align and sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SIGNING_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SIGNING_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.SIGNING_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.SIGNING_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          if [ -z "${KEYSTORE_BASE64:-}" ] || [ -z "${KEYSTORE_PASSWORD:-}" ] || [ -z "${KEY_ALIAS:-}" ] || [ -z "${KEY_PASSWORD:-}" ]; then
+            echo "::error::The signing secrets are not set (SIGNING_KEYSTORE_BASE64, SIGNING_KEYSTORE_PASSWORD, SIGNING_KEY_ALIAS, SIGNING_KEY_PASSWORD)."
+            exit 1
+          fi
+          build_tools="$(ls -d "${ANDROID_HOME}"/build-tools/* | sort -V | tail -n1)"
+          echo "Using build tools ${build_tools}"
+
+          unsigned="$(ls yaacc/build/outputs/apk/release/*.apk | head -n1)"
+          echo "Unsigned APK: ${unsigned}"
+
+          keystore="${RUNNER_TEMP}/release.jks"
+          printf '%s' "${KEYSTORE_BASE64}" | base64 -d > "${keystore}"
+
+          aligned="${RUNNER_TEMP}/aligned.apk"
+          "${build_tools}/zipalign" -p -f 4 "${unsigned}" "${aligned}"
+
+          out="yaacc-${TAG}.apk"
+          "${build_tools}/apksigner" sign \
+            --ks "${keystore}" \
+            --ks-key-alias "${KEY_ALIAS}" \
+            --ks-pass env:KEYSTORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out "${out}" \
+            "${aligned}"
+
+          rm -f "${keystore}" "${aligned}"
+
+          "${build_tools}/apksigner" verify --verbose --print-certs "${out}"
+          sha256sum "${out}" > "${out}.sha256"
+          cat "${out}.sha256"
+          echo "APK=${out}" >> "${GITHUB_ENV}"
+
+      - name: Attach the APK to the release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${TAG}" "${APK}" "${APK}.sha256" --clobber --repo "${{ github.repository }}"

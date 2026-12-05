@@ -79,10 +79,11 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.UUID;
 
-import de.yaacc.R;
 import de.yaacc.ExitBroadcastReceiver;
+import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.upnp.UpnpClient;
+import de.yaacc.upnp.callback.openhome.ClingOhControl;
 import de.yaacc.upnp.protocol.UpnpProtocolHandler;
 import de.yaacc.upnp.registry.Registry;
 import de.yaacc.upnp.registry.RegistryImpl;
@@ -102,13 +103,16 @@ import de.yaacc.upnp.server.media.CombinedCaptureService;
 import de.yaacc.upnp.server.media.MediaProjectionHelper;
 import de.yaacc.upnp.server.media.ScreenCastCaptureService;
 import de.yaacc.upnp.server.media.SystemAudioCaptureService;
-import de.yaacc.upnp.callback.openhome.ClingOhControl;
 import de.yaacc.upnp.server.openhome.AndroidOhThreads;
 import de.yaacc.upnp.server.openhome.AndroidOpenHomeHost;
+import de.yaacc.upnp.server.openhome.AndroidOutputSources;
 import de.yaacc.upnp.server.openhome.OhRendererCore;
 import de.yaacc.upnp.server.openhome.OpenHomeRenderer;
+import de.yaacc.upnp.server.openhome.OwnOpenHomeStandby;
 import de.yaacc.upnp.server.renderingcontrol.RenderingControlServiceManager;
 import de.yaacc.upnp.server.renderingcontrol.YaaccAudioRenderingControlService;
+import de.yaacc.util.ExitRestartGuard;
+import de.yaacc.util.ExitRestartGuards;
 import de.yaacc.util.InterfaceResolutionHelper;
 import de.yaacc.util.NotificationId;
 import de.yaacc.util.SAFCacheManager;
@@ -132,8 +136,11 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
     public static final String SAF_PATH = "saf";
     public static final int LOCK_TIMEOUT = 5000;
 
-    /** The OpenHome renderer; created with the first device, lives as long as this service. */
+    /**
+     * The OpenHome renderer; created with the first device, lives as long as this service.
+     */
     private OpenHomeRenderer openHomeRenderer;
+    private AndroidOutputSources outputSources;
 
     public static int PORT = 49157;
     public static ServiceType[] EXCLUSIVE_SERVER_TYPES = new ServiceType[]{
@@ -291,6 +298,13 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
      */
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        // The system restarts a sticky service with no intent after its process ended. Right after an explicit exit that is not the
+        // user starting the app (task 12.2): stop at once, before the notification is shown or anything is built.
+        if (intent == null && ExitRestartGuards.of(this).decide(ExitRestartGuard.StartReason.SYSTEM_RESTART) == ExitRestartGuard.Decision.STOP_SELF) {
+            YaaccLogger.i(getClass().getName(), "Restarted by the system right after an exit, stopping");
+            ExitRestartGuards.stopRestartedService(this, NotificationId.UPNP_SERVER.getId());
+            return START_NOT_STICKY;
+        }
         YaaccLogger.i(getClass().getName(), "YaaccUpnpServerService onStartCommand called");
         long start = System.currentTimeMillis();
         if (registry == null) {
@@ -381,12 +395,17 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
             registry.removeDevice(localDevice);
             localDevice = null;
         }
+        closeOutputSources();
         if (openHomeRenderer != null) {
+            OwnOpenHomeStandby.shared().detach(openHomeRenderer.core());
             openHomeRenderer.shutdown();
             openHomeRenderer = null;
         }
 
-        networkDeviceListener.disable();
+        // a service that stopped itself right after an exit never built its listener
+        if (networkDeviceListener != null) {
+            networkDeviceListener.disable();
+        }
         if (httpServer != null) {
             httpServer.initiateShutdown();
             try {
@@ -477,7 +496,7 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
         SAFCacheManager cacheManager = SAFCacheManager.getInstance(this);
         boolean isPreloading = cacheManager.isPreloading();
         YaaccLogger.d(getClass().getName(), "showNotification: isPreloading=" + isPreloading + ", cacheSize=" + cacheManager.getCacheSize() + ", filesIndexed=" + cacheFilesIndexed);
-        
+
         if (isPreloading) {
             statusBuilder.append(" | ⏳ ").append(getString(R.string.notification_indexing)).append(": ").append(cacheFilesIndexed);
             if (!cacheCurrentFolder.isEmpty()) {
@@ -770,7 +789,7 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
         }
 
         // Restart server when selected interface changes
-        if (getApplicationContext().getString(R.string.settings_upnp_selected_interface_key).equals(key)) {
+        if (getApplicationContext().getString(R.string.settings_selected_interface_key).equals(key)) {
             YaaccLogger.d(this.getClass().getName(), "Selected interface changed, restarting server");
             if (registry != null) {
                 restartServer();
@@ -805,24 +824,28 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
             if (getApplicationContext().getString(R.string.settings_local_server_serve_system_audio_chkbx).equals(key)) {
                 boolean enabled = sharedPreferences.getBoolean(key, false);
                 YaaccLogger.d(getClass().getName(), "Audio preference changed: " + enabled);
-                if (enabled) {
-                    startAudioCapture();
-                    //FIXME experimental checkStartCombinedCapture();
-                } else {
-                    stopAudioCapture();
-                    //FIXME experimentalstopCombinedCapture();
+                synchronized (liveLock) {
+                    if (enabled) {
+                        startAudioCapture();
+                        //FIXME experimental checkStartCombinedCapture();
+                    } else if (liveAudioShares == 0) {
+                        stopAudioCapture(); // a share of the live audio still needs it
+                        //FIXME experimentalstopCombinedCapture();
+                    }
                 }
             }
             if (getApplicationContext().getString(R.string.settings_local_server_serve_screen_cast_chkbx).equals(key)) {
                 boolean enabled = sharedPreferences.getBoolean(key, false);
                 YaaccLogger.d(getClass().getName(), "Video preference changed: " + enabled);
-                if (enabled) {
-                    startVideoCapture();
-                    //checkStartCombinedCapture();
-                    //FIXME experimental startCombinedCapture();
-                } else {
-                    stopVideoCapture();
-                    //FIXME experimental stopCombinedCapture();
+                synchronized (liveLock) {
+                    if (enabled) {
+                        startVideoCapture();
+                        //checkStartCombinedCapture();
+                        //FIXME experimental startCombinedCapture();
+                    } else if (liveVideoShares == 0) {
+                        stopVideoCapture(); // a share of the live screen still needs it
+                        //FIXME experimental stopCombinedCapture();
+                    }
                 }
             }
         }
@@ -964,7 +987,7 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
     }
 
     private String getLocalServerName() {
-        return preferences.getString(getApplicationContext().getString(R.string.settings_local_server_name_key), "Yaacc");
+        return preferences.getString(getApplicationContext().getString(R.string.settings_local_server_name_key), "YAACC");
     }
 
     /**
@@ -997,7 +1020,9 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
         return services.toArray(new LocalService[]{});
     }
 
-    /** What the OpenHome control points are told the renderer can play. */
+    /**
+     * What the OpenHome control points are told the renderer can play.
+     */
     private static final String OPENHOME_PROTOCOL_INFO = "http-get:*:audio/mpeg:*,http-get:*:audio/mp4:*,"
             + "http-get:*:audio/aac:*,http-get:*:audio/flac:*,http-get:*:audio/x-flac:*,http-get:*:audio/ogg:*,"
             + "http-get:*:audio/wav:*,http-get:*:audio/x-wav:*,http-get:*:audio/L16:*";
@@ -1016,16 +1041,32 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
                         new OhRendererCore.Details("yaacc.de", "https://www.yaacc.de", "YAACC", name, name),
                         OPENHOME_PROTOCOL_INFO);
                 openHomeRenderer.start();
+                // the Snapcast groups as further sources of the Product service, another way into the output setting (task 12.5)
+                outputSources = AndroidOutputSources.start(getApplicationContext(), openHomeRenderer.core());
+                // the card of the own renderer shows and sets its standby state (task 12.13)
+                OwnOpenHomeStandby.shared().attach(openHomeRenderer.core());
             }
             return openHomeRenderer.core().buildServices(LOCK_TIMEOUT);
         } catch (ValidationException | RuntimeException e) {
             // OpenHome is an addition: without it the renderer still works with AVTransport
             YaaccLogger.e(getClass().getName(), "OpenHome services not available", e);
+            closeOutputSources();
             if (openHomeRenderer != null) {
+                OwnOpenHomeStandby.shared().detach(openHomeRenderer.core());
                 openHomeRenderer.shutdown();
                 openHomeRenderer = null;
             }
             return new ArrayList<>();
+        }
+    }
+
+    /**
+     * Stops the source list of the OpenHome renderer following the output setting and the groups (task 12.5).
+     */
+    private void closeOutputSources() {
+        if (outputSources != null) {
+            outputSources.close();
+            outputSources = null;
         }
     }
 
@@ -1372,6 +1413,70 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
     }
 
     // Live streaming methods (Android 10+)
+
+    private final Object liveLock = new Object();
+    /** Shares (the live stream sent to a receiver from the card "Play from this device") that need the capture; guarded by liveLock. */
+    private int liveAudioShares;
+    private int liveVideoShares;
+
+    /**
+     * A share of the live stream needs the capture: it is started if it is not running (the permission of the system must be
+     * there, see {@link MediaProjectionHelper}). Independent of the stream settings of the server card: the capture also runs
+     * for a share when those are off. Every successful call needs its {@link #releaseLiveCapture}.
+     *
+     * @return true if the capture is running
+     */
+    public boolean acquireLiveCapture(boolean audio) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return false;
+        }
+        synchronized (liveLock) {
+            boolean running;
+            if (audio) {
+                liveAudioShares++;
+                startAudioCapture();
+                running = audioCapture != null && audioCapture.isCapturing();
+            } else {
+                liveVideoShares++;
+                startVideoCapture();
+                running = videoCapture != null && videoCapture.isCapturing();
+            }
+            if (!running) {
+                releaseLocked(audio);
+            }
+            return running;
+        }
+    }
+
+    /** The share does not need the capture any more: it stops unless the stream setting of the server card keeps it. */
+    public void releaseLiveCapture(boolean audio) {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+            return;
+        }
+        synchronized (liveLock) {
+            releaseLocked(audio);
+        }
+    }
+
+    @RequiresApi(api = android.os.Build.VERSION_CODES.Q)
+    private void releaseLocked(boolean audio) {
+        SharedPreferences prefs = PreferenceManager.getDefaultSharedPreferences(this);
+        if (audio) {
+            if (liveAudioShares > 0) {
+                liveAudioShares--;
+            }
+            if (liveAudioShares == 0 && !prefs.getBoolean(getString(R.string.settings_local_server_serve_system_audio_chkbx), false)) {
+                stopAudioCapture();
+            }
+        } else {
+            if (liveVideoShares > 0) {
+                liveVideoShares--;
+            }
+            if (liveVideoShares == 0 && !prefs.getBoolean(getString(R.string.settings_local_server_serve_screen_cast_chkbx), false)) {
+                stopVideoCapture();
+            }
+        }
+    }
 
     @RequiresApi(api = android.os.Build.VERSION_CODES.Q)
     private void startAudioCapture() {

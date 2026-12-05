@@ -75,6 +75,33 @@ public final class BrowseSorter {
         }
     }
 
+    /**
+     * The folder as the screen shows it when it is complete: what the screen has loaded, then the rest that came from the server
+     * (containers first, then items; an object that is in both counts once), sorted like the screen sorts a complete folder. This is the
+     * list that "play all" queues, so that it is the whole folder and in the order that the screen has.
+     */
+    public static List<DIDLObject> complete(List<? extends DIDLObject> loaded, org.fourthline.cling.support.model.DIDLContent rest,
+                                            BrowseContentItemAdapter.SortMode mode, boolean nameAscending, boolean dateAscending) {
+        java.util.Set<String> known = new java.util.HashSet<>();
+        List<DIDLObject> all = new ArrayList<>();
+        for (DIDLObject object : loaded) {
+            if (known.add(object.getId())) {
+                all.add(object);
+            }
+        }
+        for (DIDLObject object : rest.getContainers()) {
+            if (known.add(object.getId())) {
+                all.add(object);
+            }
+        }
+        for (DIDLObject object : rest.getItems()) {
+            if (known.add(object.getId())) {
+                all.add(object);
+            }
+        }
+        return sort(all, mode, nameAscending, dateAscending).sorted;
+    }
+
     public static Result sort(List<? extends DIDLObject> input, BrowseContentItemAdapter.SortMode mode,
                               boolean nameAscending, boolean dateAscending) {
         List<DIDLObject> sorted = new ArrayList<>(input);

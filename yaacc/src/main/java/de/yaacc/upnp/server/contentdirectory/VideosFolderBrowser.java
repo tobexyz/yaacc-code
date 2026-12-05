@@ -54,7 +54,7 @@ public class VideosFolderBrowser extends ContentBrowser {
 
     @Override
     public Integer getSize(YaaccContentDirectory contentDirectory, String myId) {
-        return 2;
+        return 3;
     }
 
     @Override
@@ -63,7 +63,9 @@ public class VideosFolderBrowser extends ContentBrowser {
         all.add((Container) new VideosAllFolderBrowser(getContext()).browseMeta(contentDirectory, ContentDirectoryIDs.VIDEOS_ALL_FOLDER.getId(), 0, 1, orderby));
         all.add((Container) new VideosByBucketNamesFolderBrowser(getContext()).browseMeta(contentDirectory,
                 ContentDirectoryIDs.VIDEOS_BY_BUCKET_NAMES_FOLDER.getId(), 0, 1, orderby));
-        // the fixed order "All videos", "Galleries" unless a client asks for a sort
+        all.add((Container) new MediaByDateBrowser(getContext(), MediaByDateBrowser.Kind.VIDEOS).browseMeta(contentDirectory,
+                ContentDirectoryIDs.VIDEOS_BY_DATE_FOLDER.getId(), 0, 1, orderby));
+        // the fixed order "All videos", "Galleries", "By date" unless a client asks for a sort
         Map<String, Function<DIDLObject, String>> accessors = new HashMap<>();
         accessors.put(SortSupport.PROPERTY_TITLE, MediaGalleries::titleKey);
         Comparator<DIDLObject> fixedOrder = (a, b) -> 0;

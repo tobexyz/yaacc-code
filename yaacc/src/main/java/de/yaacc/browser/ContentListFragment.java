@@ -47,11 +47,15 @@ import org.fourthline.cling.support.model.item.Item;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.HashSet;
+import org.fourthline.cling.support.model.DIDLContent;
+import de.yaacc.upnp.ChildPager;
 import java.util.stream.Collectors;
 
 import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.player.Player;
+import de.yaacc.share.PickContent;
 import de.yaacc.share.PickedAction;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.upnp.UpnpClientListener;
@@ -255,6 +259,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         footerSeparator = contentlistView.findViewById(R.id.contentListBottomSeperator);
         initFooter();
         initSortToggle(contentlistView);
+        initSearchButton(contentlistView);
         topSeperator = contentlistView.findViewById(R.id.contentListTopSeperator);
         contentList = contentlistView.findViewById(R.id.contentList);
         progressBar = contentlistView.findViewById(R.id.contentListProgressBar);
@@ -345,6 +350,97 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             }
         });
         updateSortToggleUi();
+    }
+
+    // ---- search on the selected server (issue #336)
+
+    /** The search button of the header: it asks for the words and shows the results as a folder of its own. */
+    private void initSearchButton(View contentlistView) {
+        View searchButton = contentlistView.findViewById(R.id.contentListSearchButton);
+        if (searchButton != null) {
+            searchButton.setOnClickListener(v -> showSearchDialog());
+        }
+    }
+
+    private void showSearchDialog() {
+        if (getContext() == null || upnpClient == null || upnpClient.getProviderDevice() == null) {
+            return;
+        }
+        final android.widget.EditText input = new android.widget.EditText(requireContext());
+        input.setSingleLine(true);
+        input.setHint(R.string.search_hint);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        input.setImeOptions(android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH);
+        // the margins of the other input dialogs of the app (a view set directly runs from edge to edge of the dialog)
+        final float density = getResources().getDisplayMetrics().density;
+        final int pad = (int) (16 * density);
+        final android.widget.LinearLayout content = new android.widget.LinearLayout(requireContext());
+        content.setOrientation(android.widget.LinearLayout.VERTICAL);
+        content.setPadding(pad, (int) (8 * density), pad, 0);
+        content.addView(input, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        final androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
+                .setTitle(R.string.search_content)
+                .setView(content)
+                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString()))
+                .setNegativeButton(android.R.string.cancel, null)
+                .create();
+        input.setOnEditorActionListener((v, actionId, event) -> {
+            if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
+                dialog.dismiss();
+                startSearch(input.getText().toString());
+                return true;
+            }
+            return false;
+        });
+        dialog.show();
+        input.requestFocus();
+        if (dialog.getWindow() != null) {
+            dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
+        }
+    }
+
+    /**
+     * Searches the whole selected server from its root for the words (every word in at least one searchable property of the
+     * server); the results are shown like a folder, the back arrow leads back to where the search started. A server that can not
+     * search is told so and nothing changes.
+     */
+    private void startSearch(String typed) {
+        final String text = de.yaacc.upnp.search.SearchCriteria.normalized(typed);
+        final UpnpClient client = upnpClient;
+        if (text.isEmpty() || client == null || client.getProviderDevice() == null) {
+            return;
+        }
+        final org.fourthline.cling.model.meta.Device<?, ?, ?> device = client.getProviderDevice();
+        final android.content.Context appContext = requireContext().getApplicationContext();
+        Thread worker = new Thread(() -> {
+            final boolean supported = client.supportsSearch(device); // asks the server once: not on the main thread
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (!isAdded()) {
+                    return;
+                }
+                if (!supported) {
+                    android.widget.Toast.makeText(appContext, R.string.search_not_supported, android.widget.Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (navigator == null) {
+                    navigator = new Navigator();
+                    navigator.pushPosition(new Position(0, Navigator.ITEM_ROOT_OBJECT_ID, client.getProviderDeviceId(), ""));
+                }
+                Position current = navigator.getCurrentPosition();
+                if (current != null && de.yaacc.upnp.search.SearchPosition.isSearch(current.getObjectId())) {
+                    navigator.popPosition(); // a new search replaces the old one: back goes to where the first one started
+                }
+                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text), client.getProviderDeviceId(),
+                        getString(R.string.search_results_title, text)));
+                populateItemList(true);
+            });
+        }, "search-support");
+        worker.setDaemon(true);
+        worker.start();
     }
 
     private void onSortModeSelected(BrowseContentItemAdapter.SortMode mode) {
@@ -624,6 +720,11 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             public void onCancelled() {
                 // nothing was changed
             }
+
+            @Override
+            public PickContent content() {
+                return PickContents.of(object);
+            }
         }, null, null)) {
             // a pick is open or an action is still starting, or the screen is not ready: say so
             showBusyMessage();
@@ -780,7 +881,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     }
 
     /**
-     * Steps 'up' in the folder hierarchy or closes App if on device level.
+     * Steps 'up' in the folder hierarchy; at the root there is nothing to do (back never closes the app).
      */
     public boolean onBackPressed() {
 
@@ -1031,6 +1132,8 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         if (bItemAdapter != null) {
             List<DIDLObject> currentObjects = bItemAdapter.getObjects();
             if (currentObjects.contains(item)) {
+                // the screen has only the batches you scrolled to: the playlist is the whole folder, in the order of the screen
+                currentObjects = completeFolder(currentObjects);
                 List<Item> sortedItems = currentObjects.stream()
                         .filter(Item.class::isInstance)
                         .map(Item.class::cast)
@@ -1052,6 +1155,27 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     }
 
     /**
+     * What the screen has of the folder, completed with the rest of the folder from the server when the screen has loaded only the first
+     * batches (50 by default): the playlist of "play all" is the whole folder, in the order that the screen shows when the folder is
+     * complete (the same sort, see {@link BrowseSorter}). A folder that is complete, or a rest that can not be loaded, gives the list
+     * as it is. Blocks while it loads: called from the play task, never from the main thread.
+     */
+    private List<DIDLObject> completeFolder(List<DIDLObject> loaded) {
+        BrowseContentItemAdapter adapter = bItemAdapter;
+        if (adapter == null || adapter.isAllItemsFetched() || adapter.getNavigator() == null || adapter.getNavigator().getCurrentPosition() == null) {
+            return loaded;
+        }
+        if (getActivity() != null) {
+            getActivity().runOnUiThread(() -> Toast.makeText(getActivity(), getString(R.string.browse_loading_whole_folder, upnpClient.getResultSetSize()), Toast.LENGTH_SHORT).show());
+        }
+        ChildPager.Result rest = upnpClient.loadAllChildren(adapter.getNavigator().getCurrentPosition(), loaded.size(), adapter.serverSortCriteria());
+        if (rest.getContent().getCount() == 0) {
+            return loaded;
+        }
+        return BrowseSorter.complete(loaded, rest.getContent(), adapter.getSortMode(), adapter.isNameAscending(), adapter.isDateAscending());
+    }
+
+    /**
      * Pre-fix fallback: re-browses the parent folder from the server
      * directly, via the no-{@code orderBy} {@code browseSync} overload, and
      * rotates the result so {@code item} plays first. Has no knowledge of
@@ -1060,15 +1184,20 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * playlist from the adapter's own (sorted) current list.
      */
     private void playAllChildsOfParentFromServer(DIDLObject item) {
-        ContentDirectoryBrowseResult result = upnpClient.browseSync(new Position(0, item.getParentID(), upnpClient.getProviderDevice().getIdentity().getUdn().getIdentifierString(), item.getTitle()));
-        if (result == null || (result.getResult() != null && result.getResult().getItems().isEmpty())) {
-            if (result != null && result.getResult() != null && !result.getResult().getContainers().isEmpty()) {
-                play(upnpClient.initializePlayers(upnpClient.toItemList(result.getResult())));
+        // every child of the folder, not the first page that a Browse without a count gives
+        ChildPager.Result loaded = upnpClient.loadAllChildren(new Position(0, item.getParentID(),
+                upnpClient.getProviderDevice().getIdentity().getUdn().getIdentifierString(), item.getTitle()), 0);
+        DIDLContent content = loaded.getContent();
+        if (loaded.isFailed() && content.getCount() == 0) {
+            play(upnpClient.initializePlayers(item));
+        } else if (content.getItems().isEmpty()) {
+            if (!content.getContainers().isEmpty()) {
+                play(upnpClient.initializePlayers(upnpClient.toItemList(content)));
             } else {
                 play(upnpClient.initializePlayers(item));
             }
         } else {
-            List<Item> items = result.getResult() == null ? new ArrayList<>() : result.getResult().getItems();
+            List<Item> items = content.getItems();
             Item target = item instanceof Item ? (Item) item : null;
             play(upnpClient.initializePlayers(rotateToStart(SameMediaKind.of(items, target), target)));
         }

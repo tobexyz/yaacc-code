@@ -36,6 +36,8 @@ import de.yaacc.share.ActionFlight;
 import de.yaacc.share.AfterStartSelection;
 import de.yaacc.share.GuardedPickedAction;
 import de.yaacc.share.PendingPick;
+import de.yaacc.share.PickContent;
+import de.yaacc.share.PickShortcut;
 import de.yaacc.share.PickedAction;
 import de.yaacc.share.ShareLimits;
 import de.yaacc.upnp.UpnpClient;
@@ -111,12 +113,22 @@ final class ReceiverPickController {
         if (pickId == null) {
             return false;
         }
+        // one receiver at all: the sink is clear, there is nothing to pick
+        String sole = soleReceiver(action.content());
+        if (sole != null) {
+            try {
+                pick.resolve(pickId, true, new LinkedHashSet<>(java.util.Collections.singleton(sole)));
+            } catch (RuntimeException e) {
+                YaaccLogger.w(TAG, "The action without the receiver picker failed (" + e.getClass().getSimpleName() + ")");
+            }
+            return true;
+        }
         boolean shown = false;
         try {
             // a normal sheet that is open must not stay behind the picker
             DeviceSheetFragment.dismissNormal(fragmentManager);
             shown = DeviceSheetFragment.showPicker(fragmentManager, REQUEST_KEY, pickId, shareName != null,
-                    shareName, initialIds);
+                    shareName, initialIds, action.content());
         } catch (RuntimeException e) {
             YaaccLogger.w(TAG, "The receiver picker could not be shown (" + e.getClass().getSimpleName() + ")");
         }
@@ -129,6 +141,21 @@ final class ReceiverPickController {
             scheduleExpiry(pickId);
         }
         return true;
+    }
+
+    /** The id of the one receiver the picker would list for this content, or null (none or several: the picker is needed). */
+    private String soleReceiver(PickContent content) {
+        try {
+            UpnpClient upnpClient = ((de.yaacc.Yaacc) activity.getApplicationContext()).getUpnpClient();
+            if (upnpClient == null) {
+                return null;
+            }
+            return PickShortcut.soleReceiver(DeviceSheetAdapter.receiversById(activity, upnpClient, true,
+                    PickContent.offering(content == null || content.offersAudioOnlyReceivers())).keySet());
+        } catch (RuntimeException e) {
+            YaaccLogger.w(TAG, "Could not count the receivers (" + e.getClass().getSimpleName() + ")");
+            return null;
+        }
     }
 
     /** Whether the pick with this id is the open one. */
@@ -147,6 +174,8 @@ final class ReceiverPickController {
      */
     void offerShare(ShareIntentHandler shareHandler, String token, String displayName, UpnpClient upnpClient,
                     boolean newLayout, Collection<String> initialIds) {
+        // what the share is, read now: the picker leaves out the receivers that can not play it
+        final PickContent content = shareHandler.pendingContent(token);
         PickedAction action = new PickedAction() {
             @Override
             public void onConfirmed(Set<String> receiverIds, Runnable done) {
@@ -157,6 +186,11 @@ final class ReceiverPickController {
             @Override
             public void onCancelled() {
                 shareHandler.cancel(token);
+            }
+
+            @Override
+            public PickContent content() {
+                return content;
             }
         };
         if (!start(action, displayName == null ? "" : displayName, initialIds)) {

@@ -21,7 +21,7 @@ package de.yaacc.util;
 import android.content.Intent;
 import android.content.pm.PackageManager.NameNotFoundException;
 import android.os.Bundle;
-import de.yaacc.util.YaaccLogger;
+
 import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;

@@ -17,7 +17,7 @@
  */
 package de.yaacc.util;
 
-import de.yaacc.util.YaaccLogger;
+
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.View.OnTouchListener;

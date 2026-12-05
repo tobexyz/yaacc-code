@@ -47,6 +47,9 @@ import java.util.Set;
 import de.yaacc.R;
 import de.yaacc.browser.DeviceSessionGrouper.PlayerRef;
 import de.yaacc.browser.DeviceSessionGrouper.Row;
+import de.yaacc.snapcast.SnapcastGroupDevice;
+import de.yaacc.snapcast.ui.SnapcastRowText;
+import de.yaacc.share.PickContent;
 import de.yaacc.player.Player;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.util.ThemeHelper;
@@ -84,6 +87,8 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         int primaryPlayerId;
         /** What the session row showed when last bound; see {@link #refreshLiveState()}. */
         String boundSignature;
+        /** A Snapcast group's row as last shown; a different one rebinds the row, see {@link #refreshSnapcastRows()}. */
+        SnapcastRowText.Row snapcastRow;
 
         Entry(Row.Kind kind, String deviceId, Device<?, ?, ?> device, Player player, boolean orphan, long stableId) {
             this.kind = kind;
@@ -102,6 +107,8 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     // Stable ids keep D-pad focus on the same row across refreshes.
     private final Map<String, Long> stableIds = new HashMap<>();
     private final boolean pickMode;
+    // Pick mode: what is about to be played; the receivers that can not play it are not listed (11.2)
+    private final PickContent content;
     // false: the receivers only, the player sessions are listed elsewhere (the page's Players section)
     private final boolean showSessions;
     // Pick mode: the ticked receiver ids. Only this adapter writes it; it is never UpnpClient's stored set.
@@ -131,11 +138,25 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
      * @param initiallyPicked the receiver ids that start ticked (pick mode only), may be null
      */
     DeviceSheetAdapter(Context context, UpnpClient upnpClient, boolean pickMode, Collection<String> initiallyPicked) {
-        this(context, upnpClient, pickMode, initiallyPicked, true);
+        this(context, upnpClient, pickMode, initiallyPicked, true, PickContent.UNKNOWN);
+    }
+
+    /**
+     * The receiver picker for content that is known (11.2): a receiver that can not play it (a Snapcast group for images and
+     * videos) is not listed.
+     */
+    DeviceSheetAdapter(Context context, UpnpClient upnpClient, Collection<String> initiallyPicked, PickContent content) {
+        this(context, upnpClient, true, initiallyPicked, true, content);
     }
 
     private DeviceSheetAdapter(Context context, UpnpClient upnpClient, boolean pickMode, Collection<String> initiallyPicked,
                                boolean showSessions) {
+        this(context, upnpClient, pickMode, initiallyPicked, showSessions, PickContent.UNKNOWN);
+    }
+
+    private DeviceSheetAdapter(Context context, UpnpClient upnpClient, boolean pickMode, Collection<String> initiallyPicked,
+                               boolean showSessions, PickContent content) {
+        this.content = content == null ? PickContent.UNKNOWN : content;
         this.showSessions = showSessions;
         this.context = context;
         this.upnpClient = upnpClient;
@@ -215,6 +236,44 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
     }
 
     /**
+     * Whether the picker lists a receiver for this content: a Snapcast group plays music only, so it is not offered for images
+     * and videos, and the card of a Sendspin server (the controller) is never offered: nothing is played to a server, its card
+     * controls it. Every other receiver is always offered.
+     */
+    static boolean offersReceiver(Device<?, ?, ?> device, PickContent content) {
+        return offersReceiver(device, content, id -> false);
+    }
+
+    /**
+     * As {@link #offersReceiver(Device, PickContent)}; a Sendspin player that is a member of a group is not offered either (its leader
+     * stands for the group, and playing "to" a member plays to its group).
+     *
+     * @param groupMember tells whether the receiver with this id is a member of a group
+     */
+    static boolean offersReceiver(Device<?, ?, ?> device, PickContent content, java.util.function.Predicate<String> groupMember) {
+        return offersReceiver(device, content, groupMember, id -> false);
+    }
+
+    /**
+     * As above; a Sendspin server is offered only when it takes audio from this phone (it allows remote control): playing to it plays
+     * through the server, in the group of its phone.
+     *
+     * @param serverTakesSource tells whether the Sendspin server with this receiver id takes audio from a source
+     */
+    static boolean offersReceiver(Device<?, ?, ?> device, PickContent content, java.util.function.Predicate<String> groupMember,
+                                  java.util.function.Predicate<String> serverTakesSource) {
+        if (device instanceof de.yaacc.sendspin.SendspinReceiverDevice
+                && groupMember.test(((de.yaacc.sendspin.SendspinReceiverDevice) device).getReceiverId())) {
+            return false;
+        }
+        if (device instanceof de.yaacc.sendspin.SendspinReceiverDevice && ((de.yaacc.sendspin.SendspinReceiverDevice) device).isServer()) {
+            return content != null && content.offersAudioOnlyReceivers()
+                    && serverTakesSource.test(((de.yaacc.sendspin.SendspinReceiverDevice) device).getReceiverId());
+        }
+        return !(device instanceof SnapcastGroupDevice) || content == null || content.offersAudioOnlyReceivers();
+    }
+
+    /**
      * Whether a row of the grouper is listed: the receivers always; the player sessions below them in the sheet only (not in the
      * picker, and not on the page, which has a Players section).
      */
@@ -233,6 +292,33 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         return ids;
     }
 
+    /**
+     * The receivers that are listed (in the picker only the ones that can play the content), by id, in list order: the devices that
+     * offer AVTransport, resolved through {@link UpnpClient#getDevice(String)}. The same list the sheet shows and
+     * {@link ReceiverPickController} asks whether the picker is needed at all.
+     */
+    static Map<String, Device<?, ?, ?>> receiversById(Context context, UpnpClient upnpClient, boolean pickMode, PickContent content) {
+        Map<String, Device<?, ?, ?>> receiversById = new LinkedHashMap<>();
+        de.yaacc.sendspin.SendspinHub hub = de.yaacc.sendspin.SendspinHub.getShared(context);
+        for (Device<?, ?, ?> listed : ReceiverLiveUpdates.watched(upnpClient.getDevicesProvidingAvTransportService())) {
+            String id = listed.getIdentity().getUdn().getIdentifierString();
+            if (pickMode && !offersReceiver(listed, content, receiverId -> hub.groups().leaderOf(receiverId) != null,
+                    receiverId -> {
+                        de.yaacc.sendspin.hub.Endpoint server = de.yaacc.sendspin.SendspinAddress.serverEndpointOf(receiverId);
+                        return server != null && hub.offersSource(server);
+                    })) {
+                continue;
+            }
+            if (!receiversById.containsKey(id)) {
+                Device<?, ?, ?> device = upnpClient.getDevice(id);
+                if (device != null) {
+                    receiversById.put(id, device);
+                }
+            }
+        }
+        return receiversById;
+    }
+
     /** Called after every {@link #refresh()} (main thread), e.g. to show or hide a hint about the list; may be null. */
     void setOnRefreshed(Runnable onRefreshed) {
         this.onRefreshed = onRefreshed;
@@ -246,16 +332,7 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
      */
     @Override
     public void refresh() {
-        Map<String, Device<?, ?, ?>> receiversById = new LinkedHashMap<>();
-        for (Device<?, ?, ?> listed : ReceiverLiveUpdates.watched(upnpClient.getDevicesProvidingAvTransportService())) {
-            String id = listed.getIdentity().getUdn().getIdentifierString();
-            if (!receiversById.containsKey(id)) {
-                Device<?, ?, ?> device = upnpClient.getDevice(id);
-                if (device != null) {
-                    receiversById.put(id, device);
-                }
-            }
-        }
+        Map<String, Device<?, ?, ?>> receiversById = receiversById(context, upnpClient, pickMode, content);
 
         List<PlayerRef> refs = new ArrayList<>();
         Map<Integer, Player> playersById = new HashMap<>();
@@ -315,6 +392,7 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             for (Entry before : oldEntries) {
                 if (before.stableId == after.stableId && before.player == after.player) {
                     after.boundSignature = before.boundSignature;
+                    after.snapcastRow = before.snapcastRow;
                     break;
                 }
             }
@@ -322,8 +400,28 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
         entries.clear();
         entries.addAll(newEntries);
         diff.dispatchUpdatesTo(this);
+        refreshSnapcastRows();
         if (onRefreshed != null) {
             onRefreshed.run();
+        }
+    }
+
+    /**
+     * A Snapcast group's device stays the same object while its name, stream and number of clients stay the same, so a
+     * change of its volume, mute or connected clients does not show in the diff. The row text is compared instead (it is
+     * built from the model in memory); only a row that looks different is rebound (its status part, the slider is not
+     * touched while the user drags it). Nothing is rebound when nothing Snapcast changed.
+     */
+    private void refreshSnapcastRows() {
+        for (int i = 0; i < entries.size(); i++) {
+            Entry entry = entries.get(i);
+            if (entry.kind == Row.Kind.RECEIVER && entry.device instanceof SnapcastGroupDevice) {
+                SnapcastRowText.Row now = rowBinder.snapcastRowOf((SnapcastGroupDevice) entry.device);
+                if (!now.equals(entry.snapcastRow)) {
+                    entry.snapcastRow = now;
+                    notifyItemChanged(i, ReceiverRowBinder.PAYLOAD_STATUS);
+                }
+            }
         }
     }
 
@@ -488,12 +586,24 @@ final class DeviceSheetAdapter extends RecyclerView.Adapter<RecyclerView.ViewHol
             String label = name.isEmpty() ? entry.deviceId : name;
             String via = entry.deviceId == null ? null : rowBinder.playsViaServerName(entry.deviceId);
             // a linked client plays what its server plays: the send goes to the server, the picker says so
-            box.setText(via == null ? label : label + "\n" + box.getContext().getString(R.string.yxc_pick_plays_via, via));
+            String text = via == null ? label : label + "\n" + box.getContext().getString(R.string.yxc_pick_plays_via, via);
+            if (entry.device instanceof de.yaacc.sendspin.SendspinReceiverDevice && !((de.yaacc.sendspin.SendspinReceiverDevice) entry.device).isServer()) {
+                // the leader of a group says so: the members are not listed of their own
+                de.yaacc.sendspin.SendspinHub hub = de.yaacc.sendspin.SendspinHub.getShared(box.getContext());
+                if (hub.groups().isLeader(entry.deviceId)) {
+                    text += "\n" + box.getContext().getString(R.string.sendspin_row_group_leader,
+                            SendspinRowBinder.memberNames(box.getContext(), hub, entry.deviceId));
+                }
+            }
+            box.setText(text);
             box.setChecked(picked.contains(entry.deviceId));
             requestFocusIfFirst(position, box);
         } else if (holder instanceof ReceiverHolder) {
             ReceiverHolder receiverHolder = (ReceiverHolder) holder;
             rowBinder.bind(receiverHolder.views, entry.device);
+            if (entry.device instanceof SnapcastGroupDevice) {
+                entry.snapcastRow = rowBinder.snapcastRowOf((SnapcastGroupDevice) entry.device);
+            }
             requestFocusIfFirst(position, receiverHolder.itemView);
         } else {
             bindSession((SessionHolder) holder, entry);
