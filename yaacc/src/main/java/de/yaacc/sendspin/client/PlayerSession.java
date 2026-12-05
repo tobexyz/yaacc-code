@@ -173,6 +173,7 @@ public final class PlayerSession {
     private volatile boolean serverOffersSource;
     /** The roles of the hello as sent (the offered ones, and the source if the server takes it). */
     private volatile List<String> helloRoles;
+    private volatile List<String> displayRolesOffered = Collections.emptyList();
     private boolean sourceStateSent;
     private volatile boolean sourceActive;
     private boolean displayStateSent;
@@ -289,7 +290,13 @@ public final class PlayerSession {
         all.add(CONTROLLER_ROLE);
         all.addAll(roles);
         this.offeredRoles = Collections.unmodifiableList(all);
+        this.displayRolesOffered = Collections.unmodifiableList(new ArrayList<>(roles));
         this.display = state;
+    }
+
+    /** @return the display roles this session lists in its {@code client/hello} (empty if none; the roles are fixed for the connection) */
+    public List<String> displayRolesOffered() {
+        return displayRolesOffered;
     }
 
     /**
@@ -387,6 +394,14 @@ public final class PlayerSession {
     /** Ends the session: tells the server and closes. Safe to call more than once and from the main thread. */
     public void close() {
         close("user_request");
+    }
+
+    /**
+     * Ends the session so that the server connects again and the next {@code client/hello} lists the roles as they are now ({@code client/goodbye}
+     * {@code restart}: the specification's way to change what the hello says).
+     */
+    public void restart() {
+        close("restart");
     }
 
     /** Ends the session because another server plays to this player now ({@code client/goodbye} {@code another_server}). */

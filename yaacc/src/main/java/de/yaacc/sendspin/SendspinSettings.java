@@ -281,6 +281,12 @@ public final class SendspinSettings {
         }
     }
 
+    /** @return whether this preference is one of the four switches of the display roles (a change of it changes what the hello lists) */
+    public static boolean isDisplayRoleKey(String key) {
+        return KEY_PLAYER_SHOW_NOW_PLAYING.equals(key) || KEY_PLAYER_SHOW_COVER.equals(key) || KEY_PLAYER_SHOW_COLORS.equals(key)
+                || KEY_PLAYER_SHOW_VISUALIZER.equals(key);
+    }
+
     /** @return the display roles the phone offers a server, from the four switches; empty if none is on */
     public static java.util.List<String> playerDisplayRoles(BooleanSource source) {
         boolean metadata = false;
