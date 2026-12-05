@@ -70,6 +70,7 @@ public class ContentListClickListener implements View.OnClickListener {
             }
 
             navigator.pushPosition(new Position(position, newObjectId, upnpClient.getProviderDeviceId(), currentObject.getTitle()));
+            contentListFragment.requestFocusAfterLoad(FocusTarget.Reason.ENTER_FOLDER, -1); // the focus stays in the list (issue 350)
             contentListFragment.populateItemList(true);
         } else if (currentObject instanceof Item) {
             // the object this tap is about: the static field may point elsewhere by the time the pick is confirmed
