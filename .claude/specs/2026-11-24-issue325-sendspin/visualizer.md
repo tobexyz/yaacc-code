@@ -1,0 +1,95 @@
+# Visualizer role (task 11.17): the server first, then the player
+
+Status: DRAFT 2026-12-05, owner's task. Normative source: the Sendspin specification, section 19 "Visualizer messages" and the places in
+section 10 that name the role, **as of the README.md of `github.com/Sendspin/spec` main on 2026-12-05** (sha256
+`bfa5eb231370019ce9963723e90b68fa217289e8ef91c0ec08367c760513b83f`, 227 563 bytes; the commit id could not be read, the API of the
+repository is not reachable from the session). The pin of this spec folder (`2cfe197`, 2026-11-24) is older and its visualizer section
+differs; this note follows the newer text.
+
+What changed since the pin (read for this task):
+
+- `loudness` is **K-weighted** (the K-weighting filter and the -0.691 dB offset of ITU-R BS.1770, no gating, no A-weighting); it was A-weighted.
+  `f_peak` is A-weighted (IEC 61672-1); `spectrum` is not weighted. 0 dB is the RMS of a full-scale square wave (a full-scale 1 kHz sine is
+  about -3 dB). The power of the channels is averaged, not their samples. No smoothing across windows.
+- The server measures `loudness`, `f_peak` and `spectrum` over about 40 ms (`loudness`: or `1 / rate_max` if longer); the timestamp of a frame
+  is the time the audio **in the middle** of its window plays.
+- `spectrum`: the bin edges follow the scale (`mel` HTK, `log` base 10 with `f_min` < 1 Hz taken as 1 Hz, `lin`), bins sum the power of the FFT bins
+  they overlap (an FFT bin spans half the bin spacing on both sides; its power is split in proportion to the overlap in Hz), a bin entirely
+  above half the analysis rate reads 0, a server bound for `n_disp_bins` is at least 256 and `spectrum` is left out of `types` above it.
+- `peak`: onset test at least every 20 ms (40 ms energy against the average of the last 300 ms, rise above about 2 dB, not within 80 ms of the
+  previous one, strength 1 at a ratio of about 1.6 up to 255 at about 7.6).
+- Servers MUST NOT send visualization data while the group's `playback_state` is `stopped`. `spectrum` with `f_min` >= `f_max` is a protocol error of the
+  client (the server closes). The analysed audio is the stream **without any player's volume or mute**.
+
+## What the role asks (summary)
+
+Client (`visualizer@v1`): lists the role and `visualizer@v1_support: { buffer_capacity }` in `client/hello`; reports `visualizer: { types, rate_max,
+spectrum? }` in `client/state` (the server MUST NOT stream before it has that object); receives `stream/start` (with a `visualizer` object that
+repeats `types` as a subset, `rate_max`, `tracks_downbeats` if `beat` is in it, `spectrum`), `stream/clear` (`roles` may name `visualizer`,
+`from_timestamp` optional), `stream/end`, and binary messages of the types 16 (`loudness`), 17 (`beat`), 18 (`f_peak`), 19 (`spectrum`) and 20
+(`peak`): `[type:1][timestamp:8 big endian, server clock µs][data]`. The client translates the timestamp with the clock filter, drops data whose time
+has passed, discards data while it is unavailable (and does not close for it), closes on a message shorter than 9 bytes, ignores the role's objects
+and data while the role is inactive or the connection has no `'playback'` activity.
+
+Server: activates `visualizer@v1` only on a playback-capable connection and sends `stream/start` only with `'playback'` among the activities; sends
+`stream/end` for the role before it removes the role or drops `'playback'` and when the group pauses (and a new `stream/start` when it plays again);
+sends `stream/clear` on a seek or a track jump; keeps the bytes of the frames that are sent but not yet due (timestamp in the future on the server
+clock) below `buffer_capacity`; emits frames in non-decreasing timestamp order; ignores types it does not know.
+
+## Server design (what the YAACC hub does)
+
+Pure parts first, each with JVM tests that exist before the code:
+
+1. `session.VisualizerMessages`: parse the hello support object and the `client/state` object (all the protocol errors above), build the
+   `stream/start` object, `stream/end` and `stream/clear` for the role, and the five binary frames (encode on the server, decode for the client).
+2. `control.VisualizerAnalyzer`: PCM (16 bit stereo, any of the rates of the streamer) to the values: K-weighted loudness (biquads for any rate), the
+   A-weighted dominant bin, the spectrum bins (FFT, Hann window, power normalised so that the bins sum to the mean square, which makes a full-scale
+   sine -3 dB and a full-scale square wave 0 dB), the onset detector.
+3. `control.VisualizerFeed` (per group): sees every chunk of the group's stream (the tap of the streamer, 20 ms chunks heard at their
+   timestamp), keeps a ring of the last 40 ms+ of audio, and for each wanting session cuts a frame set every `ceil(50 / rate_max)` chunks (so no more
+   than `rate_max` and never more than 50 a second; one frame set per chunk at most because the audio arrives in chunks). The frames of a group are
+   shared by every session of it that asks for the same configuration.
+4. `control.VisualizerSession` (per connection): the state machine of the stream (needs: role active, `client/state` seen, available, `'playback'`
+   declared, group playing) with the `stream/start`, `stream/clear`, `stream/end`, the buffer accounting and a writer thread with a bounded queue
+   (a frame is expendable: it is dropped when the queue or the capacity is full; the audio thread never writes to a socket).
+5. Wiring: `PcmStreamer.Tap` learns `discarded` and `ended` (default methods, the tap lambdas stay), both places that set the tap (the app player
+   `SendspinPlayer.streamerFor` and `SendspinSourceFeed`) go through one `hub.groupTap(groupId, rate)` that feeds the colours and the visualizers;
+   `ControllerHost.Session` carries the role (activation list, `client/state`, binary data of the role is ignored on the server side); the connection
+   declares `'playback'` for a connection that has the visualizer role (and no player) only while its group plays (`server/activate` again, with the
+   `stream/end` first when it drops).
+
+Limits (a hostile or buggy client must not cost the phone): `rate_max` of the stream at most 50, `n_disp_bins` at most 256 (above: `spectrum` left
+out), `f_max` up to half the rate of the stream, at most 4 configurations analysed per group at once (more sessions share or get no `spectrum`), the
+queue of a session at most 64 frames, the analysis runs only while a session wants it, one ring of audio per group.
+
+## Player design (second step, tasks E and F)
+
+`DisplayRoles` gets the visualizer state (types and configuration the client asks, the frames received, the active stream configuration); `PlayerSession` lists
+`visualizer@v1` with `buffer_capacity` when the operator switched the role on, sends the role's `client/state`, handles `stream/start|clear|end` for
+the role and the binary types 16 to 20 (clock translation, stale data dropped, short message ends the connection), and a view in the display screen
+(`SendspinDisplayActivity`) draws bars, a loudness bar and a flash on `peak`. The server part (step C) is the partner of the end to end tests.
+
+## Decisions
+
+- **V1** Follow the newest spec text, not the pin of 2cfe197 (the K-weighting and the bin rules differ). The pin line of the spec folder is updated when the
+  rest of the platform is checked against the newer text, which is not part of this task.
+- **V2** The server streams `loudness`, `f_peak`, `spectrum` and `peak`. `beat` is not streamed (no tempo tracker: the spec lets a server omit it
+  silently); `tracks_downbeats` is therefore never sent.
+- **V3** No setting switches the server role off: the role is offered to a client that lists it under the same access rules as the other display roles
+  (paired, or the unpaired setting), and the analysis costs something only while a client wants it. If the cost is a problem on a phone, a switch is
+  added then (open point O1).
+- **V4** The attachment of a visualizer session is the one of the colour role: the group that the controller attachment resolves to (the group of the player
+  that plays, the phone's own group for a display-only client).
+- **V5** Frames are sent as soon as the tap hands over the chunk (about the lead of the group, up to a second, before they are due); the client's
+  `buffer_capacity` bounds that, and a frame that would exceed it is dropped, not delayed.
+- **V6** A session of a client that is also a player uses the player's `'playback'` activity (the app already declares it while it plays to the player); a
+  session of a display-only client declares it itself while the group plays.
+- **V7** Player (step E and F): the role is offered by a setting, off by default like the other display roles; the screen shows `spectrum` with 32 `mel`
+  bins from 40 Hz to 16 kHz, `loudness` as a bar, and a flash on `peak`; `rate_max` 30.
+
+## Open points
+
+- **O1** Cost of the analysis on a low-end phone (measure with the stream report; add a switch if needed).
+- **O2** Music Assistant as a server does not need to send visualizer data for this to work; against it the player role of this work is only checked
+  with the YAACC server (step C) and a test client, not with Music Assistant.
+- **O3** The reference client of the spec (a visualizer test client) can be used for a wire check of step C when the test rig is run.
