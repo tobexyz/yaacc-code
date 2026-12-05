@@ -136,6 +136,24 @@ There are no tabs. The screen shows one level at a time:
   rows are visible; with more players the list scrolls inside the mini-player. The
   mini-player is hidden when no player is running.
 
+## Remote control (D-pad) and TV
+
+The browser can be used with a remote control or a keyboard (Android TV, a box, a phone with a D-pad). The layouts are the same as on a phone; what
+changes is where the focus goes:
+
+* **At the start** the focus is on the first server of the list.
+* **Opening a server or a folder** puts the focus on its first row, so you can go on with the arrow keys and *Enter* without moving it to the list first.
+  In landscape the left panel (back, servers, search, sort, view) is not where the focus starts.
+* **Back** (the back key of the remote) from a folder returns to the folder you came from with the focus on the row of the folder you left; back at the
+  top of a server shows the server list with the focus on the server you had open.
+* **Coming back to a list** from the left panel (down, or right from the last button) or from the bottom bar puts the focus on the row it had before, not
+  on whichever row is nearest.
+* **A touch screen** is not affected: the focus is only moved while the screen is used with keys.
+* The "Play on..." sheet starts on *OK* and is skipped when only one receiver is listed (see *Choosing receivers*).
+
+Not tried on a TV or with a remote control yet by the author of this change: if the focus still goes somewhere unexpected, the issue tracker (issue 350) is
+the place to say where.
+
 ## Content browsing
 
 The content browsing has a bread crumb on the top.

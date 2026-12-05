@@ -25,7 +25,10 @@
 4. **`ServerListFragment`**: when the server list has its rows, and the focus is not already inside it, and it is the non-touch mode, the row of
    `FocusTarget.server(...)` gets the focus (R1: the first server at the start of the process; R5: the remembered one after back). Done once per
    creation of the view (`pendingInitialFocus`), the first time the servers adapter has rows, so a server that is found later does not pull the focus.
-5. **Review (R6)** below.
+5. **`FocusMemoryRecyclerView`** (with the plain `ListFocusMemory`): the content list and the server list remember the row that had the focus and give it back when
+   an explicit `nextFocus` link (the buttons of the left panel: down, and right from the last one in landscape) moves the focus to the list. `forgetFocus()` when
+   another folder is shown.
+6. **Review (R6)** below.
 
 ## Rules of thumb used
 - Take the focus only when the screen is in the non-touch mode; never from a background reload; one attempt per intent.
@@ -33,4 +36,4 @@
   conversion uses `AdapterPositions`).
 
 ## Review of the landscape layout (R6)
-See `review.md` (written while the review runs).
+See `review.md`.

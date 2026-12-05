@@ -1,5 +1,10 @@
 # YAACC Changelog
 
+## [Unreleased]
+
+### Added
+- **Remote control (D-pad): the focus goes where you work** (#350): the app starts with the focus on the first server; opening a server or a folder focuses its first row (in landscape the focus no longer starts in the left panel); back from a folder returns to it with the focus on the folder you left, and back at the top of a server shows the server list with the focus on the server you had open. A list also gives the focus back to the row it had when you return to it from the left panel or the bottom bar, and the buttons of the left panel lead down to the list. Nothing changes with a touch screen. JVM-tested; **not tried with a remote control on a device yet** (documented in the section *Remote control (D-pad) and TV*).
+
 ## [6.1.0] - 2026-12-02
 
 Highlights: YAACC is no longer only a UPnP/DLNA controller: it now also speaks Snapcast (control a snapserver, play to a group, be a client or a small server, choose the codec), Sendspin (play to players, control Music Assistant, be a player, pair with a code) and FCast (play on receivers), has galleries by date and plays a whole folder, and has a reorganised README and documentation.
