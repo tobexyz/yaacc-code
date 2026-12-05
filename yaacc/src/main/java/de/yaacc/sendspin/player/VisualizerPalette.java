@@ -51,9 +51,33 @@ public final class VisualizerPalette {
         return argb(ColorAnalyzer.hsv(hue, saturation, value), tuning);
     }
 
-    /** The bar of the loudness: green when it is quiet, yellow, red when it is loud. */
-    public static int loudness(float level, ColorTuning tuning) {
-        return argb(ColorAnalyzer.hsv(120.0 * (1.0 - clamp(level)), 0.9, 0.95), tuning);
+    /**
+     * Where the energy of the spectrum sits: the mean position of the bands weighted by their level, 0 (the lowest band) to 1 (the highest). The middle
+     * for silence, for no bands and for one band at 0.
+     */
+    public static float centroid(int[] bins) {
+        if (bins == null || bins.length == 0) {
+            return 0.5f;
+        }
+        if (bins.length == 1) {
+            return 0f;
+        }
+        double sum = 0;
+        double weighted = 0;
+        for (int i = 0; i < bins.length; i++) {
+            double v = Math.max(0, bins[i]);
+            sum += v;
+            weighted += v * i / (bins.length - 1);
+        }
+        return sum <= 0 ? 0.5f : (float) (weighted / sum);
+    }
+
+    /** The colour of the whole screen in the style pulse: the hue of the place where the energy sits, the brightness of the loudness. */
+    public static int pulse(float level, float centroid, ColorTuning tuning) {
+        double position = Math.max(0.0, Math.min(1.0, centroid));
+        double hue = HUE_SPAN * Math.pow(position, HUE_CURVE);
+        double drop = tuning.swingGain() * (1.0 - clamp(level));
+        return argb(ColorAnalyzer.hsv(hue, Math.max(0.0, 0.9 - 0.4 * drop), Math.max(0.0, 0.95 - 0.70 * drop)), tuning);
     }
 
     /** The colour that a peak (a beat) lightens the screen with: a warm white. */

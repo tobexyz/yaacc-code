@@ -100,6 +100,7 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_player_show_cover")
                         || entry.getKey().equals("settings_sendspin_player_show_colors")
                         || entry.getKey().equals("settings_sendspin_player_show_visualizer")
+                        || entry.getKey().equals("settings_sendspin_player_visualizer_style")
                         || entry.getKey().equals("settings_sendspin_player_color_brightness");
                 if (key && !locale.equals("values")) {
                     continue; // a preference key is not translated
@@ -327,6 +328,7 @@ public class SendspinResourcesTest {
                 {"settings_sendspin_player_show_now_playing_title", "Metadata display"},
                 {"settings_sendspin_player_show_colors_title", "Color display"},
                 {"settings_sendspin_player_show_visualizer_title", "Visualizer display"},
+                {"settings_sendspin_player_visualizer_style_title", "Visualizer style"},
         };
         for (String[] pair : expected) {
             assertEquals(pair[0], pair[1], english.get(pair[0]));
@@ -349,7 +351,7 @@ public class SendspinResourcesTest {
         String[] keys = {"settings_sendspin_enabled", "settings_sendspin_services", "settings_sendspin_advertise", "settings_sendspin_announce",
                 "settings_sendspin_player\"", "settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players", "settings_sendspin_legacy", "settings_sendspin_player_pcm", "settings_sendspin_player_flac", "settings_sendspin_player_opus",
                 "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors",
-                "settings_sendspin_player_show_visualizer"};
+                "settings_sendspin_player_show_visualizer", "settings_sendspin_player_visualizer_style"};
         int last = -1;
         for (String key : keys) {
             int at = screen.indexOf("android:key=\"@string/" + key);

@@ -67,7 +67,7 @@ queue of a session at most 64 frames, the analysis runs only while a session wan
 `DisplayRoles` gets the visualizer state (types and configuration the client asks, the frames received, the active stream configuration); `PlayerSession` lists
 `visualizer@v1` with `buffer_capacity` when the operator switched the role on, sends the role's `client/state`, handles `stream/start|clear|end` for
 the role and the binary types 16 to 20 (clock translation, stale data dropped, short message ends the connection), and a view in the display screen
-(`SendspinDisplayActivity`) draws bars, a loudness bar and a flash on `peak`. The server part (step C) is the partner of the end to end tests.
+(`SendspinDisplayActivity`) draws bars and a flash on `peak` (V13: in a style of the setting). The server part (step C) is the partner of the end to end tests.
 
 ## Decisions
 
@@ -108,6 +108,16 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
   of red, green and blue are added to every colour and the swing is the `swingGain` of the `ColorTuning` that the hub's colour role uses (the same preferences). The sliders of
   the gear of this phone's own card (`SendspinColorSection`) are shown while the server is on *or* the visualizer display is on. The colours of the colour role
   *sent by a server* (`primary`, `accent`) are not used for the bars: the background of the screen follows them (as before), the bars keep the spectrum palette.
+
+- **V13** (owner, 2026-12-06) The loudness bar is dropped and the screen has five styles (`VisualizerStyle`; setting `settings_sendspin_player_visualizer_style`, a
+  `ListPreference` under *Visualizer display*, stored as `bars`, `mirror`, `circle`, `waterfall` or `pulse`, default `bars`; an unknown value reads as the default):
+  **bars** (a cap per bar, `PeakHold`: it jumps up with the bar, holds 0.35 s, then falls 0.9 of the height a second and rests on the bar), **mirror** (the lowest band in
+  the middle, the highest at both ends), **circle** (the bands around a circle, the lowest at the top, mirrored left and right; the circle's radius follows the loudness),
+  **waterfall** (`SpectrogramHistory`: the last 96 sets of bins, the newest column at the right, the lowest band at the bottom, the brightness is the level) and
+  **pulse** (one colour for the whole screen: `VisualizerPalette.pulse`, the hue from the energy-weighted centre of the spectrum, `VisualizerPalette.centroid`, the
+  brightness from the loudness). Every style uses `VisualizerPalette` and the `ColorTuning`, and the flash on `peak` is the same. The screen switches with the left and
+  right keys of the D-pad and with a long press (kept as the setting); the settings screen offers the same choice. The drawing (`VisualizerCanvasView`) is not unit
+  tested (it needs a canvas); the colours, the caps, the history and the stored values are.
 
 ## Open points
 
