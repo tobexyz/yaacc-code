@@ -1,0 +1,173 @@
+/*
+ *
+ * Copyright (C) 2026 Tobias Schoene www.yaacc.de
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+ */
+package de.yaacc.browser;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
+
+import org.junit.Test;
+import org.w3c.dom.Document;
+import org.w3c.dom.Element;
+import org.w3c.dom.Node;
+import org.w3c.dom.NodeList;
+
+import java.io.File;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
+
+import javax.xml.parsers.DocumentBuilderFactory;
+
+/**
+ * The landscape layouts of the server list page and the card "Play from this device" (issue 350): the same views as portrait, but the footer lines
+ * stand side by side in one row and the card is one row, so that the list keeps the height. Plain JVM: the resource files are read from the module
+ * directory Gradle runs unit tests in.
+ */
+public class ServerListLandscapeLayoutTest {
+
+    private static final String ANDROID = "http://schemas.android.com/apk/res/android";
+
+    private static Element root(String path) throws Exception {
+        File file = new File("src/main/res/" + path);
+        assertTrue("missing " + file.getAbsolutePath(), file.isFile());
+        DocumentBuilderFactory factory = DocumentBuilderFactory.newInstance();
+        factory.setNamespaceAware(true);
+        Document document = factory.newDocumentBuilder().parse(file);
+        return document.getDocumentElement();
+    }
+
+    private static String attr(Element e, String name) {
+        return e.getAttributeNS(ANDROID, name);
+    }
+
+    private static void ids(Node node, Set<String> out) {
+        if (node instanceof Element) {
+            String id = attr((Element) node, "id");
+            if (!id.isEmpty()) {
+                out.add(id.replace("@+id/", "").replace("@id/", ""));
+            }
+        }
+        NodeList children = node.getChildNodes();
+        for (int i = 0; i < children.getLength(); i++) {
+            ids(children.item(i), out);
+        }
+    }
+
+    private static Set<String> idsOf(String path) throws Exception {
+        Set<String> out = new TreeSet<>();
+        ids(root(path), out);
+        return out;
+    }
+
+    private static Element byId(Element root, String id) {
+        NodeList all = root.getElementsByTagName("*");
+        for (int i = 0; i < all.getLength(); i++) {
+            Element e = (Element) all.item(i);
+            if (("@+id/" + id).equals(attr(e, "id"))) {
+                return e;
+            }
+        }
+        return null;
+    }
+
+    private static List<Element> children(Element e) {
+        List<Element> out = new ArrayList<>();
+        for (Node n = e.getFirstChild(); n != null; n = n.getNextSibling()) {
+            if (n instanceof Element) {
+                out.add((Element) n);
+            }
+        }
+        return out;
+    }
+
+    private static void sameViewsPlusTheFooterRow(String name) throws Exception {
+        Set<String> portrait = idsOf("layout/" + name);
+        Set<String> land = idsOf("layout-land/" + name);
+        Set<String> expected = new TreeSet<>(portrait);
+        if (!name.startsWith("browse_pick")) {
+            expected.add("serverListFooterRow");
+        }
+        assertEquals("landscape declares the views of portrait (the code finds them by id)" + (name.startsWith("browse_pick") ? "" : ", and the footer row"),
+                expected, land);
+    }
+
+    @Test
+    public void theTopLevelPageDeclaresTheSameViewsInLandscape() throws Exception {
+        sameViewsPlusTheFooterRow("fragment_server_root.xml");
+    }
+
+    @Test
+    public void theClassicServerTabDeclaresTheSameViewsInLandscape() throws Exception {
+        sameViewsPlusTheFooterRow("fragment_server_list.xml");
+    }
+
+    @Test
+    public void thePickCardDeclaresTheSameViewsInLandscape() throws Exception {
+        sameViewsPlusTheFooterRow("browse_pick_item.xml");
+    }
+
+    @Test
+    public void theFooterOfTheTopLevelPageIsOneRowWithTheThreeLinesSideBySide() throws Exception {
+        Element layout = root("layout-land/fragment_server_root.xml");
+        Element row = byId(layout, "serverListFooterRow");
+        assertNotNull(row);
+        assertEquals("horizontal", attr(row, "orientation"));
+        assertEquals("the row is a child of the page, below the list", layout, row.getParentNode());
+        List<Element> lines = children(row);
+        assertEquals(3, lines.size());
+        for (Element line : lines) {
+            assertEquals("each line takes its share of the width", "0dp", attr(line, "layout_width"));
+            assertTrue(attr(line, "layout_weight").length() > 0);
+        }
+        assertEquals(byId(layout, "serverListSendspinRow"), lines.get(0));
+        assertEquals(byId(layout, "serverListSnapcastClientRow"), lines.get(1));
+        assertEquals("the UPnP server has the status icons and gets the widest share", byId(layout, "serverListLocalServerLabel").getParentNode(), lines.get(2));
+        assertTrue(Float.parseFloat(attr(lines.get(2), "layout_weight")) > Float.parseFloat(attr(lines.get(0), "layout_weight")));
+    }
+
+    @Test
+    public void theClassicFooterIsOneRowWithTimerServerAndRefreshSideBySide() throws Exception {
+        Element layout = root("layout-land/fragment_server_list.xml");
+        Element row = byId(layout, "serverListFooterRow");
+        assertNotNull(row);
+        assertEquals("horizontal", attr(row, "orientation"));
+        List<Element> parts = children(row);
+        assertEquals(3, parts.size());
+        assertEquals(byId(layout, "serverListShutdownTimerLabel").getParentNode(), parts.get(0));
+        assertEquals(byId(layout, "serverListLocalServerLabel").getParentNode(), parts.get(1));
+        assertEquals(byId(layout, "serverListRefreshButton"), parts.get(2));
+        assertEquals("the page is the list and the one row", 2, children(layout).size());
+    }
+
+    @Test
+    public void thePickCardIsOneRowWithIconTextAndTheFourButtons() throws Exception {
+        Element layout = root("layout-land/browse_pick_item.xml");
+        Element files = byId(layout, "browsePickFiles");
+        Element row = (Element) files.getParentNode();
+        assertEquals("horizontal", attr(row, "orientation"));
+        for (String id : new String[]{"browsePickLiveAudio", "browsePickLiveVideo", "browsePickFiles", "browsePickFolder"}) {
+            assertEquals(id + " is in the same row", row, byId(layout, id).getParentNode());
+            assertEquals(id + " is 48dp wide", "48dp", attr(byId(layout, id), "layout_width"));
+        }
+        // icon, text, four buttons
+        assertEquals(6, children(row).size());
+    }
+}
