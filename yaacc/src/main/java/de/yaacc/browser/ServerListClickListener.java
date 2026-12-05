@@ -51,7 +51,9 @@ public class ServerListClickListener implements View.OnClickListener {
         if (position == RecyclerView.NO_POSITION) {
             return; // the row is being removed
         }
-        upnpClient.setProviderDevice((Device<?, ?, ?>) adapter.getItem(position));
+        Device<?, ?, ?> opened = (Device<?, ?, ?>) adapter.getItem(position);
+        ServerFocusMemory.set(opened == null || opened.getIdentity() == null ? null : opened.getIdentity().getUdn().getIdentifierString());
+        upnpClient.setProviderDevice(opened);
         if (parent instanceof BrowserHost) {
             ((BrowserHost) parent).showContent();
         }
