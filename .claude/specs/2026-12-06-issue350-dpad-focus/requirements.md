@@ -1,6 +1,6 @@
 # Issue 350: D-pad (remote control) and TV friendly navigation
 
-Status: IN PROGRESS (2026-12-06). Issue #350, "d-pad friendly navigation focus in the UI" (reporter: a TV user with a remote control; landscape).
+Status: IMPLEMENTED (2026-12-06), JVM-tested, not tried on a device. Issue #350, "d-pad friendly navigation focus in the UI" (reporter: a TV user with a remote control; landscape).
 Done earlier for 6.1.0 and not part of this work: the "Play on..." picker starts on OK when a receiver is ticked and is skipped when only one receiver
 exists (the choice of the last time was already remembered).
 

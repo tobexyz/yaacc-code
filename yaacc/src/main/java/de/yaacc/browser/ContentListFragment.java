@@ -916,6 +916,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             initBrowsItemAdapter(itemList);
             bItemAdapter.clear();
             requestFocusAfterLoad(FocusTarget.Reason.BACK_TO_FOLDER, lastPosition.getPositionId()); // the folder that was left keeps the focus
+            forgetListFocus();
             handOverPendingFocus();
             int chunkSize = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getContext()).getString(getContext().getString(R.string.settings_browse_chunk_size_key), "50"));
             bItemAdapter.loadMore((long) (lastPosition.getPositionId() + chunkSize), lastPosition.getPositionId());
@@ -933,6 +934,13 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     void requestFocusAfterLoad(FocusTarget.Reason reason, int restorePosition) {
         pendingFocusReason = reason;
         pendingFocusPosition = restorePosition;
+    }
+
+    /** Another folder is shown: the row that had the focus in the one before means nothing here. */
+    private void forgetListFocus() {
+        if (contentList instanceof FocusMemoryRecyclerView) {
+            ((FocusMemoryRecyclerView) contentList).forgetFocus();
+        }
     }
 
     private void handOverPendingFocus() {
@@ -1002,6 +1010,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             }
             initBrowsItemAdapter(contentList);
             if (clear) bItemAdapter.clear();
+            forgetListFocus();
             handOverPendingFocus();
             bItemAdapter.loadMore();
         });
