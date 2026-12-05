@@ -37,6 +37,8 @@ public final class VisualizerStream {
 
     /** The most frames kept: at 50 frame sets a second with four types this is several seconds, more than a server may send ahead. */
     public static final int MAX_BUFFERED = 1024;
+    /** The most values of spectrum bins kept: a server that announces many bins can not fill the memory of the phone. */
+    public static final long MAX_BUFFERED_VALUES = 64 * 1024L;
     /** A peak is shown at its strength at once and fades out over this time. */
     public static final long PEAK_FADE_MICROS = 250_000L;
 
@@ -51,11 +53,13 @@ public final class VisualizerStream {
     private long peakTimestamp;
     private boolean beat;
     private long version;
+    private long bufferedValues;
 
     /** A {@code stream/start} with a {@code visualizer} object: the role is active with this configuration; what was shown and buffered is dropped. */
     public void start(StreamConfig configuration) {
         config = configuration;
         buffer.clear();
+        bufferedValues = 0;
         reset();
     }
 
@@ -63,6 +67,7 @@ public final class VisualizerStream {
     public void end() {
         config = null;
         buffer.clear();
+        bufferedValues = 0;
         reset();
     }
 
@@ -74,11 +79,12 @@ public final class VisualizerStream {
     public void clear(Long fromTimestamp) {
         if (fromTimestamp == null) {
             buffer.clear();
+            bufferedValues = 0;
             reset();
             return;
         }
         for (int i = buffer.size() - 1; i >= 0 && buffer.get(i).timestampMicros >= fromTimestamp; i--) {
-            buffer.remove(i);
+            forget(buffer.remove(i));
         }
     }
 
@@ -124,9 +130,14 @@ public final class VisualizerStream {
             at--;
         }
         buffer.add(at, frame);
-        if (buffer.size() > MAX_BUFFERED) {
-            buffer.remove(buffer.size() - 1);
+        bufferedValues += frame.bins == null ? 0 : frame.bins.length;
+        while (buffer.size() > MAX_BUFFERED || bufferedValues > MAX_BUFFERED_VALUES) {
+            forget(buffer.remove(buffer.size() - 1)); // the far ones go: the server sends ahead of what the client can hold
         }
+    }
+
+    private void forget(Frame frame) {
+        bufferedValues -= frame.bins == null ? 0 : frame.bins.length;
     }
 
     private static String nameOf(int type) {
@@ -149,6 +160,7 @@ public final class VisualizerStream {
         boolean changed = false;
         while (!buffer.isEmpty() && buffer.get(0).timestampMicros <= serverNow) {
             Frame f = buffer.remove(0);
+            forget(f);
             changed = true;
             switch (f.type) {
                 case VisualizerMessages.TYPE_LOUDNESS:

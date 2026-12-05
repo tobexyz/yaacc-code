@@ -220,6 +220,9 @@ public final class VisualizerMessages {
 
     // ------------------------------------------------------------------ the messages of the client
 
+    /** The most bins of a spectrum that a client takes from a server's {@code stream/start} (the specification: a server bounds it at 256 or more). */
+    public static final int MAX_CLIENT_BINS = 1024;
+
     /** The bytes of frames a client of this app holds ahead of their time: a second of every type at the highest rate is a few kilobytes. */
     public static final long CLIENT_BUFFER_CAPACITY = 64 * 1024L;
 
@@ -318,7 +321,7 @@ public final class VisualizerMessages {
             if (s == null) {
                 throw new ProtocolException("spectrum");
             }
-            int bins = SendspinMessages.integer(s, "n_disp_bins", 1, 65535, true);
+            int bins = SendspinMessages.integer(s, "n_disp_bins", 1, MAX_CLIENT_BINS, true);
             String scale = SendspinMessages.text(s, "scale", 8, true);
             if (!"mel".equals(scale) && !"log".equals(scale) && !"lin".equals(scale)) {
                 throw new ProtocolException("scale");

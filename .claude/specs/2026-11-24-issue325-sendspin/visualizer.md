@@ -1,6 +1,6 @@
 # Visualizer role (task 11.17): the server first, then the player
 
-Status: DRAFT 2026-12-05, owner's task. Normative source: the Sendspin specification, section 19 "Visualizer messages" and the places in
+Status: IMPLEMENTED 2026-12-05 (server and player), JVM-tested; owner's task. Normative source: the Sendspin specification, section 19 "Visualizer messages" and the places in
 section 10 that name the role, **as of the README.md of `github.com/Sendspin/spec` main on 2026-12-05** (sha256
 `bfa5eb231370019ce9963723e90b68fa217289e8ef91c0ec08367c760513b83f`, 227 563 bytes; the commit id could not be read, the API of the
 repository is not reachable from the session). The pin of this spec folder (`2cfe197`, 2026-11-24) is older and its visualizer section
@@ -98,6 +98,8 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
   streamer, which also catches the restart of the timeline for a player that joins. The timestamps of one connection never decrease: a frame whose
   middle of the window is before a frame that went out (a long window of the loudness at a low `rate_max`, next to onsets) is given the time of that
   frame.
+
+- **V11** Player: the client caps what a hostile server can make it hold: a `stream/start` with more than 1024 bins is a protocol error, the frame buffer holds at most 1024 frames and 65536 spectrum values (the far frames are dropped), the role is ignored without the `playback` activity, and the buffer capacity the hello announces is 64 KiB. The screen is the display screen (button of the phone's card), bars as a strip under the cover or over the whole screen without one.
 
 ## Open points
 

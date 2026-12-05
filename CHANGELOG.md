@@ -1,5 +1,10 @@
 # YAACC Changelog
 
+## [Unreleased]
+
+### Added
+- **Sendspin: the visualizer role, in the server and in the player** (owner): the YAACC Sendspin server gives a client that has the role `visualizer@v1` the analysis of the audio of its group: the loudness (K-weighted, from -60 dB to 0 dB), the dominant frequency, a spectrum of up to 256 bins (`mel`, `log` or `lin`) and the onsets (`peak`), ahead of the time they are heard and within the client's buffer; only while the group plays and a client wants it (`beat` is not sent). The phone as a player has the switch *Visualizer display* (off by default, next to *Cover display*, *Metadata display* and *Color display*, in the seven languages): the display screen then shows the spectrum as bars, the loudness as a bar and a flash for a peak. It follows the newest text of the Sendspin specification. Tested on a computer (the analysis with generated tones, the protocol, and the hub with the real player session end to end); not tried on a phone or with another server or client.
+
 ## [6.1.0] - 2026-12-02
 
 Highlights: YAACC is no longer only a UPnP/DLNA controller: it now also speaks Snapcast (control a snapserver, play to a group, be a client or a small server, choose the codec), Sendspin (play to players, control Music Assistant, be a player, pair with a code) and FCast (play on receivers), has galleries by date and plays a whole folder, and has a reorganised README and documentation.
