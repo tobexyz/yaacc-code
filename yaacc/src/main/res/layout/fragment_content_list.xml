@@ -153,7 +153,7 @@
          host owns the receiver bar (new layout, BrowserHost#providesReceiverBar)
          ContentListFragment sets the three children below GONE and the container collapses to
          zero height. Anchoring the list to a child that can be GONE is unreliable across Android
-         skins (see the back button note in layout-land). -->
+         skins. layout-land has the same structure, with the provider and the receivers side by side. -->
     <LinearLayout
         android:id="@+id/contentListBottomBar"
         android:layout_width="match_parent"
