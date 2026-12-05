@@ -119,6 +119,12 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
   right keys of the D-pad and with a long press (kept as the setting); the sheet offers the same choice. The drawing (`VisualizerCanvasView`) is not unit
   tested (it needs a canvas); the colours, the caps, the history and the stored values are.
 
+- **V14** (owner, 2026-12-06) A role switch applies without stopping the music by hand. The roles of a connection are fixed by `client/hello` (the specification has no
+  message that adds one); it allows the client to send `client/goodbye` `restart` and close, so that the next hello is right. `SendspinPlayerService` registers
+  an `OnSharedPreferenceChangeListener` (`SendspinSettings.isDisplayRoleKey`: the four display switches) that calls `SendspinPlayerHost.displayRolesChanged()`:
+  every session whose `displayRolesOffered()` differs from the roles of the settings now gets `PlayerSession.restart()`. The server (YAACC's hub: `mayRetry(RESTART)`)
+  connects again by itself; the sound stops for that moment. A connection that already lists the roles is left alone. The style of the visualizer is not a role and is read live.
+
 ## Open points
 
 - **O1** Cost of the analysis on a low-end phone: measured on a development machine, one 20 ms chunk (feed, loudness, `f_peak`, 32 `mel` bins) takes about 66 µs, the feed alone 9 µs (0.3 % of a core); a phone is several times slower, still a few percent of a core and only while a client wants the data. Measure on the phone with the stream report; add a switch if needed.

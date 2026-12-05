@@ -276,6 +276,17 @@ public class SendspinResourcesTest {
     }
 
     @Test
+    public void onlyTheFourDisplaySwitchesChangeTheRolesOfTheHello() {
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_NOW_PLAYING));
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_COVER));
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_COLORS));
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER));
+        assertFalse(SendspinSettings.isDisplayRoleKey("settings_sendspin_player_visualizer_style"));
+        assertFalse(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER));
+        assertFalse(SendspinSettings.isDisplayRoleKey(null));
+    }
+
+    @Test
     public void theOwnCardOffersTheVisualizerStyleOnlyWithThePlayerAndTheVisualizerDisplay() {
         assertFalse(SendspinSettings.offersVisualizerStyle((key, def) -> def));
         assertFalse("the player alone is not enough", SendspinSettings.offersVisualizerStyle((key, def) ->

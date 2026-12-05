@@ -328,6 +328,44 @@ public class SendspinPlayerHostTest {
     }
 
     @Test
+    public void aChangedDisplayRoleMakesAConnectionRestartSoThatTheNextHelloListsIt() throws Exception {
+        final java.util.concurrent.atomic.AtomicReference<List<String>> roles = new java.util.concurrent.atomic.AtomicReference<>(
+                java.util.Collections.<String>emptyList());
+        Server a = newServer();
+        host.setDisplayRoles(roles::get);
+        a.connect(); // listed no display role
+        host.displayRolesChanged();
+        assertEquals("nothing changed: the connection stays", 1, host.sessionCount());
+
+        roles.set(de.yaacc.sendspin.client.DisplayRoles.roles(false, false, false, true));
+        host.displayRolesChanged();
+        Envelope goodbye = a.next();
+        assertEquals("client/goodbye", goodbye.type());
+        assertEquals("restart", goodbye.payload().getString("reason"));
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (host.sessionCount() > 0 && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertEquals(0, host.sessionCount());
+    }
+
+    @Test
+    public void aConnectionThatAlreadyListsTheRolesIsNotRestarted() throws Exception {
+        final java.util.concurrent.atomic.AtomicReference<List<String>> roles = new java.util.concurrent.atomic.AtomicReference<>(
+                de.yaacc.sendspin.client.DisplayRoles.roles(true, false, false, false));
+        Server a = newServer();
+        host.setDisplayRoles(roles::get);
+        a.connect();
+        host.displayRolesChanged();
+        roles.set(de.yaacc.sendspin.client.DisplayRoles.roles(true, false, false, false)); // the same roles again
+        host.displayRolesChanged();
+        assertEquals(1, host.sessionCount());
+        roles.set(java.util.Collections.<String>emptyList()); // a role taken away restarts it too
+        host.displayRolesChanged();
+        assertEquals("client/goodbye", a.next().type());
+    }
+
+    @Test
     public void aServerCanBeDisconnectedFromThePhone() throws Exception {
         Server a = newServer();
         a.connect();

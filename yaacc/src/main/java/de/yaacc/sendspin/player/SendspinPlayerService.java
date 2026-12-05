@@ -77,6 +77,7 @@ public final class SendspinPlayerService extends Service {
 
     private volatile boolean destroyed;
     private SendspinPlayerHost host;
+    private SharedPreferences.OnSharedPreferenceChangeListener roleListener;
     private InboundServer server;
     private SendspinServerAdvert advert;
     private PowerManager.WakeLock wakeLock;
@@ -159,6 +160,14 @@ public final class SendspinPlayerService extends Service {
                 () -> SendspinSettings.playerCodecs(preferences::getBoolean), phoneName(this), (offsets, clock) -> openEngine(offsets, clock),
                 micro, new SecureRandom(), new PreferenceStore(preferences), this::refresh);
         host.setDisplayRoles(() -> SendspinSettings.playerDisplayRoles(preferences::getBoolean));
+        // the roles of a connection are fixed by its hello: a switch of a display role makes the servers connect again (task 11.17)
+        final SendspinPlayerHost started = host;
+        roleListener = (changed, key) -> {
+            if (SendspinSettings.isDisplayRoleKey(key)) {
+                started.displayRolesChanged();
+            }
+        };
+        preferences.registerOnSharedPreferenceChangeListener(roleListener);
         host.setCodePairing(hub.clientCodePairing());
         server = new InboundServer(PORT, PATH, SendspinPlayerService::acceptsAddress,
                 playerListener(), MAX_CONNECTIONS, UPGRADE_TIMEOUT_MILLIS);
@@ -377,6 +386,10 @@ public final class SendspinPlayerService extends Service {
         }
         SendspinPlayerHost h = host;
         host = null;
+        if (roleListener != null) {
+            PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(roleListener);
+            roleListener = null;
+        }
         SendspinPlayerRuntime.set(null);
         SendspinPlayerRuntime.setPort(0);
         if (h != null) {
