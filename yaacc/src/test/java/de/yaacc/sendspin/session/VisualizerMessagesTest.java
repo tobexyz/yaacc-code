@@ -261,6 +261,60 @@ public class VisualizerMessagesTest {
         assertEquals(90000L, payload(from).getLong("from_timestamp"));
     }
 
+    // ------------------------------------------------------------------ the messages of the client
+
+    @Test
+    public void theHelloSupportObjectHasTheBufferCapacity() throws Exception {
+        assertEquals(131072L, VisualizerMessages.supportObject(131072L).getLong("buffer_capacity"));
+    }
+
+    @Test
+    public void theClientStateWithTheRequestIsReadBackByTheServer() throws Exception {
+        VisualizerMessages.Request asked = new VisualizerMessages.Request(Arrays.asList("loudness", "spectrum"), 30,
+                new VisualizerMessages.Spectrum(32, "mel", 40, 16000));
+        String message = VisualizerMessages.clientState(true, asked);
+        assertEquals("client/state", type(message));
+        assertTrue(payload(message).getBoolean("available"));
+        VisualizerMessages.Request read = VisualizerMessages.parseState(payload(message));
+        assertEquals(asked.types, read.types);
+        assertEquals(30, read.rateMax);
+        assertTrue(asked.spectrum.sameAs(read.spectrum));
+    }
+
+    @Test
+    public void aRequestWithoutSpectrumHasNoSpectrumObject() throws Exception {
+        VisualizerMessages.Request asked = new VisualizerMessages.Request(Arrays.asList("peak"), 10, null);
+        assertFalse(VisualizerMessages.stateObject(asked).has("spectrum"));
+    }
+
+    @Test
+    public void theStreamStartOfTheServerIsReadBackByTheClient() throws Exception {
+        VisualizerMessages.Spectrum spectrum = new VisualizerMessages.Spectrum(16, "log", 30, 12000);
+        VisualizerMessages.StreamConfig config = VisualizerMessages.parseStreamStart(payload(
+                VisualizerMessages.streamStart(1L, Arrays.asList("loudness", "spectrum", "beat"), 25, spectrum, Boolean.TRUE)));
+        assertEquals(Arrays.asList("loudness", "spectrum", "beat"), config.types);
+        assertEquals(25, config.rateMax);
+        assertTrue(config.tracksDownbeats);
+        assertTrue(spectrum.sameAs(config.spectrum));
+        assertTrue(config.has("beat"));
+        assertFalse(config.has("peak"));
+    }
+
+    @Test
+    public void aStreamStartWithoutTheVisualizerObjectIsNotForThisRole() throws Exception {
+        assertNull(VisualizerMessages.parseStreamStart(json("{\"server_transmitted\":1,\"player\":{}}")));
+    }
+
+    @Test
+    public void aMalformedStreamStartObjectIsAProtocolError() {
+        for (String bad : new String[]{"\"on\"", "{\"rate_max\":10}", "{\"types\":[\"loudness\"]}", "{\"types\":[\"loudness\"],\"rate_max\":0}",
+                "{\"types\":[1],\"rate_max\":10}", "{\"types\":[\"spectrum\"],\"rate_max\":10}",
+                "{\"types\":[\"spectrum\"],\"rate_max\":10,\"spectrum\":{\"n_disp_bins\":8,\"scale\":\"bark\",\"f_min\":1,\"f_max\":2}}"}) {
+            final String object = bad;
+            assertProtocolError(bad, () -> VisualizerMessages.parseStreamStart(json("{\"visualizer\":" + object + "}")));
+        }
+    }
+
     // ------------------------------------------------------------------ the binary frames
 
     private static long timestamp(byte[] body) {
