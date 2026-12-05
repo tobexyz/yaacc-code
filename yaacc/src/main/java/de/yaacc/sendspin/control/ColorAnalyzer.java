@@ -318,7 +318,8 @@ public final class ColorAnalyzer {
         return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
     }
 
-    private static int[] hsv(double hue, double saturation, double value) {
+    /** The colour (red, green, blue, each 0 to 255) of a hue in degrees, a saturation and a value (both 0 to 1). */
+    public static int[] hsv(double hue, double saturation, double value) {
         double h = ((hue % 360.0) + 360.0) % 360.0 / 60.0;
         double c = value * saturation;
         double x = c * (1 - Math.abs(h % 2 - 1));

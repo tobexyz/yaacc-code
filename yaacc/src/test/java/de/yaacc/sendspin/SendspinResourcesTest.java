@@ -276,6 +276,20 @@ public class SendspinResourcesTest {
     }
 
     @Test
+    public void theOwnCardOffersTheColourSlidersAlsoForTheVisualizerDisplay() {
+        // the visualizer display of this phone is tuned by the same sliders: the player and the display switch are on
+        assertTrue(SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER.equals(key) || def));
+        assertFalse("the player alone is no reason", SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+        assertFalse("the display switch without the player does nothing", SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+    }
+
+    @Test
     public void theLegacyAndAdvertiseSettingsReadTheirValuesAndNeedTheMainSwitch() {
         assertFalse("off by default", SendspinSettings.isLegacyAllowed((key, def) -> def));
         assertTrue(SendspinSettings.isLegacyAllowed((key, def) -> SendspinSettings.KEY_LEGACY.equals(key) || def));
