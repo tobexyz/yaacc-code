@@ -239,11 +239,22 @@ public final class SendspinSettings {
     }
 
     /**
-     * @return whether the sheet of this phone's own card offers the sliders of the colours that this phone <i>makes</i> (a server's task):
-     * only while the server that players connect to is on; the cards of other players always offer them (the hub sends them colours)
+     * @return whether the sheet of this phone's own card offers the sliders of the colours: while the server that players connect to is on (the sliders
+     * tune the colours that this phone <i>makes</i>, a server's task) or while the visualizer display of this phone is on (they tune its colours); the
+     * cards of other players always offer them (the hub sends them colours)
      */
     public static boolean offersColorTuningOnOwnCard(BooleanSource source) {
-        return isAdvertiseEnabled(source);
+        if (isAdvertiseEnabled(source)) {
+            return true;
+        }
+        if (!isPlayerEnabled(source)) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_PLAYER_SHOW_VISUALIZER, false);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
     }
 
     /** @return whether the sheet of this phone's own card offers the brightness of its colour screen: the player and its colour display are on */

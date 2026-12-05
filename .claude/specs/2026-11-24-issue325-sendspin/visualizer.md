@@ -101,6 +101,14 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
 
 - **V11** Player: the client caps what a hostile server can make it hold: a `stream/start` with more than 1024 bins is a protocol error, the frame buffer holds at most 1024 frames and 65536 spectrum values (the far frames are dropped), the role is ignored without the `playback` activity, and the buffer capacity the hello announces is 64 KiB. The screen is the display screen (button of the phone's card), bars as a strip under the cover or over the whole screen without one.
 
+- **V12** (owner, 2026-12-06) The screen of the visualizer is coloured (it was the text colour of the screen on black). `VisualizerPalette`: the bar of a band has the hue
+  `260 * position^1.4` degrees (low bands red, high bands blue to violet, bent towards red like `ColorAnalyzer`), its saturation and value follow its level
+  as the palette of the colour role does (`drop = swingGain * (1 - level)`: saturation `0.9 - 0.4 * drop`, value `0.95 - 0.70 * drop`); the loudness bar goes from
+  green (quiet) over yellow to red (loud); a peak lightens the screen in a warm white. **The colour settings of the colour role tune all of it**: the offsets
+  of red, green and blue are added to every colour and the swing is the `swingGain` of the `ColorTuning` that the hub's colour role uses (the same preferences). The sliders of
+  the gear of this phone's own card (`SendspinColorSection`) are shown while the server is on *or* the visualizer display is on. The colours of the colour role
+  *sent by a server* (`primary`, `accent`) are not used for the bars: the background of the screen follows them (as before), the bars keep the spectrum palette.
+
 ## Open points
 
 - **O1** Cost of the analysis on a low-end phone: measured on a development machine, one 20 ms chunk (feed, loudness, `f_peak`, 32 `mel` bins) takes about 66 µs, the feed alone 9 µs (0.3 % of a core); a phone is several times slower, still a few percent of a core and only while a client wants the data. Measure on the phone with the stream report; add a switch if needed.

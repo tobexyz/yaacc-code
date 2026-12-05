@@ -63,6 +63,8 @@ public class SendspinDisplayActivity extends AppCompatActivity {
     private TextView hint;
     private ProgressBar progress;
     private long shownVersion = -1;
+    private de.yaacc.sendspin.control.ColorTuning tuning;
+    private long tuningReadAt;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -176,7 +178,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         int foreground = look.foreground;
         if (s.visualizer != null) {
             visualizer.setVisibility(View.VISIBLE);
-            visualizer.show(s.visualizer, foreground);
+            visualizer.show(s.visualizer, colourTuning());
             // with a cover the bars are a strip under it; without one they have the screen
             boolean alone = s.artwork == null;
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) visualizer.getLayoutParams();
@@ -208,6 +210,17 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             shownVersion = s.artworkVersion;
             cover.setImageBitmap(decode(s.artwork));
         }
+    }
+
+    /** The colour settings of this phone, read at most once a second (the screen draws up to 30 times a second). */
+    private de.yaacc.sendspin.control.ColorTuning colourTuning() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (tuning == null || now - tuningReadAt > 1000L) {
+            tuning = de.yaacc.sendspin.control.ColorTuning.from(
+                    android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getInt);
+            tuningReadAt = now;
+        }
+        return tuning;
     }
 
     /**

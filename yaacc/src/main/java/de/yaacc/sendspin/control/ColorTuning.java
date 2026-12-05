@@ -76,13 +76,13 @@ public final class ColorTuning {
     }
 
     /** The offset of a channel (0 red, 1 green, 2 blue) as a value of 0 to 255. */
-    int offset(int channel) {
+    public int offset(int channel) {
         int percent = channel == 0 ? red : channel == 1 ? green : blue;
         return (int) Math.round(percent * 255 / 100.0);
     }
 
     /** The factor that the loudness effect of the first version is multiplied with (1 for the default swing). */
-    double swingGain() {
+    public double swingGain() {
         return swing / (double) DEFAULT_SWING;
     }
 

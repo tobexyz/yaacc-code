@@ -24,10 +24,13 @@ import android.graphics.Paint;
 import android.view.View;
 
 import de.yaacc.sendspin.client.DisplayRoles;
+import de.yaacc.sendspin.control.ColorTuning;
+import de.yaacc.sendspin.player.VisualizerPalette;
 
 /**
  * The visualizer of the display screen (task 11.17): the bins of the spectrum as bars, the loudness as a bar along the bottom and a flash over
- * everything for a peak. It draws what it is given, nothing else; the colour is the text colour of the screen.
+ * everything for a peak. It draws what it is given, nothing else. The colours come from {@link VisualizerPalette} (a hue for every band, the
+ * brightness follows the level) and are tuned by the colour settings of this phone ({@link ColorTuning}).
  */
 final class VisualizerBarsView extends View {
 
@@ -36,16 +39,16 @@ final class VisualizerBarsView extends View {
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private DisplayRoles.VisualizerView data;
-    private int color = 0xFFFFFFFF;
+    private ColorTuning tuning = ColorTuning.DEFAULT;
 
     VisualizerBarsView(Context context) {
         super(context);
     }
 
-    /** Draws this next; null shows nothing. */
-    void show(DisplayRoles.VisualizerView shown, int foreground) {
+    /** Draws this next; null shows nothing. @param colours the colour settings that tune the palette */
+    void show(DisplayRoles.VisualizerView shown, ColorTuning colours) {
         data = shown;
-        color = foreground;
+        tuning = colours == null ? ColorTuning.DEFAULT : colours;
         invalidate();
     }
 
@@ -59,23 +62,26 @@ final class VisualizerBarsView extends View {
         float height = getHeight();
         float loudnessHeight = height * 0.08f;
         float barsHeight = height - loudnessHeight - height * 0.04f;
-        paint.setColor(color);
         if (d.peak > 0f) {
+            paint.setColor(VisualizerPalette.flash(tuning));
             paint.setAlpha(Math.round(255 * PEAK_ALPHA * d.peak));
             canvas.drawRect(0, 0, width, height, paint);
-            paint.setColor(color);
         }
         int[] bins = d.spectrum;
         if (bins != null && bins.length > 0) {
             float slot = width / bins.length;
             float gap = slot * GAP_FRACTION;
             for (int i = 0; i < bins.length; i++) {
-                float h = Math.max(2f, barsHeight * DisplayRoles.VisualizerView.level(bins[i]));
+                float level = DisplayRoles.VisualizerView.level(bins[i]);
+                float h = Math.max(2f, barsHeight * level);
+                paint.setColor(VisualizerPalette.bar(i, bins.length, level, tuning));
                 canvas.drawRect(i * slot + gap / 2, barsHeight - h, (i + 1) * slot - gap / 2, barsHeight, paint);
             }
         }
         if (d.loudness >= 0) {
-            canvas.drawRect(0, height - loudnessHeight, width * DisplayRoles.VisualizerView.level(d.loudness), height, paint);
+            float level = DisplayRoles.VisualizerView.level(d.loudness);
+            paint.setColor(VisualizerPalette.loudness(level, tuning));
+            canvas.drawRect(0, height - loudnessHeight, width * level, height, paint);
         }
     }
 }
