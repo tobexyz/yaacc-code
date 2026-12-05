@@ -204,6 +204,38 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     private boolean playbackActive;
     /** A YAACC player wants to play before the first activation: that activation then declares {@code 'playback'} at once. */
     private boolean playbackWanted;
+    /** A display that is no player (a controller or a visualizer client) has the {@code 'playback'} activity declared for its visualizer stream. */
+    private volatile boolean displayPlayback;
+    /** The roles that were activated on a display connection: a later {@code server/activate} for its activity repeats them. */
+    private volatile List<String> displayRoles = Collections.emptyList();
+
+    /** The activity of a display for its visualizer role: it declares and drops {@code 'playback'} itself. */
+    private final de.yaacc.sendspin.control.ControllerHost.PlaybackActivity displayActivity = new de.yaacc.sendspin.control.ControllerHost.PlaybackActivity() {
+        @Override
+        public boolean declared() {
+            return displayPlayback || sourceIngress != null; // the source role has the activity for as long as it is there
+        }
+
+        @Override
+        public void declare(boolean on) {
+            declareDisplayPlayback(on);
+        }
+    };
+
+    /** The activity of a player for its visualizer role: the app's ({@link #startPlayback()}), which this does not touch. */
+    private final de.yaacc.sendspin.control.ControllerHost.PlaybackActivity playerActivity = new de.yaacc.sendspin.control.ControllerHost.PlaybackActivity() {
+        @Override
+        public boolean declared() {
+            synchronized (lock) {
+                return playbackActive;
+            }
+        }
+
+        @Override
+        public void declare(boolean on) {
+            // the activity of a player belongs to the app that plays to it
+        }
+    };
 
     public HubConnection(Endpoint endpoint, Identity identity, ServerPolicy policy, Connector connector, HubClock clock,
                          SecureRandom random, String serverName, Listener listener) {
@@ -447,6 +479,10 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         if (c == null || phase == Phase.ENDED) {
             return;
+        }
+        de.yaacc.sendspin.control.ControllerHost.Session display = controllerSession;
+        if (display != null) {
+            display.endVisualizer(); // the stream/end of the visualizer goes out before the activity is dropped (the specification)
         }
         try {
             if (!legacy) {
@@ -953,6 +989,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                     de.yaacc.sendspin.control.ControllerHost.Session controller = controllerSession;
                     if (controller != null) {
                         controller.clientState(ControllerMessages.parseStreamStartArtwork(envelope.payload()), parsed.available);
+                        controller.visualizerState(envelope.payload(), parsed.available); // a rule broken here closes the connection
                     }
                     break;
                 }
@@ -1024,7 +1061,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         SendspinMessages.ClientHello h = hello;
         ServerHandshake.Result result = handshake;
-        if (!h.supportsPlayer() && (h.supportsController() || offersSource(h)) && controllerHost != null) {
+        if (!h.supportsPlayer() && (h.supportsController() || h.supportsVisualizer() || offersSource(h)) && controllerHost != null) {
             decideController();
             return;
         }
@@ -1070,6 +1107,30 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
     }
 
     /**
+     * A display that is no player declares the {@code 'playback'} activity for its visualizer stream while the group plays, and drops it when the
+     * stream has ended (the {@code stream/end} comes first: the specification asks for it before the activity is dropped). Writes to the socket:
+     * called by the sender thread of the visualizer session, never the main thread.
+     */
+    private void declareDisplayPlayback(boolean on) {
+        SecureChannel c = channel;
+        synchronized (lock) {
+            if (displayPlayback == on) {
+                return;
+            }
+            displayPlayback = on;
+        }
+        if (c == null || phase == Phase.ENDED || legacy) {
+            return;
+        }
+        try {
+            c.sendJson(SendspinMessages.serverActivate(on || sourceIngress != null ? Collections.singletonList("playback")
+                    : Collections.<String>emptyList(), displayRoles));
+        } catch (IOException e) {
+            fail(EndReason.FAILED);
+        }
+    }
+
+    /**
      * A client with the controller role and no player (K15): served when it is paired, or when the setting for devices that are not
      * paired lets it in (one policy for every role of the phone). The pairing is the one of the players.
      */
@@ -1095,7 +1156,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                 return;
             }
             if (display) {
-                session = controllerHost.open(channel, hello);
+                session = controllerHost.open(channel, hello, displayActivity);
                 if (session != null) {
                     controllerSession = session;
                 }
@@ -1113,6 +1174,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         if (sourceIngress != null) {
             roles.add(SourceMessages.ROLE); // the source role needs the 'playback' activity (specification)
         }
+        displayRoles = new ArrayList<>(roles);
         channel.sendJson(SendspinMessages.serverActivate(sourceIngress != null ? Collections.singletonList("playback")
                 : Collections.<String>emptyList(), roles));
         if (session != null) {
@@ -1493,7 +1555,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         if (!legacy && displayHost != null && hello.supportsDisplay()) {
             synchronized (lock) {
                 if (controllerSession == null) {
-                    display = displayHost.openDisplay(channel, hello, this::currentGroupId);
+                    display = displayHost.openDisplay(channel, hello, this::currentGroupId, playerActivity);
                     controllerSession = display;
                 }
             }

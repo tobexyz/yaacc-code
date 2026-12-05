@@ -117,6 +117,7 @@ final class VisualizerSession {
     private final Object queueLock = new Object();
     private final ArrayDeque<Item> queue = new ArrayDeque<>();
     private final ArrayDeque<long[]> inFlight = new ArrayDeque<>(); // (timestamp, size) of the frames sent but not yet due
+    private boolean sending; // an item was taken from the queue and is being written
     private long inFlightBytes;
     private boolean closed;
     private Thread sender;
@@ -287,6 +288,32 @@ final class VisualizerSession {
         }
     }
 
+    /**
+     * Ends the stream now, for a connection that drops the {@code 'playback'} activity: the {@code stream/end} must go out before the activation
+     * does (the specification). Waits until the queue is sent, at most {@code timeoutMillis}; the stream does not start again while the activity is gone.
+     */
+    void endNow(long timeoutMillis) {
+        synchronized (this) {
+            if (streamingKey != null && !closed) {
+                end();
+            }
+        }
+        long deadline = System.nanoTime() + timeoutMillis * 1_000_000L;
+        synchronized (queueLock) {
+            try {
+                while (!closed && (!queue.isEmpty() || sending)) {
+                    long left = (deadline - System.nanoTime()) / 1_000_000L;
+                    if (left <= 0) {
+                        return;
+                    }
+                    queueLock.wait(left);
+                }
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
+
     /** The audio of the group jumped (a seek, a skip, a restarted timeline): what was sent for the old audio is cleared. */
     void audioJumped() {
         synchronized (this) {
@@ -440,20 +467,30 @@ final class VisualizerSession {
             Item item;
             synchronized (queueLock) {
                 item = queue.pollFirst();
+                if (item == null) {
+                    sending = false;
+                    queueLock.notifyAll(); // somebody may be waiting for the queue to be sent (endNow)
+                    return sent;
+                }
+                sending = true;
             }
-            if (item == null) {
-                return sent;
-            }
-            switch (item.kind) {
-                case JSON:
-                    out.json(item.json);
-                    break;
-                case FRAME:
-                    out.binary(item.type, item.body);
-                    break;
-                default:
-                    item.action.run();
-                    break;
+            try {
+                switch (item.kind) {
+                    case JSON:
+                        out.json(item.json);
+                        break;
+                    case FRAME:
+                        out.binary(item.type, item.body);
+                        break;
+                    default:
+                        item.action.run();
+                        break;
+                }
+            } finally {
+                synchronized (queueLock) {
+                    sending = false;
+                    queueLock.notifyAll();
+                }
             }
             sent++;
         }

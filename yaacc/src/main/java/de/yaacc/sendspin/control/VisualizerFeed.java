@@ -97,23 +97,25 @@ public final class VisualizerFeed {
                 groups.put(groupKey, state);
             }
         }
-        if (state.analyzer == null || state.rate != rate) {
-            state.analyzer = new VisualizerAnalyzer(rate);
-            state.rate = rate;
-            state.hasLast = false;
-        }
-        if (state.hasLast && Math.abs(timestampMicros - state.expectedMicros) > JUMP_TOLERANCE_MICROS) {
-            state.analyzer.reset();
-            for (VisualizerSession s : mine) {
-                s.audioJumped();
+        synchronized (state) { // the streamer of a group is one thread; this is for the moment one streamer follows another of the same group
+            if (state.analyzer == null || state.rate != rate) {
+                state.analyzer = new VisualizerAnalyzer(rate);
+                state.rate = rate;
+                state.hasLast = false;
             }
-        }
-        int frames = Math.min(length, pcm.length - offset) / 4;
-        state.expectedMicros = timestampMicros + frames * 1_000_000L / rate;
-        state.hasLast = true;
-        state.analyzer.feed(timestampMicros, pcm, offset, length);
-        for (VisualizerSession s : mine) {
-            s.frames(state.analyzer);
+            if (state.hasLast && Math.abs(timestampMicros - state.expectedMicros) > JUMP_TOLERANCE_MICROS) {
+                state.analyzer.reset();
+                for (VisualizerSession s : mine) {
+                    s.audioJumped();
+                }
+            }
+            int frames = Math.min(length, pcm.length - offset) / 4;
+            state.expectedMicros = timestampMicros + frames * 1_000_000L / rate;
+            state.hasLast = true;
+            state.analyzer.feed(timestampMicros, pcm, offset, length);
+            for (VisualizerSession s : mine) {
+                s.frames(state.analyzer);
+            }
         }
     }
 

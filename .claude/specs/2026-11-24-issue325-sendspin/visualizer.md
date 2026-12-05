@@ -87,6 +87,18 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
 - **V7** Player (step E and F): the role is offered by a setting, off by default like the other display roles; the screen shows `spectrum` with 32 `mel`
   bins from 40 Hz to 16 kHz, `loudness` as a bar, and a flash on `peak`; `rate_max` 30.
 
+- **V8** A client that lists `visualizer@v1` and no player is served on the display path of the connection (as a controller is), also when it lists no
+  controller role; clients that list only `metadata`, `artwork` or `color` are routed as before (the visualizer role is added to the routing, the other
+  display roles are not: that would change what the server did for them since K15). A client that is a player and lists the role gets it on its
+  player connection, with the activity of the app.
+- **V9** A display (no player) declares `'playback'` itself with a new `server/activate` (the same roles) when its stream is wanted and drops it after
+  the `stream/end`; a player connection sends the `stream/end` of the visualizer *before* it drops the activity in `stopPlayback()` (the specification
+  asks for the end first), waiting up to a second for it to be written.
+- **V10** A jump of the timeline (a chunk that does not start where the one before it ended, 2 ms tolerance) is the clear: the feed needs no hook in the
+  streamer, which also catches the restart of the timeline for a player that joins. The timestamps of one connection never decrease: a frame whose
+  middle of the window is before a frame that went out (a long window of the loudness at a low `rate_max`, next to onsets) is given the time of that
+  frame.
+
 ## Open points
 
 - **O1** Cost of the analysis on a low-end phone: measured on a development machine, one 20 ms chunk (feed, loudness, `f_peak`, 32 `mel` bins) takes about 66 µs, the feed alone 9 µs (0.3 % of a core); a phone is several times slower, still a few percent of a core and only while a client wants the data. Measure on the phone with the stream report; add a switch if needed.
