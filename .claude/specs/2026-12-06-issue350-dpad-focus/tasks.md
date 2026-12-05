@@ -7,4 +7,5 @@
 - [x] 4. `ServerListFragment`: the first/remembered server gets the focus (R1, R5).
 - [x] 5. Review of the landscape layout (R6) by reading (`review.md`): `FocusMemoryRecyclerView` and `nextFocus` links of the left panel; the bottom stack and the player screens are left as observations.
 - [x] 6. Docs (`docs/`), CHANGELOG, tests of the Android side where the project has the means.
+- [x] 6b. Landscape content page: one header row, the list in the full width (`landscape-layout.md`), with a resource test.
 - [ ] 7. The owner or the reporter tries it with a remote control.

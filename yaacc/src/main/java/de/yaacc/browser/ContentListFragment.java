@@ -829,10 +829,9 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         // visible view to a GONE sibling was unreliable across Android
         // skins (observed: the label jumping to the right at root on a real
         // device). Always set explicitly (never "restored" from XML, which
-        // isn't possible once mutated) via resources that differ by
-        // orientation: portrait places the label beside the button (needs
-        // to clear its width), landscape places it below (doesn't) -- see
-        // values/dimens.xml and values-land/dimens.xml.
+        // isn't possible once mutated): the label sits beside the back button in both
+        // orientations (issue 350: the landscape layout has the same header row as portrait),
+        // so it needs to clear the button's width -- see values/dimens.xml.
         applyFolderNameMargin(showBack);
     }
 

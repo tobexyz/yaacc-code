@@ -1,0 +1,31 @@
+# Landscape content page: one header row, the list in the full width (issue 350, R6, owner's request 2026-12-06)
+
+Status: IMPLEMENTED (2026-12-06), not seen on a device. The owner found the landscape layout "functional but not really nice"; the 6.1.x screenshot
+(`docs/screenshots/6.1.x/browse_content_folder_landscape.png`) shows why.
+
+## What it looked like
+`layout-land/fragment_content_list.xml`: a left panel (weight 1) with the back button, the five action buttons (44 dp) in a row squeezed against a divider, the
+path under them, then empty space down to the bottom bar; the list (weight 2) in the right two thirds. In the new layout the provider and receivers lines of the
+panel are hidden (the host's bottom bar shows the receivers), so the panel only held the buttons and the path. The cards had four columns where six fit, and the
+action buttons were smaller than the 48 dp of the portrait layout.
+
+## Change (landscape only; portrait is unchanged)
+- **One header row over the full width**, as in portrait: the back button, the path label (one line, shortened at the start) and the action buttons (48 dp,
+  with the 3 dp focus ring) at the end, a separator, then the list in the **full width**. The card grid computes its columns from the width
+  (`CardGridSpanCount`), so it gets more of them without a change in code.
+- **Classic layout (tabs, landscape)** still shows the provider and the receivers of its footer: in one row at the bottom, side by side (they were stacked two
+  lines each in portrait and in the panel in landscape), so the footer costs one or two lines of height, not four. In the new layout the footer stays hidden
+  (the container collapses to no height, as in portrait).
+- `values-land/dimens.xml` no longer overrides `folder_name_margin_start_with_back` (landscape places the path beside the back button again, so it
+  needs the same margin as portrait).
+- The views and their ids are the same as before (`ContentListFragment` finds them by id): no change in code but the comments.
+
+## Why not more
+A left rail for servers/receivers/players is a bigger redesign of the top level (owner's question 2026-12-06, option 2); the focus rules of this issue
+(list first, the buttons above it, the memory of the focused row) work unchanged with this layout, because the buttons are above the list as in portrait.
+Margins for the TV's overscan area are not added: Android TV hands apps the safe area through the system bars and the theme; nothing was found to
+suggest the content is cut off, and without a TV to look at it a margin would be a guess.
+
+## To check on a device
+Landscape phone and TV: the header row fits (back, path, five buttons) at the narrowest landscape width; six cards in a row; the focus ring is visible on
+every button; D-pad: from a button DOWN goes to the list, from the list UP to the buttons; the classic layout's footer in landscape.
