@@ -78,6 +78,9 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     // true in the classic layout: this fragment shows the original static footer (current
     // provider, selected receivers). False when the host owns the receiver bar (new layout).
     private boolean showsStaticFooter;
+    /** The focus for the folder that loads next (issue 350), see {@link #requestFocusAfterLoad}. */
+    private FocusTarget.Reason pendingFocusReason;
+    private int pendingFocusPosition = -1;
     private UpnpClient upnpClient = null;
     private BrowseContentItemAdapter bItemAdapter;
     private Navigator navigator = null;
@@ -778,6 +781,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         navigator = new Navigator();
         Position pos = new Position(0, Navigator.ITEM_ROOT_OBJECT_ID, upnpClient.getProviderDevice().getIdentity().getUdn().getIdentifierString(), "");
         navigator.pushPosition(pos);
+        requestFocusAfterLoad(FocusTarget.Reason.ENTER_FOLDER, -1); // a server was opened: its first row gets the focus
         populateItemList(true);
     }
 
@@ -911,6 +915,8 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             // currentPosition
             initBrowsItemAdapter(itemList);
             bItemAdapter.clear();
+            requestFocusAfterLoad(FocusTarget.Reason.BACK_TO_FOLDER, lastPosition.getPositionId()); // the folder that was left keeps the focus
+            handOverPendingFocus();
             int chunkSize = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getContext()).getString(getContext().getString(R.string.settings_browse_chunk_size_key), "50"));
             bItemAdapter.loadMore((long) (lastPosition.getPositionId() + chunkSize), lastPosition.getPositionId());
 
@@ -919,6 +925,23 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         return true;
     }
 
+
+    /**
+     * The folder that is shown next gets the focus of the remote control (issue 350): its first row, or after back the row of the folder that was left.
+     * Handed to the adapter when the folder is loaded, so it can only be used up by that load.
+     */
+    void requestFocusAfterLoad(FocusTarget.Reason reason, int restorePosition) {
+        pendingFocusReason = reason;
+        pendingFocusPosition = restorePosition;
+    }
+
+    private void handOverPendingFocus() {
+        if (bItemAdapter != null && pendingFocusReason != null) {
+            bItemAdapter.requestFocusAfterLoad(pendingFocusReason, pendingFocusPosition);
+        }
+        pendingFocusReason = null;
+        pendingFocusPosition = -1;
+    }
 
     private void initBrowsItemAdapter(RecyclerView itemList) {
         if (bItemAdapter == null) {
@@ -979,6 +1002,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             }
             initBrowsItemAdapter(contentList);
             if (clear) bItemAdapter.clear();
+            handOverPendingFocus();
             bItemAdapter.loadMore();
         });
     }

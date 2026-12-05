@@ -141,6 +141,9 @@ public class BrowseContentItemAdapter extends RecyclerView.Adapter<BrowseContent
     private UpnpClient upnpClient;
     private ContentListFragment contentListFragment;
     private RecyclerView contentList;
+    /** The focus for the folder that is loading (issue 350), see {@link #requestFocusAfterLoad}. */
+    private FocusTarget.Reason pendingFocus;
+    private int pendingFocusPosition = -1;
     private ProgressBar progressBar;
     private SharedPreferences sharedPreferences;
     private boolean showThumbnails;
@@ -868,7 +871,61 @@ public class BrowseContentItemAdapter extends RecyclerView.Adapter<BrowseContent
         return ThemeHelper.tintDrawable(ResourcesCompat.getDrawable(context.getResources(), drawableRes, context.getTheme()), context.getTheme());
     }
 
+    /**
+     * The remote control (D-pad) focus for the folder that is loading now (issue 350): the row is chosen by {@link FocusTarget} and focused by
+     * {@link #applyPendingFocus()} when the first chunk has arrived. Used up by that call; dropped by {@link #cancelRunningTasks()}.
+     *
+     * @param restorePosition the position of the folder that was left (for {@link FocusTarget.Reason#BACK_TO_FOLDER}), or -1
+     */
+    void requestFocusAfterLoad(FocusTarget.Reason reason, int restorePosition) {
+        pendingFocus = reason;
+        pendingFocusPosition = restorePosition;
+    }
+
+    /** Whether a focus is waiting for the load (tests). */
+    boolean hasPendingFocus() {
+        return pendingFocus != null;
+    }
+
+    /**
+     * Moves the focus to the row that {@link FocusTarget} names, when the first chunk of a folder is in. Only in the non-touch mode (a touch screen user
+     * sees no focus; a view that is not focusable in touch mode would refuse it anyway). A row that is not laid out yet is waited for a few frames.
+     */
+    void applyPendingFocus() {
+        FocusTarget.Reason reason = pendingFocus;
+        int restore = pendingFocusPosition;
+        pendingFocus = null;
+        pendingFocusPosition = -1;
+        if (reason == null || contentList == null || contentList.isInTouchMode()) {
+            return;
+        }
+        int target = FocusTarget.inFolder(reason, restore, getItemCount());
+        if (target >= 0) {
+            focusRow(target, 3);
+        }
+    }
+
+    private void focusRow(final int position, final int attemptsLeft) {
+        if (contentList == null || !contentList.isAttachedToWindow() || position >= getItemCount()) {
+            return;
+        }
+        RecyclerView.ViewHolder holder = contentList.findViewHolderForAdapterPosition(position);
+        if (holder != null) {
+            holder.itemView.requestFocus();
+            return;
+        }
+        if (attemptsLeft <= 0) {
+            return;
+        }
+        if (attemptsLeft == 3) {
+            contentList.scrollToPosition(position); // the row is outside the laid out part: bring it in, then it gets a view
+        }
+        contentList.post(() -> focusRow(position, attemptsLeft - 1));
+    }
+
     public void cancelRunningTasks() {
+        pendingFocus = null; // the load it was for will not end
+        pendingFocusPosition = -1;
         if (asyncTasks != null) {
             // cancelled tasks never run onPostExecute; a copy because the cancelled ones may call removeTask
             for (AsyncTask task : new ArrayList<>(asyncTasks)) {
