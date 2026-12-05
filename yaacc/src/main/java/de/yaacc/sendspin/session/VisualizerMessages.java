@@ -153,8 +153,8 @@ public final class VisualizerMessages {
         /** The spectrum configuration, or null if the object was not sent. */
         public final Spectrum spectrum;
 
-        Request(List<String> types, int rateMax, Spectrum spectrum) {
-            this.types = Collections.unmodifiableList(types);
+        public Request(List<String> types, int rateMax, Spectrum spectrum) {
+            this.types = Collections.unmodifiableList(new ArrayList<>(types));
             this.rateMax = rateMax;
             this.spectrum = spectrum;
         }
@@ -216,6 +216,107 @@ public final class VisualizerMessages {
             throw new ProtocolException("spectrum is required for the spectrum type");
         }
         return new Request(types, rate, spectrum);
+    }
+
+    // ------------------------------------------------------------------ the messages of the client
+
+    /** The {@code visualizer@v1_support} object of {@code client/hello}: the size of the buffer for the frames that are sent ahead. */
+    public static JSONObject supportObject(long bufferCapacityBytes) {
+        try {
+            return new JSONObject().put("buffer_capacity", bufferCapacityBytes);
+        } catch (JSONException e) {
+            throw new IllegalStateException("a message of plain values is always valid");
+        }
+    }
+
+    /** The {@code visualizer} object of {@code client/state}: what the client asks for. */
+    public static JSONObject stateObject(Request request) {
+        try {
+            JSONObject o = new JSONObject().put("types", new JSONArray(request.types)).put("rate_max", request.rateMax);
+            if (request.spectrum != null) {
+                o.put("spectrum", new JSONObject().put("n_disp_bins", request.spectrum.bins).put("scale", request.spectrum.scale)
+                        .put("f_min", request.spectrum.fMin).put("f_max", request.spectrum.fMax));
+            }
+            return o;
+        } catch (JSONException e) {
+            throw new IllegalStateException("a message of plain values is always valid");
+        }
+    }
+
+    /** A {@code client/state} with only the {@code visualizer} object (and {@code available}); it leaves the other roles' state as it was. */
+    public static String clientState(boolean available, Request request) {
+        try {
+            return SendspinMessages.message("client/state", new JSONObject().put("available", available).put("visualizer", stateObject(request)));
+        } catch (JSONException e) {
+            throw new IllegalStateException("a message of plain values is always valid");
+        }
+    }
+
+    /** The configuration of a running stream as the server announced it. */
+    public static final class StreamConfig {
+        public final List<String> types;
+        public final int rateMax;
+        /** Only with the {@code beat} type: whether the beat tracker finds bar starts; false otherwise. */
+        public final boolean tracksDownbeats;
+        /** The spectrum configuration, null without the {@code spectrum} type. */
+        public final Spectrum spectrum;
+
+        StreamConfig(List<String> types, int rateMax, boolean tracksDownbeats, Spectrum spectrum) {
+            this.types = Collections.unmodifiableList(types);
+            this.rateMax = rateMax;
+            this.tracksDownbeats = tracksDownbeats;
+            this.spectrum = spectrum;
+        }
+
+        public boolean has(String type) {
+            return types.contains(type);
+        }
+    }
+
+    /**
+     * The {@code visualizer} object of a {@code stream/start} (the client side).
+     *
+     * @return the configuration, or null if the message has none
+     * @throws ProtocolException the object is no object, {@code types} is no list of strings, {@code rate_max} is no integer of at least 1, or the
+     *                           {@code spectrum} type comes without its configuration
+     */
+    public static StreamConfig parseStreamStart(JSONObject payload) throws ProtocolException {
+        if (!payload.has("visualizer")) {
+            return null;
+        }
+        JSONObject o = payload.optJSONObject("visualizer");
+        if (o == null) {
+            throw new ProtocolException("visualizer");
+        }
+        JSONArray array = o.optJSONArray("types");
+        if (array == null || array.length() > MAX_TYPES) {
+            throw new ProtocolException("types");
+        }
+        List<String> types = new ArrayList<>();
+        for (int i = 0; i < array.length(); i++) {
+            Object type = array.opt(i);
+            if (!(type instanceof String)) {
+                throw new ProtocolException("types");
+            }
+            if (KNOWN_TYPES.contains(type) && !types.contains(type)) {
+                types.add((String) type);
+            }
+        }
+        int rate = SendspinMessages.integer(o, "rate_max", 1, MAX_RATE, true);
+        Spectrum spectrum = null;
+        if (types.contains(SPECTRUM)) {
+            JSONObject s = o.optJSONObject("spectrum");
+            if (s == null) {
+                throw new ProtocolException("spectrum");
+            }
+            int bins = SendspinMessages.integer(s, "n_disp_bins", 1, 65535, true);
+            String scale = SendspinMessages.text(s, "scale", 8, true);
+            if (!"mel".equals(scale) && !"log".equals(scale) && !"lin".equals(scale)) {
+                throw new ProtocolException("scale");
+            }
+            spectrum = new Spectrum(bins, scale, SendspinMessages.integer(s, "f_min", 0, MAX_HZ, true), SendspinMessages.integer(s, "f_max", 0, MAX_HZ, true));
+        }
+        return new StreamConfig(types, rate, o.optBoolean("tracks_downbeats", false), spectrum);
     }
 
     // ------------------------------------------------------------------ the messages of the server
