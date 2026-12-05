@@ -257,6 +257,18 @@ public final class SendspinSettings {
         }
     }
 
+    /** @return whether the sheet of this phone's own card offers the style of the visualizer: the player and its visualizer display are on */
+    public static boolean offersVisualizerStyle(BooleanSource source) {
+        if (!isPlayerEnabled(source)) {
+            return false;
+        }
+        try {
+            return source.getBoolean(KEY_PLAYER_SHOW_VISUALIZER, false);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
+    }
+
     /** @return whether the sheet of this phone's own card offers the brightness of its colour screen: the player and its colour display are on */
     public static boolean offersScreenBrightness(BooleanSource source) {
         if (!isPlayerEnabled(source)) {
