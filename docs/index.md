@@ -148,7 +148,7 @@ changes is where the focus goes:
   top of a server shows the server list with the focus on the server you had open.
 * **Coming back to a list** from the left panel (down, or right from the last button) or from the bottom bar puts the focus on the row it had before, not
   on whichever row is nearest.
-* **Landscape** has the same header as portrait (back, the path and the buttons in one row on top) and uses the whole width for the list or the cards.
+* **Landscape** keeps the height for the lists: on the server page the footer lines (Sendspin, Snapcast, the UPnP server) are one row, and the card *Play from this device* is one row; the content page has the same header as portrait (back, the path and the buttons in one row on top) and uses the whole width for the list or the cards.
 * **A touch screen** is not affected: the focus is only moved while the screen is used with keys.
 * The "Play on..." sheet starts on *OK* and is skipped when only one receiver is listed (see *Choosing receivers*).
 

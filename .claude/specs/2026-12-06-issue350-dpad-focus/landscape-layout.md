@@ -29,3 +29,16 @@ suggest the content is cut off, and without a TV to look at it a margin would be
 ## To check on a device
 Landscape phone and TV: the header row fits (back, path, five buttons) at the narrowest landscape width; six cards in a row; the focus ring is visible on
 every button; D-pad: from a button DOWN goes to the list, from the list UP to the buttons; the classic layout's footer in landscape.
+
+## The server page (owner's screenshot, 2026-12-06)
+The top-level page in landscape (`browse_servers` as a screenshot of the owner's phone): the three footer lines (Sendspin, Snapcast, UPnP server with its
+status icons, each 48 dp high) took about half of the height; the list above showed one server row and the top of the card "Play from this device". The tab
+names of the classic layout make it worse: the tab bar sits on top of it and the classic footer had three lines (shutdown timer, UPnP server, refresh).
+
+Changed (landscape only, `layout-land`; the views and their ids are the same, tests compare them with the portrait files):
+- `fragment_server_root.xml`: the footer lines are children of one horizontal row (`serverListFooterRow`), widths by weight (Sendspin 1, Snapcast 1, UPnP 1.6: it has
+  the three status icons); a line that is hidden (Sendspin or Snapcast off) leaves its share to the others. Labels give way with an ellipsis.
+- `fragment_server_list.xml` (classic): the timer line, the UPnP line and the refresh button in one row.
+- `browse_pick_item.xml`: the card "Play from this device" is one row: icon, text, the buttons at the end.
+Not changed: the classic tab bar itself (its height cannot be judged without a device; the owner's screenshot of the classic landscape would show whether the
+tab names need another form, for example icons only).

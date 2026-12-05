@@ -1,0 +1,209 @@
+<?xml version="1.0" encoding="utf-8"?><!--
+ *
+ * Copyright (C) 2026 www.yaacc.de
+ *
+ * This program is free software; you can redistribute it and/or
+ * modify it under the terms of the GNU General Public License
+ * as published by the Free Software Foundation; either version 3
+ * of the License, or (at your option) any later version.
+ *
+ * This program is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with this program; if not, write to the Free Software
+ * Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
+-->
+<!-- Landscape variant. Top level of the new layout (see ServerListFragment): one list with two sections (headers with
+     their icon, the servers and the card "Play from this device", the receivers with their players),
+     and the yaacc server footer. The shutdown timer lives in the toolbar. -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical">
+
+    <de.yaacc.browser.FocusMemoryRecyclerView
+        android:id="@+id/serverList"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1" />
+
+    <View
+        android:id="@+id/serverListFooterSeparator"
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="?attr/colorOutlineVariant"
+        android:importantForAccessibility="no" />
+
+    <!-- Landscape (issue 350): the three rows of the footer stand side by side in one row, so that the list keeps the height.
+         A row that is hidden (Sendspin, Snapcast) leaves its share to the others. -->
+    <LinearLayout
+        android:id="@+id/serverListFooterRow"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:baselineAligned="false"
+        android:orientation="horizontal">
+
+        <!-- Sendspin of this phone: label, switch and gear like the Snapcast client. Shown only while Sendspin is on in the settings; the switch is on
+             while the phone is a player and/or a server that listens, and then the idle timer does not close the app. -->
+        <LinearLayout
+            android:id="@+id/serverListSendspinRow"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="2dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/serverListSendspinLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:focusable="false"
+                android:maxLines="1"
+                android:text="@string/sendspin_switch_label"
+                android:textAppearance="@android:style/TextAppearance.Material.Medium"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/serverListSendspinEnabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/sendspin_switch_label"
+                android:minHeight="48dp" />
+
+            <ImageButton
+                android:id="@+id/serverListSendspinSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/sendspin_switch_settings"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_baseline_settings_42"
+                app:tint="?attr/colorControlNormal" />
+        </LinearLayout>
+
+        <!-- The Snapcast client of this phone (task 12C): label, switch and gear like the UPnP server row, no subtitle (task 12.19; the state is the
+             state description of the switch). The gear opens its settings.
+             Hidden until ServerListFragment decides (the option is on and a server is saved). -->
+        <LinearLayout
+            android:id="@+id/serverListSnapcastClientRow"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="2dp"
+            android:visibility="gone">
+
+            <TextView
+                android:id="@+id/serverListSnapcastClientLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:focusable="false"
+                android:maxLines="1"
+                android:text="@string/snapcast_switch_label"
+                android:textAppearance="@android:style/TextAppearance.Material.Medium"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/serverListSnapcastClientEnabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/snapcast_switch_label"
+                android:minHeight="48dp" />
+
+            <ImageButton
+                android:id="@+id/serverListSnapcastClientSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/snapcast_client_switch_settings"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_baseline_settings_42"
+                app:tint="?attr/colorControlNormal" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_weight="1.6"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="10dp"
+            android:paddingEnd="2dp">
+
+            <TextView
+                android:id="@+id/serverListLocalServerLabel"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:ellipsize="end"
+                android:focusable="false"
+                android:maxLines="1"
+                android:text="@string/upnp_server"
+                android:textAppearance="@android:style/TextAppearance.Material.Medium"
+                android:textColor="?attr/colorOnSurface" />
+
+            <com.google.android.material.switchmaterial.SwitchMaterial
+                android:id="@+id/serverListLocalServerEnabled"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/upnp_server"
+                android:minHeight="48dp" />
+
+            <ImageButton
+                android:id="@+id/serverListLocalServerSettings"
+                android:layout_width="48dp"
+                android:layout_height="48dp"
+                android:background="?attr/selectableItemBackgroundBorderless"
+                android:contentDescription="@string/settings"
+                android:padding="8dp"
+                app:srcCompat="@drawable/ic_baseline_settings_42"
+                app:tint="?attr/colorControlNormal" />
+
+            <ImageView
+                android:id="@+id/serverListProviderEnabled"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:contentDescription="@string/settings_local_server_provider_on"
+                android:focusable="false"
+                android:importantForAccessibility="yes"
+                app:srcCompat="@drawable/ic_baseline_sensors_32"
+                app:tint="?attr/colorControlNormal" />
+
+            <ImageView
+                android:id="@+id/serverListReceiverEnabled"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
+                android:contentDescription="@string/settings_local_server_receiver_on"
+                android:focusable="false"
+                android:importantForAccessibility="yes"
+                app:srcCompat="@drawable/ic_baseline_devices_32"
+                app:tint="?attr/colorControlNormal" />
+
+            <ImageView
+                android:id="@+id/serverListProxyEnabled"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:contentDescription="@string/settings_local_server_proxy_on"
+                android:focusable="false"
+                android:importantForAccessibility="yes"
+                app:srcCompat="@drawable/ic_baseline_import_export_32"
+                app:tint="?attr/colorControlNormal" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>
