@@ -89,7 +89,7 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
 
 ## Open points
 
-- **O1** Cost of the analysis on a low-end phone (measure with the stream report; add a switch if needed).
+- **O1** Cost of the analysis on a low-end phone: measured on a development machine, one 20 ms chunk (feed, loudness, `f_peak`, 32 `mel` bins) takes about 66 µs, the feed alone 9 µs (0.3 % of a core); a phone is several times slower, still a few percent of a core and only while a client wants the data. Measure on the phone with the stream report; add a switch if needed.
 - **O2** Music Assistant as a server does not need to send visualizer data for this to work; against it the player role of this work is only checked
   with the YAACC server (step C) and a test client, not with Music Assistant.
 - **O3** The reference client of the spec (a visualizer test client) can be used for a wire check of step C when the test rig is run.
