@@ -110,13 +110,13 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
   *sent by a server* (`primary`, `accent`) are not used for the bars: the background of the screen follows them (as before), the bars keep the spectrum palette.
 
 - **V13** (owner, 2026-12-06) The loudness bar is dropped and the screen has five styles (`VisualizerStyle`; setting `settings_sendspin_player_visualizer_style`, a
-  `ListPreference` under *Visualizer display*, stored as `bars`, `mirror`, `circle`, `waterfall` or `pulse`, default `bars`; an unknown value reads as the default):
+  spinner in the gear sheet of this phone's own card (`SendspinVisualizerSection`, shown while the visualizer display is on; not on the settings screen), stored as `bars`, `mirror`, `circle`, `waterfall` or `pulse`, default `bars`; an unknown value reads as the default):
   **bars** (a cap per bar, `PeakHold`: it jumps up with the bar, holds 0.35 s, then falls 0.9 of the height a second and rests on the bar), **mirror** (the lowest band in
   the middle, the highest at both ends), **circle** (the bands around a circle, the lowest at the top, mirrored left and right; the circle's radius follows the loudness),
   **waterfall** (`SpectrogramHistory`: the last 96 sets of bins, the newest column at the right, the lowest band at the bottom, the brightness is the level) and
   **pulse** (one colour for the whole screen: `VisualizerPalette.pulse`, the hue from the energy-weighted centre of the spectrum, `VisualizerPalette.centroid`, the
   brightness from the loudness). Every style uses `VisualizerPalette` and the `ColorTuning`, and the flash on `peak` is the same. The screen switches with the left and
-  right keys of the D-pad and with a long press (kept as the setting); the settings screen offers the same choice. The drawing (`VisualizerCanvasView`) is not unit
+  right keys of the D-pad and with a long press (kept as the setting); the sheet offers the same choice. The drawing (`VisualizerCanvasView`) is not unit
   tested (it needs a canvas); the colours, the caps, the history and the stored values are.
 
 ## Open points

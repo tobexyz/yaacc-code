@@ -100,7 +100,6 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_player_show_cover")
                         || entry.getKey().equals("settings_sendspin_player_show_colors")
                         || entry.getKey().equals("settings_sendspin_player_show_visualizer")
-                        || entry.getKey().equals("settings_sendspin_player_visualizer_style")
                         || entry.getKey().equals("settings_sendspin_player_color_brightness");
                 if (key && !locale.equals("values")) {
                     continue; // a preference key is not translated
@@ -277,6 +276,17 @@ public class SendspinResourcesTest {
     }
 
     @Test
+    public void theOwnCardOffersTheVisualizerStyleOnlyWithThePlayerAndTheVisualizerDisplay() {
+        assertFalse(SendspinSettings.offersVisualizerStyle((key, def) -> def));
+        assertFalse("the player alone is not enough", SendspinSettings.offersVisualizerStyle((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+        assertTrue(SendspinSettings.offersVisualizerStyle((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER.equals(key) || def));
+    }
+
+    @Test
     public void theOwnCardOffersTheColourSlidersAlsoForTheVisualizerDisplay() {
         // the visualizer display of this phone is tuned by the same sliders: the player and the display switch are on
         assertTrue(SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
@@ -351,7 +361,7 @@ public class SendspinResourcesTest {
         String[] keys = {"settings_sendspin_enabled", "settings_sendspin_services", "settings_sendspin_advertise", "settings_sendspin_announce",
                 "settings_sendspin_player\"", "settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players", "settings_sendspin_legacy", "settings_sendspin_player_pcm", "settings_sendspin_player_flac", "settings_sendspin_player_opus",
                 "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors",
-                "settings_sendspin_player_show_visualizer", "settings_sendspin_player_visualizer_style"};
+                "settings_sendspin_player_show_visualizer"};
         int last = -1;
         for (String key : keys) {
             int at = screen.indexOf("android:key=\"@string/" + key);

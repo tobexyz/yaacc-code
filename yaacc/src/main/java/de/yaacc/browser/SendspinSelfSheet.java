@@ -105,6 +105,7 @@ final class SendspinSelfSheet {
         SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
         SendspinColorSection.add(context, root, density, SendspinSettings.offersColorTuningOnOwnCard(settings::getBoolean),
                 SendspinSettings.offersScreenBrightness(settings::getBoolean));
+        SendspinVisualizerSection.add(context, root, density, SendspinSettings.offersVisualizerStyle(settings::getBoolean));
         final Handler main = new Handler(Looper.getMainLooper());
         SendspinCodeSection.add(context, root, main, density);
         Button off = new Button(context);
