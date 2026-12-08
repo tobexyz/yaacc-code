@@ -196,6 +196,7 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
         keeping = null;
         stopMembers();
         hub.colors().forget(deviceId);
+        hub.visualizers().forget(deviceId);
         java.util.function.Supplier<String> report = reportSupplier;
         if (report != null) {
             hub.finishStreamReport(deviceId, report);
@@ -299,11 +300,8 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
     private PcmStreamer streamerFor(HubConnection leader) {
         PcmStreamer made = streamerFor0(leader);
         if (made != null) {
-            // the colours of the music of this group (the colour role): analysed only while a client wants them
-            final de.yaacc.sendspin.HubColorFeed colors = hub.colors();
-            final String group = deviceId;
-            final int rate = sampleRate;
-            made.setTap((timestamp, pcm, offset, length) -> colors.offer(group, rate, timestamp, pcm, offset, length));
+            // the colours and the visualizer role take their analysis from the audio of this group: only while a client wants it
+            made.setTap(hub.groupTap(deviceId, sampleRate));
             // the stream report of this player: what the stream and the writes to each player did
             made.setLabelOfOutput(leader, reportName(leader, deviceId));
             final PcmStreamer reported = made;

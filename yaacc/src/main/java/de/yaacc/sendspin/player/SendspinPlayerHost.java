@@ -284,6 +284,29 @@ public final class SendspinPlayerHost {
     }
 
     /**
+     * The settings of the display roles changed: a connection whose hello lists other roles than the settings say now is ended with
+     * {@code client/goodbye} {@code restart}, so that its server connects again and the new hello lists the roles as they are (the roles of a
+     * connection are fixed by its hello; a stream that plays to this phone stops for the moment of the reconnection). Any thread.
+     */
+    public void displayRolesChanged() {
+        List<String> wanted = displayRoles.get();
+        if (wanted == null) {
+            wanted = java.util.Collections.emptyList();
+        }
+        List<PlayerSession> restart = new ArrayList<>();
+        synchronized (lock) {
+            for (Entry e : entries) {
+                if (e.session != null && !wanted.equals(e.session.displayRolesOffered())) {
+                    restart.add(e.session);
+                }
+            }
+        }
+        for (PlayerSession s : restart) {
+            s.restart();
+        }
+    }
+
+    /**
      * What the display screen shows: the state of the connection that has something to show (the first one that has a title, an image or
      * colours), or null if no connection has display roles active. Any thread.
      */

@@ -130,9 +130,7 @@ final class SendspinSourceFeed implements SourceIngress.Target {
                 keeper.setDaemon(true);
                 keeper.start();
             }
-            final de.yaacc.sendspin.HubColorFeed colors = hub.colors();
-            final int colorRate = rate;
-            streamer.setTap((timestamp, pcm, offset, length) -> colors.offer(SendspinAddress.SELF_ID, colorRate, timestamp, pcm, offset, length));
+            streamer.setTap(hub.groupTap(SendspinAddress.SELF_ID, rate));
             streamer.begin();
         }
 
@@ -176,6 +174,7 @@ final class SendspinSourceFeed implements SourceIngress.Target {
             }
             inGroup.clear();
             hub.colors().forget(SendspinAddress.SELF_ID);
+            hub.visualizers().forget(SendspinAddress.SELF_ID);
             leader.stopPlayback(); // drops the playback activity so that another server can take the player
         }
 

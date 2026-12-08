@@ -25,6 +25,7 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowManager;
 import android.widget.ImageView;
@@ -39,6 +40,8 @@ import de.yaacc.sendspin.player.DisplayLook;
 import de.yaacc.sendspin.player.DisplaySnapshot;
 import de.yaacc.sendspin.player.SendspinPlayerHost;
 import de.yaacc.sendspin.player.SendspinPlayerRuntime;
+import de.yaacc.sendspin.player.VisualizerPalette;
+import de.yaacc.sendspin.player.VisualizerStyle;
 
 /**
  * The display of this phone as a Sendspin player (issue #325, task 11.5): what a server shows on it through the metadata, artwork and
@@ -51,16 +54,23 @@ public class SendspinDisplayActivity extends AppCompatActivity {
     /** The longest side of the decoded cover: the server delivers 512 pixels, a larger image is subsampled. */
     private static final int MAX_SIDE = 1024;
     private static final long REFRESH_MILLIS = 200L; // the colours follow the music: they are looked at several times a second
+    private static final long VISUALIZER_REFRESH_MILLIS = 33L; // the visualizer streams up to 30 sets a second
 
     private final Handler main = new Handler(Looper.getMainLooper());
     private LinearLayout root;
     private ImageView cover;
+    private VisualizerCanvasView visualizer;
     private TextView title;
     private TextView artist;
     private TextView album;
     private TextView hint;
     private ProgressBar progress;
     private long shownVersion = -1;
+    private de.yaacc.sendspin.control.ColorTuning tuning;
+    private long tuningReadAt;
+    private VisualizerStyle style;
+    private long styleReadAt;
+    private boolean serverColours;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -80,6 +90,9 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         cover.setAdjustViewBounds(true);
         cover.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(cover, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        visualizer = new VisualizerCanvasView(this);
+        visualizer.setVisibility(View.GONE);
+        root.addView(visualizer, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, (int) (160 * density)));
         title = text(28f, true);
         artist = text(20f, false);
         album = text(16f, false);
@@ -93,6 +106,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         hint.setText(R.string.sendspin_display_waiting);
         root.addView(hint);
         root.setOnClickListener(v -> finish());
+        root.setOnLongClickListener(v -> cycleStyle(true));
         setContentView(root);
         hideSystemBars();
     }
@@ -133,7 +147,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             SendspinPlayerHost host = SendspinPlayerRuntime.host();
             DisplaySnapshot snapshot = host == null ? null : host.displaySnapshot();
             draw(snapshot);
-            main.postDelayed(this, REFRESH_MILLIS);
+            main.postDelayed(this, snapshot != null && snapshot.visualizer != null ? VISUALIZER_REFRESH_MILLIS : REFRESH_MILLIS);
         }
     };
 
@@ -146,6 +160,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             album.setText("");
             progress.setVisibility(View.INVISIBLE);
             cover.setImageDrawable(null);
+            visualizer.setVisibility(View.GONE);
             shownVersion = -1;
             root.setBackgroundColor(Color.BLACK);
             return;
@@ -163,10 +178,31 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             album.setText("");
             progress.setVisibility(View.INVISIBLE);
             cover.setImageDrawable(null);
+            visualizer.setVisibility(View.GONE);
             shownVersion = -1;
             return;
         }
         int foreground = look.foreground;
+        if (s.visualizer != null) {
+            visualizer.setVisibility(View.VISIBLE);
+            VisualizerStyle drawing = visualizerStyle(); // reads the settings, at most once a second
+            visualizer.show(s.visualizer, colourTuning(), drawing,
+                    serverColours && s.color != null ? VisualizerPalette.Theme.of(s.color.primary, s.color.accent) : null);
+            // with a cover the bars are a strip under it; without one they have the screen
+            boolean alone = s.artwork == null;
+            LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) visualizer.getLayoutParams();
+            int wantedHeight = alone ? 0 : (int) (160 * getResources().getDisplayMetrics().density);
+            float wantedWeight = alone ? 1f : 0f;
+            if (params.height != wantedHeight || params.weight != wantedWeight) {
+                params.height = wantedHeight;
+                params.weight = wantedWeight;
+                visualizer.setLayoutParams(params);
+            }
+            cover.setVisibility(alone ? View.GONE : View.VISIBLE);
+        } else {
+            visualizer.setVisibility(View.GONE);
+            cover.setVisibility(View.VISIBLE);
+        }
         for (TextView t : new TextView[]{title, artist, album, hint}) {
             t.setTextColor(foreground);
         }
@@ -183,6 +219,47 @@ public class SendspinDisplayActivity extends AppCompatActivity {
             shownVersion = s.artworkVersion;
             cover.setImageBitmap(decode(s.artwork));
         }
+    }
+
+    /** The colour settings of this phone, read at most once a second (the screen draws up to 30 times a second). */
+    private de.yaacc.sendspin.control.ColorTuning colourTuning() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (tuning == null || now - tuningReadAt > 1000L) {
+            tuning = de.yaacc.sendspin.control.ColorTuning.from(
+                    android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getInt);
+            tuningReadAt = now;
+        }
+        return tuning;
+    }
+
+    /** The style of the visualizer (setting), read at most once a second. */
+    private VisualizerStyle visualizerStyle() {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (style == null || now - styleReadAt > 1000L) {
+            style = VisualizerStyle.fromStored(android.preference.PreferenceManager.getDefaultSharedPreferences(this)
+                    .getString(VisualizerStyle.KEY, VisualizerStyle.DEFAULT.stored()));
+            serverColours = de.yaacc.sendspin.SendspinSettings.visualizerFollowsServerColors(
+                    android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getBoolean);
+            styleReadAt = now;
+        }
+        return style;
+    }
+
+    /** The next (or the previous) style, kept as the setting; D-pad left and right, a long press. */
+    private boolean cycleStyle(boolean forward) {
+        VisualizerStyle current = visualizerStyle();
+        style = forward ? current.next() : current.previous();
+        styleReadAt = android.os.SystemClock.elapsedRealtime();
+        android.preference.PreferenceManager.getDefaultSharedPreferences(this).edit().putString(VisualizerStyle.KEY, style.stored()).apply();
+        return true;
+    }
+
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT || keyCode == KeyEvent.KEYCODE_DPAD_LEFT) {
+            return cycleStyle(keyCode == KeyEvent.KEYCODE_DPAD_RIGHT);
+        }
+        return super.onKeyDown(keyCode, event);
     }
 
     /**

@@ -191,6 +191,15 @@
     <string name="settings_sendspin_player_show_cover_summary">Toont de albumhoes op het weergavescherm van deze telefoon.</string>
     <string name="settings_sendspin_player_show_colors_title">Kleurenweergave</string>
     <string name="settings_sendspin_player_show_colors_summary">Toont kleuren die de muziek volgen op het weergavescherm van deze telefoon.</string>
+    <string name="settings_sendspin_player_show_visualizer_title">Visualizer</string>
+    <string name="settings_sendspin_player_show_visualizer_summary">Toont het spectrum, het volume en de beats van de muziek op het weergavescherm van deze telefoon.</string>
+    <string name="settings_sendspin_player_visualizer_style_title">Visualizerstijl</string>
+    <string name="settings_sendspin_player_visualizer_style_summary">Hoe de visualizer wordt getekend. Op het weergavescherm schakelen links en rechts op de D-pad of een lange druk naar de volgende stijl.</string>
+    <string name="settings_sendspin_player_visualizer_style_bars">Balken</string>
+    <string name="settings_sendspin_player_visualizer_style_mirror">Gespiegeld</string>
+    <string name="settings_sendspin_player_visualizer_style_circle">Cirkel</string>
+    <string name="settings_sendspin_player_visualizer_style_waterfall">Waterval</string>
+    <string name="settings_sendspin_player_visualizer_style_pulse">Puls</string>
     <string name="settings_sendspin_services_title">Sendspin-diensten</string>
     <string name="settings_sendspin_services_summary">Laat deze telefoon werken als Sendspin-speler en/of -server, zoals hieronder ingesteld. De app blijft dan op de achtergrond open. Dit is ook de schakelaar op de eerste pagina.</string>
     <string name="settings_sendspin_announce_title">Sendspin-server stuurt aankondigingen</string>

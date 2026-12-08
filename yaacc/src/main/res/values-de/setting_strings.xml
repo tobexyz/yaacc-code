@@ -191,6 +191,15 @@
     <string name="settings_sendspin_player_show_cover_summary">Zeigt das Albumcover auf dem Anzeigebildschirm dieses Telefons.</string>
     <string name="settings_sendspin_player_show_colors_title">Farbanzeige</string>
     <string name="settings_sendspin_player_show_colors_summary">Zeigt Farben, die der Musik folgen, auf dem Anzeigebildschirm dieses Telefons.</string>
+    <string name="settings_sendspin_player_show_visualizer_title">Visualisierung</string>
+    <string name="settings_sendspin_player_show_visualizer_summary">Zeigt Spektrum, Lautstärke und Takt der Musik auf dem Anzeigebildschirm dieses Telefons.</string>
+    <string name="settings_sendspin_player_visualizer_style_title">Visualisierungsstil</string>
+    <string name="settings_sendspin_player_visualizer_style_summary">Wie die Visualisierung gezeichnet wird. Auf dem Anzeigebildschirm wechseln Links und Rechts am Steuerkreuz oder langes Drücken zum nächsten Stil.</string>
+    <string name="settings_sendspin_player_visualizer_style_bars">Balken</string>
+    <string name="settings_sendspin_player_visualizer_style_mirror">Gespiegelt</string>
+    <string name="settings_sendspin_player_visualizer_style_circle">Kreis</string>
+    <string name="settings_sendspin_player_visualizer_style_waterfall">Wasserfall</string>
+    <string name="settings_sendspin_player_visualizer_style_pulse">Puls</string>
     <string name="settings_sendspin_services_title">Sendspin-Dienste</string>
     <string name="settings_sendspin_services_summary">Erlaubt diesem Telefon, als Sendspin-Player und/oder -Server zu arbeiten, wie unten eingestellt. Die App bleibt dann im Hintergrund geöffnet. Das ist auch der Schalter auf der ersten Seite.</string>
     <string name="settings_sendspin_announce_title">Sendspin-Server sendet Ankündigungen</string>

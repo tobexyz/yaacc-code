@@ -99,6 +99,7 @@ public class SendspinResourcesTest {
                         || entry.getKey().equals("settings_sendspin_player_show_now_playing")
                         || entry.getKey().equals("settings_sendspin_player_show_cover")
                         || entry.getKey().equals("settings_sendspin_player_show_colors")
+                        || entry.getKey().equals("settings_sendspin_player_show_visualizer")
                         || entry.getKey().equals("settings_sendspin_player_color_brightness");
                 if (key && !locale.equals("values")) {
                     continue; // a preference key is not translated
@@ -275,6 +276,52 @@ public class SendspinResourcesTest {
     }
 
     @Test
+    public void onlyTheFourDisplaySwitchesChangeTheRolesOfTheHello() {
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_NOW_PLAYING));
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_COVER));
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_COLORS));
+        assertTrue(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER));
+        assertFalse(SendspinSettings.isDisplayRoleKey("settings_sendspin_player_visualizer_style"));
+        assertFalse(SendspinSettings.isDisplayRoleKey(SendspinSettings.KEY_PLAYER));
+        assertFalse(SendspinSettings.isDisplayRoleKey(null));
+    }
+
+    @Test
+    public void theVisualizerFollowsTheColoursOfTheServerOnlyWhenTheOwnerSaysSo() {
+        assertFalse(SendspinSettings.visualizerFollowsServerColors((key, def) -> def));
+        assertFalse(SendspinSettings.visualizerFollowsServerColors(null));
+        assertTrue(SendspinSettings.visualizerFollowsServerColors((key, def) -> SendspinSettings.KEY_VISUALIZER_SERVER_COLORS.equals(key) || def));
+        assertFalse(SendspinSettings.visualizerFollowsServerColors((key, def) -> {
+            throw new ClassCastException("damaged");
+        }));
+    }
+
+    @Test
+    public void theOwnCardOffersTheVisualizerStyleOnlyWithThePlayerAndTheVisualizerDisplay() {
+        assertFalse(SendspinSettings.offersVisualizerStyle((key, def) -> def));
+        assertFalse("the player alone is not enough", SendspinSettings.offersVisualizerStyle((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+        assertTrue(SendspinSettings.offersVisualizerStyle((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER.equals(key) || def));
+    }
+
+    @Test
+    public void theOwnCardOffersTheColourSlidersAlsoForTheVisualizerDisplay() {
+        // the visualizer display of this phone is tuned by the same sliders: the player and the display switch are on
+        assertTrue(SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER.equals(key) || def));
+        assertFalse("the player alone is no reason", SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_PLAYER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+        assertFalse("the display switch without the player does nothing", SendspinSettings.offersColorTuningOnOwnCard((key, def) ->
+                SendspinSettings.KEY_PLAYER_SHOW_VISUALIZER.equals(key) || SendspinSettings.KEY_ENABLED.equals(key)
+                        || SendspinSettings.KEY_SERVICES.equals(key) || def));
+    }
+
+    @Test
     public void theLegacyAndAdvertiseSettingsReadTheirValuesAndNeedTheMainSwitch() {
         assertFalse("off by default", SendspinSettings.isLegacyAllowed((key, def) -> def));
         assertTrue(SendspinSettings.isLegacyAllowed((key, def) -> SendspinSettings.KEY_LEGACY.equals(key) || def));
@@ -311,6 +358,8 @@ public class SendspinResourcesTest {
                 {"settings_sendspin_player_show_cover_title", "Cover display"},
                 {"settings_sendspin_player_show_now_playing_title", "Metadata display"},
                 {"settings_sendspin_player_show_colors_title", "Color display"},
+                {"settings_sendspin_player_show_visualizer_title", "Visualizer display"},
+                {"settings_sendspin_player_visualizer_style_title", "Visualizer style"},
         };
         for (String[] pair : expected) {
             assertEquals(pair[0], pair[1], english.get(pair[0]));
@@ -332,7 +381,8 @@ public class SendspinResourcesTest {
         String screen = read("src/main/res/xml/preference.xml");
         String[] keys = {"settings_sendspin_enabled", "settings_sendspin_services", "settings_sendspin_advertise", "settings_sendspin_announce",
                 "settings_sendspin_player\"", "settings_sendspin_unpaired_servers", "settings_sendspin_unpaired_players", "settings_sendspin_legacy", "settings_sendspin_player_pcm", "settings_sendspin_player_flac", "settings_sendspin_player_opus",
-                "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors"};
+                "settings_sendspin_player_show_cover", "settings_sendspin_player_show_now_playing", "settings_sendspin_player_show_colors",
+                "settings_sendspin_player_show_visualizer"};
         int last = -1;
         for (String key : keys) {
             int at = screen.indexOf("android:key=\"@string/" + key);

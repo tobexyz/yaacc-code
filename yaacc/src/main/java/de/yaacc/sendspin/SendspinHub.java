@@ -148,6 +148,24 @@ public final class SendspinHub implements SendspinReceiverSource {
         return colors;
     }
 
+    /** The audio of the groups for the visualizer role: analysed only while a client of the role streams (see {@link de.yaacc.sendspin.control.VisualizerFeed}). */
+    private final de.yaacc.sendspin.control.VisualizerFeed visualizers = new de.yaacc.sendspin.control.VisualizerFeed();
+
+    public de.yaacc.sendspin.control.VisualizerFeed visualizers() {
+        return visualizers;
+    }
+
+    /**
+     * What sees every chunk of the stream of a group (the tap of its streamer): the colours and the visualizer role both take their analysis from
+     * it, each only while a client wants it.
+     */
+    public de.yaacc.sendspin.hub.PcmStreamer.Tap groupTap(final String groupKey, final int rate) {
+        return (timestamp, pcm, offset, length) -> {
+            colors.offer(groupKey, rate, timestamp, pcm, offset, length);
+            visualizers.offer(groupKey, rate, timestamp, pcm, offset, length);
+        };
+    }
+
     private final SharedPreferences preferences;
     private final StringSetStore store;
     private final SendspinPlayers players;
@@ -475,6 +493,7 @@ public final class SendspinHub implements SendspinReceiverSource {
             controllerHost = new de.yaacc.sendspin.control.ControllerHost(
                     new de.yaacc.sendspin.control.ControllerLogic(new HubPlaybackBridge(appContext, this), serverName(), groupIds, random), clock,
                     () -> SendspinSettings.isUnpairedPlayersAllowed(preferences::getBoolean), MAX_CONTROLLERS, new BitmapArtworkEncoder());
+            controllerHost.setVisualizerFeed(visualizers);
         }
         return controllerHost;
     }

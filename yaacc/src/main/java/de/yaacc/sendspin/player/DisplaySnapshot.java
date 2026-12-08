@@ -39,9 +39,12 @@ public final class DisplaySnapshot {
     /** The colours of the color role, or null. */
     public final ControllerMessages.Color color;
     public final String serverName;
+    /** What the visualizer role shows now, or null while it does not stream. */
+    public final DisplayRoles.VisualizerView visualizer;
 
     DisplaySnapshot(String title, String artist, String album, long positionMs, long durationMs, boolean playing, byte[] artwork,
-                    long artworkVersion, ControllerMessages.Color color, String serverName) {
+                    long artworkVersion, ControllerMessages.Color color, String serverName, DisplayRoles.VisualizerView visualizer) {
+        this.visualizer = visualizer;
         this.title = title;
         this.artist = artist;
         this.album = album;
@@ -54,14 +57,14 @@ public final class DisplaySnapshot {
         this.serverName = serverName;
     }
 
-    /** True if there is text or a cover to show (and not only colours). */
+    /** True if there is text, a cover or a visualizer to show (and not only colours). */
     public boolean showsContent() {
-        return title != null || artist != null || album != null || artwork != null;
+        return title != null || artist != null || album != null || artwork != null || visualizer != null;
     }
 
-    /** True if the server shows nothing on this display (no text, image or colour yet). */
+    /** True if the server shows nothing on this display (no text, image, colour or visualizer yet). */
     public boolean isEmpty() {
-        return title == null && artist == null && album == null && artwork == null && color == null;
+        return title == null && artist == null && album == null && artwork == null && color == null && visualizer == null;
     }
 
     static DisplaySnapshot of(DisplayRoles roles, long serverNowMicros, String serverName) {
@@ -70,6 +73,7 @@ public final class DisplaySnapshot {
         long duration = m == null || m.progress == null ? -1 : m.progress.trackDurationMs;
         boolean playing = m != null && m.progress != null && m.progress.playbackSpeed > 0;
         return new DisplaySnapshot(m == null ? null : m.title, m == null ? null : m.artist, m == null ? null : m.album, position, duration, playing,
-                roles.artwork(serverNowMicros), roles.artworkVersion(serverNowMicros), roles.color(serverNowMicros), serverName);
+                roles.artwork(serverNowMicros), roles.artworkVersion(serverNowMicros), roles.color(serverNowMicros), serverName,
+                roles.visualizer(serverNowMicros));
     }
 }

@@ -686,6 +686,10 @@
     <string name="sendspin_self_disconnect">Disconnect %1$s</string>
     <string name="sendspin_self_switch_off">Switch the player off</string>
     <string name="sendspin_self_pairing">Pairing token</string>
+    <string name="sendspin_self_section_pairing">Pairing</string>
+    <string name="sendspin_self_section_display">Display</string>
+    <string name="sendspin_visualizer_server_colors_title">Use the colours of the server</string>
+    <string name="sendspin_visualizer_server_colors_summary">When the server sends colours (the colour role, it needs the Color display on this phone), the bars run from its primary colour to its accent colour instead of the spectrum colours. Without colours from the server the spectrum colours are used.</string>
     <string name="sendspin_self_pair_title">Pairing token of this phone</string>
     <string name="sendspin_clientpair_id">Key of this phone: %1$s</string>
     <string name="sendspin_selfpair_message">Enter this token on the other device that should play on this phone: there, tap the card of this phone and paste it. (For Music Assistant or another server: enter it as the pairing token of this client.) The token is a secret: anyone who has it can pair a server with this app. Then tap Connect again.</string>

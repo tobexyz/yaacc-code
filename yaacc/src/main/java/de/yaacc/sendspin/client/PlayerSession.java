@@ -34,6 +34,7 @@ import de.yaacc.sendspin.session.ProtocolException;
 import de.yaacc.sendspin.session.SecureChannel;
 import de.yaacc.sendspin.session.SendspinMessages;
 import de.yaacc.sendspin.session.SourceMessages;
+import de.yaacc.sendspin.session.VisualizerMessages;
 import de.yaacc.sendspin.session.WsConnection;
 import de.yaacc.util.YaaccLogger;
 
@@ -172,6 +173,7 @@ public final class PlayerSession {
     private volatile boolean serverOffersSource;
     /** The roles of the hello as sent (the offered ones, and the source if the server takes it). */
     private volatile List<String> helloRoles;
+    private volatile List<String> displayRolesOffered = Collections.emptyList();
     private boolean sourceStateSent;
     private volatile boolean sourceActive;
     private boolean displayStateSent;
@@ -179,6 +181,10 @@ public final class PlayerSession {
     private boolean metadataActive;
     private boolean artworkActive;
     private boolean colorActive;
+    /** The visualizer role is active (the server activated it); it streams only with the {@code playback} activity (spec). */
+    private boolean visualizerRole;
+    private volatile boolean visualizerActive;
+    private boolean visualizerStateSent;
 
     /**
      * @param link           the connection (its WebSocket handshake is done)
@@ -284,7 +290,13 @@ public final class PlayerSession {
         all.add(CONTROLLER_ROLE);
         all.addAll(roles);
         this.offeredRoles = Collections.unmodifiableList(all);
+        this.displayRolesOffered = Collections.unmodifiableList(new ArrayList<>(roles));
         this.display = state;
+    }
+
+    /** @return the display roles this session lists in its {@code client/hello} (empty if none; the roles are fixed for the connection) */
+    public List<String> displayRolesOffered() {
+        return displayRolesOffered;
     }
 
     /**
@@ -382,6 +394,14 @@ public final class PlayerSession {
     /** Ends the session: tells the server and closes. Safe to call more than once and from the main thread. */
     public void close() {
         close("user_request");
+    }
+
+    /**
+     * Ends the session so that the server connects again and the next {@code client/hello} lists the roles as they are now ({@code client/goodbye}
+     * {@code restart}: the specification's way to change what the hello says).
+     */
+    public void restart() {
+        close("restart");
     }
 
     /** Ends the session because another server plays to this player now ({@code client/goodbye} {@code another_server}). */
@@ -494,6 +514,10 @@ public final class PlayerSession {
                     }
                 }
                 DisplayRoles shown = display;
+                if (shown != null && visualizerActive && inbound.id() >= VisualizerMessages.TYPE_LOUDNESS
+                        && inbound.id() <= VisualizerMessages.TYPE_PEAK) {
+                    shown.onVisualizerMessage(inbound.id(), inbound.body(), serverNowMicros()); // a message that is too short ends the connection
+                }
                 if (shown != null && artworkActive && inbound.id() >= ArtworkStream.FIRST_TYPE
                         && inbound.id() < ArtworkStream.FIRST_TYPE + ArtworkStream.MAX_CHANNELS) {
                     if (shown.onArtworkMessage(inbound.id(), inbound.body(), serverNowMicros())) { // a malformed one ends the connection
@@ -535,6 +559,13 @@ public final class PlayerSession {
                             notifyChanged();
                         }
                     }
+                    if (display != null && visualizerActive) {
+                        VisualizerMessages.StreamConfig visualizer = VisualizerMessages.parseStreamStart(envelope.payload());
+                        if (visualizer != null) {
+                            display.startVisualizer(visualizer);
+                            notifyChanged();
+                        }
+                    }
                     break;
                 case "group/update":
                     controlGroup = ControllerMessages.parseGroupUpdate(envelope.payload());
@@ -555,6 +586,9 @@ public final class PlayerSession {
                     if (playerActive && streaming && PlayerMessages.clearsPlayer(envelope.payload())) {
                         audio.clear(PlayerMessages.clearFrom(envelope.payload()));
                     }
+                    if (display != null && visualizerActive && VisualizerMessages.clearsRole(envelope.payload())) {
+                        display.clearVisualizer(PlayerMessages.clearFrom(envelope.payload()));
+                    }
                     break;
                 case "stream/end":
                     if (PlayerMessages.clearsPlayer(envelope.payload())) {
@@ -564,6 +598,10 @@ public final class PlayerSession {
                         java.util.List<String> ended = ControllerMessages.parseStreamEndRoles(envelope.payload());
                         if (ended == null || ended.contains("artwork")) {
                             display.endArtwork();
+                            notifyChanged();
+                        }
+                        if (ended == null || ended.contains(DisplayRoles.VISUALIZER)) {
+                            display.endVisualizer();
                             notifyChanged();
                         }
                     }
@@ -688,10 +726,13 @@ public final class PlayerSession {
         metadataActive = shown != null && effective.contains(DisplayRoles.METADATA);
         artworkActive = shown != null && effective.contains(DisplayRoles.ARTWORK);
         colorActive = shown != null && effective.contains(DisplayRoles.COLOR);
+        visualizerRole = shown != null && effective.contains(DisplayRoles.VISUALIZER);
+        // the data of the visualizer is taken only with the playback activity: without it the role shows nothing (spec)
+        visualizerActive = visualizerRole && a.activities.contains("playback");
         if (shown != null) {
-            shown.clear(metadataActive, artworkActive, colorActive); // what a role showed is gone with the role
+            shown.clear(metadataActive, artworkActive, colorActive, visualizerActive); // what a role showed is gone with the role
         }
-        boolean anyDisplay = metadataActive || artworkActive || colorActive;
+        boolean anyDisplay = metadataActive || artworkActive || colorActive || visualizerRole;
         controlActive = effective.contains(CONTROLLER_ROLE);
         final SourceUplink source = uplink;
         boolean wantsSource = serverOffersSource && source != null && effective.contains(SourceMessages.ROLE);
@@ -726,13 +767,14 @@ public final class PlayerSession {
             if (active) {
                 sendState(c, true);
             }
-            if (anyDisplay && (!displayStateSent || artworkActive != artworkStateSent)) {
-                // a role with a state object (artwork) that becomes active needs its object in a client/state before the server streams;
-                // roles without one are opened by the first client/state
-                c.sendJson(artworkActive ? ControllerMessages.clientStateWithArtwork(true, DisplayRoles.ARTWORK_FORMAT,
-                        DisplayRoles.ARTWORK_SIZE, DisplayRoles.ARTWORK_SIZE) : ControllerMessages.clientState(true));
+            if (anyDisplay && (!displayStateSent || artworkActive != artworkStateSent || visualizerRole != visualizerStateSent)) {
+                // a role with a state object (artwork, visualizer) that becomes active needs its object in a client/state before the server
+                // streams; roles without one are opened by the first client/state
+                c.sendJson(ControllerMessages.clientState(true, artworkActive ? DisplayRoles.ARTWORK_FORMAT : null, DisplayRoles.ARTWORK_SIZE,
+                        DisplayRoles.ARTWORK_SIZE, null, visualizerRole ? DisplayRoles.VISUALIZER_REQUEST : null));
                 displayStateSent = true;
                 artworkStateSent = artworkActive;
+                visualizerStateSent = visualizerRole;
             }
             if (wantsSource && !sourceStateSent) {
                 // the role has a state object (the signal): it is sent before the server asks for audio
@@ -747,6 +789,7 @@ public final class PlayerSession {
         } else {
             displayStateSent = false;
             artworkStateSent = false;
+            visualizerStateSent = false;
             setPhase(Phase.WAITING_FOR_SERVER);
         }
     }
