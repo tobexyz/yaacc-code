@@ -40,6 +40,7 @@ import de.yaacc.sendspin.player.DisplayLook;
 import de.yaacc.sendspin.player.DisplaySnapshot;
 import de.yaacc.sendspin.player.SendspinPlayerHost;
 import de.yaacc.sendspin.player.SendspinPlayerRuntime;
+import de.yaacc.sendspin.player.VisualizerPalette;
 import de.yaacc.sendspin.player.VisualizerStyle;
 
 /**
@@ -69,6 +70,7 @@ public class SendspinDisplayActivity extends AppCompatActivity {
     private long tuningReadAt;
     private VisualizerStyle style;
     private long styleReadAt;
+    private boolean serverColours;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -183,7 +185,9 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         int foreground = look.foreground;
         if (s.visualizer != null) {
             visualizer.setVisibility(View.VISIBLE);
-            visualizer.show(s.visualizer, colourTuning(), visualizerStyle());
+            VisualizerStyle drawing = visualizerStyle(); // reads the settings, at most once a second
+            visualizer.show(s.visualizer, colourTuning(), drawing,
+                    serverColours && s.color != null ? VisualizerPalette.Theme.of(s.color.primary, s.color.accent) : null);
             // with a cover the bars are a strip under it; without one they have the screen
             boolean alone = s.artwork == null;
             LinearLayout.LayoutParams params = (LinearLayout.LayoutParams) visualizer.getLayoutParams();
@@ -234,6 +238,8 @@ public class SendspinDisplayActivity extends AppCompatActivity {
         if (style == null || now - styleReadAt > 1000L) {
             style = VisualizerStyle.fromStored(android.preference.PreferenceManager.getDefaultSharedPreferences(this)
                     .getString(VisualizerStyle.KEY, VisualizerStyle.DEFAULT.stored()));
+            serverColours = de.yaacc.sendspin.SendspinSettings.visualizerFollowsServerColors(
+                    android.preference.PreferenceManager.getDefaultSharedPreferences(this)::getBoolean);
             styleReadAt = now;
         }
         return style;

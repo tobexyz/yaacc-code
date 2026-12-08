@@ -677,6 +677,10 @@
     <string name="sendspin_self_disconnect">断开 %1$s</string>
     <string name="sendspin_self_switch_off">关闭播放器</string>
     <string name="sendspin_self_pairing">配对令牌</string>
+    <string name="sendspin_self_section_pairing">配对</string>
+    <string name="sendspin_self_section_display">显示</string>
+    <string name="sendspin_visualizer_server_colors_title">使用服务器的颜色</string>
+    <string name="sendspin_visualizer_server_colors_summary">当服务器发送颜色时（颜色角色，需要在此手机上开启颜色显示），条形会从其主色渐变到强调色，而不是使用频谱颜色。服务器没有发送颜色时使用频谱颜色。</string>
     <string name="sendspin_self_pair_title">此手机的配对令牌</string>
     <string name="sendspin_clientpair_id">此手机的密钥：%1$s</string>
     <string name="sendspin_selfpair_message">在另一台要在此手机上播放的设备上输入此令牌：在那里点按此手机的卡片并粘贴。（对于 Music Assistant 或其他服务器：将其作为此客户端的配对令牌输入。）令牌是机密：任何拥有它的人都可以将服务器与此应用配对。然后再次点按连接。</string>

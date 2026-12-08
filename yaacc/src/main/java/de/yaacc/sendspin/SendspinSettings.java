@@ -177,6 +177,8 @@ public final class SendspinSettings {
     public static final String KEY_PLAYER_SHOW_COVER = "settings_sendspin_player_show_cover";
     public static final String KEY_PLAYER_SHOW_COLORS = "settings_sendspin_player_show_colors";
     public static final String KEY_PLAYER_SHOW_VISUALIZER = "settings_sendspin_player_show_visualizer";
+    /** The bars of the visualizer take the colours that a server sends (the colour role) instead of the spectrum colours; off by default. */
+    public static final String KEY_VISUALIZER_SERVER_COLORS = "settings_sendspin_player_visualizer_server_colors";
 
     /** How bright the colour screen is, in percent (5 to 100; 100 shows the colour as the server sent it). */
     public static final String KEY_PLAYER_COLOR_BRIGHTNESS = "settings_sendspin_player_color_brightness";
@@ -252,6 +254,15 @@ public final class SendspinSettings {
         }
         try {
             return source.getBoolean(KEY_PLAYER_SHOW_VISUALIZER, false);
+        } catch (RuntimeException damaged) {
+            return false;
+        }
+    }
+
+    /** @return whether the bars of the visualizer follow the colours of the server (default: no) */
+    public static boolean visualizerFollowsServerColors(BooleanSource source) {
+        try {
+            return source != null && source.getBoolean(KEY_VISUALIZER_SERVER_COLORS, false);
         } catch (RuntimeException damaged) {
             return false;
         }

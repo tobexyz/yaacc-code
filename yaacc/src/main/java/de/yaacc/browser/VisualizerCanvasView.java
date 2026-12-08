@@ -48,6 +48,7 @@ final class VisualizerCanvasView extends View {
     private DisplayRoles.VisualizerView data;
     private ColorTuning tuning = ColorTuning.DEFAULT;
     private VisualizerStyle style = VisualizerStyle.DEFAULT;
+    private VisualizerPalette.Theme theme;
     private int[] lastSpectrum;
     private long lastDrawNanos;
 
@@ -56,7 +57,8 @@ final class VisualizerCanvasView extends View {
     }
 
     /** Draws this next; null shows nothing. */
-    void show(DisplayRoles.VisualizerView shown, ColorTuning colours, VisualizerStyle drawingStyle) {
+    void show(DisplayRoles.VisualizerView shown, ColorTuning colours, VisualizerStyle drawingStyle, VisualizerPalette.Theme serverColours) {
+        theme = serverColours;
         VisualizerStyle wanted = drawingStyle == null ? VisualizerStyle.DEFAULT : drawingStyle;
         if (wanted != style) {
             style = wanted;
@@ -94,7 +96,7 @@ final class VisualizerCanvasView extends View {
                 drawWaterfall(canvas, width, height);
                 break;
             case PULSE:
-                canvas.drawColor(VisualizerPalette.pulse(loudnessOf(d), VisualizerPalette.centroid(d.spectrum), tuning));
+                canvas.drawColor(VisualizerPalette.pulse(loudnessOf(d), VisualizerPalette.centroid(d.spectrum), tuning, theme));
                 break;
             case BARS:
             default:
@@ -137,9 +139,9 @@ final class VisualizerCanvasView extends View {
         float capHeight = Math.max(3f, height * 0.012f);
         for (int i = 0; i < n; i++) {
             float barHeight = Math.max(2f, usable * levels[i]);
-            paint.setColor(VisualizerPalette.bar(i, n, levels[i], tuning));
+            paint.setColor(VisualizerPalette.bar(i, n, levels[i], tuning, theme));
             float capTop = height - usable * caps[i] - capHeight;
-            int capColor = VisualizerPalette.bar(i, n, 1f, tuning);
+            int capColor = VisualizerPalette.bar(i, n, 1f, tuning, theme);
             if (!mirrored) {
                 float left = i * slot + gap / 2;
                 float right = (i + 1) * slot - gap / 2;
@@ -176,7 +178,7 @@ final class VisualizerCanvasView extends View {
             float level = DisplayRoles.VisualizerView.level(bins[i]);
             float length = Math.max(2f, longest * level);
             float angle = n > 1 ? 180f * i / (n - 1) : 0f; // 0 at the top, 180 at the bottom
-            paint.setColor(VisualizerPalette.bar(i, n, level, tuning));
+            paint.setColor(VisualizerPalette.bar(i, n, level, tuning, theme));
             for (int side = 0; side < 2; side++) {
                 canvas.save();
                 canvas.rotate(side == 0 ? angle : -angle, cx, cy);
@@ -202,7 +204,7 @@ final class VisualizerCanvasView extends View {
                 if (level < 0.02f) {
                     continue; // black
                 }
-                paint.setColor(VisualizerPalette.bar(band, bins.length, level, tuning));
+                paint.setColor(VisualizerPalette.bar(band, bins.length, level, tuning, theme));
                 canvas.drawRect(x, height - (band + 1) * rowHeight, x + columnWidth + 1f, height - band * rowHeight, paint);
             }
         }

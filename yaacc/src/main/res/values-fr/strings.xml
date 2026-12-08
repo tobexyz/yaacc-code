@@ -685,6 +685,10 @@
     <string name="sendspin_self_disconnect">Déconnecter %1$s</string>
     <string name="sendspin_self_switch_off">Désactiver le lecteur</string>
     <string name="sendspin_self_pairing">Jeton d\'appairage</string>
+    <string name="sendspin_self_section_pairing">Appairage</string>
+    <string name="sendspin_self_section_display">Affichage</string>
+    <string name="sendspin_visualizer_server_colors_title">Utiliser les couleurs du serveur</string>
+    <string name="sendspin_visualizer_server_colors_summary">Quand le serveur envoie des couleurs (le rôle couleur, il faut l\'affichage des couleurs activé sur ce téléphone), les barres vont de sa couleur primaire à sa couleur d\'accent au lieu des couleurs du spectre. Sans couleurs du serveur, les couleurs du spectre sont utilisées.</string>
     <string name="sendspin_self_pair_title">Jeton d\'appairage de ce téléphone</string>
     <string name="sendspin_clientpair_id">Clé de ce téléphone : %1$s</string>
     <string name="sendspin_selfpair_message">Saisissez ce jeton sur l\'autre appareil qui doit jouer sur ce téléphone : touchez-y la carte de ce téléphone et collez-le. (Pour Music Assistant ou un autre serveur : saisissez-le comme jeton d\'appairage de ce client.) Le jeton est un secret : quiconque le possède peut appairer un serveur avec cette application. Touchez ensuite Se reconnecter.</string>

@@ -125,6 +125,13 @@ the role and the binary types 16 to 20 (clock translation, stale data dropped, s
   every session whose `displayRolesOffered()` differs from the roles of the settings now gets `PlayerSession.restart()`. The server (YAACC's hub: `mayRetry(RESTART)`)
   connects again by itself; the sound stops for that moment. A connection that already lists the roles is left alone. The style of the visualizer is not a role and is read live.
 
+- **V15** (owner, 2026-12-08) The sheet of the gear of the phone's own card is grouped (`SendspinSheetSection`, closed sections that open by their heading, reachable with the
+  D-pad): the connected servers, *Pairing* (token and code), *Display* (visualizer style, colours, screen brightness), then the stream report and switch-off. And an
+  option, **off by default**, to try the colours of the server (`settings_sendspin_player_visualizer_server_colors`, a checkbox in *Display*): `VisualizerPalette.Theme`
+  (primary, accent) from the last colours of the colour role (`DisplaySnapshot.color`); the bar of a band has the colour between primary (lowest band) and accent (highest) by its
+  place (the pulse: by the centroid), its saturation at least 0.45 and its value from the level exactly as in V12, the offsets and the swing of the colour settings apply on top.
+  Without colours from the server (colour role off, none sent yet) the spectrum palette is used. The spectrum palette stays the default (owner: "the spectrum is fine").
+
 ## Open points
 
 - **O1** Cost of the analysis on a low-end phone: measured on a development machine, one 20 ms chunk (feed, loudness, `f_peak`, 32 `mel` bins) takes about 66 µs, the feed alone 9 µs (0.3 % of a core); a phone is several times slower, still a few percent of a core and only while a client wants the data. Measure on the phone with the stream report; add a switch if needed.

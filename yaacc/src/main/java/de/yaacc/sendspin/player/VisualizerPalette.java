@@ -37,18 +37,84 @@ public final class VisualizerPalette {
     private VisualizerPalette() {
     }
 
+    /** The colours that a server sent with the colour role: the bars run from the primary colour (low bands) to the accent (high bands). */
+    public static final class Theme {
+        private final int[] primary;
+        private final int[] accent;
+
+        public Theme(int[] primary, int[] accent) {
+            this.primary = primary.clone();
+            this.accent = accent.clone();
+        }
+
+        /** @return the theme of two colours of three channels each, or null if one is missing or too short */
+        public static Theme of(int[] primary, int[] accent) {
+            if (primary == null || accent == null || primary.length < 3 || accent.length < 3) {
+                return null;
+            }
+            return new Theme(primary, accent);
+        }
+
+        /** The colour at this position of the range, 0 (primary) to 1 (accent), as red, green and blue. */
+        double[] at(double position) {
+            double[] rgb = new double[3];
+            for (int i = 0; i < 3; i++) {
+                rgb[i] = primary[i] + (accent[i] - primary[i]) * position;
+            }
+            return rgb;
+        }
+    }
+
     /**
      * @param band  the index of the band, from the lowest (0)
      * @param bands the number of bands; a band beyond it is the last
      * @param level the level of the bar, 0 to 1 (outside is kept in)
      */
     public static int bar(int band, int bands, float level, ColorTuning tuning) {
+        return bar(band, bands, level, tuning, null);
+    }
+
+    /** As above; with a theme the hue comes from the colours of the server, from its primary colour (low) to its accent (high). */
+    public static int bar(int band, int bands, float level, ColorTuning tuning, Theme theme) {
         double position = bands > 1 ? Math.max(0, Math.min(1.0, band / (double) (bands - 1))) : 0.0;
-        double hue = HUE_SPAN * Math.pow(position, HUE_CURVE);
+        return colour(position, level, tuning, theme);
+    }
+
+    private static int colour(double position, float level, ColorTuning tuning, Theme theme) {
         double drop = tuning.swingGain() * (1.0 - clamp(level));
-        double saturation = Math.max(0.0, 0.9 - 0.4 * drop);
         double value = Math.max(0.0, 0.95 - 0.70 * drop);
+        if (theme != null) {
+            double[] base = hueAndSaturation(theme.at(position));
+            double saturation = Math.max(0.0, Math.max(0.45, base[1]) - 0.3 * drop);
+            return argb(ColorAnalyzer.hsv(base[0], saturation, value), tuning);
+        }
+        double hue = HUE_SPAN * Math.pow(position, HUE_CURVE);
+        double saturation = Math.max(0.0, 0.9 - 0.4 * drop);
         return argb(ColorAnalyzer.hsv(hue, saturation, value), tuning);
+    }
+
+    /** @return the hue (0 to 360) and the saturation (0 to 1) of a colour of red, green and blue from 0 to 255 */
+    private static double[] hueAndSaturation(double[] rgb) {
+        double r = rgb[0] / 255.0;
+        double g = rgb[1] / 255.0;
+        double b = rgb[2] / 255.0;
+        double max = Math.max(r, Math.max(g, b));
+        double min = Math.min(r, Math.min(g, b));
+        double delta = max - min;
+        double hue;
+        if (delta == 0) {
+            hue = 0;
+        } else if (max == r) {
+            hue = 60 * (((g - b) / delta) % 6);
+        } else if (max == g) {
+            hue = 60 * ((b - r) / delta + 2);
+        } else {
+            hue = 60 * ((r - g) / delta + 4);
+        }
+        if (hue < 0) {
+            hue += 360;
+        }
+        return new double[]{hue, max == 0 ? 0 : delta / max};
     }
 
     /**
@@ -74,10 +140,12 @@ public final class VisualizerPalette {
 
     /** The colour of the whole screen in the style pulse: the hue of the place where the energy sits, the brightness of the loudness. */
     public static int pulse(float level, float centroid, ColorTuning tuning) {
-        double position = Math.max(0.0, Math.min(1.0, centroid));
-        double hue = HUE_SPAN * Math.pow(position, HUE_CURVE);
-        double drop = tuning.swingGain() * (1.0 - clamp(level));
-        return argb(ColorAnalyzer.hsv(hue, Math.max(0.0, 0.9 - 0.4 * drop), Math.max(0.0, 0.95 - 0.70 * drop)), tuning);
+        return pulse(level, centroid, tuning, null);
+    }
+
+    /** As above; with a theme the colour lies between the primary colour and the accent of the server, by the place where the energy sits. */
+    public static int pulse(float level, float centroid, ColorTuning tuning, Theme theme) {
+        return colour(Math.max(0.0, Math.min(1.0, centroid)), level, tuning, theme);
     }
 
     /** The colour that a peak (a beat) lightens the screen with: a warm white. */
