@@ -287,6 +287,16 @@ public class SendspinResourcesTest {
     }
 
     @Test
+    public void theVisualizerFollowsTheColoursOfTheServerOnlyWhenTheOwnerSaysSo() {
+        assertFalse(SendspinSettings.visualizerFollowsServerColors((key, def) -> def));
+        assertFalse(SendspinSettings.visualizerFollowsServerColors(null));
+        assertTrue(SendspinSettings.visualizerFollowsServerColors((key, def) -> SendspinSettings.KEY_VISUALIZER_SERVER_COLORS.equals(key) || def));
+        assertFalse(SendspinSettings.visualizerFollowsServerColors((key, def) -> {
+            throw new ClassCastException("damaged");
+        }));
+    }
+
+    @Test
     public void theOwnCardOffersTheVisualizerStyleOnlyWithThePlayerAndTheVisualizerDisplay() {
         assertFalse(SendspinSettings.offersVisualizerStyle((key, def) -> def));
         assertFalse("the player alone is not enough", SendspinSettings.offersVisualizerStyle((key, def) ->

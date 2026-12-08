@@ -84,6 +84,10 @@ final class SendspinSelfSheet {
             });
             root.addView(disconnect);
         }
+        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
+        final Handler main = new Handler(Looper.getMainLooper());
+        // pairing: the token and the code belong together
+        LinearLayout pairing = SendspinSheetSection.add(context, root, R.string.sendspin_self_section_pairing, density);
         Button token = new Button(context);
         token.setText(R.string.sendspin_self_pairing);
         token.setOnClickListener(v -> {
@@ -92,7 +96,17 @@ final class SendspinSelfSheet {
             }
             SendspinClientPairDialog.showToken(context);
         });
-        root.addView(token);
+        pairing.addView(token);
+        SendspinCodeSection.add(context, pairing, main, density);
+        // display: what the screen of this phone shows and in which colours
+        boolean tuning = SendspinSettings.offersColorTuningOnOwnCard(settings::getBoolean);
+        boolean brightness = SendspinSettings.offersScreenBrightness(settings::getBoolean);
+        boolean style = SendspinSettings.offersVisualizerStyle(settings::getBoolean);
+        if (tuning || brightness || style) {
+            LinearLayout display = SendspinSheetSection.add(context, root, R.string.sendspin_self_section_display, density);
+            SendspinVisualizerSection.add(context, display, density, style);
+            SendspinColorSection.add(context, display, density, tuning, brightness);
+        }
         Button report = new Button(context);
         report.setText(R.string.sendspin_report_button);
         report.setOnClickListener(v -> {
@@ -102,12 +116,6 @@ final class SendspinSelfSheet {
             SendspinStreamReportDialog.show(context, device.getReceiverId());
         });
         root.addView(report);
-        SharedPreferences settings = PreferenceManager.getDefaultSharedPreferences(context);
-        SendspinColorSection.add(context, root, density, SendspinSettings.offersColorTuningOnOwnCard(settings::getBoolean),
-                SendspinSettings.offersScreenBrightness(settings::getBoolean));
-        SendspinVisualizerSection.add(context, root, density, SendspinSettings.offersVisualizerStyle(settings::getBoolean));
-        final Handler main = new Handler(Looper.getMainLooper());
-        SendspinCodeSection.add(context, root, main, density);
         Button off = new Button(context);
         off.setText(R.string.sendspin_self_switch_off);
         off.setOnClickListener(v -> {

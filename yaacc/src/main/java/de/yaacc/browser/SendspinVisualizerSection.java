@@ -29,6 +29,7 @@ import android.widget.Spinner;
 import android.widget.TextView;
 
 import de.yaacc.R;
+import de.yaacc.sendspin.SendspinSettings;
 import de.yaacc.sendspin.player.VisualizerStyle;
 
 /**
@@ -73,6 +74,15 @@ final class SendspinVisualizerSection {
             }
         });
         root.addView(spinner);
+        android.widget.CheckBox serverColours = new android.widget.CheckBox(context);
+        serverColours.setText(R.string.sendspin_visualizer_server_colors_title);
+        serverColours.setChecked(SendspinSettings.visualizerFollowsServerColors(preferences::getBoolean));
+        serverColours.setOnCheckedChangeListener((button, checked) ->
+                preferences.edit().putBoolean(SendspinSettings.KEY_VISUALIZER_SERVER_COLORS, checked).apply());
+        root.addView(serverColours);
+        TextView explainColours = new TextView(context);
+        explainColours.setText(R.string.sendspin_visualizer_server_colors_summary);
+        root.addView(explainColours);
     }
 
     private static int label(VisualizerStyle style) {

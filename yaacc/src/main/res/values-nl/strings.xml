@@ -681,6 +681,10 @@
     <string name="sendspin_self_disconnect">%1$s loskoppelen</string>
     <string name="sendspin_self_switch_off">Speler uitschakelen</string>
     <string name="sendspin_self_pairing">Koppelingstoken</string>
+    <string name="sendspin_self_section_pairing">Koppeling</string>
+    <string name="sendspin_self_section_display">Weergave</string>
+    <string name="sendspin_visualizer_server_colors_title">Kleuren van de server gebruiken</string>
+    <string name="sendspin_visualizer_server_colors_summary">Als de server kleuren stuurt (de kleurrol, de kleurweergave van deze telefoon moet aan staan), lopen de balken van zijn primaire kleur naar zijn accentkleur in plaats van de spectrumkleuren. Zonder kleuren van de server worden de spectrumkleuren gebruikt.</string>
     <string name="sendspin_self_pair_title">Koppelingstoken van deze telefoon</string>
     <string name="sendspin_clientpair_id">Sleutel van deze telefoon: %1$s</string>
     <string name="sendspin_selfpair_message">Voer dit token in op het andere apparaat dat op deze telefoon moet afspelen: tik daar op de kaart van deze telefoon en plak het. (Voor Music Assistant of een andere server: voer het in als koppelingstoken van deze client.) Het token is een geheim: wie het kent, kan een server met deze app koppelen. Tik daarna op Opnieuw verbinden.</string>

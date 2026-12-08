@@ -685,6 +685,10 @@
     <string name="sendspin_self_disconnect">Desconectar %1$s</string>
     <string name="sendspin_self_switch_off">Desativar o player</string>
     <string name="sendspin_self_pairing">Token de pareamento</string>
+    <string name="sendspin_self_section_pairing">Pareamento</string>
+    <string name="sendspin_self_section_display">Exibição</string>
+    <string name="sendspin_visualizer_server_colors_title">Usar as cores do servidor</string>
+    <string name="sendspin_visualizer_server_colors_summary">Quando o servidor envia cores (a função de cor, exige a exibição de cores ativada neste telefone), as barras vão da cor primária à cor de destaque em vez das cores do espectro. Sem cores do servidor, usam-se as do espectro.</string>
     <string name="sendspin_self_pair_title">Token de pareamento deste telefone</string>
     <string name="sendspin_clientpair_id">Chave deste telefone: %1$s</string>
     <string name="sendspin_selfpair_message">Insira este token no outro dispositivo que deve tocar neste telefone: lá, toque no cartão deste telefone e cole-o. (Para o Music Assistant ou outro servidor: insira-o como token de pareamento deste cliente.) O token é um segredo: quem o tiver pode parear um servidor com este app. Depois toque em Reconectar.</string>

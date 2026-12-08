@@ -184,4 +184,44 @@ public class VisualizerPaletteTest {
         int tinted = VisualizerPalette.flash(new ColorTuning(0, 0, 100, 70));
         assertEquals(255, b(tinted));
     }
+
+    private static final VisualizerPalette.Theme RED_TO_BLUE = new VisualizerPalette.Theme(new int[]{255, 20, 20}, new int[]{20, 20, 255});
+
+    @Test
+    public void withoutAThemeTheBarsKeepTheSpectrumColours() {
+        assertEquals(VisualizerPalette.bar(5, 32, 0.7f, DEFAULT), VisualizerPalette.bar(5, 32, 0.7f, DEFAULT, null));
+        assertEquals(VisualizerPalette.pulse(0.7f, 0.3f, DEFAULT), VisualizerPalette.pulse(0.7f, 0.3f, DEFAULT, null));
+    }
+
+    @Test
+    public void withAThemeTheBarsRunFromThePrimaryToTheAccentColour() {
+        int low = VisualizerPalette.bar(0, 32, 1f, DEFAULT, RED_TO_BLUE);
+        int high = VisualizerPalette.bar(31, 32, 1f, DEFAULT, RED_TO_BLUE);
+        int middle = VisualizerPalette.bar(16, 32, 1f, DEFAULT, RED_TO_BLUE);
+        assertTrue("the lowest band has the primary colour", r(low) > b(low) + 100);
+        assertTrue("the highest band has the accent", b(high) > r(high) + 100);
+        assertTrue("between them both colours are in it", r(middle) > 60 && b(middle) > 60);
+    }
+
+    @Test
+    public void aThemedBarIsBrighterTheLouderItIs() {
+        assertTrue(brightness(VisualizerPalette.bar(8, 32, 1f, DEFAULT, RED_TO_BLUE)) > brightness(VisualizerPalette.bar(8, 32, 0.1f, DEFAULT, RED_TO_BLUE)));
+        assertEquals(0xFF, VisualizerPalette.bar(8, 32, 0.5f, DEFAULT, RED_TO_BLUE) >>> 24);
+    }
+
+    @Test
+    public void theThemedPulseFollowsTheCentroidAndTheOffsetsStillApply() {
+        int low = VisualizerPalette.pulse(1f, 0f, DEFAULT, RED_TO_BLUE);
+        int high = VisualizerPalette.pulse(1f, 1f, DEFAULT, RED_TO_BLUE);
+        assertTrue(r(low) > b(low));
+        assertTrue(b(high) > r(high));
+        assertEquals(255, g(VisualizerPalette.bar(8, 32, 1f, new ColorTuning(0, 100, 0, 70), RED_TO_BLUE)));
+    }
+
+    @Test
+    public void aThemeThatIsNotUsableIsNoTheme() {
+        assertEquals(null, VisualizerPalette.Theme.of(null, new int[]{1, 2, 3}));
+        assertEquals(null, VisualizerPalette.Theme.of(new int[]{1, 2}, new int[]{1, 2, 3}));
+        assertTrue(VisualizerPalette.Theme.of(new int[]{1, 2, 3}, new int[]{4, 5, 6}) != null);
+    }
 }
