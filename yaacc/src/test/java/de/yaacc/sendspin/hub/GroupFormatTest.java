@@ -67,4 +67,22 @@ public class GroupFormatTest {
         assertEquals(0, GroupFormat.commonRate(Collections.singletonList(rates(44123, 7000, 400000))));
         assertEquals(48000, GroupFormat.commonRate(Collections.singletonList(rates(44123, 48000))));
     }
+
+    @Test
+    public void membersWithoutThePlayerRoleDoNotTakePartInTheRate() {
+        // null: a member that offers no audio (a display): the rest decides
+        assertEquals(44100, GroupFormat.groupRate(Arrays.asList(rates(44100), null, rates(44100, 48000))));
+        assertEquals("a display next to one player does not change its rate", 48000, GroupFormat.groupRate(Arrays.asList(rates(48000, 44100), null)));
+        assertEquals("the players still have to agree", 0, GroupFormat.groupRate(Arrays.asList(rates(44100), null, rates(48000))));
+        assertEquals("a player that has not said yet what it offers (empty) refuses the group as before", 0,
+                GroupFormat.groupRate(Arrays.asList(rates(), null)));
+    }
+
+    @Test
+    public void aGroupWithoutAnyAudioMemberHasTheDefaultRate() {
+        assertEquals(GroupFormat.DEFAULT_RATE, GroupFormat.groupRate(Arrays.<Set<Integer>>asList(null, null)));
+        assertEquals(GroupFormat.DEFAULT_RATE, GroupFormat.groupRate(Collections.<Set<Integer>>emptyList()));
+        assertEquals(GroupFormat.DEFAULT_RATE, GroupFormat.groupRate(null));
+        assertEquals(48000, GroupFormat.DEFAULT_RATE);
+    }
 }

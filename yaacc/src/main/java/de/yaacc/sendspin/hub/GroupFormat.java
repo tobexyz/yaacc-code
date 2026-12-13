@@ -18,6 +18,7 @@
  */
 package de.yaacc.sendspin.hub;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
@@ -28,7 +29,28 @@ import java.util.Set;
  */
 public final class GroupFormat {
 
+    /** The rate of a group that has no member with the player role (displays only): nothing has to agree, the analysis is made at this rate. */
+    public static final int DEFAULT_RATE = 48000;
+
     private GroupFormat() {
+    }
+
+    /**
+     * The rate of a group of devices of which only the ones with the player role take part (the display roles take no audio, so they need no rate): the
+     * members that offer no audio are {@code null} and are left out. No audio member at all: {@link #DEFAULT_RATE}. Otherwise as {@link #commonRate}.
+     *
+     * @param memberRates for every member the PCM rates it lists, {@code null} for a member without the player role
+     */
+    public static int groupRate(List<Set<Integer>> memberRates) {
+        List<Set<Integer>> audio = new ArrayList<>();
+        if (memberRates != null) {
+            for (Set<Integer> rates : memberRates) {
+                if (rates != null) {
+                    audio.add(rates);
+                }
+            }
+        }
+        return audio.isEmpty() ? DEFAULT_RATE : commonRate(audio);
     }
 
     /** A rate that gives whole chunks of 20 ms and that the streamer takes (a multiple of 50, 8000 to 384000 Hz). */

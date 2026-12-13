@@ -324,6 +324,9 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
         return cleaned.isEmpty() ? "player" : cleaned;
     }
 
+    /** The lead of a group without an audio member: the displays get their data this far ahead of the time it is heard (a visualizer drops what is late). */
+    private static final long DISPLAY_LEAD_MICROS = 300_000L;
+
     private PcmStreamer streamerFor0(HubConnection leader) {
         keeping = null;
         stopMembers();
@@ -332,12 +335,19 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
         if (memberIds.isEmpty() && own != null && own.sampleRate == sampleRate) {
             return leader.streamer();
         }
-        if (!leader.supportedRates().contains(sampleRate)) {
+        boolean leaderTakesAudio = leader.hasPlayerRole();
+        if (leaderTakesAudio && !leader.supportedRates().contains(sampleRate)) {
             return null; // the audio is converted to this rate: a player that can not take it is not played to at another one
         }
         final PcmStreamer group = new PcmStreamer(leader.hubClock(), sampleRate);
         group.useBackgroundWrites(); // every player of the group is written to by a thread of its own
-        inGroup.put(deviceId, group.addMember(leader, leader));
+        if (leaderTakesAudio) {
+            inGroup.put(deviceId, group.addMember(leader, leader));
+        } else {
+            // a display as the leader: a group without an audio member, the tap still feeds the analysis (what a device gets depends on its roles);
+            // the lead is how far ahead of the time it is heard a visualizer gets its data
+            group.setWithoutAudio(DISPLAY_LEAD_MICROS);
+        }
         keeping = group;
         Thread keeper = new Thread(() -> {
             while (keeping == group) {
@@ -381,6 +391,9 @@ public class SendspinPlayer extends LocalMediaSessionPlayer {
             }
             if (c.phase() == HubConnection.Phase.NEEDS_APPROVAL) {
                 c.approve(); // linking a player is the operator's action that approves it
+            }
+            if (!c.hasPlayerRole()) {
+                continue; // a display takes no audio: it follows the group by its own session (what it gets depends on its roles)
             }
             if (declared.get(id) != c) {
                 declared.put(id, c);

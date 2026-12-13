@@ -757,6 +757,9 @@ public final class SendspinHub implements SendspinReceiverSource {
      */
     public synchronized int sampleRateOf(Endpoint endpoint) {
         HubConnection current = connections.get(endpoint);
+        if (current != null && current.audioRates() == null) {
+            return GroupFormat.DEFAULT_RATE; // a display (no player role): nothing to agree on, the analysis is made at the default rate
+        }
         if (current != null && current.streamFormat() != null) {
             rates.put(endpoint, current.streamFormat().sampleRate);
         }
@@ -878,16 +881,17 @@ public final class SendspinHub implements SendspinReceiverSource {
         if (needsPairing(leaderConnection) || needsPairing(memberConnection)) {
             return LinkOutcome.NEEDS_PAIRING;
         }
+        // only the members with the player role have to agree on a rate (null: a display takes no audio)
         List<java.util.Set<Integer>> rates = new ArrayList<>();
-        rates.add(leaderConnection.supportedRates());
+        rates.add(leaderConnection.audioRates());
         for (String other : groups.membersOf(leaderId)) {
             HubConnection c = connectionOfId(other);
             if (c != null && !other.equals(memberId)) {
-                rates.add(c.supportedRates());
+                rates.add(c.audioRates());
             }
         }
-        rates.add(memberConnection.supportedRates());
-        if (GroupFormat.commonRate(rates) == 0) {
+        rates.add(memberConnection.audioRates());
+        if (GroupFormat.groupRate(rates) == 0) {
             return LinkOutcome.NO_COMMON_FORMAT;
         }
         SendspinGroups.Result result = groups.link(leaderId, memberId);
@@ -934,15 +938,15 @@ public final class SendspinHub implements SendspinReceiverSource {
         if (leader == null) {
             return 0;
         }
-        rates.add(leader.supportedRates());
+        rates.add(leader.audioRates());
         for (String member : groups.membersOf(leaderId)) {
             HubConnection c = connectionOfId(member);
             if (c == null) {
                 continue; // a member that is not connected now joins later, if it can use the rate
             }
-            rates.add(c.supportedRates());
+            rates.add(c.audioRates());
         }
-        return GroupFormat.commonRate(rates);
+        return GroupFormat.groupRate(rates); // displays take no audio: a group of displays only has the default rate
     }
 
     /** The average volume of the group of a leader, or null if none of its players reports one. */
@@ -998,7 +1002,7 @@ public final class SendspinHub implements SendspinReceiverSource {
         all.addAll(groups.membersOf(leaderId));
         for (String id : all) {
             HubConnection c = connectionOfId(id);
-            if (c != null) {
+            if (c != null && c.hasPlayerRole()) { // a display has no mute
                 c.setMuted(muted);
             }
         }
