@@ -72,6 +72,27 @@ audio member; a display leader gets a `PcmStreamer.setWithoutAudio(300 ms)` grou
 that a visualizer gets its data ahead of time); the mute of a group reaches only speakers. Found on the way: a streamer without a member failed at its first chunk and counted a
 display leader as "no rate".
 
+## Decision pending: how a client with the controller role is attached (owner, 2026-12-13: test in real examples, then decide; for now as is)
+
+Today (`HubConnection.decideController`): a client with display roles and **no** controller role is pinned to the group of its link (R4); a client **with** the controller role keeps
+the automatic choice (the group that plays, `switch` cycles), as do clients that dialled the phone's own server (no link to follow). Reason: a controller steers, so it has to see
+and choose groups (a pure remote control has no group of its own); the visualizer of a controller follows the controller's attachment (V4). It breaks the rule "all roles behave the
+same", so it is provisional. The alternative: everybody starts pinned to the group of its link (or its own) and a controller moves with `switch`; a remote control would then start
+with nothing.
+
+Real-world cases to run (write the result next to each, then decide):
+
+1. ESP32 alone, not linked: play on this phone's own player and on a Sendspin speaker. Expected: the strip stays dark (idle picture).
+2. ESP32 linked to the phone's own player: play to it; the strip follows. Unlink: the strip stops. Link to another player: it follows that one.
+3. ESP32 and a UPnP renderer ticked together in the receiver sheet: the renderer plays, the strip follows the same track (not synced); stop on both.
+4. Two ESP32 in two rooms, each linked to the speaker of its room: playing in room 1 starts only strip 1.
+5. One group of a speaker and an ESP32: the speaker plays, the strip follows in sync; the speaker leaves the group: the strip goes on (group without a speaker).
+6. A cover or colour display (another phone with *Cover display* and *Color display*, no speaker): linked, it shows title, cover and colours of that group; not linked: nothing.
+7. Another YAACC phone as a remote control (controller role) of this phone: it sees what plays without a link, and `switch` cycles through the groups. (The case that decides the default.)
+8. A YAACC phone as a player with *Visualizer display* (speaker and display in one): unchanged, it shows its own group.
+9. Restart of the ESP32, of the app: the link is gone (groups are not kept), the strip is dark until linked again; no error toast.
+10. Music Assistant as the server with a YAACC phone as its player and the visualizer display on: unchanged.
+
 ## Out of scope / later
 
 - Role icons on the card.
