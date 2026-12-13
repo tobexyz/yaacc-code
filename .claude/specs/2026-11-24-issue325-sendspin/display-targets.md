@@ -1,6 +1,6 @@
 # Display targets: a device without the player role is linked and played to like any other (task 11.18)
 
-**Status: designed with the owner on 2026-12-13, not built.** Starting point: the first run of the ESP32 visualizer (`tobexyz/esp-musicvisualizer`) against the YAACC
+**Status: S1 to S3 built on 2026-12-13 (JVM-tested: `GroupFormatTest`, `PcmStreamerWithoutAudioTest`, `DisplayClientsTest`), S4 (texts of the cards) open; not tried with the ESP32.** Starting point: the first run of the ESP32 visualizer (`tobexyz/esp-musicvisualizer`) against the YAACC
 server showed that a device with only display roles (visualizer, cover, colour, metadata) is half a citizen of the receiver list.
 
 ## What happens today (read in the code, 2026-12-13)
@@ -62,6 +62,15 @@ server showed that a device with only display roles (visualizer, cover, colour, 
   target; the display gets the analysis, title and cover of the played track; a display-only leader needs no rate; one test that the tap's timestamps are paced in real time
   with no audio member (frames go out a lead ahead of the time they are heard; a visualizer's buffer holds about a second).
 - **S4** UI texts and the link sheet; docs, CHANGELOG, strings in seven languages.
+
+## What was built (2026-12-13)
+
+`GroupFormat.groupRate` and `DEFAULT_RATE`; `HubConnection.hasPlayerRole()`/`audioRates()` (null for a device that said it has no player role), `decide()` serves every
+hello with a display role, `decideController` opens a display without the controller role with `ControllerHost.openPinnedDisplay` (pinned to `currentGroupId`, declares the
+playback activity itself: the `declaresActivity` flag of the session); `SendspinHub.link`/`groupRateOf`/`sampleRateOf`; `SendspinPlayer.streamerFor0`/`keepGroup` (a display is no
+audio member; a display leader gets a `PcmStreamer.setWithoutAudio(300 ms)` group: the streamer is not failed for want of a member, paced by the clock with that minimum lead so
+that a visualizer gets its data ahead of time); the mute of a group reaches only speakers. Found on the way: a streamer without a member failed at its first chunk and counted a
+display leader as "no rate".
 
 ## Out of scope / later
 
