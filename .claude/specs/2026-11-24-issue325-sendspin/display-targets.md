@@ -39,24 +39,28 @@ server showed that a device with only display roles (visualizer, cover, colour, 
    `ControllerHost.openDisplay(channel, hello, groupSource::groupId, activity)`, the same pin that a player with display roles has (its leader's group, its own id
    while alone). A group with no app player behind it plays nothing, so the display shows nothing (R4). A client with the controller role keeps the automatic
    choice (it controls, as before).
-3. **Play to a display** (`PlayerService.createSendspinPlayer`, `SendspinPlayer.streamerFor0`): a leader without the player role is no reason to refuse: the rate is
-   the default, the streamer is a `PcmStreamer` **without an audio member** (only the tap: the colours and the visualizer feed, `hub.groupTap`), paced in real time
-   like the stream of the other targets. Metadata, cover and colours of that play reach the display through its own group id (`HubPlaybackBridge` lists the group by
-   the device id). Stopping works as for any player.
+3. **Play to a display is the same flow as play to a speaker** (owner, 2026-12-13: "everything else stays the same"). What a device receives is decided per connection by its
+   roles, not by the group: audio chunks go through the group's `PcmStreamer` to the members that were added to it (the ones with the player role); title, cover, colours and
+   the analysis go through the display session of each connection, pinned to its group (design 2), the analysis from the tap of the group's audio (`hub.groupTap`). So a play to
+   a display (or to a group of displays) is a group with no audio member: the same player object, the same internal PCM sink and tap, the same real-time pacing (the
+   streamer paces by the clock and the lead of its members, which is 0 without an audio member). Only the places that assumed a speaker change: `PlayerService.createSendspinPlayer`
+   (no rate gate for a device without the player role: the rate is the default), `SendspinPlayer.streamerFor0` (a leader without the player role is not refused, it is
+   not added as an audio member), `SendspinHub.link` and `groupRateOf` (design 1). Metadata, cover and colours of that play reach the display through its group id
+   (`HubPlaybackBridge` lists the group by the device id).
 4. **UI**: the link sheet lists every device (no format check for a non-audio member); the card text of a device without the player role says what it does like the
    others ("linked to ...", "playing ..."); no "no usable format" for a display.
 
 ## Slices (each tests first, JVM)
 
-- **S1** roles and rates: `GroupFormat`/`HubConnection`/`SendspinHub.link`/`groupRateOf`; the cover/colour/metadata-only hello is served. Tests: a group of one
+- **S1** roles and rates (and the rate gates of S3): `GroupFormat`/`HubConnection`/`SendspinHub.link`/`groupRateOf`; the cover/colour/metadata-only hello is served. Tests: a group of one
   player and one display links and has the player's rate; a group of displays only has the default rate; a display alone is not `UNUSABLE`; two players with no
   common rate still refuse.
 - **S2** attachment: the pin for displays without the controller role. Test (hub with a fake visualizer-only client, the existing end-to-end harness): unlinked
   display gets no stream while a group plays; linked to the leader it gets the stream of that group; unlinked again it stops (`stream/end`); a second display in
   another group is not started.
-- **S3** play to a display: tick a display and another target; the display gets the analysis, title and cover of the played track; a display-only leader needs
-  no rate. Open: that the streamer without an audio member paces the tap in real time (frames are sent a lead ahead of the time they are heard, a visualizer's
-  buffer holds about a second); verify with a test of the tap's timestamps.
+- **S3** (folded into S1 and S2, no different case): the rate gates of `PlayerService` and `SendspinPlayer` for a device without the player role. Test: tick a display and another
+  target; the display gets the analysis, title and cover of the played track; a display-only leader needs no rate; one test that the tap's timestamps are paced in real time
+  with no audio member (frames go out a lead ahead of the time they are heard; a visualizer's buffer holds about a second).
 - **S4** UI texts and the link sheet; docs, CHANGELOG, strings in seven languages.
 
 ## Out of scope / later
