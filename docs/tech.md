@@ -485,6 +485,7 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
   bar (receivers that play now) and a mini-player with one row per running player; the device sheet is new-layout only.
 - The toolbar has one timer symbol; the remaining time is the toolbar subtitle because narrow screens drop an action item's text. A stored
   duration of 0 never starts the timer.
+- The receivers tab of the classic layout follows the three kinds of live receivers (Snapcast groups, FCast receivers, Sendspin players) through `ReceiverTabLiveSources`, started in `onResume` and stopped in `onPause`: that starts the search of the hubs (the discovery gate counts the tab as a receivers page) and rebuilds the list when a directory changes (#355). `ReceiverRowsLiveSourcesGuardTest` fails when a fragment with receiver rows does not start all three kinds.
 - Android backup is off, because it copied settings, stored share links and the receiver selection off the device.
 
 ### Sharing files and links (as built: "Sharing local files")

@@ -68,18 +68,19 @@ public class ReceiverListFragment extends Fragment implements
         }
     });
 
-    // the Snapcast groups follow their servers while this tab is shown (connections open only between onResume and onPause)
-    private SnapcastLiveSource snapcastLive;
+    // the Snapcast groups, the FCast receivers and the Sendspin players follow their hubs while this tab is shown: the searches of the hubs run and
+    // the list is rebuilt when they change (connections open and searches run only between onResume and onPause; #355)
+    private ReceiverTabLiveSources liveSources;
 
     @Override
     public void onResume() {
         super.onResume();
-        if (snapcastLive == null && getContext() != null) {
-            snapcastLive = SnapcastLiveSource.forApp(getContext().getApplicationContext(), new Handler(Looper.getMainLooper()),
+        if (liveSources == null && getContext() != null) {
+            liveSources = ReceiverTabLiveSources.forApp(getContext().getApplicationContext(), new Handler(Looper.getMainLooper()),
                     this::populateReceiverDeviceList);
         }
-        if (snapcastLive != null) {
-            snapcastLive.start();
+        if (liveSources != null) {
+            liveSources.start();
         }
         Thread thread = new Thread(new Runnable() {
 
@@ -118,9 +119,9 @@ public class ReceiverListFragment extends Fragment implements
         // Stop monitoring when fragment not visible
         RendererStatusMonitor.getShared().unsubscribe(statusListener);
         groupFeed.stop();
-        if (snapcastLive != null) {
-            snapcastLive.stop();
-            snapcastLive = null;
+        if (liveSources != null) {
+            liveSources.stop();
+            liveSources = null;
         }
         stopLocalDevicePolling();
         if (bDeviceAdapter != null) {
