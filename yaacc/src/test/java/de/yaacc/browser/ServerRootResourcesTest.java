@@ -54,7 +54,7 @@ public class ServerRootResourcesTest {
     }
 
     @Test
-    public void theClassicLayoutIsUntouched() throws Exception {
+    public void theClassicLayoutKeepsTheListAndTheRefreshButton() throws Exception {
         String xml = read("src/main/res/layout/fragment_server_list.xml");
 
         assertTrue(xml.contains("@+id/serverList"));

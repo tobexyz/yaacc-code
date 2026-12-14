@@ -47,7 +47,7 @@ final class SnapcastSwitchBar {
     private final SwitchMaterial toggle;
     private final CompoundButton.OnCheckedChangeListener onToggled = (button, checked) -> toggled(checked);
 
-    /** @return the bar, or null when the layout has no row (the classic layout) */
+    /** @return the bar, or null when the layout has no row (a layout of the first page without the row) */
     static SnapcastSwitchBar of(Context context, View root) {
         View row = root.findViewById(R.id.serverListSnapcastClientRow);
         return row == null ? null : new SnapcastSwitchBar(context.getApplicationContext(), row);

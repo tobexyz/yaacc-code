@@ -3,6 +3,7 @@
 ## [Unreleased]
 
 ### Added
+- **The Sendspin and Snapcast switches are on the first tab of the classic layout** (owner): the switches with their gear (*Sendspin services*, *Snapcast services*) were only on the first page of the new layout; a classic user had to go through the settings. The classic layout now has the same two rows above its shutdown timer and UPnP server lines, shown only while the support of the kind is on, with the same meaning (they start and end the services of this phone, and a running service keeps the app open). The footer of the first tab is taller by up to two rows; the landscape layout is not changed here. Tested on a computer (the layout and a guard test); to look at on a device.
 - **Sendspin: a device without a speaker (a visualizer, a cover or colour display) is linked and played to like any other** (#356, owner): the ESP32 visualizer showed
   "no audio format in common" when it was linked, "not ready" when it was played to, and it started for every play on the phone, also in another room. Now every
   device is one card whatever roles it offers, and what it receives depends on its roles: audio only for a speaker, the analysis for the visualizer role, title,
