@@ -154,9 +154,33 @@ public class SnapcastClientSwitchGuardTest {
         assertTrue(snapcast.contains("?attr/colorControlNormal"));
     }
 
+    /**
+     * The classic layout has the same two rows as the first page of the new layout (owner, 2026-12-14; it had none before): above its three lines, hidden until
+     * the code decides, with the ids that the switch bars look up. The rows come before the shutdown timer line so that the lines below keep their order
+     * ({@code SmallScreenLayoutResourcesTest}).
+     */
     @Test
-    public void theClassicLayoutIsUntouched() throws Exception {
-        assertFalse(text("res/layout/fragment_server_list.xml").contains("serverListSnapcastClient"));
+    public void theClassicLayoutHasTheSnapcastAndTheSendspinRowAboveItsLines() throws Exception {
+        String xml = text("res/layout/fragment_server_list.xml");
+        for (String id : new String[]{"serverListSnapcastClientRow", "serverListSnapcastClientLabel", "serverListSnapcastClientEnabled",
+                "serverListSnapcastClientSettings", "serverListSendspinRow", "serverListSendspinLabel", "serverListSendspinEnabled",
+                "serverListSendspinSettings"}) {
+            assertTrue(id, xml.contains("@+id/" + id));
+        }
+        assertInOrder(xml, "@+id/serverList\"", "@+id/serverListSendspinRow", "@+id/serverListSnapcastClientRow", "@+id/serverListShutdownTimerLabel",
+                "@+id/serverListLocalServerLabel", "@+id/serverListRefreshButton");
+        for (String row : new String[]{"serverListSnapcastClientRow", "serverListSendspinRow"}) {
+            Matcher m = Pattern.compile("<LinearLayout[^>]*?@\\+id/" + row + "[^>]*?>", Pattern.DOTALL).matcher(xml);
+            assertTrue(row, m.find());
+            assertTrue(row + " is hidden until the code decides", m.group().contains("android:visibility=\"gone\""));
+        }
+        assertTrue(xml.contains("@string/snapcast_switch_label"));
+        assertTrue(xml.contains("@string/sendspin_switch_label"));
+        assertTrue(xml.contains("@string/snapcast_client_switch_settings"));
+        assertTrue(xml.contains("@string/sendspin_switch_settings"));
+        Matcher gear = Pattern.compile("<ImageButton[^>]*?@\\+id/serverListSendspinSettings[^>]*?>", Pattern.DOTALL).matcher(xml);
+        assertTrue(gear.find());
+        assertTrue("48dp touch target", gear.group().contains("android:layout_width=\"48dp\"") && gear.group().contains("android:layout_height=\"48dp\""));
     }
 
     @Test
