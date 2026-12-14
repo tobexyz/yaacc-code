@@ -87,4 +87,88 @@ public class CardGridSpanCountTest {
 
         assertEquals(2, spanCount);
     }
+
+    // ---- the card width that fits the visible height (issue 350: in landscape a 160dp card is taller than the list and its buttons are never in view)
+
+    private static final float DENSITY_2X = 2f;
+
+    @Test
+    public void aTallListKeepsTheFullCardWidth() {
+        // portrait: 600dp of list, the card is 160 + 118 = 278dp: it fits, the width stays 160dp = 320px
+        assertEquals(320, CardGridSpanCount.targetCardWidthPx(1200, DENSITY_2X, 1f));
+    }
+
+    @Test
+    public void aLandscapePhoneGetsSmallerCardsSoThatTheWholeCardFits() {
+        // the owner's phone: about 230dp of list. The chrome (title of two lines, margins, the buttons, the padding) is 118dp at font scale 1:
+        // 230 - 118 = 112dp = 224px at 2x
+        assertEquals(224, CardGridSpanCount.targetCardWidthPx(460, DENSITY_2X, 1f));
+    }
+
+    @Test
+    public void theCardWithItsChromeFitsTheListWheneverTheWidthIsNotAtItsLimits() {
+        for (float fontScale : new float[]{0.85f, 1f, 1.3f, 1.5f}) {
+            for (float density : new float[]{1.5f, 2f, 2.75f, 3.5f}) {
+                for (int heightDp = 150; heightDp <= 700; heightDp += 10) {
+                    int heightPx = Math.round(heightDp * density);
+                    int width = CardGridSpanCount.targetCardWidthPx(heightPx, density, fontScale);
+                    float minPx = CardGridSpanCount.MIN_CARD_WIDTH_DP * density;
+                    float maxPx = CardGridSpanCount.MAX_CARD_WIDTH_DP * density;
+                    assertTrue("not above the maximum", width <= Math.ceil(maxPx));
+                    assertTrue("not below the minimum", width >= Math.floor(minPx));
+                    if (width > Math.ceil(minPx) && width < Math.floor(maxPx)) {
+                        double chrome = (CardGridSpanCount.CHROME_FIXED_DP + CardGridSpanCount.TITLE_LINES_SP * fontScale) * density;
+                        assertTrue("card " + (width + chrome) + "px fits " + heightPx + "px (density " + density + ", font " + fontScale + ")",
+                                width + chrome <= heightPx + 1);
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    public void aVeryShortListStopsAtTheMinimumWidth() {
+        // split screen: 100dp of list; the cards stay usable at 96dp = 192px (their buttons may be partly out of view)
+        assertEquals(192, CardGridSpanCount.targetCardWidthPx(200, DENSITY_2X, 1f));
+    }
+
+    @Test
+    public void aLargerFontMakesTheCardsSmallerBecauseTheTitleIsTaller() {
+        int normal = CardGridSpanCount.targetCardWidthPx(460, DENSITY_2X, 1f);
+        int large = CardGridSpanCount.targetCardWidthPx(460, DENSITY_2X, 1.3f);
+        assertTrue(large < normal);
+        // 230 - (76 + 42 * 1.3) = 99.4dp = 198.8px
+        assertEquals(199, large, 1);
+    }
+
+    @Test
+    public void theWidthGrowsWithTheHeightAndNeverShrinks() {
+        int last = 0;
+        for (int heightPx = 100; heightPx <= 2000; heightPx += 25) {
+            int width = CardGridSpanCount.targetCardWidthPx(heightPx, DENSITY_2X, 1f);
+            assertTrue(width >= last);
+            last = width;
+        }
+    }
+
+    @Test
+    public void anUnknownHeightGivesTheFullWidth() {
+        // before the first layout the list has no height: the grid starts with the full width and corrects itself at the first layout
+        assertEquals(320, CardGridSpanCount.targetCardWidthPx(0, DENSITY_2X, 1f));
+        assertEquals(320, CardGridSpanCount.targetCardWidthPx(-5, DENSITY_2X, 1f));
+    }
+
+    @Test
+    public void theSameDpHeightGivesTheSameDpWidthAtAnyDensity() {
+        assertEquals(224 * 3 / 2, CardGridSpanCount.targetCardWidthPx(690, 3f, 1f), 1);
+    }
+
+    @Test
+    public void smallerCardsMeanMoreColumnsOnTheSameWidth() {
+        // 1000px wide list at 2x: 8 columns of 112dp (224px) instead of 3 of 160dp
+        int full = CardGridSpanCount.computeSpanCount(1000, 320);
+        int fit = CardGridSpanCount.computeSpanCount(1000, CardGridSpanCount.targetCardWidthPx(460, DENSITY_2X, 1f));
+        assertTrue(fit > full);
+        assertEquals(4, fit);
+    }
 }
