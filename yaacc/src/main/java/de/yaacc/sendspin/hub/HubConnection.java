@@ -610,6 +610,21 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         return "pcm";
     }
 
+    /** Whether the client lists the player role (a speaker); false before its hello and for a device that has display roles only. */
+    public boolean hasPlayerRole() {
+        SendspinMessages.ClientHello h = hello;
+        return h != null && h.supportsPlayer();
+    }
+
+    /**
+     * The rates this device takes part in a group with: the rates of a player (empty before its hello), {@code null} for a device that has said
+     * that it has no player role (a display: it takes no audio, so it needs no rate; see {@link GroupFormat#groupRate}).
+     */
+    public java.util.Set<Integer> audioRates() {
+        SendspinMessages.ClientHello h = hello;
+        return h != null && !h.supportsPlayer() ? null : supportedRates();
+    }
+
     /** The rates (16 bit, stereo, PCM or FLAC) the player lists and the hub can produce, in the player's own order; empty before its hello. */
     public java.util.Set<Integer> supportedRates() {
         SendspinMessages.ClientHello h = hello;
@@ -1061,7 +1076,7 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
         }
         SendspinMessages.ClientHello h = hello;
         ServerHandshake.Result result = handshake;
-        if (!h.supportsPlayer() && (h.supportsController() || h.supportsVisualizer() || offersSource(h)) && controllerHost != null) {
+        if (!h.supportsPlayer() && (h.supportsController() || h.supportsDisplay() || offersSource(h)) && controllerHost != null) {
             decideController();
             return;
         }
@@ -1156,7 +1171,11 @@ public final class HubConnection implements PcmStreamer.Output, PcmStreamer.Timi
                 return;
             }
             if (display) {
-                session = controllerHost.open(channel, hello, displayActivity);
+                // a display without the controller role shows what the group of its link plays (nothing while it is neither linked nor played to);
+                // the controller role keeps the choice of the group that plays (it controls)
+                session = !hello.supportsController() && groupSource != null
+                        ? controllerHost.openPinnedDisplay(channel, hello, this::currentGroupId, displayActivity)
+                        : controllerHost.open(channel, hello, displayActivity);
                 if (session != null) {
                     controllerSession = session;
                 }

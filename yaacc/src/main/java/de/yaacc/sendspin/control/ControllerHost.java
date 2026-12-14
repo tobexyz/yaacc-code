@@ -117,8 +117,29 @@ public final class ControllerHost implements AutoCloseable {
         }
         Session session = new Session(channel, hello.supportsController(), hello.supportsMetadata(), hello.supportsColor(),
                 hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null, null,
-                visualizerCapacity(hello, activity), activity);
+                visualizerCapacity(hello, activity), activity, true);
         return added(session);
+    }
+
+    /**
+     * A client that has display roles and no player (a visualizer, a cover or a colour display): it is shown what the group of its link plays (its own
+     * group while it is not linked: nothing plays there unless the app plays to it), and it declares the {@code 'playback'} activity for its visualizer
+     * stream itself. Not for a client with the controller role: it controls, so {@link #open} chooses the group.
+     *
+     * @param groupId the protocol id of the group of the device now (it changes when it is linked or unlinked)
+     * @return the session, or null if there is no room, the host is closed or the client lists none of the display roles
+     */
+    public synchronized Session openPinnedDisplay(SecureChannel channel, SendspinMessages.ClientHello hello, java.util.function.Supplier<String> groupId,
+                                                  PlaybackActivity activity) {
+        if (closed || sessions.size() >= maxSessions || !hello.supportsDisplay()) {
+            return null;
+        }
+        ArtworkFeed feed = hello.supportsArtwork() && encoder != null ? new ArtworkFeed(channel, encoder, clock) : null;
+        long visualizer = visualizerCapacity(hello, activity);
+        if (!hello.supportsMetadata() && !hello.supportsColor() && feed == null && visualizer < 0) {
+            return null;
+        }
+        return added(new Session(channel, false, hello.supportsMetadata(), hello.supportsColor(), feed, groupId, visualizer, activity, true));
     }
 
     /** The buffer capacity of the visualizer role of this client, or -1 if the role is not served for it. */
@@ -149,7 +170,7 @@ public final class ControllerHost implements AutoCloseable {
         if (!hello.supportsMetadata() && !hello.supportsColor() && feed == null && visualizer < 0) {
             return null;
         }
-        return added(new Session(channel, false, hello.supportsMetadata(), hello.supportsColor(), feed, groupId, visualizer, activity));
+        return added(new Session(channel, false, hello.supportsMetadata(), hello.supportsColor(), feed, groupId, visualizer, activity, false));
     }
 
     private Session added(Session session) {
@@ -247,7 +268,7 @@ public final class ControllerHost implements AutoCloseable {
         private boolean open = true;
 
         Session(SecureChannel channel, boolean controllerRole, boolean metadataRole, boolean colorRole, ArtworkFeed artwork,
-                java.util.function.Supplier<String> pinnedGroup, long visualizerCapacity, PlaybackActivity activity) {
+                java.util.function.Supplier<String> pinnedGroup, long visualizerCapacity, PlaybackActivity activity, boolean declaresActivity) {
             this.channel = channel;
             this.controllerRole = controllerRole;
             this.metadataRole = metadataRole;
@@ -276,7 +297,7 @@ public final class ControllerHost implements AutoCloseable {
                         return logic.visualizerGroup(attachment);
                     }
                 }, declaring::declared,
-                        pinnedGroup == null ? on -> declaring.declare(on) : null, true);
+                        declaresActivity ? on -> declaring.declare(on) : null, true);
                 feed.add(visualizer);
             } else {
                 visualizer = null;

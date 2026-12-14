@@ -486,7 +486,7 @@ public final class PcmStreamer implements PcmSink {
             while (departed.size() > MAX_DEPARTED) {
                 departed.pollFirst();
             }
-            if (activeCount() == 0) {
+            if (nobodyToSendTo()) {
                 streaming = false;
             }
         }
@@ -509,6 +509,24 @@ public final class PcmStreamer implements PcmSink {
         }
     }
 
+    /** True for a group whose members take no audio (displays only): it has no player to send to and goes on, the tap still sees the chunks. */
+    private volatile boolean withoutAudio;
+    private volatile long minLeadMicros;
+
+    /**
+     * Marks this group as one that may have no member that takes audio (displays only: what a device gets depends on its roles, not on the group): the stream
+     * is not failed for want of a member, the timeline is paced by the clock with at least this lead (the visualizer of a display gets its data a lead ahead
+     * of the time it is heard), and the tap sees every chunk. A player that joins later is served as in every group.
+     */
+    public void setWithoutAudio(long minimumLeadMicros) {
+        this.minLeadMicros = Math.max(0, minimumLeadMicros);
+        this.withoutAudio = true;
+    }
+
+    private boolean nobodyToSendTo() {
+        return activeCount() == 0 && !withoutAudio;
+    }
+
     private int activeCount() {
         int n = 0;
         for (Member m : members) {
@@ -521,7 +539,7 @@ public final class PcmStreamer implements PcmSink {
 
     /** The largest lead of the members: no member gets a chunk later than it asks for. */
     private long groupLead() {
-        long lead = 0;
+        long lead = withoutAudio ? minLeadMicros : 0;
         for (Member m : members) {
             if (m.active()) {
                 lead = Math.max(lead, m.timing.leadMicros());
@@ -595,7 +613,7 @@ public final class PcmStreamer implements PcmSink {
                     }
                 }
                 statistics.clears++;
-                if (activeCount() == 0) {
+                if (nobodyToSendTo()) {
                     failed = true;
                     return;
                 }
@@ -619,7 +637,7 @@ public final class PcmStreamer implements PcmSink {
                         post(m, m.out::streamEnd);
                     }
                 }
-                if (activeCount() == 0) {
+                if (nobodyToSendTo()) {
                     failed = true;
                 }
             }
@@ -662,7 +680,7 @@ public final class PcmStreamer implements PcmSink {
                 if (myGeneration != generation || !accepting) {
                     return true; // a discard or an end overtook this chunk: it is stale
                 }
-                if (activeCount() == 0) {
+                if (nobodyToSendTo()) {
                     failed = true;
                     return false;
                 }
@@ -680,7 +698,7 @@ public final class PcmStreamer implements PcmSink {
                         post(m, () -> m.out.streamStart(startedAt, sampleRate));
                     }
                 }
-                if (activeCount() == 0) {
+                if (nobodyToSendTo()) {
                     failed = true;
                     return false;
                 }
@@ -796,7 +814,7 @@ public final class PcmStreamer implements PcmSink {
                     statistics.chunks++;
                     nextTimestamp += chunkMicros;
                     pendingLength = 0;
-                    if (activeCount() == 0) {
+                    if (nobodyToSendTo()) {
                         failed = true;
                         return false;
                     }
