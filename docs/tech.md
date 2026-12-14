@@ -485,6 +485,8 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
   bar (receivers that play now) and a mini-player with one row per running player; the device sheet is new-layout only.
 - The toolbar has one timer symbol; the remaining time is the toolbar subtitle because narrow screens drop an action item's text. A stored
   duration of 0 never starts the timer.
+- The receivers tab of the classic layout follows the three kinds of live receivers (Snapcast groups, FCast receivers, Sendspin players) through `ReceiverTabLiveSources`, started in `onResume` and stopped in `onPause`: that starts the search of the hubs (the discovery gate counts the tab as a receivers page) and rebuilds the list when a directory changes (#355). `ReceiverRowsLiveSourcesGuardTest` fails when a fragment with receiver rows does not start all three kinds.
+- The first tab of the classic layout has the same Sendspin and Snapcast switch rows as the first page of the new layout (`fragment_server_list.xml`, above its three lines, the same ids; `SendspinSwitchBar` and `SnapcastSwitchBar` bind them in both layouts; `FirstPageSwitchRowsTest` fails when a layout of the first page lacks a view that a bar looks up). In landscape the footer is not yet reduced: that is the task of the layout issue for landscape and the D-pad.
 - Android backup is off, because it copied settings, stored share links and the receiver selection off the device.
 
 ### Sharing files and links (as built: "Sharing local files")
