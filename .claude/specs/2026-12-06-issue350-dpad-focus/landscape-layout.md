@@ -58,3 +58,15 @@ If the owner prefers the single row (labels shortened), it is a change of the we
 `ServerListLandscapeLayoutTest.theClassicFooterIsTwoRowsTheSwitchesAndTheServerThenTimerAndRefresh` pins the structure and that the three weights are those of the new layout.
 D-pad: the rows are in the reading order (left to right, then down); no `nextFocus` was needed for the new layout's footer and none was added; to check with a D-pad on a device.
 
+## The cards fit the height of the list (2026-12-14, owner's screenshot of the classic layout in landscape)
+In the card view of the classic layout in landscape the buttons of the cards (play, play all, add to playlist, download, share) were not in view. A card is a square image
+(as wide as the card, 160 dp), the title (two lines, margins) and the row of buttons (48 dp): about 280 dp. The list had about 230 dp (screen height minus status bar,
+toolbar, tabs, the header row and the footer): the buttons of a card were never fully visible, only partly while scrolling.
+
+Done: `CardGridSpanCount.targetCardWidthPx(listHeightPx, density, fontScale)`: width = list height minus the part of the card that does not depend on the width (76 dp and two
+lines of 21 sp), between 96 dp and 160 dp. A tall list (portrait, tablet) keeps 160 dp; a landscape phone gets about 112 dp, so a whole card fits, and more columns. The fragment asks with
+the height of the list and the font scale, and recomputes the span count when the height changes as well as the width. Why not a lower image: it would crop the album art, the
+cards would keep the column count and lose the picture. Below 96 dp (split screen) the buttons can still be partly out of view: the width stops there.
+Tests: `CardGridSpanCountTest` (the sum, the limits, font scale, density, monotonic, a whole card fits whenever the width is not at a limit) and `CardGridFitsHeightGuardTest`. To check on a
+device: the buttons are in view in landscape (classic and new layout), the number of columns, a large font, split screen.
+

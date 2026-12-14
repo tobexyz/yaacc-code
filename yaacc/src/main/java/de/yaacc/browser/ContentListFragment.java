@@ -101,7 +101,6 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * Converted to px via the context's {@code DisplayMetrics}, not
      * hardcoded, so it scales correctly with device density.
      */
-    private static final int TARGET_CARD_WIDTH_DP = 160;
 
     private final NetworkRecoveryReloadGate networkRecoveryReloadGate = new NetworkRecoveryReloadGate();
     // A field: the client holds its listeners weakly, a lambda only the client knows would be collected.
@@ -537,12 +536,19 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             }
             int newWidth = right - left;
             int oldWidth = oldRight - oldLeft;
-            if (newWidth <= 0 || newWidth == oldWidth) {
+            int newHeight = bottom - top;
+            int oldHeight = oldBottom - oldTop;
+            // the width of a card depends on the height of the list as well (a whole card must fit it): react to either
+            if (newWidth <= 0 || (newWidth == oldWidth && newHeight == oldHeight)) {
                 return;
             }
             RecyclerView.LayoutManager layoutManager = contentList.getLayoutManager();
             if (layoutManager instanceof GridLayoutManager) {
-                ((GridLayoutManager) layoutManager).setSpanCount(CardGridSpanCount.computeSpanCount(newWidth, targetCardWidthPx()));
+                GridLayoutManager grid = (GridLayoutManager) layoutManager;
+                int spanCount = CardGridSpanCount.computeSpanCount(newWidth, targetCardWidthPx());
+                if (grid.getSpanCount() != spanCount) {
+                    grid.setSpanCount(spanCount);
+                }
             }
         });
     }
@@ -586,12 +592,13 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     }
 
     /**
-     * ~160dp target card width (docs/tech.md, "Browse card-grid view"), converted to px via
-     * the context's {@code DisplayMetrics} rather than a hardcoded pixel
-     * value, so it scales correctly with device density.
+     * The target card width: 160dp at most (docs/tech.md, "Browse card-grid view"), smaller when the list is not tall enough for a whole card with its
+     * title and its row of buttons (landscape, split screen; {@link CardGridSpanCount#targetCardWidthPx}), converted with the density and the font scale of
+     * the device. Before the first layout the list has no height: the full width.
      */
     private int targetCardWidthPx() {
-        return (int) (TARGET_CARD_WIDTH_DP * getResources().getDisplayMetrics().density);
+        return CardGridSpanCount.targetCardWidthPx(contentList == null ? 0 : contentList.getHeight(), getResources().getDisplayMetrics().density,
+                getResources().getConfiguration().fontScale);
     }
 
     /**

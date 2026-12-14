@@ -427,11 +427,15 @@ shipping; git history has it. What a maintainer needs:
 - The header has an `ImageButton` `contentListViewModeToggle` next to the sort toggle, in the portrait and the landscape
   layout. `ContentListFragment#applyLayoutManagerForViewMode` sets a `LinearLayoutManager` (list) or a `GridLayoutManager`
   (cards), also for a persisted mode when a layout has no button. While in card mode a layout-change listener re-applies the
-  span count with `setSpanCount` on every width change (rotation, multi-window), never recreating the layout manager
+  span count with `setSpanCount` on every width or height change (rotation, multi-window), never recreating the layout manager
   (facts 1-3 above). `scrollToPositionId` needs no change because `GridLayoutManager` is a `LinearLayoutManager`.
 - Span count: `CardGridSpanCount.computeSpanCount(availableWidthPx, targetCardWidthPx) = max(2, availableWidthPx /
-  targetCardWidthPx)` (pure JDK, unit-tested), with `ContentListFragment.TARGET_CARD_WIDTH_DP = 160` scaled by the display
-  density: two columns on a normal phone in portrait, more on a landscape phone or a tablet.
+  targetCardWidthPx)` (pure JDK, unit-tested). The target width is `CardGridSpanCount.targetCardWidthPx(listHeight, density, fontScale)`
+  (issue 350): at most 160 dp (two columns on a normal phone in portrait, more on a tablet), and smaller when the list is not tall enough for a
+  whole card: the card is a square image of that width plus a part that does not depend on it (the title margins, the row of buttons, the padding: 76 dp, and
+  two lines of title: 42 sp), so the width is the height of the list minus that, but not below 96 dp. In landscape on a phone (about 230 dp of list) the
+  cards are about 112 dp wide, so the row of buttons is in view; the font scale is part of the sum. `CardGridFitsHeightGuardTest` pins that the fragment
+  passes the height and recomputes when only the height changes.
 - Thumbnails: the card image is a `SquareImageView` (height equals width) and `CARD_ICON_SIZE_DP = 320` is requested for it
   (`LIST_ICON_SIZE_DP = 48` for the list), through the four-argument `IconDownloadTask` constructor (fact 4). The first
   design said a 96dp icon; the square view replaced it.
