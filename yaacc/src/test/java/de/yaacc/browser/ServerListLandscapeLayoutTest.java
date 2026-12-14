@@ -143,18 +143,48 @@ public class ServerListLandscapeLayoutTest {
         assertTrue(Float.parseFloat(attr(lines.get(2), "layout_weight")) > Float.parseFloat(attr(lines.get(0), "layout_weight")));
     }
 
+    /**
+     * The classic footer in landscape is two rows: the first is the footer row of the new layout in landscape (Sendspin, Snapcast and the UPnP server side by
+     * side by weight, the server the widest), the second is the shutdown timer and the refresh button. Five parts in one row left the labels of the two
+     * switches no room (#355 and #350: the rows came to the classic layout).
+     */
     @Test
-    public void theClassicFooterIsOneRowWithTimerServerAndRefreshSideBySide() throws Exception {
+    public void theClassicFooterIsTwoRowsTheSwitchesAndTheServerThenTimerAndRefresh() throws Exception {
         Element layout = root("layout-land/fragment_server_list.xml");
         Element row = byId(layout, "serverListFooterRow");
         assertNotNull(row);
         assertEquals("horizontal", attr(row, "orientation"));
+        assertEquals("the row is a child of the page, below the list", layout, row.getParentNode());
         List<Element> parts = children(row);
         assertEquals(3, parts.size());
-        assertEquals(byId(layout, "serverListShutdownTimerLabel").getParentNode(), parts.get(0));
-        assertEquals(byId(layout, "serverListLocalServerLabel").getParentNode(), parts.get(1));
-        assertEquals(byId(layout, "serverListRefreshButton"), parts.get(2));
-        assertEquals("the page is the list and the one row", 2, children(layout).size());
+        for (Element part : parts) {
+            assertEquals("each part takes its share of the width", "0dp", attr(part, "layout_width"));
+            assertTrue(attr(part, "layout_weight").length() > 0);
+        }
+        assertEquals(byId(layout, "serverListSendspinRow"), parts.get(0));
+        assertEquals(byId(layout, "serverListSnapcastClientRow"), parts.get(1));
+        assertEquals(byId(layout, "serverListLocalServerLabel").getParentNode(), parts.get(2));
+        assertTrue("the UPnP server has the status icons and gets the widest share",
+                Float.parseFloat(attr(parts.get(2), "layout_weight")) > Float.parseFloat(attr(parts.get(0), "layout_weight")));
+        // the same weights as the footer row of the new layout in landscape
+        Element newLayout = root("layout-land/fragment_server_root.xml");
+        List<Element> newParts = children(byId(newLayout, "serverListFooterRow"));
+        for (int i = 0; i < 3; i++) {
+            assertEquals("part " + i + " has the weight of the new layout", attr(newParts.get(i), "layout_weight"), attr(parts.get(i), "layout_weight"));
+        }
+        // the switch rows are hidden until the code decides, like in the other layouts
+        assertEquals("gone", attr(parts.get(0), "visibility"));
+        assertEquals("gone", attr(parts.get(1), "visibility"));
+
+        List<Element> page = children(layout);
+        assertEquals("the page is the list, the first row and the second row", 3, page.size());
+        assertEquals(row, page.get(1));
+        Element second = page.get(2);
+        assertEquals("horizontal", attr(second, "orientation"));
+        List<Element> secondParts = children(second);
+        assertEquals(2, secondParts.size());
+        assertEquals(byId(layout, "serverListShutdownTimerLabel").getParentNode(), secondParts.get(0));
+        assertEquals(byId(layout, "serverListRefreshButton"), secondParts.get(1));
     }
 
     @Test

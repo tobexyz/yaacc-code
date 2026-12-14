@@ -33,14 +33,16 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * Both layouts of the first page ({@code fragment_server_root.xml} of the new layout, {@code fragment_server_list.xml} of the classic one) must have every view that
+ * Every layout of the first page ({@code fragment_server_root.xml} of the new layout, {@code fragment_server_list.xml} of the classic one; portrait and landscape) must have every view that
  * {@link SendspinSwitchBar} and {@link SnapcastSwitchBar} look up. Until 2026-12-14 the classic layout had none of them and the bars were silently null there; a third layout
  * (or a rename of an id) must not lose the switches again without a failing test. Plain JVM: the Java sources and the layouts are read from the module directory.
  */
 public class FirstPageSwitchRowsTest {
 
     private static final File MAIN = new File("src/main");
-    private static final List<String> LAYOUTS = Arrays.asList("res/layout/fragment_server_root.xml", "res/layout/fragment_server_list.xml");
+    /** Both layouts of the first page, in portrait and in landscape (the landscape files replace the portrait ones, so they need the views too). */
+    private static final List<String> LAYOUTS = Arrays.asList("res/layout/fragment_server_root.xml", "res/layout/fragment_server_list.xml",
+            "res/layout-land/fragment_server_root.xml", "res/layout-land/fragment_server_list.xml");
     private static final List<String> BARS = Arrays.asList("SendspinSwitchBar", "SnapcastSwitchBar");
 
     private static String read(String relativePath) throws Exception {

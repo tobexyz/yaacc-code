@@ -42,3 +42,19 @@ Changed (landscape only, `layout-land`; the views and their ids are the same, te
 - `browse_pick_item.xml`: the card "Play from this device" is one row: icon, text, the buttons at the end.
 Not changed: the classic tab bar itself (its height cannot be judged without a device; the owner's screenshot of the classic landscape would show whether the
 tab names need another form, for example icons only).
+
+## The switches in the classic layout, in landscape (2026-12-14, owner: "in the same way as for the new layout in landscape")
+With #355 the classic first tab got the Sendspin and Snapcast rows (portrait: two more lines above the three). The landscape variant of the classic server tab
+(`layout-land/fragment_server_list.xml`) had the timer, the UPnP server and the refresh button in one row and no switch rows, so a classic user in landscape had no
+switches again (the guard `FirstPageSwitchRowsTest` now also reads the landscape files).
+
+Done: the footer is **two rows**. Row 1 (`serverListFooterRow`) is the footer row of the new layout in landscape: the Sendspin row (weight 1), the Snapcast row (weight 1) and
+the UPnP server line (weight 1.6), side by side, a hidden row leaves its share to the others, the labels give way with an ellipsis; the switch rows are copies of those in
+`layout-land/fragment_server_root.xml` (same views, same ids). Row 2 is the shutdown timer (the rest of the width) and the refresh button. Why not one row of five parts: with the
+weights of the new layout (1, 1, 1.2, 1 and the refresh button of 52 dp) a phone of 700 dp leaves each switch row about 140 dp, of which the padding, the switch (about 58 dp) and
+the gear (48 dp) take about 120 dp: the label would be an ellipsis. The price is one more row of 48 dp in landscape (the footer is 96 dp instead of 48 dp; the list loses 48 dp).
+If the owner prefers the single row (labels shortened), it is a change of the weights and of the test only.
+
+`ServerListLandscapeLayoutTest.theClassicFooterIsTwoRowsTheSwitchesAndTheServerThenTimerAndRefresh` pins the structure and that the three weights are those of the new layout.
+D-pad: the rows are in the reading order (left to right, then down); no `nextFocus` was needed for the new layout's footer and none was added; to check with a D-pad on a device.
+
