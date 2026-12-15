@@ -82,6 +82,7 @@ import java.util.UUID;
 import de.yaacc.ExitBroadcastReceiver;
 import de.yaacc.R;
 import de.yaacc.Yaacc;
+import de.yaacc.browser.BrowserLauncher;
 import de.yaacc.upnp.UpnpClient;
 import de.yaacc.upnp.callback.openhome.ClingOhControl;
 import de.yaacc.upnp.protocol.UpnpProtocolHandler;
@@ -90,7 +91,6 @@ import de.yaacc.upnp.registry.RegistryImpl;
 import de.yaacc.upnp.server.avtransport.AvTransport;
 import de.yaacc.upnp.server.avtransport.AvTransportServiceManager;
 import de.yaacc.upnp.server.avtransport.YaaccAVTransportService;
-import de.yaacc.upnp.server.configuration.YaaccUpnpServerControlActivity;
 import de.yaacc.upnp.server.connectionmanager.ConnectionManagerService;
 import de.yaacc.upnp.server.contentdirectory.SafChangeRunner;
 import de.yaacc.upnp.server.contentdirectory.SafDirectoryLister;
@@ -437,7 +437,9 @@ public class YaaccUpnpServerService extends Service implements SharedPreferences
      */
     private void showNotification() {
         ((Yaacc) getApplicationContext()).createYaaccGroupNotification();
-        Intent notificationIntent = new Intent(this, YaaccUpnpServerControlActivity.class);
+        // the main screen of the app in the layout the user chose, like the notification of the app and the sessions of the players (#354); the
+        // server controls are one tap from there, the gear of the UPnP server row
+        Intent notificationIntent = new Intent(this, BrowserLauncher.targetClass(this));
         PendingIntent contentIntent = PendingIntent.getActivity(this, 0, notificationIntent, PendingIntent.FLAG_IMMUTABLE);
 
         // Build status line with active features
