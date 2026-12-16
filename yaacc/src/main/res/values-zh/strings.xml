@@ -422,7 +422,7 @@
     <string name="snapcast_client_notification_reconnecting">连接已断开，正在重试…</string>
     <string name="snapcast_client_warning_public">此地址不在你的本地网络中。音频和控制在传输途中未加密也未经身份验证。</string>
     <string name="snapcast_client_busy">上一个会话仍在停止中。请稍后再点按“开始”。</string>
-    <string name="snapcast_switch_label">Snapcast</string>
+    <string name="snapcast_switch_label">Snapcast 服务</string>
     <string name="snapcast_client_switch_settings">Snapcast 客户端设置</string>
     <string name="snapcast_client_state_off">已关闭</string>
     <string name="snapcast_client_state_stopped">已停止</string>
@@ -752,7 +752,7 @@
     <string name="sendspin_report_hint">报告包含播放器名称但不含地址。声音中断或跳轨时请将其复制到错误报告中。</string>
     <string name="sendspin_report_copy">复制</string>
     <string name="sendspin_report_copied">报告已复制</string>
-    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_label">Sendspin 服务</string>
     <string name="sendspin_switch_settings">Sendspin 设置</string>
     <string name="sendspin_remote_none">没有找到可控制的其他 YAACC 手机的服务器。请在那部手机上开启 Sendspin 服务、Sendspin 服务器和“Sendspin 服务器发送通告”。如果仍找不到，请在此手机上打开 设置 > Sendspin 查看搜索报告。</string>
     <string name="sendspin_remote_connecting">正在连接那部手机的服务器。如需配对，请打开此卡片的齿轮。请稍后再试。</string>
