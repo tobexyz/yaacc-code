@@ -431,7 +431,7 @@
     <string name="snapcast_client_notification_reconnecting">Connection lost, trying again…</string>
     <string name="snapcast_client_warning_public">This address is not on your local network. Audio and control are not encrypted or authenticated on the way there.</string>
     <string name="snapcast_client_busy">The previous session is still stopping. Tap Start again in a moment.</string>
-    <string name="snapcast_switch_label">Snapcast</string>
+    <string name="snapcast_switch_label">Snapcast services</string>
     <string name="snapcast_client_switch_settings">Snapcast client settings</string>
     <string name="snapcast_client_state_off">Off</string>
     <string name="snapcast_client_state_stopped">Stopped</string>
@@ -761,7 +761,7 @@
     <string name="sendspin_report_hint">The report names the players but no addresses. Copy it into a bug report when the sound stops or skips.</string>
     <string name="sendspin_report_copy">Copy</string>
     <string name="sendspin_report_copied">Report copied</string>
-    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_label">Sendspin services</string>
     <string name="sendspin_switch_settings">Sendspin settings</string>
     <string name="sendspin_remote_none">No server of another YAACC phone was found to control. On that phone, switch on Sendspin services, Sendspin server and Sendspin server sends advertisements. If it still is not found, open Settings > Sendspin on this phone for the discovery report.</string>
     <string name="sendspin_remote_connecting">Connecting to the server of that phone. If it needs pairing, open the gear of this card. Try again in a moment.</string>
