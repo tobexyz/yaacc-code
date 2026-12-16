@@ -430,7 +430,7 @@
     <string name="snapcast_client_notification_reconnecting">Ligação perdida, a tentar de novo…</string>
     <string name="snapcast_client_warning_public">Este endereço não está na sua rede local. O áudio e o controlo não estão cifrados nem autenticados pelo caminho.</string>
     <string name="snapcast_client_busy">A sessão anterior ainda está a terminar. Toque em Iniciar novamente dentro de instantes.</string>
-    <string name="snapcast_switch_label">Snapcast</string>
+    <string name="snapcast_switch_label">Serviços Snapcast</string>
     <string name="snapcast_client_switch_settings">Definições do cliente Snapcast</string>
     <string name="snapcast_client_state_off">Desligado</string>
     <string name="snapcast_client_state_stopped">Parado</string>
@@ -760,7 +760,7 @@
     <string name="sendspin_report_hint">O relatório cita os players, mas não os endereços. Copie-o para um relatório de erro quando o som parar ou pular.</string>
     <string name="sendspin_report_copy">Copiar</string>
     <string name="sendspin_report_copied">Relatório copiado</string>
-    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_label">Serviços do Sendspin</string>
     <string name="sendspin_switch_settings">Definições do Sendspin</string>
     <string name="sendspin_remote_none">Nenhum servidor de outro telefone YAACC foi encontrado para controlar. Nesse telefone, ative Serviços do Sendspin, Servidor Sendspin e O servidor Sendspin envia anúncios. Se ainda não for encontrado, abra Configurações > Sendspin neste telefone para ver o relatório de busca.</string>
     <string name="sendspin_remote_connecting">Conectando ao servidor desse telefone. Se precisar de emparelhamento, abra a engrenagem deste cartão. Tente de novo em instantes.</string>

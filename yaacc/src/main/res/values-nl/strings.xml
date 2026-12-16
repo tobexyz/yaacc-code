@@ -426,7 +426,7 @@
     <string name="snapcast_client_notification_reconnecting">Verbinding verbroken, opnieuw proberen…</string>
     <string name="snapcast_client_warning_public">Dit adres staat niet in uw lokale netwerk. Audio en besturing zijn onderweg niet versleuteld of geauthenticeerd.</string>
     <string name="snapcast_client_busy">De vorige sessie wordt nog gestopt. Tik zo meteen opnieuw op Starten.</string>
-    <string name="snapcast_switch_label">Snapcast</string>
+    <string name="snapcast_switch_label">Snapcast-diensten</string>
     <string name="snapcast_client_switch_settings">Instellingen van de Snapcast-client</string>
     <string name="snapcast_client_state_off">Uit</string>
     <string name="snapcast_client_state_stopped">Gestopt</string>
@@ -756,7 +756,7 @@
     <string name="sendspin_report_hint">Het rapport noemt de spelers maar geen adressen. Kopieer het in een bugmelding als het geluid stopt of springt.</string>
     <string name="sendspin_report_copy">Kopiëren</string>
     <string name="sendspin_report_copied">Rapport gekopieerd</string>
-    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_label">Sendspin-diensten</string>
     <string name="sendspin_switch_settings">Instellingen van Sendspin</string>
     <string name="sendspin_remote_none">Er is geen server van een andere YAACC-telefoon gevonden om te bedienen. Zet op die telefoon Sendspin-diensten, Sendspin-server en Sendspin-server stuurt aankondigingen aan. Wordt hij nog steeds niet gevonden, open dan op deze telefoon Instellingen > Sendspin voor het zoekrapport.</string>
     <string name="sendspin_remote_connecting">Verbinden met de server van die telefoon. Is koppelen nodig, open dan het tandwiel van deze kaart. Probeer het zo opnieuw.</string>
