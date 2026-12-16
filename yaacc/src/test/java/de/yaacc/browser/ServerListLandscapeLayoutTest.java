@@ -144,6 +144,26 @@ public class ServerListLandscapeLayoutTest {
     }
 
     /**
+     * The labels of the two switches are "Sendspin services" and "Snapcast services" (#354), about 150dp at 18sp; a row needs 12dp of padding, the switch (about 58dp) and
+     * the gear (48dp) besides, so about 268dp. The UPnP server line needs about 330dp (label, switch, gear, three status icons). On a phone of 850dp the three need about 870dp, so
+     * the shares are proportional to the need, about 1 : 1 : 1.25; a share of 1.6 for the server (the weight when the labels were one word) would leave the switch labels 20dp
+     * short. Both landscape footers use the same weights.
+     */
+    @Test
+    public void theFooterSharesAreProportionalToWhatTheLabelsNeed() throws Exception {
+        for (String name : new String[]{"fragment_server_root.xml", "fragment_server_list.xml"}) {
+            Element layout = root("layout-land/" + name);
+            List<Element> parts = children(byId(layout, "serverListFooterRow"));
+            float sendspin = Float.parseFloat(attr(parts.get(0), "layout_weight"));
+            float snapcast = Float.parseFloat(attr(parts.get(1), "layout_weight"));
+            float upnp = Float.parseFloat(attr(parts.get(2), "layout_weight"));
+            assertEquals(name + ": the two switch rows have the same share", sendspin, snapcast, 0.0001f);
+            assertTrue(name + ": the server is the widest", upnp > sendspin);
+            assertTrue(name + ": but not so wide that the switch labels (two words now) are cut: " + upnp + " against " + sendspin, upnp <= 1.4f * sendspin);
+        }
+    }
+
+    /**
      * The classic footer in landscape is two rows: the first is the footer row of the new layout in landscape (Sendspin, Snapcast and the UPnP server side by
      * side by weight, the server the widest), the second is the shutdown timer and the refresh button. Five parts in one row left the labels of the two
      * switches no room (#355 and #350: the rows came to the classic layout).

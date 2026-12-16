@@ -36,7 +36,7 @@ status icons, each 48 dp high) took about half of the height; the list above sho
 names of the classic layout make it worse: the tab bar sits on top of it and the classic footer had three lines (shutdown timer, UPnP server, refresh).
 
 Changed (landscape only, `layout-land`; the views and their ids are the same, tests compare them with the portrait files):
-- `fragment_server_root.xml`: the footer lines are children of one horizontal row (`serverListFooterRow`), widths by weight (Sendspin 1, Snapcast 1, UPnP 1.6: it has
+- `fragment_server_root.xml`: the footer lines are children of one horizontal row (`serverListFooterRow`), widths by weight (Sendspin 1, Snapcast 1, UPnP 1.6 at first, 1.25 since the labels say "services": it has
   the three status icons); a line that is hidden (Sendspin or Snapcast off) leaves its share to the others. Labels give way with an ellipsis.
 - `fragment_server_list.xml` (classic): the timer line, the UPnP line and the refresh button in one row.
 - `browse_pick_item.xml`: the card "Play from this device" is one row: icon, text, the buttons at the end.
@@ -49,7 +49,7 @@ With #355 the classic first tab got the Sendspin and Snapcast rows (portrait: tw
 switches again (the guard `FirstPageSwitchRowsTest` now also reads the landscape files).
 
 Done: the footer is **two rows**. Row 1 (`serverListFooterRow`) is the footer row of the new layout in landscape: the Sendspin row (weight 1), the Snapcast row (weight 1) and
-the UPnP server line (weight 1.6), side by side, a hidden row leaves its share to the others, the labels give way with an ellipsis; the switch rows are copies of those in
+the UPnP server line (weight 1.25, see below), side by side, a hidden row leaves its share to the others, the labels give way with an ellipsis; the switch rows are copies of those in
 `layout-land/fragment_server_root.xml` (same views, same ids). Row 2 is the shutdown timer (the rest of the width) and the refresh button. Why not one row of five parts: with the
 weights of the new layout (1, 1, 1.2, 1 and the refresh button of 52 dp) a phone of 700 dp leaves each switch row about 140 dp, of which the padding, the switch (about 58 dp) and
 the gear (48 dp) take about 120 dp: the label would be an ellipsis. The price is one more row of 48 dp in landscape (the footer is 96 dp instead of 48 dp; the list loses 48 dp).
@@ -69,4 +69,12 @@ the height of the list and the font scale, and recomputes the span count when th
 cards would keep the column count and lose the picture. Below 96 dp (split screen) the buttons can still be partly out of view: the width stops there.
 Tests: `CardGridSpanCountTest` (the sum, the limits, font scale, density, monotonic, a whole card fits whenever the width is not at a limit) and `CardGridFitsHeightGuardTest`. To check on a
 device: the buttons are in view in landscape (classic and new layout), the number of columns, a large font, split screen.
+
+## The labels say "services" (2026-12-14, issue 354): the weights of the footer row
+The rows on the first page are now called *Sendspin services* and *Snapcast services* (they switch the services, not the protocol). The labels are twice as long: about 150 dp at 18 sp,
+so a row needs about 268 dp (12 padding, the label, the switch of about 58 dp, the gear of 48 dp), the UPnP server line about 330 dp (label, switch, gear, three status icons). With the
+old shares (1, 1, 1.6) the switch labels would have been about 20 dp short on a phone of 850 dp. The shares are now **proportional to the need: 1, 1, 1.25** in both landscape footers (the
+new layout and the classic one); on a phone of 850 dp the three together need about 870 dp, so the labels give way by about 14 dp at the most (an ellipsis); on a narrower phone they are cut
+sooner, equally. `ServerListLandscapeLayoutTest.theFooterSharesAreProportionalToWhatTheLabelsNeed` pins: the two switch rows have the same share, the server is the widest but at most 1.4 times a
+switch row, in both landscape layouts. To check on a device: the three labels in the footer row of landscape, at 850 dp and at the narrowest landscape width, with a larger font.
 
