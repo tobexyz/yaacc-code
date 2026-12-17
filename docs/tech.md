@@ -573,6 +573,20 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
   called for it). Unchanged: DirectChildren counts, the test-content branch (it answers `TotalMatches` 1 for its folders, found on the way), an unknown BrowseFlag (handled like DirectChildren). There is no Search action, so `browse` is the only place with these counts.
   Test: `YaaccContentDirectoryBrowseCountTest` (a fake `ContentBrowser` through the package-private `findBrowserFor`).
 
+### Search on a server (issues #336, #365)
+
+- The magnifier of the content list asks for words and pushes a position whose object id is `yaacc-search:` followed by the normalized words (`SearchPosition`); `UpnpClient.browseSync` recognises it and runs
+  `searchSync` from the root of the server (`ContainerID 0`), so paging, sorting and the back arrow are those of a folder. Criteria are built by `SearchCriteria` (pure Java): every word in at least one of the
+  properties the server lists in `GetSearchCapabilities`, text escaped, at most five words; a search that finds nothing is asked again in up to three forms (`SearchCriteria.form`).
+- **Kind of content (#365).** `SearchMediaType` (`ALL`, `MUSIC`, `VIDEO`, `IMAGE`) is the UPnP class of the objects, not the MIME type: `res@protocolInfo` is hardly ever searchable, `upnp:class` is standard and cheap.
+  The criteria become `upnp:class derivedfrom "object.item.audioItem" and <the text>`: the class first, `and` with the whole text (a word with several properties is already in brackets), so no precedence of a
+  server's parser loosens it, and `ALL` gives exactly the old string. The kind is in every retry form, in the key of the remembered form (`searchLevels`: device, text, kind) and in the position id
+  (`yaacc-search:<code>\n<text>`; the line break cannot occur in the normalized words, an id without a code means `ALL`, so ids of the old form still parse).
+- `UpnpClient.supportsMediaTypeFilter` reads `GetSearchCapabilities` once per device (the same call and cache as the properties) and says whether `upnp:class` (or `*`) is listed; `searchSync` uses a kind only if it is.
+  The dialog asks on a worker thread when it opens: until the answer is there only *Everything* is selectable; for a server that can not filter, the choice falls back to *Everything* with a hint, and the remembered
+  choice (`search_media_type`) is written only by a tap, never by that fallback.
+- YAACC's own server (`ContentSearch`, `SearchSql`) evaluates `upnp:class` as a constant of each source (music, video, image), so a typed search switches the other sources off before a query runs.
+
 ### Browse resilience (network drops)
 - `BrowseItemLoadTask` repeats a failed Browse on its worker thread via `BrowseRetryPolicy`: 3 tries in total, waits of 500 ms and 1500 ms, only
   for "no answer" (no result, or an `UpnpFailure` with `isTransportFailure()`: no connection/timeout/no response, device or HTTP sender missing).

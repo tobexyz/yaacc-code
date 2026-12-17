@@ -775,6 +775,12 @@
     <string name="search_not_supported">Este servidor no admite la búsqueda.</string>
     <string name="search_no_results">No se encontró nada.</string>
     <string name="search_content">Buscar en este servidor</string>
+    <string name="search_type_all">Todo</string>
+    <string name="search_type_music">Música</string>
+    <string name="search_type_video">Vídeos</string>
+    <string name="search_type_image">Imágenes</string>
+    <string name="search_type_not_supported">Este servidor no puede limitar una búsqueda a un tipo de contenido.</string>
+    <string name="search_results_title_typed">Búsqueda: %1$s (%2$s)</string>
     <string name="snapcast_server_notification_title">Servidor Snapcast</string>
     <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
     <string name="snapcast_server_stop">Desactivar</string>

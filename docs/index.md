@@ -201,8 +201,13 @@ server lists them the artist, the album, the creator, the genre and the descript
 Beatles whose title has "help" in it. The results are shown as a folder of their own with the same sorting, paging and playing as
 any folder; the back arrow returns to where you started. Not every server can search: a server that does not have the search
 action, or lists no property to search, answers with the message that it does not support searching. If a search finds nothing, the app asks the server again in
-simpler or wider forms (the title alone, then the title in every spelling of your words) before it says that nothing was found. A search from your own
-YAACC server is not possible yet (it does not answer searches).
+simpler or wider forms (the title alone, then the title in every spelling of your words) before it says that nothing was found.
+
+**Limiting the search to a kind of content (issue #365).** Below the words the search window offers *Everything*, *Music*, *Videos* and *Pictures*. The kind is sent to the server together with
+the words (as a condition on the class of the objects, `upnp:class derivedfrom "object.item.audioItem"` for music), so the server looks only at that kind of files and answers faster on a large
+library; every form of the search above and every page of the results keeps it, and the title of the results says what was searched (*Search: beatles (Music)*). Your last choice is remembered.
+A server can be limited only if it lists `upnp:class` among the properties it can search; for a server that does not, only *Everything* can be chosen and the window says why. Your own YAACC
+server (the music, videos and pictures of the media store, not the files of added folders) answers searches, and it can be limited like any other server.
 
 ![browse_music_folder](./screenshots/6.1.x/browse_music_folder.png){:height="30%" width="30%"}
 
