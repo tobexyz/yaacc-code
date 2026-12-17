@@ -364,10 +364,29 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         }
     }
 
+    /** The preference that remembers the last kind of content chosen in the search dialog (issue #365). */
+    static final String PREF_SEARCH_MEDIA_TYPE = "search_media_type";
+
+    private String searchTypeLabel(de.yaacc.upnp.search.SearchMediaType type) {
+        switch (type) {
+            case MUSIC:
+                return getString(R.string.search_type_music);
+            case VIDEO:
+                return getString(R.string.search_type_video);
+            case IMAGE:
+                return getString(R.string.search_type_image);
+            default:
+                return getString(R.string.search_type_all);
+        }
+    }
+
     private void showSearchDialog() {
         if (getContext() == null || upnpClient == null || upnpClient.getProviderDevice() == null) {
             return;
         }
+        final UpnpClient client = upnpClient;
+        final org.fourthline.cling.model.meta.Device<?, ?, ?> device = client.getProviderDevice();
+        final android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
         final android.widget.EditText input = new android.widget.EditText(requireContext());
         input.setSingleLine(true);
         input.setHint(R.string.search_hint);
@@ -381,16 +400,45 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         content.setPadding(pad, (int) (8 * density), pad, 0);
         content.addView(input, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        // the kind of content (issue #365): the server limits its query to it. The kinds other than "everything" can be chosen
+        // when the server says it can filter by class; until it is asked (a worker thread) they are disabled.
+        final android.widget.RadioGroup types = new android.widget.RadioGroup(requireContext());
+        types.setOrientation(android.widget.RadioGroup.VERTICAL);
+        final java.util.Map<de.yaacc.upnp.search.SearchMediaType, android.widget.RadioButton> typeButtons = new java.util.EnumMap<>(de.yaacc.upnp.search.SearchMediaType.class);
+        final de.yaacc.upnp.search.SearchMediaType remembered = de.yaacc.upnp.search.SearchMediaType.fromCode(
+                preferences.getString(PREF_SEARCH_MEDIA_TYPE, null));
+        for (de.yaacc.upnp.search.SearchMediaType type : de.yaacc.upnp.search.SearchMediaType.values()) {
+            android.widget.RadioButton button = new android.widget.RadioButton(requireContext());
+            button.setId(View.generateViewId());
+            button.setText(searchTypeLabel(type));
+            button.setTag(type);
+            button.setEnabled(type.selectableWhen(null));
+            // only a tap of the user is remembered, not the fallback to "everything" for a server that can not filter
+            button.setOnClickListener(v -> preferences.edit().putString(PREF_SEARCH_MEDIA_TYPE, type.code()).apply());
+            typeButtons.put(type, button);
+            types.addView(button, new android.widget.RadioGroup.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        types.check(typeButtons.get(remembered).getId());
+        final android.widget.LinearLayout.LayoutParams typesParams = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        typesParams.topMargin = (int) (8 * density);
+        content.addView(types, typesParams);
+        final android.widget.TextView typeHint = new android.widget.TextView(requireContext());
+        typeHint.setText(R.string.search_type_not_supported);
+        typeHint.setVisibility(View.GONE);
+        content.addView(typeHint, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         final androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.search_content)
                 .setView(content)
-                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString()))
+                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString(), selectedSearchType(types)))
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         input.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
                 dialog.dismiss();
-                startSearch(input.getText().toString());
+                startSearch(input.getText().toString(), selectedSearchType(types));
                 return true;
             }
             return false;
@@ -400,6 +448,32 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         if (dialog.getWindow() != null) {
             dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         }
+        Thread typeSupport = new Thread(() -> {
+            final boolean filter = client.supportsMediaTypeFilter(device); // asks the server once: not on the main thread
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (!isAdded() || !dialog.isShowing()) {
+                    return;
+                }
+                for (java.util.Map.Entry<de.yaacc.upnp.search.SearchMediaType, android.widget.RadioButton> entry : typeButtons.entrySet()) {
+                    entry.getValue().setEnabled(entry.getKey().selectableWhen(filter));
+                }
+                if (!filter) {
+                    types.check(typeButtons.get(de.yaacc.upnp.search.SearchMediaType.ALL).getId());
+                    typeHint.setVisibility(View.VISIBLE);
+                }
+            });
+        }, "search-type-support");
+        typeSupport.setDaemon(true);
+        typeSupport.start();
+    }
+
+    private static de.yaacc.upnp.search.SearchMediaType selectedSearchType(android.widget.RadioGroup types) {
+        View checked = types.findViewById(types.getCheckedRadioButtonId());
+        Object tag = checked == null ? null : checked.getTag();
+        return tag instanceof de.yaacc.upnp.search.SearchMediaType ? (de.yaacc.upnp.search.SearchMediaType) tag : de.yaacc.upnp.search.SearchMediaType.ALL;
     }
 
     /**
@@ -407,7 +481,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * server); the results are shown like a folder, the back arrow leads back to where the search started. A server that can not
      * search is told so and nothing changes.
      */
-    private void startSearch(String typed) {
+    private void startSearch(String typed, de.yaacc.upnp.search.SearchMediaType selectedType) {
         final String text = de.yaacc.upnp.search.SearchCriteria.normalized(typed);
         final UpnpClient client = upnpClient;
         if (text.isEmpty() || client == null || client.getProviderDevice() == null) {
@@ -417,6 +491,8 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         final android.content.Context appContext = requireContext().getApplicationContext();
         Thread worker = new Thread(() -> {
             final boolean supported = client.supportsSearch(device); // asks the server once: not on the main thread
+            // a kind of content that the server can not apply is not used (and not shown in the title of the results)
+            final de.yaacc.upnp.search.SearchMediaType type = selectedType.usedWhen(supported && client.supportsMediaTypeFilter(device));
             if (getActivity() == null) {
                 return;
             }
@@ -436,8 +512,10 @@ public class ContentListFragment extends Fragment implements OnClickListener,
                 if (current != null && de.yaacc.upnp.search.SearchPosition.isSearch(current.getObjectId())) {
                     navigator.popPosition(); // a new search replaces the old one: back goes to where the first one started
                 }
-                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text), client.getProviderDeviceId(),
-                        getString(R.string.search_results_title, text)));
+                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text, type), client.getProviderDeviceId(),
+                        type == de.yaacc.upnp.search.SearchMediaType.ALL
+                                ? getString(R.string.search_results_title, text)
+                                : getString(R.string.search_results_title_typed, text, searchTypeLabel(type))));
                 populateItemList(true);
             });
         }, "search-support");

@@ -30,9 +30,23 @@ public final class SearchPosition {
     private SearchPosition() {
     }
 
-    /** @param normalizedText the text, see {@link SearchCriteria#normalized} */
+    /** Ends the code of the kind of content in the id; the words of a search never contain a line break, so no text can imitate a kind. */
+    private static final char TYPE_END = '\n';
+
+    /** @param normalizedText the text, see {@link SearchCriteria#normalized}; the search is not limited to a kind of content */
     public static String objectId(String normalizedText) {
-        return PREFIX + normalizedText;
+        return objectId(normalizedText, SearchMediaType.ALL);
+    }
+
+    /**
+     * @param normalizedText the text, see {@link SearchCriteria#normalized}
+     * @param type           the kind of content (issue #365); {@link SearchMediaType#ALL} gives the id of the form without a kind
+     */
+    public static String objectId(String normalizedText, SearchMediaType type) {
+        if (type == null || type == SearchMediaType.ALL) {
+            return PREFIX + normalizedText;
+        }
+        return PREFIX + type.code() + TYPE_END + normalizedText;
     }
 
     public static boolean isSearch(String objectId) {
@@ -41,6 +55,21 @@ public final class SearchPosition {
 
     /** @return the search text of a search position, null for any other object id */
     public static String text(String objectId) {
-        return isSearch(objectId) ? objectId.substring(PREFIX.length()) : null;
+        if (!isSearch(objectId)) {
+            return null;
+        }
+        String rest = objectId.substring(PREFIX.length());
+        int end = rest.indexOf(TYPE_END);
+        return end < 0 ? rest : rest.substring(end + 1);
+    }
+
+    /** @return the kind of content of a search position; {@link SearchMediaType#ALL} for an id without a kind and for any other id */
+    public static SearchMediaType type(String objectId) {
+        if (!isSearch(objectId)) {
+            return SearchMediaType.ALL;
+        }
+        String rest = objectId.substring(PREFIX.length());
+        int end = rest.indexOf(TYPE_END);
+        return end < 0 ? SearchMediaType.ALL : SearchMediaType.fromCode(rest.substring(0, end));
     }
 }
