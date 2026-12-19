@@ -32,14 +32,39 @@ public class PlayerServiceBroadcastReceiver extends BroadcastReceiver {
 
     public static String ACTION_NEXT = "de.yaacc.player.ActionNext";
 
+    /**
+     * Where the receiver is registered; the service in the app, a fake in the tests.
+     */
+    interface Registrar {
+        void register(BroadcastReceiver receiver, IntentFilter filter);
+
+        void unregister(BroadcastReceiver receiver);
+    }
+
     private final PlayerService playerService;
+    private final Registrar registrar;
+    private boolean registered;
 
 
     public PlayerServiceBroadcastReceiver(PlayerService playerService) {
-        YaaccLogger.d(this.getClass().getName(), "Starting Broadcast Receiver...");
-        assert (playerService != null);
-        this.playerService = playerService;
+        this(playerService, new Registrar() {
+            @Override
+            public void register(BroadcastReceiver receiver, IntentFilter filter) {
+                ContextCompat.registerReceiver(playerService, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED);
+            }
 
+            @Override
+            public void unregister(BroadcastReceiver receiver) {
+                playerService.unregisterReceiver(receiver);
+            }
+        });
+        assert (playerService != null);
+    }
+
+    PlayerServiceBroadcastReceiver(PlayerService playerService, Registrar registrar) {
+        YaaccLogger.d(this.getClass().getName(), "Starting Broadcast Receiver...");
+        this.playerService = playerService;
+        this.registrar = registrar;
     }
 
     @Override
@@ -60,11 +85,39 @@ public class PlayerServiceBroadcastReceiver extends BroadcastReceiver {
         }
     }
 
-    public void registerReceiver() {
+    /**
+     * Registers the receiver; a second call does nothing.
+     */
+    public synchronized void registerReceiver() {
+        if (registered) {
+            return;
+        }
         YaaccLogger.d(this.getClass().getName(), "Register PlayerServiceBroadcastReceiver");
         IntentFilter intentFilter = new IntentFilter();
         intentFilter.addAction(ACTION_NEXT);
-        ContextCompat.registerReceiver(playerService, this, intentFilter, ContextCompat.RECEIVER_NOT_EXPORTED);
+        registrar.register(this, intentFilter);
+        registered = true;
+    }
+
+    /**
+     * Unregisters the receiver (the service does it when it ends); a second call, or a call for a receiver that was not
+     * registered, does nothing.
+     */
+    public synchronized void unregisterReceiver() {
+        if (!registered) {
+            return;
+        }
+        registered = false;
+        YaaccLogger.d(this.getClass().getName(), "Unregister PlayerServiceBroadcastReceiver");
+        try {
+            registrar.unregister(this);
+        } catch (IllegalArgumentException e) {
+            YaaccLogger.d(this.getClass().getName(), "The receiver was not registered any more: " + e.getMessage());
+        }
+    }
+
+    public synchronized boolean isRegistered() {
+        return registered;
     }
 
 }
