@@ -314,6 +314,12 @@ public class PlayerService extends MediaSessionService {
     public void onDestroy() {
         YaaccLogger.d(this.getClass().getName(), "On Destroy");
         PreferenceManager.getDefaultSharedPreferences(this).unregisterOnSharedPreferenceChangeListener(rendererOutputListener);
+        // The receiver lives as long as the service (a client that unbinds must not take it away: the timers of the players still send their
+        // broadcasts to it); it is unregistered here, once.
+        if (playerServiceBroadcastReceiver != null) {
+            playerServiceBroadcastReceiver.unregisterReceiver();
+            playerServiceBroadcastReceiver = null;
+        }
         // Stop all players before service is destroyed
         shutdown();
         // MediaSession is owned by players, they will release it
@@ -841,14 +847,6 @@ public class PlayerService extends MediaSessionService {
             YaaccLogger.d(getClass().getName(), "renderer output changed: stopping a renderer player");
             shutdown(player);
         }
-    }
-
-    @Override
-    public boolean onUnbind(Intent intent) {
-        if (playerServiceBroadcastReceiver != null) {
-            unregisterReceiver(playerServiceBroadcastReceiver);
-        }
-        return super.onUnbind(intent);
     }
 
 
