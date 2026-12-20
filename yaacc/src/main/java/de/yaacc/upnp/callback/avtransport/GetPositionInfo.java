@@ -18,6 +18,7 @@
  */
 package de.yaacc.upnp.callback.avtransport;
 
+import org.fourthline.cling.model.action.ActionArgumentValue;
 import org.fourthline.cling.model.action.ActionInvocation;
 import org.fourthline.cling.model.message.UpnpResponse;
 import org.fourthline.cling.model.meta.Service;
@@ -40,8 +41,45 @@ public abstract class GetPositionInfo extends ActionCallback {
 
     @Override
     public void success(ActionInvocation invocation) {
-        PositionInfo positionInfo = new PositionInfo(invocation.getOutputMap());
+        PositionInfo positionInfo = toPositionInfo(output(invocation, "Track"), output(invocation, "TrackDuration"), output(invocation, "TrackMetaData"),
+                output(invocation, "TrackURI"), output(invocation, "RelTime"), output(invocation, "AbsTime"), output(invocation, "RelCount"),
+                output(invocation, "AbsCount"));
         received(invocation, positionInfo);
+    }
+
+    private static Object output(ActionInvocation<?> invocation, String name) {
+        ActionArgumentValue<?> value = invocation.getOutput(name);
+        return value == null ? null : value.getValue();
+    }
+
+    /**
+     * Builds the position info from the values of the answer without the casts of Cling's own constructor, which takes both counters as
+     * Integer: the specification declares AbsoluteCounterPosition as ui4 and a renderer that follows it made the app crash with a
+     * ClassCastException. A missing or unusable value gives a default (a renderer may answer "NOT_IMPLEMENTED").
+     */
+    static PositionInfo toPositionInfo(Object track, Object trackDuration, Object trackMetaData, Object trackUri, Object relTime, Object absTime, Object relCount,
+                                       Object absCount) {
+        return new PositionInfo(asLong(track), text(trackDuration, "00:00:00"), text(trackMetaData, ""), text(trackUri, ""), text(relTime, "00:00:00"),
+                text(absTime, "00:00:00"), asInt(relCount), asInt(absCount));
+    }
+
+    private static String text(Object value, String fallback) {
+        return value == null ? fallback : value.toString();
+    }
+
+    private static long asLong(Object value) {
+        if (value instanceof UnsignedIntegerFourBytes) {
+            return ((UnsignedIntegerFourBytes) value).getValue();
+        }
+        if (value instanceof Number) {
+            return ((Number) value).longValue();
+        }
+        return 0L;
+    }
+
+    private static int asInt(Object value) {
+        long v = asLong(value);
+        return v > Integer.MAX_VALUE ? Integer.MAX_VALUE : v < Integer.MIN_VALUE ? Integer.MIN_VALUE : (int) v;
     }
 
     public abstract void received(ActionInvocation invocation, PositionInfo positionInfo);
