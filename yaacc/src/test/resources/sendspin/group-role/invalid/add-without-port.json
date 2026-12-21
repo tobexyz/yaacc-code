@@ -1,0 +1,16 @@
+{
+  "description": "add_player needs host and port",
+  "expect": "'port' is a required property",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "add_player",
+          "host": "a"
+        }
+      }
+    }
+  ]
+}

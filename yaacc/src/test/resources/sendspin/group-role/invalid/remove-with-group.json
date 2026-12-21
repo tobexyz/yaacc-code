@@ -1,0 +1,17 @@
+{
+  "description": "remove_player takes no group_id",
+  "expect": "[not]",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "remove_player",
+          "player_id": "x",
+          "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+        }
+      }
+    }
+  ]
+}

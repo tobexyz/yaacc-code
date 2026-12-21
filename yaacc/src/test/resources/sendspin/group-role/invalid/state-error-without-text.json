@@ -1,0 +1,29 @@
+{
+  "description": "a pending player in state error says why",
+  "expect": "'error' is a required property",
+  "messages": [
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player",
+            "remove_player",
+            "move_player",
+            "rename_group"
+          ],
+          "max_groups": 4,
+          "max_players": 16,
+          "groups": [],
+          "pending_players": [
+            {
+              "player_id": "p",
+              "state": "error"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

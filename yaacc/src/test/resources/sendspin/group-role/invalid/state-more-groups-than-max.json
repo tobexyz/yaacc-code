@@ -1,0 +1,46 @@
+{
+  "description": "groups must not exceed max_groups",
+  "expect": "more groups than max_groups",
+  "messages": [
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player"
+          ],
+          "max_groups": 1,
+          "max_players": 16,
+          "groups": [
+            {
+              "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+              "group_name": "x",
+              "playback_state": "stopped",
+              "players": [
+                {
+                  "player_id": "a",
+                  "name": "A",
+                  "removable": true
+                }
+              ]
+            },
+            {
+              "group_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+              "group_name": "y",
+              "playback_state": "stopped",
+              "players": [
+                {
+                  "player_id": "b",
+                  "name": "B",
+                  "removable": true
+                }
+              ]
+            }
+          ],
+          "pending_players": []
+        }
+      }
+    }
+  ]
+}

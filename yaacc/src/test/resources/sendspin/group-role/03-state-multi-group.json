@@ -1,0 +1,64 @@
+{
+  "description": "A server with several groups, one player that is still connecting and one that failed.",
+  "messages": [
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player",
+            "remove_player",
+            "move_player",
+            "rename_group"
+          ],
+          "max_groups": 4,
+          "max_players": 16,
+          "groups": [
+            {
+              "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+              "group_name": "Living room",
+              "playback_state": "playing",
+              "players": [
+                {
+                  "player_id": "kitchen",
+                  "name": "Kitchen speaker",
+                  "removable": true
+                },
+                {
+                  "player_id": "c3dLw-0",
+                  "name": "Phone",
+                  "removable": false
+                }
+              ]
+            },
+            {
+              "group_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+              "group_name": "Bedroom",
+              "playback_state": "stopped",
+              "players": [
+                {
+                  "player_id": "bedroom",
+                  "name": "Bedroom speaker",
+                  "removable": true
+                }
+              ]
+            }
+          ],
+          "pending_players": [
+            {
+              "player_id": "garage",
+              "name": "Garage",
+              "state": "connecting"
+            },
+            {
+              "player_id": "attic",
+              "state": "error",
+              "error": "pairing required"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

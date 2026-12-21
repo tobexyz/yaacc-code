@@ -1,0 +1,17 @@
+{
+  "description": "group_name is at most 64 bytes in UTF-8 (33 two-byte characters are 66)",
+  "expect": "longer than 64 bytes",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "rename_group",
+          "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "group_name": "äääääääääääääääääääääääääääääääää"
+        }
+      }
+    }
+  ]
+}

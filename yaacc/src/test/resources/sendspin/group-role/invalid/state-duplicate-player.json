@@ -1,0 +1,42 @@
+{
+  "description": "a player_id appears once",
+  "expect": "a player_id appears twice",
+  "messages": [
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player",
+            "remove_player",
+            "move_player",
+            "rename_group"
+          ],
+          "max_groups": 4,
+          "max_players": 16,
+          "groups": [
+            {
+              "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+              "group_name": "x",
+              "playback_state": "stopped",
+              "players": [
+                {
+                  "player_id": "a",
+                  "name": "A",
+                  "removable": true
+                }
+              ]
+            }
+          ],
+          "pending_players": [
+            {
+              "player_id": "a",
+              "state": "connecting"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

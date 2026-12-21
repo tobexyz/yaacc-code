@@ -28,6 +28,7 @@ import de.yaacc.sendspin.secure.NoiseSuite;
 import de.yaacc.sendspin.secure.SendspinPsk;
 import de.yaacc.sendspin.session.ClientHandshake;
 import de.yaacc.sendspin.session.ControllerMessages;
+import de.yaacc.sendspin.session.GroupMessages;
 import de.yaacc.sendspin.session.Envelope;
 import de.yaacc.sendspin.session.ProtocolException;
 import de.yaacc.sendspin.session.CommandThread;
@@ -99,6 +100,8 @@ public final class ControllerSession implements ServerControl {
     private volatile String serverId;
     private volatile ControllerMessages.Group group;
     private volatile ControllerMessages.ControllerState controller;
+    /** The state of the group manager role; null while the role is not active or before its first state. */
+    private volatile GroupMessages.State groupState;
     private final TrackPosition.Tracker tracker = new TrackPosition.Tracker();
     private final ServerClock serverClock = new ServerClock();
     private final ClientPairing pairing;
@@ -233,6 +236,12 @@ public final class ControllerSession implements ServerControl {
     /** What the group can do and its volume, or null before the first state of the controller role. */
     public ControllerMessages.ControllerState controller() {
         return controller;
+    }
+
+    /** The state of the groups of the server while the group manager role is active, or null. */
+    @Override
+    public GroupMessages.State groupState() {
+        return groupState;
     }
 
     /**
@@ -419,6 +428,45 @@ public final class ControllerSession implements ServerControl {
         return send("seek_relative", ControllerMessages.commandSeekRelative(offsetMs));
     }
 
+    // ---- the group manager role: a command goes out only if the role is active and the latest state offers it
+
+    private boolean sendGroup(String command, java.util.function.Supplier<String> message) {
+        SecureChannel c = channel;
+        GroupMessages.State state = groupState;
+        if (phase == Phase.ENDED || c == null || state == null || !state.supports(command) || !roles.contains(GroupMessages.ROLE)) {
+            return false;
+        }
+        final String json = message.get(); // built only for a command that is offered; a value the specification does not allow is refused here
+        CommandThread.run(() -> {
+            try {
+                c.sendJson(json);
+            } catch (IOException e) {
+                // the connection is gone; its thread ends the session
+            }
+        });
+        return true;
+    }
+
+    @Override
+    public boolean addPlayer(String host, int port, String path, String name, String groupId) {
+        return sendGroup(GroupMessages.ADD_PLAYER, () -> GroupMessages.addPlayer(host, port, path, name, groupId));
+    }
+
+    @Override
+    public boolean removePlayer(String playerId) {
+        return sendGroup(GroupMessages.REMOVE_PLAYER, () -> GroupMessages.removePlayer(playerId));
+    }
+
+    @Override
+    public boolean movePlayer(String playerId, String groupId) {
+        return sendGroup(GroupMessages.MOVE_PLAYER, () -> GroupMessages.movePlayer(playerId, groupId));
+    }
+
+    @Override
+    public boolean renameGroup(String groupId, String groupName) {
+        return sendGroup(GroupMessages.RENAME_GROUP, () -> GroupMessages.renameGroup(groupId, groupName));
+    }
+
     // ------------------------------------------------------------------ the connection thread
 
     private void run() {
@@ -517,7 +565,7 @@ public final class ControllerSession implements ServerControl {
                 helloSeen = true;
                 serverOffersSource = SourceMessages.parseSupportedCodecs(envelope.payload()).contains("pcm");
                 serverTakesSource = uplink != null && serverOffersSource;
-                c.sendJson(ControllerMessages.clientHello(clientName, PRODUCT_NAME, null, unpairedAccess, code.offer(), serverTakesSource));
+                c.sendJson(ControllerMessages.clientHello(clientName, PRODUCT_NAME, null, unpairedAccess, code.offer(), serverTakesSource, true));
                 setPhase(Phase.WAITING_FOR_ACTIVATION);
                 continue;
             }
@@ -667,7 +715,11 @@ public final class ControllerSession implements ServerControl {
             source.detach();
         }
         sourceOn = wantsSource;
-        boolean active = roles.contains("controller@v1") || roles.contains("metadata@v1") || wantsArtwork || wantsSource;
+        boolean wantsGroup = roles.contains(GroupMessages.ROLE);
+        if (!wantsGroup) {
+            groupState = null; // the role is removed: its state is discarded (specification, server/activate)
+        }
+        boolean active = roles.contains("controller@v1") || roles.contains("metadata@v1") || wantsArtwork || wantsSource || wantsGroup;
         if (!wantsArtwork) {
             synchronized (lock) {
                 artwork.end();
@@ -699,6 +751,9 @@ public final class ControllerSession implements ServerControl {
     }
 
     private void handleServerState(ControllerMessages.ServerState state) {
+        if (state.group != null && roles.contains(GroupMessages.ROLE)) {
+            groupState = state.group; // a bad object (null with hasGroupObject) leaves the last good state; an inactive role's object is ignored
+        }
         if (state.controller != null) {
             controller = state.controller;
         }

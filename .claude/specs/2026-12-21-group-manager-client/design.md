@@ -1,0 +1,7 @@
+# Design
+
+- `de.yaacc.sendspin.session.GroupMessages` (pure, like `SourceMessages`): `ROLE`, `KEY`; `State` with `Group`, `Player`, `Pending`; `parseState(JSONObject)` returns the state or `null` if any rule is broken (no exception: a custom role must not end the connection); the command builders `addPlayer`, `removePlayer`, `movePlayer`, `renameGroup` return the whole `client/command` message. `ControllerMessages.clientHello(..., group)` lists the role.
+- `ServerControl` gets `default` methods `groupState()` (null), `addPlayer`, `removePlayer`, `movePlayer`, `renameGroup` (false), so the connection of the player (`PlayerSession.Control`) does not change.
+- `ControllerSession`: the hello lists the role; an `_yaacc_group@v1` in the activation makes `groupState` readable; `server/state` with a `_yaacc_group` object replaces the state (or keeps the old one if the object is bad); the role removed by an activation drops the state (specification: "discard the current state"). The command is sent only if the role is active and the latest state offers it.
+- `SendspinHub.discoveredPlayers()` hands the players the mDNS search found to the sheet.
+- UI: `SendspinGroupSheet` (an `AlertDialog` of plain views, like `SendspinServerSheet`): rows of players with a remove button, the pending players, an add button that opens a list of found players and an address field. `GroupSheetRules` (pure) decides what is offered and parses the address with `SendspinAddress`.

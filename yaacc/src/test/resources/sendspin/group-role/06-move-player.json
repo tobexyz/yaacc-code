@@ -1,0 +1,26 @@
+{
+  "description": "Moves a player into another group; without group_id it goes to a new group.",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "move_player",
+          "player_id": "kitchen",
+          "group_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8"
+        }
+      }
+    },
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "move_player",
+          "player_id": "kitchen"
+        }
+      }
+    }
+  ]
+}

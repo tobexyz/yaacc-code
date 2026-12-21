@@ -1,0 +1,18 @@
+{
+  "description": "add_player takes no player_id",
+  "expect": "[not]",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "add_player",
+          "host": "a",
+          "port": 1,
+          "player_id": "x"
+        }
+      }
+    }
+  ]
+}

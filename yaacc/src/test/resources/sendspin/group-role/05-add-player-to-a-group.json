@@ -1,0 +1,17 @@
+{
+  "description": "The same, into an existing group.",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "add_player",
+          "host": "kitchen.local",
+          "port": 8928,
+          "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+        }
+      }
+    }
+  ]
+}

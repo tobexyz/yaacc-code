@@ -1,0 +1,17 @@
+{
+  "description": "fields the role does not define are refused",
+  "expect": "[additionalProperties]",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "remove_player",
+          "player_id": "x",
+          "force": true
+        }
+      }
+    }
+  ]
+}
