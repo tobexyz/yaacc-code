@@ -180,6 +180,18 @@ public final class SendspinGroupRules {
      * this phone found too is one line, with the address. This phone itself (a loopback address) is not offered.
      */
     public static List<LinkRow> linkRows(List<SendspinDirectory.Entry> found, GroupMessages.State state, String groupId) {
+        return linkRows(found, state, groupId, null, null);
+    }
+
+    /** The player id with which a server may list its own output (the speaker of the device it runs on): taking it out switches it off. */
+    public static final String LOCAL_PLAYER_ID = "local";
+
+    /**
+     * As above, and a server whose own speaker is switched off ({@code self} is the address this phone reaches the server at): the server's own address is a line
+     * to tick, because adding the address of the server itself is how a controller switches the speaker of the server on (the server lists it as the player
+     * {@link #LOCAL_PLAYER_ID} while it plays). Offered only if the server takes new players and does not list the speaker.
+     */
+    public static List<LinkRow> linkRows(List<SendspinDirectory.Entry> found, GroupMessages.State state, String groupId, Endpoint self, String selfName) {
         List<LinkRow> rows = new ArrayList<>();
         List<SendspinDirectory.Entry> used = new ArrayList<>();
         if (state != null) {
@@ -211,7 +223,27 @@ public final class SendspinGroupRules {
             }
             rows.add(new LinkRow(null, entry.name(), endpoint, LinkStatus.AVAILABLE, null, null, false, canAdd(state)));
         }
+        if (self != null && canAdd(state) && !listsLocalPlayer(state)) {
+            String name = selfName == null || selfName.isEmpty() ? self.host() : selfName;
+            rows.add(new LinkRow(null, name, new Endpoint(self.host(), Endpoint.DEFAULT_PORT, null), LinkStatus.AVAILABLE, null, null, false, true));
+        }
         return rows;
+    }
+
+    private static boolean listsLocalPlayer(GroupMessages.State state) {
+        for (GroupMessages.Group g : state.groups) {
+            for (GroupMessages.Player p : g.players) {
+                if (LOCAL_PLAYER_ID.equals(p.playerId)) {
+                    return true;
+                }
+            }
+        }
+        for (GroupMessages.Pending p : state.pending) {
+            if (LOCAL_PLAYER_ID.equals(p.playerId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** The found player the server's player {@code playerId} named {@code name} is: by host, else by announced name. */
