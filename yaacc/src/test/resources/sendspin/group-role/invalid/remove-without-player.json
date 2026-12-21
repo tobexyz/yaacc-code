@@ -1,0 +1,15 @@
+{
+  "description": "remove_player needs player_id",
+  "expect": "'player_id' is a required property",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "remove_player"
+        }
+      }
+    }
+  ]
+}

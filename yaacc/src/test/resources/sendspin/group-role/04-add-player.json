@@ -1,0 +1,98 @@
+{
+  "description": "The controller asks the server to play to a player it found by mDNS. The server's state shows the player pending, then in a group of its own.",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "add_player",
+          "host": "192.168.1.40",
+          "port": 8928,
+          "path": "/sendspin",
+          "name": "Garage"
+        }
+      }
+    },
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player",
+            "remove_player",
+            "move_player",
+            "rename_group"
+          ],
+          "max_groups": 4,
+          "max_players": 16,
+          "groups": [
+            {
+              "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+              "group_name": "Living room",
+              "playback_state": "playing",
+              "players": [
+                {
+                  "player_id": "kitchen",
+                  "name": "Kitchen speaker",
+                  "removable": true
+                }
+              ]
+            }
+          ],
+          "pending_players": [
+            {
+              "player_id": "garage",
+              "name": "Garage",
+              "state": "connecting"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player",
+            "remove_player",
+            "move_player",
+            "rename_group"
+          ],
+          "max_groups": 4,
+          "max_players": 16,
+          "groups": [
+            {
+              "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+              "group_name": "Living room",
+              "playback_state": "playing",
+              "players": [
+                {
+                  "player_id": "kitchen",
+                  "name": "Kitchen speaker",
+                  "removable": true
+                }
+              ]
+            },
+            {
+              "group_id": "ICEiIyQlJicoKSorLC0uLzAxMjM0NTY3ODk6Ozw9Pj8",
+              "group_name": "Garage",
+              "playback_state": "stopped",
+              "players": [
+                {
+                  "player_id": "garage",
+                  "name": "Garage",
+                  "removable": true
+                }
+              ]
+            }
+          ],
+          "pending_players": []
+        }
+      }
+    }
+  ]
+}

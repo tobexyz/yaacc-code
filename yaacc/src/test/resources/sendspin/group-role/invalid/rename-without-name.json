@@ -1,0 +1,16 @@
+{
+  "description": "rename_group needs group_name",
+  "expect": "'group_name' is a required property",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "rename_group",
+          "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+        }
+      }
+    }
+  ]
+}

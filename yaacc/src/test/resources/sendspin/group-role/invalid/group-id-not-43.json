@@ -1,0 +1,17 @@
+{
+  "description": "group_id is 43 base64url characters",
+  "expect": "[pattern]",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "move_player",
+          "player_id": "x",
+          "group_id": "short"
+        }
+      }
+    }
+  ]
+}

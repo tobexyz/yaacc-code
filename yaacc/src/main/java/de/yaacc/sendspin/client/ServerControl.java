@@ -19,6 +19,7 @@
 package de.yaacc.sendspin.client;
 
 import de.yaacc.sendspin.session.ControllerMessages;
+import de.yaacc.sendspin.session.GroupMessages;
 
 /**
  * What the card of a Sendspin server needs to show it and to control it (issue #325): the state of the group and of the controller role, what
@@ -83,4 +84,29 @@ public interface ServerControl {
 
     /** The uplink of the source role of this connection, or null if the connection was not given one. */
     SourceUplink sourceUplink();
+
+    // ---- the group manager role (_yaacc_group@v1); a control that does not have it keeps the defaults
+
+    /** The state of the groups of the server while the group manager role is active, or null. */
+    default GroupMessages.State groupState() {
+        return null;
+    }
+
+    /** Tells the server to play to a player; false (nothing sent) if the role is not active or the server does not offer {@code add_player}. */
+    default boolean addPlayer(String host, int port, String path, String name, String groupId) {
+        return false;
+    }
+
+    default boolean removePlayer(String playerId) {
+        return false;
+    }
+
+    /** @param groupId the group to move to, null for a group of its own */
+    default boolean movePlayer(String playerId, String groupId) {
+        return false;
+    }
+
+    default boolean renameGroup(String groupId, String groupName) {
+        return false;
+    }
 }

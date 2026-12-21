@@ -1,0 +1,23 @@
+{
+  "description": "every field is carried",
+  "expect": "'max_players' is a required property",
+  "messages": [
+    {
+      "direction": "server-to-client",
+      "type": "server/state",
+      "payload": {
+        "_yaacc_group": {
+          "supported_commands": [
+            "add_player",
+            "remove_player",
+            "move_player",
+            "rename_group"
+          ],
+          "max_groups": 4,
+          "groups": [],
+          "pending_players": []
+        }
+      }
+    }
+  ]
+}

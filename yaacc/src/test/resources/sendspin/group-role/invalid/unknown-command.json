@@ -1,0 +1,15 @@
+{
+  "description": "not a command of this version",
+  "expect": "[enum]",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "dissolve"
+        }
+      }
+    }
+  ]
+}

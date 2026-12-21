@@ -1,0 +1,35 @@
+{
+  "description": "A controller offers the role in client/hello and the server activates it.",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/hello",
+      "payload": {
+        "name": "Phone",
+        "supported_roles": [
+          "controller@v1",
+          "_yaacc_group@v1"
+        ],
+        "supported_pair_methods": {
+          "pairing_psk": {}
+        },
+        "unpaired_access": {
+          "enabled": false
+        }
+      }
+    },
+    {
+      "direction": "server-to-client",
+      "type": "server/activate",
+      "payload": {
+        "activities": [
+          "playback"
+        ],
+        "active_roles": [
+          "controller@v1",
+          "_yaacc_group@v1"
+        ]
+      }
+    }
+  ]
+}

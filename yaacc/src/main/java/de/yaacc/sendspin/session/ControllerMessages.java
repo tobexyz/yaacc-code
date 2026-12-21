@@ -79,9 +79,18 @@ public final class ControllerMessages {
     /** As above; {@code source} adds the source role (the client can feed audio into the server). */
     public static String clientHello(String name, String productName, String softwareVersion, boolean unpairedAccess,
                                      de.yaacc.sendspin.pairing.CodePairingClient.Offer codes, boolean source) {
+        return clientHello(name, productName, softwareVersion, unpairedAccess, codes, source, false);
+    }
+
+    /** As above; {@code group} adds the group manager role {@code _yaacc_group@v1} (the client can manage the players of a server that offers it). */
+    public static String clientHello(String name, String productName, String softwareVersion, boolean unpairedAccess,
+                                     de.yaacc.sendspin.pairing.CodePairingClient.Offer codes, boolean source, boolean group) {
         List<String> roles = new java.util.ArrayList<>(ROLES);
         if (source) {
             roles.add(SourceMessages.ROLE);
+        }
+        if (group) {
+            roles.add(GroupMessages.ROLE); // a role of this application: a server that does not know it does not activate it
         }
         JSONObject payload = SendspinMessages.json("name", name, "supported_roles", new JSONArray(roles),
                 "supported_pair_methods", CodePairingMessages.pairMethods(codes),
@@ -430,11 +439,17 @@ public final class ControllerMessages {
         public final ControllerState controller;
         public final Metadata metadata;
         public final Color color;
+        /** The state of the group manager role, or null if the message has none or the object broke a rule of the role (see {@link #hasGroupObject}). */
+        public final GroupMessages.State group;
+        /** True if the message had an {@code _yaacc_group} object, valid or not: a bad one leaves the state that was told before. */
+        public final boolean hasGroupObject;
 
-        ServerState(ControllerState controller, Metadata metadata, Color color) {
+        ServerState(ControllerState controller, Metadata metadata, Color color, GroupMessages.State group, boolean hasGroupObject) {
             this.controller = controller;
             this.metadata = metadata;
             this.color = color;
+            this.group = group;
+            this.hasGroupObject = hasGroupObject;
         }
     }
 
@@ -464,7 +479,10 @@ public final class ControllerMessages {
             color = new Color(SendspinMessages.longInteger(o, "timestamp", 0, Long.MAX_VALUE / 4), rgb(o, "background_dark"),
                     rgb(o, "background_light"), rgb(o, "primary"), rgb(o, "accent"), rgb(o, "on_dark"), rgb(o, "on_light"));
         }
-        return new ServerState(controller, metadata, color);
+        // the object of an application-specific role is never a reason to end the connection: a bad one is ignored
+        boolean hasGroup = p.has(GroupMessages.KEY);
+        GroupMessages.State group = hasGroup ? GroupMessages.parseState(p.optJSONObject(GroupMessages.KEY)) : null;
+        return new ServerState(controller, metadata, color, group, hasGroup);
     }
 
     /** A colour {@code [R, G, B]} of integers 0 to 255, or null if the key is absent. */

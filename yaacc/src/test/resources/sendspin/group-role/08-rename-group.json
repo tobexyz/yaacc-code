@@ -1,0 +1,16 @@
+{
+  "description": "Renames a group; the players of the group get a group/update.",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "rename_group",
+          "group_id": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+          "group_name": "Downstairs"
+        }
+      }
+    }
+  ]
+}

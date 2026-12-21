@@ -1,0 +1,28 @@
+{
+  "description": "the server activates the role only for a client that listed it",
+  "expect": "did not list it",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/hello",
+      "payload": {
+        "name": "x",
+        "supported_roles": [
+          "controller@v1"
+        ]
+      }
+    },
+    {
+      "direction": "server-to-client",
+      "type": "server/activate",
+      "payload": {
+        "activities": [
+          "playback"
+        ],
+        "active_roles": [
+          "_yaacc_group@v1"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "description": "port is 1-65535",
+  "expect": "[maximum]",
+  "messages": [
+    {
+      "direction": "client-to-server",
+      "type": "client/command",
+      "payload": {
+        "_yaacc_group": {
+          "command": "add_player",
+          "host": "a",
+          "port": 70000
+        }
+      }
+    }
+  ]
+}

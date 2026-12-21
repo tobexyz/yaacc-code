@@ -84,8 +84,11 @@ public class ControllerSessionTest {
         session.start();
         server = s.get(5, TimeUnit.SECONDS).channel;
         server.sendJson(SendspinMessages.serverHello("Music Assistant"));
-        assertEquals("client/hello", nextJson().type());
+        lastHello = nextJson();
+        assertEquals("client/hello", lastHello.type());
     }
+
+    private Envelope lastHello;
 
     /** The next message, without the clock bursts of the session (they run beside everything else). */
     private Envelope nextJson() throws Exception {
@@ -467,5 +470,137 @@ public class ControllerSessionTest {
         Envelope state = nextJson();
         assertEquals("client/state", state.type());
         assertTrue(state.payload().has("artwork"));
+    }
+
+    // ------------------------------------------------------------------ the group manager role (_yaacc_group@v1)
+
+    private static final String GROUP_ID = "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8";
+    private static final String ROLES_WITH_GROUP = "[\"controller@v1\",\"metadata@v1\",\"_yaacc_group@v1\"]";
+
+    private static String groupState(String commands, String playerId) {
+        return "{\"type\":\"server/state\",\"payload\":{\"_yaacc_group\":{\"supported_commands\":" + commands
+                + ",\"max_groups\":1,\"max_players\":8,\"groups\":[{\"group_id\":\"" + GROUP_ID + "\",\"group_name\":\"Home\","
+                + "\"playback_state\":\"stopped\",\"players\":[{\"player_id\":\"" + playerId + "\",\"name\":\"Kitchen\",\"removable\":true}]}],"
+                + "\"pending_players\":[]}}}";
+    }
+
+    private void awaitGroupState() throws Exception {
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (session.groupState() == null && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+    }
+
+    private void becomeActiveWithGroup() throws Exception {
+        connect(true);
+        activate("[]", ROLES_WITH_GROUP);
+        assertEquals("client/state", nextJson().type());
+        awaitPhase(ControllerSession.Phase.ACTIVE);
+        server.sendJson(groupState("[\"add_player\",\"remove_player\"]", "kitchen"));
+        awaitGroupState();
+    }
+
+    @Test
+    public void theHelloListsTheGroupManagerRole() throws Exception {
+        connect(true);
+        String roles = lastHello.payload().getJSONArray("supported_roles").toString();
+        assertTrue(roles, roles.contains("_yaacc_group@v1"));
+        assertTrue(roles, roles.contains("controller@v1"));
+    }
+
+    @Test
+    public void theStateOfTheGroupRoleIsReadWhenTheRoleIsActive() throws Exception {
+        becomeActiveWithGroup();
+        de.yaacc.sendspin.session.GroupMessages.State state = session.groupState();
+        assertNotNull(state);
+        assertEquals("kitchen", state.groups.get(0).players.get(0).playerId);
+        assertTrue(state.supports("add_player"));
+    }
+
+    @Test
+    public void aStateOfTheGroupRoleIsIgnoredWhileTheRoleIsNotActive() throws Exception {
+        becomeActive(); // the server did not activate the role
+        server.sendJson(groupState("[\"add_player\"]", "kitchen"));
+        server.sendJson(controllerState(36, "[\"play\"]")); // a later message: when it is read, the group state has been seen
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (session.controller().volume != 36 && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertNull(session.groupState());
+        assertFalse(session.addPlayer("10.0.0.5", 8928, null, null, null));
+    }
+
+    @Test
+    public void aCommandOfTheGroupRoleIsSentIfTheServerOffersIt() throws Exception {
+        becomeActiveWithGroup();
+        assertTrue(session.addPlayer("10.0.0.5", 8928, null, "Garage", GROUP_ID));
+        Envelope command = nextJson();
+        assertEquals("client/command", command.type());
+        JSONObject o = command.payload().getJSONObject("_yaacc_group");
+        assertEquals("add_player", o.getString("command"));
+        assertEquals("10.0.0.5", o.getString("host"));
+        assertEquals(8928, o.getInt("port"));
+        assertEquals("Garage", o.getString("name"));
+        assertEquals(GROUP_ID, o.getString("group_id"));
+        assertTrue(session.removePlayer("kitchen"));
+        assertEquals("remove_player", nextJson().payload().getJSONObject("_yaacc_group").getString("command"));
+    }
+
+    @Test
+    public void aCommandThatTheServerDoesNotOfferIsNotSent() throws Exception {
+        becomeActiveWithGroup(); // add_player and remove_player only
+        assertFalse(session.movePlayer("kitchen", null));
+        assertFalse(session.renameGroup(GROUP_ID, "Lounge"));
+        assertTrue(session.removePlayer("kitchen"));
+        assertEquals("the refused commands wrote nothing", "remove_player", nextJson().payload().getJSONObject("_yaacc_group").getString("command"));
+    }
+
+    @Test
+    public void theCommandsFollowTheLatestState() throws Exception {
+        becomeActiveWithGroup();
+        server.sendJson(groupState("[\"remove_player\"]", "kitchen"));
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (session.groupState().supports("add_player") && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertFalse(session.addPlayer("10.0.0.5", 8928, null, null, null));
+        assertTrue(session.removePlayer("kitchen"));
+    }
+
+    @Test
+    public void aBadStateKeepsTheLastGoodOneAndTheSessionGoesOn() throws Exception {
+        becomeActiveWithGroup();
+        server.sendJson(groupState("[\"add_player\"]", "kitchen").replace("\"max_groups\":1", "\"max_groups\":0"));
+        server.sendJson(controllerState(41, "[\"play\"]"));
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while ((session.controller() == null || session.controller().volume != 41) && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertEquals(ControllerSession.Phase.ACTIVE, session.phase());
+        assertTrue("the last good state stays", session.groupState().supports("remove_player"));
+    }
+
+    @Test
+    public void aServerThatTakesTheRoleBackTakesTheStateWithIt() throws Exception {
+        becomeActiveWithGroup();
+        activate("[]", ROLES);
+        long deadline = System.nanoTime() + 5_000_000_000L;
+        while (session.groupState() != null && System.nanoTime() < deadline) {
+            Thread.sleep(10);
+        }
+        assertNull(session.groupState());
+        assertFalse(session.removePlayer("kitchen"));
+    }
+
+    @Test
+    public void theGroupRoleAloneKeepsTheSessionUsable() throws Exception {
+        connect(true);
+        activate("[]", "[\"_yaacc_group@v1\"]");
+        assertEquals("client/state", nextJson().type()); // active: the client says it is available
+        server.sendJson(groupState("[\"remove_player\"]", "kitchen"));
+        awaitGroupState();
+        assertNotNull(session.groupState());
+        assertTrue(session.removePlayer("kitchen"));
+        assertEquals("client/command", nextJson().type());
     }
 }
