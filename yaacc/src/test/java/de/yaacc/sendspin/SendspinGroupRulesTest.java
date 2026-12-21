@@ -22,6 +22,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 import de.yaacc.sendspin.discovery.SendspinDirectory;
 import de.yaacc.sendspin.hub.Endpoint;
@@ -117,16 +118,122 @@ public class SendspinGroupRulesTest {
         assertNull(SendspinGroupRules.parseAddress(null));
     }
 
+    // ------------------------------------------------------------------ the link sheet of a server card: ticks like the link sheet of a player
+
+    private static SendspinGroupRules.LinkRow rowOf(List<SendspinGroupRules.LinkRow> rows, String key) {
+        for (SendspinGroupRules.LinkRow r : rows) {
+            if (key.equals(r.playerId) || (r.endpoint != null && key.equals(r.endpoint.host()))) {
+                return r;
+            }
+        }
+        return null;
+    }
+
     @Test
-    public void theSignatureChangesWithWhatTheSheetShows() throws Exception {
-        String a = SendspinGroupRules.signature(state("[\"add_player\"]", 1, "[" + group(GROUP_A, "Home", player("k", "K", true)) + "]", "[]"));
-        String same = SendspinGroupRules.signature(state("[\"add_player\"]", 1, "[" + group(GROUP_A, "Home", player("k", "K", true)) + "]", "[]"));
-        String moreCommands = SendspinGroupRules.signature(state("[\"add_player\",\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("k", "K", true)) + "]", "[]"));
-        String pending = SendspinGroupRules.signature(state("[\"add_player\"]", 1, "[" + group(GROUP_A, "Home", player("k", "K", true)) + "]",
-                "[{\"player_id\":\"x\",\"state\":\"connecting\"}]"));
-        assertEquals(a, same);
-        assertFalse(a.equals(moreCommands));
-        assertFalse(a.equals(pending));
-        assertEquals("", SendspinGroupRules.signature(null));
+    public void theRowsAreThePlayersOfTheServerAndTheOnesFoundOnTheNetwork() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\",\"move_player\"]", 4,
+                "[" + group(GROUP_A, "Home", player("kitchen", "Kitchen speaker", true), player("hall", "Hall", false)) + ","
+                        + group(GROUP_B, "Bed", player("bedroom", "Bedroom", true)) + "]",
+                "[{\"player_id\":\"garage\",\"state\":\"error\",\"error\":\"no route\"},{\"player_id\":\"attic\",\"state\":\"connecting\"}]");
+        List<SendspinDirectory.Entry> found = Arrays.asList(found("kitchen", "Kitchen speaker"), found("192.168.1.9", "Cellar"),
+                found("127.0.0.1", "This phone"));
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(found, s, GROUP_A);
+        assertEquals(6, rows.size()); // kitchen, hall, bedroom, garage, attic and the cellar (this phone is not offered)
+        SendspinGroupRules.LinkRow kitchen = rowOf(rows, "kitchen");
+        assertEquals(SendspinGroupRules.LinkStatus.IN_GROUP, kitchen.status);
+        assertTrue(kitchen.ticked);
+        assertTrue("the player the server has and the phone found are one row, with the address", kitchen.endpoint != null);
+        SendspinGroupRules.LinkRow hall = rowOf(rows, "hall");
+        assertTrue(hall.ticked);
+        assertFalse("a player that dialled the server itself cannot be taken out", hall.canChange);
+        SendspinGroupRules.LinkRow bed = rowOf(rows, "bedroom");
+        assertEquals(SendspinGroupRules.LinkStatus.IN_OTHER_GROUP, bed.status);
+        assertEquals("Bed", bed.otherGroupName);
+        assertFalse(bed.ticked);
+        assertTrue("it can be moved: the server offers move_player", bed.canChange);
+        assertEquals(SendspinGroupRules.LinkStatus.FAILED, rowOf(rows, "garage").status);
+        assertEquals("no route", rowOf(rows, "garage").error);
+        assertTrue(rowOf(rows, "garage").ticked);
+        assertEquals(SendspinGroupRules.LinkStatus.CONNECTING, rowOf(rows, "attic").status);
+        SendspinGroupRules.LinkRow cellar = rowOf(rows, "192.168.1.9");
+        assertEquals(SendspinGroupRules.LinkStatus.AVAILABLE, cellar.status);
+        assertFalse(cellar.ticked);
+        assertTrue(cellar.canChange);
+        assertNull(cellar.playerId);
+    }
+
+    @Test
+    public void aPlayerInAnotherGroupCannotBeMovedWhenTheServerDoesNotOfferIt() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\"]", 4,
+                "[" + group(GROUP_A, "Home", player("a", "A", true)) + "," + group(GROUP_B, "Bed", player("b", "B", true)) + "]", "[]");
+        assertFalse(rowOf(SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A), "b").canChange);
+    }
+
+    @Test
+    public void withoutAddNothingIsOfferedToAdd() throws Exception {
+        GroupMessages.State s = state("[\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("a", "A", true)) + "]", "[]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(Arrays.asList(found("192.168.1.9", "Cellar")), s, GROUP_A);
+        assertFalse(rowOf(rows, "192.168.1.9").canChange);
+        assertTrue(rowOf(rows, "a").canChange);
+    }
+
+    @Test
+    public void applyingTheTicksAddsRemovesAndMoves() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\",\"move_player\"]", 4,
+                "[" + group(GROUP_A, "Home", player("kitchen", "Kitchen", true), player("hall", "Hall", false)) + ","
+                        + group(GROUP_B, "Bed", player("bedroom", "Bedroom", true)) + "]",
+                "[{\"player_id\":\"garage\",\"state\":\"connecting\"}]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(Arrays.asList(found("192.168.1.9", "Cellar")), s, GROUP_A);
+        java.util.Set<String> ticked = new java.util.HashSet<>(Arrays.asList("hall", "bedroom", "192.168.1.9")); // kitchen and garage unticked
+        List<SendspinGroupRules.Change> changes = SendspinGroupRules.changes(rows, ticked, GROUP_A);
+        assertEquals(4, changes.size());
+        int adds = 0, removes = 0, moves = 0;
+        for (SendspinGroupRules.Change c : changes) {
+            switch (c.kind) {
+                case ADD:
+                    adds++;
+                    assertEquals("192.168.1.9", c.endpoint.host());
+                    assertEquals("Cellar", c.name);
+                    assertEquals(GROUP_A, c.groupId);
+                    break;
+                case REMOVE:
+                    removes++;
+                    assertTrue(c.playerId.equals("kitchen") || c.playerId.equals("garage"));
+                    break;
+                case MOVE:
+                    moves++;
+                    assertEquals("bedroom", c.playerId);
+                    assertEquals(GROUP_A, c.groupId);
+                    break;
+                default:
+                    fail();
+            }
+        }
+        assertEquals(1, adds);
+        assertEquals(2, removes);
+        assertEquals(1, moves);
+    }
+
+    @Test
+    public void nothingChangesWhenTheTicksAreAsTheyWere() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("a", "A", true)) + "]", "[]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A);
+        assertTrue(SendspinGroupRules.changes(rows, new java.util.HashSet<>(Arrays.asList("a")), GROUP_A).isEmpty());
+    }
+
+    @Test
+    public void aPlayerThatCannotBeChangedIsLeftAloneWhateverTheTick() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("hall", "Hall", false)) + "]", "[]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A);
+        assertTrue(SendspinGroupRules.changes(rows, new java.util.HashSet<String>(), GROUP_A).isEmpty());
+    }
+
+    @Test
+    public void aNewPlayerOfAServerWithoutAGroupGetsNoGroupId() throws Exception {
+        GroupMessages.State s = state("[\"add_player\"]", 1, "[]", "[]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(Arrays.asList(found("192.168.1.9", "Cellar")), s, null);
+        List<SendspinGroupRules.Change> changes = SendspinGroupRules.changes(rows, new java.util.HashSet<>(Arrays.asList("192.168.1.9")), null);
+        assertEquals(1, changes.size());
+        assertNull(changes.get(0).groupId);
     }
 }

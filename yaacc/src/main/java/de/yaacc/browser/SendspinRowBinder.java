@@ -533,6 +533,13 @@ final class SendspinRowBinder {
             views.yxcText.setOnClickListener(null); // the gear opens the sheet; a recycled row must not keep the tap of another card
             views.yxcText.setClickable(false);
         }
+        if (views.yxcToggle != null) {
+            // the link icon of the other cards: on the card of a server that offers the group manager role it opens the sheet with a tick for each player
+            boolean links = session != null && session.groupState() != null;
+            views.yxcToggle.setVisibility(links ? View.VISIBLE : View.GONE);
+            views.yxcToggle.setContentDescription(context.getString(R.string.sendspin_row_link));
+            views.yxcToggle.setOnClickListener(links ? v -> SendspinServerLinkSheet.show(context, device) : null);
+        }
         ControllerMessages.ControllerState controller = session == null ? null : session.controller();
         String id = device.getReceiverId();
         long now = SystemClock.elapsedRealtime();
