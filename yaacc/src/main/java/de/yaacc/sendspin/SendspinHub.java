@@ -1297,10 +1297,10 @@ public final class SendspinHub implements SendspinReceiverSource {
         return directory.snapshot();
     }
 
-    /** True if the server at this address announced the YAACC id (it is the server of another YAACC phone). */
+    /** True if the server at this address takes the controller of this phone beside its player: it announced the YAACC id (the server of another YAACC phone) or {@code parallel=1}. */
     private boolean isYaaccServer(Endpoint endpoint) {
         for (SendspinDirectory.Entry entry : serverDirectory.snapshot()) {
-            if (entry.yaacc() != null && keyOf(entry.endpoint()).equals(keyOf(endpoint))) {
+            if ((entry.yaacc() != null || entry.parallelConnections()) && keyOf(entry.endpoint()).equals(keyOf(endpoint))) {
                 return true;
             }
         }

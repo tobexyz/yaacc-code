@@ -34,10 +34,11 @@ public final class ControllerYield {
 
     /**
      * @param serverId       the id the server gave in its {@code server/init}
-     * @param yaaccServer    true if the server is a YAACC server (it announces the YAACC id)
+     * @param keepsBoth      true if the server keeps the controller connection beside the player connection of this phone: the server of another YAACC phone
+     *                       (it announces the YAACC id) or any server that announces {@code parallel=1}, such as the ESP multiroom server
      * @param playerServers  the ids of the servers that are connected to this phone's player
      */
-    public static boolean shouldYield(String serverId, boolean yaaccServer, Collection<String> playerServers) {
-        return !yaaccServer && serverId != null && !serverId.isEmpty() && playerServers.contains(serverId);
+    public static boolean shouldYield(String serverId, boolean keepsBoth, Collection<String> playerServers) {
+        return !keepsBoth && serverId != null && !serverId.isEmpty() && playerServers.contains(serverId);
     }
 }

@@ -41,11 +41,22 @@ public final class SendspinServiceTxt {
     private final String path;
     private final String name;
     private final String yaacc;
+    private final boolean parallel;
 
-    private SendspinServiceTxt(String path, String name, String yaacc) {
+    private SendspinServiceTxt(String path, String name, String yaacc, boolean parallel) {
         this.path = path;
         this.name = name;
         this.yaacc = yaacc;
+        this.parallel = parallel;
+    }
+
+    /**
+     * True if the announcement says {@code parallel=1}: the server takes the player and the controller of one client side by side (a connection for
+     * each address), as the server of another YAACC phone does, and does not replace the older connection of a client id. A server that says nothing
+     * keeps one connection per client id (Music Assistant does), so this phone's controller stays away from it while its player is connected.
+     */
+    public boolean parallelConnections() {
+        return parallel;
     }
 
     /**
@@ -74,6 +85,7 @@ public final class SendspinServiceTxt {
         String path = Endpoint.DEFAULT_PATH;
         String name = "";
         String yaacc = null;
+        boolean parallel = false;
         if (attributes != null) {
             byte[] rawPath = find(attributes, "path");
             if (rawPath != null) {
@@ -88,13 +100,15 @@ public final class SendspinServiceTxt {
                 String text = decode(rawName);
                 name = text == null ? "" : SendspinRowText.clean(text);
             }
+            byte[] rawParallel = find(attributes, "parallel");
+            parallel = rawParallel != null && "1".equals(decode(rawParallel));
             byte[] rawId = find(attributes, "yaacc");
             if (rawId != null) {
                 String text = decode(rawId);
                 yaacc = text != null && text.matches("[A-Za-z0-9_-]{1,64}") ? text : null;
             }
         }
-        return new SendspinServiceTxt(path, name, yaacc);
+        return new SendspinServiceTxt(path, name, yaacc, parallel);
     }
 
     private static byte[] find(Map<String, byte[]> attributes, String key) {
