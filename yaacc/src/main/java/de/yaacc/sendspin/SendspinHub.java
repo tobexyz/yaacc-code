@@ -1292,6 +1292,11 @@ public final class SendspinHub implements SendspinReceiverSource {
         return ids;
     }
 
+    /** The players this phone found on the network (mDNS), for the players sheet of a server that offers the group manager role. */
+    public List<SendspinDirectory.Entry> discoveredPlayers() {
+        return directory.snapshot();
+    }
+
     /** True if the server at this address announced the YAACC id (it is the server of another YAACC phone). */
     private boolean isYaaccServer(Endpoint endpoint) {
         for (SendspinDirectory.Entry entry : serverDirectory.snapshot()) {
