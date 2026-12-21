@@ -236,4 +236,25 @@ public class SendspinDiscoveryTest {
         assertFalse(SendspinServiceType.matches(null, SendspinServiceType.SERVER_TYPE));
         assertTrue("the old check still means a player", SendspinServiceType.isSendspin("_sendspin._tcp."));
     }
+
+    // ------------------------------------------------------------------ a server that takes the player and the controller of one phone side by side
+
+    @Test
+    public void aServerThatAnnouncesParallelConnectionsIsKnownAsOne() {
+        assertTrue(SendspinServiceTxt.parse(txt("path", "/sendspin", "parallel", "1")).parallelConnections());
+        assertFalse(SendspinServiceTxt.parse(txt("path", "/sendspin")).parallelConnections());
+        assertFalse(SendspinServiceTxt.parse(txt("parallel", "0")).parallelConnections());
+        assertFalse(SendspinServiceTxt.parse(txt("parallel", "yes please")).parallelConnections()); // only the value 1
+        assertFalse(SendspinServiceTxt.parse(null).parallelConnections());
+    }
+
+    @Test
+    public void theDirectoryKeepsTheMarkOfAServer() throws Exception {
+        SendspinDirectory directory = new SendspinDirectory(() -> 0L, 30_000L);
+        directory.serviceFound("a", "ESP", ip(192, 168, 0, 9), 8927, SendspinServiceTxt.parse(txt("name", "ESP", "parallel", "1")));
+        directory.serviceFound("b", "Other", ip(192, 168, 0, 8), 8927, SendspinServiceTxt.parse(txt("name", "Other")));
+        for (SendspinDirectory.Entry e : directory.snapshot()) {
+            assertEquals(e.name().equals("ESP"), e.parallelConnections());
+        }
+    }
 }

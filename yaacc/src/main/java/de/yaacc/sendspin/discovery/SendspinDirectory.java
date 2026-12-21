@@ -55,6 +55,7 @@ public final class SendspinDirectory {
         private final String name;
         private final String yaacc;
         private final String instanceName;
+        private final boolean parallel;
 
         public Entry(Endpoint endpoint, String name) {
             this(endpoint, name, null);
@@ -65,10 +66,20 @@ public final class SendspinDirectory {
         }
 
         public Entry(Endpoint endpoint, String name, String yaacc, String instanceName) {
+            this(endpoint, name, yaacc, instanceName, false);
+        }
+
+        public Entry(Endpoint endpoint, String name, String yaacc, String instanceName, boolean parallel) {
             this.endpoint = endpoint;
             this.name = name;
             this.yaacc = yaacc;
             this.instanceName = instanceName;
+            this.parallel = parallel;
+        }
+
+        /** True if the announcement says that the server takes the player and the controller of one client side by side (see {@link SendspinServiceTxt#parallelConnections()}). */
+        public boolean parallelConnections() {
+            return parallel;
         }
 
         /**
@@ -104,13 +115,15 @@ public final class SendspinDirectory {
         final String name;
         final String yaacc;
         final String instanceName;
+        final boolean parallel;
         long lostAt; // 0 while the service is present
 
-        Node(Endpoint endpoint, String name, String yaacc, String instanceName) {
+        Node(Endpoint endpoint, String name, String yaacc, String instanceName, boolean parallel) {
             this.endpoint = endpoint;
             this.name = name;
             this.yaacc = yaacc;
             this.instanceName = instanceName;
+            this.parallel = parallel;
         }
     }
 
@@ -170,8 +183,9 @@ public final class SendspinDirectory {
             } else {
                 // a service that comes back inside its grace period shows nothing new
                 changed = dropped || old == null || !old.endpoint.equals(endpoint) || !old.name.equals(name)
-                        || !java.util.Objects.equals(old.yaacc, txt.yaacc()) || !java.util.Objects.equals(old.instanceName, serviceName);
-                nodes.put(serviceId, new Node(endpoint, name, txt.yaacc(), serviceName));
+                        || !java.util.Objects.equals(old.yaacc, txt.yaacc()) || !java.util.Objects.equals(old.instanceName, serviceName)
+                        || old.parallel != txt.parallelConnections();
+                nodes.put(serviceId, new Node(endpoint, name, txt.yaacc(), serviceName, txt.parallelConnections()));
             }
         }
         if (changed) {
@@ -228,7 +242,7 @@ public final class SendspinDirectory {
                 String key = node.endpoint.host() + ":" + node.endpoint.port();
                 Entry existing = byEndpoint.get(key);
                 if (existing == null || existing.name().isEmpty()) {
-                    byEndpoint.put(key, new Entry(node.endpoint, node.name, node.yaacc, node.instanceName));
+                    byEndpoint.put(key, new Entry(node.endpoint, node.name, node.yaacc, node.instanceName, node.parallel));
                 }
             }
             result.addAll(byEndpoint.values());

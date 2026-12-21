@@ -55,4 +55,11 @@ public class ControllerYieldTest {
         assertFalse(ControllerYield.shouldYield(null, false, Collections.singletonList("server-1")));
         assertFalse(ControllerYield.shouldYield("", false, Collections.singletonList("")));
     }
+
+    @Test
+    public void aServerThatKeepsBothConnectionsIsNotAvoidedWhateverItIs() {
+        // the ESP multiroom server announces parallel=1: its controller connection (the phone dials it) and its player connection (it dials the phone) are two connections
+        // of one client id that it does not make one of; the card then keeps the controller, with the link button and the volume
+        assertFalse(ControllerYield.shouldYield("esp-server", true, Arrays.asList("esp-server", "other")));
+    }
 }
