@@ -770,24 +770,16 @@
     <string name="snapcast_server_notification_title">Snapcast 服务器</string>
     <string name="snapcast_server_notification_text">已连接的客户端：%1$d</string>
     <string name="snapcast_server_stop">停用</string>
-    <string name="sendspin_group_players">播放器…</string>
     <string name="sendspin_group_title">%1$s 的播放器</string>
-    <string name="sendspin_group_gone">服务器不再在此管理其播放器。</string>
-    <string name="sendspin_group_empty">服务器尚未向任何播放器播放。</string>
     <string name="sendspin_group_unnamed">分组</string>
-    <string name="sendspin_group_pending">正在连接</string>
     <string name="sendspin_group_connecting">正在连接…</string>
     <string name="sendspin_group_failed">失败：%1$s</string>
-    <string name="sendspin_group_remove">移除</string>
-    <string name="sendspin_group_move">移动…</string>
-    <string name="sendspin_group_move_title">将 %1$s 移到</string>
-    <string name="sendspin_group_new_group">单独的分组</string>
     <string name="sendspin_group_rename">重命名分组…</string>
     <string name="sendspin_group_rename_title">重命名分组</string>
     <string name="sendspin_group_add">添加播放器…</string>
     <string name="sendspin_group_add_title">添加播放器</string>
     <string name="sendspin_group_add_button">添加</string>
-    <string name="sendspin_group_found">在网络中找到</string>
     <string name="sendspin_group_address_hint">地址，例如 192.168.1.20 或 名称:8928</string>
     <string name="sendspin_group_bad_address">这不是有效的地址。</string>
+    <string name="sendspin_group_message">勾选服务器同时播放的播放器。勾选会把播放器添加到服务器，取消勾选则移除。</string>
 </resources>

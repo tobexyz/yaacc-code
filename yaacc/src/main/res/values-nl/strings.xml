@@ -774,24 +774,16 @@
     <string name="snapcast_server_notification_title">Snapcast-server</string>
     <string name="snapcast_server_notification_text">Verbonden clients: %1$d</string>
     <string name="snapcast_server_stop">Deactiveren</string>
-    <string name="sendspin_group_players">Spelers…</string>
     <string name="sendspin_group_title">Spelers van %1$s</string>
-    <string name="sendspin_group_gone">De server beheert zijn spelers hier niet meer.</string>
-    <string name="sendspin_group_empty">De server speelt nog op geen enkele speler.</string>
     <string name="sendspin_group_unnamed">Groep</string>
-    <string name="sendspin_group_pending">Wordt verbonden</string>
     <string name="sendspin_group_connecting">verbinden…</string>
     <string name="sendspin_group_failed">mislukt: %1$s</string>
-    <string name="sendspin_group_remove">Verwijderen</string>
-    <string name="sendspin_group_move">Verplaatsen…</string>
-    <string name="sendspin_group_move_title">%1$s verplaatsen naar</string>
-    <string name="sendspin_group_new_group">Een eigen groep</string>
     <string name="sendspin_group_rename">Groep hernoemen…</string>
     <string name="sendspin_group_rename_title">Groep hernoemen</string>
     <string name="sendspin_group_add">Speler toevoegen…</string>
     <string name="sendspin_group_add_title">Een speler toevoegen</string>
     <string name="sendspin_group_add_button">Toevoegen</string>
-    <string name="sendspin_group_found">Gevonden op het netwerk</string>
     <string name="sendspin_group_address_hint">Adres, bijv. 192.168.1.20 of naam:8928</string>
     <string name="sendspin_group_bad_address">Dat is geen adres.</string>
+    <string name="sendspin_group_message">Vink de spelers aan waarop de server samen afspeelt. Aanvinken voegt een speler toe aan de server, uitvinken haalt hem eraan.</string>
 </resources>

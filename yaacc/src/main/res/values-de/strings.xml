@@ -774,24 +774,16 @@
     <string name="snapcast_server_notification_title">Snapcast-Server</string>
     <string name="snapcast_server_notification_text">Verbundene Clients: %1$d</string>
     <string name="snapcast_server_stop">Deaktivieren</string>
-    <string name="sendspin_group_players">Player …</string>
     <string name="sendspin_group_title">Player von %1$s</string>
-    <string name="sendspin_group_gone">Der Server verwaltet seine Player hier nicht mehr.</string>
-    <string name="sendspin_group_empty">Der Server spielt noch auf keinem Player.</string>
     <string name="sendspin_group_unnamed">Gruppe</string>
-    <string name="sendspin_group_pending">Wird verbunden</string>
     <string name="sendspin_group_connecting">verbindet …</string>
     <string name="sendspin_group_failed">fehlgeschlagen: %1$s</string>
-    <string name="sendspin_group_remove">Entfernen</string>
-    <string name="sendspin_group_move">Verschieben …</string>
-    <string name="sendspin_group_move_title">%1$s verschieben nach</string>
-    <string name="sendspin_group_new_group">Eigene Gruppe</string>
     <string name="sendspin_group_rename">Gruppe umbenennen …</string>
     <string name="sendspin_group_rename_title">Gruppe umbenennen</string>
     <string name="sendspin_group_add">Player hinzufügen …</string>
     <string name="sendspin_group_add_title">Player hinzufügen</string>
     <string name="sendspin_group_add_button">Hinzufügen</string>
-    <string name="sendspin_group_found">Im Netzwerk gefunden</string>
     <string name="sendspin_group_address_hint">Adresse, z. B. 192.168.1.20 oder name:8928</string>
     <string name="sendspin_group_bad_address">Das ist keine Adresse.</string>
+    <string name="sendspin_group_message">Setze einen Haken bei den Playern, auf denen der Server gemeinsam spielt. Ein Haken fügt einen Player dem Server hinzu, ohne Haken wird er entfernt.</string>
 </resources>

@@ -128,21 +128,164 @@ public final class SendspinGroupRules {
         return text == null ? null : SendspinAddress.parse(text.trim());
     }
 
-    /** What the sheet shows, as one text: when it changes the sheet is built again. */
-    public static String signature(GroupMessages.State state) {
-        if (state == null) {
-            return "";
+    // ------------------------------------------------------------------ the link sheet of a server card (ticks, as the link sheet of a player)
+
+    public enum LinkStatus {
+        /** In the group the sheet shows. */
+        IN_GROUP,
+        /** In another group of the server. */
+        IN_OTHER_GROUP,
+        /** The server is connecting to it. */
+        CONNECTING,
+        /** The server could not connect to it. */
+        FAILED,
+        /** Found on the network, not on the server. */
+        AVAILABLE
+    }
+
+    /** One line of the sheet: a player of the server, or one this phone found that the server does not have. */
+    public static final class LinkRow {
+        /** The id the server gives the player, or null for a player that is not on the server. */
+        public final String playerId;
+        public final String name;
+        /** Where to reach the player (for {@code add_player}); null for a player of the server that this phone did not find. */
+        public final Endpoint endpoint;
+        public final LinkStatus status;
+        public final String otherGroupName;
+        public final String error;
+        public final boolean ticked;
+        /** False if the server offers nothing that changes this line (the tick is shown but not changeable). */
+        public final boolean canChange;
+
+        LinkRow(String playerId, String name, Endpoint endpoint, LinkStatus status, String otherGroupName, String error, boolean ticked, boolean canChange) {
+            this.playerId = playerId;
+            this.name = name == null ? "" : name;
+            this.endpoint = endpoint;
+            this.status = status;
+            this.otherGroupName = otherGroupName;
+            this.error = error;
+            this.ticked = ticked;
+            this.canChange = canChange;
         }
-        StringBuilder b = new StringBuilder(state.supportedCommands.toString()).append('|').append(state.maxGroups).append('|').append(state.maxPlayers);
-        for (GroupMessages.Group g : state.groups) {
-            b.append("#").append(g.groupId).append(',').append(g.groupName).append(',').append(g.playing);
-            for (GroupMessages.Player p : g.players) {
-                b.append(';').append(p.playerId).append(',').append(p.name).append(',').append(p.removable);
+
+        /** What identifies the line in a set of ticks. */
+        public String key() {
+            return playerId != null ? playerId : endpoint.host();
+        }
+    }
+
+    /**
+     * The lines of the link sheet of a server for the group {@code groupId} (null: the server has none): the players of the server (the players of
+     * that group are ticked, the pending ones too), then the players this phone found that the server does not have. A player the server has that
+     * this phone found too is one line, with the address. This phone itself (a loopback address) is not offered.
+     */
+    public static List<LinkRow> linkRows(List<SendspinDirectory.Entry> found, GroupMessages.State state, String groupId) {
+        List<LinkRow> rows = new ArrayList<>();
+        List<SendspinDirectory.Entry> used = new ArrayList<>();
+        if (state != null) {
+            for (GroupMessages.Group g : state.groups) {
+                boolean here = g.groupId.equals(groupId);
+                for (GroupMessages.Player p : g.players) {
+                    SendspinDirectory.Entry entry = match(found, p.playerId, p.name);
+                    if (entry != null) {
+                        used.add(entry);
+                    }
+                    boolean can = here ? canRemove(state, p) : canMove(state) && groupId != null;
+                    rows.add(new LinkRow(p.playerId, p.name, entry == null ? null : entry.endpoint(), here ? LinkStatus.IN_GROUP : LinkStatus.IN_OTHER_GROUP,
+                            here ? null : g.groupName, null, here, can));
+                }
+            }
+            for (GroupMessages.Pending p : state.pending) {
+                SendspinDirectory.Entry entry = match(found, p.playerId, p.name);
+                if (entry != null) {
+                    used.add(entry);
+                }
+                rows.add(new LinkRow(p.playerId, p.name, entry == null ? null : entry.endpoint(), p.failed() ? LinkStatus.FAILED : LinkStatus.CONNECTING, null,
+                        p.error, true, canRemovePending(state)));
             }
         }
-        for (GroupMessages.Pending p : state.pending) {
-            b.append("!").append(p.playerId).append(',').append(p.name).append(',').append(p.error);
+        for (SendspinDirectory.Entry entry : found) {
+            Endpoint endpoint = entry.endpoint();
+            if (used.contains(entry) || endpoint.isInbound() || endpoint.isLoopbackOrUnspecified()) {
+                continue;
+            }
+            rows.add(new LinkRow(null, entry.name(), endpoint, LinkStatus.AVAILABLE, null, null, false, canAdd(state)));
         }
-        return b.toString();
+        return rows;
+    }
+
+    /** The found player the server's player {@code playerId} named {@code name} is: by host, else by announced name. */
+    private static SendspinDirectory.Entry match(List<SendspinDirectory.Entry> found, String playerId, String name) {
+        String id = playerId.toLowerCase(Locale.ROOT);
+        String n = name == null ? "" : name.trim().toLowerCase(Locale.ROOT);
+        for (SendspinDirectory.Entry entry : found) {
+            if (entry.endpoint().host().toLowerCase(Locale.ROOT).equals(id)) {
+                return entry;
+            }
+        }
+        for (SendspinDirectory.Entry entry : found) {
+            String announced = entry.name() == null ? "" : entry.name().trim().toLowerCase(Locale.ROOT);
+            if (!n.isEmpty() && n.equals(announced)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    public enum ChangeKind {
+        ADD, REMOVE, MOVE
+    }
+
+    /** One command that the ticks ask for. */
+    public static final class Change {
+        public final ChangeKind kind;
+        public final String playerId;
+        public final Endpoint endpoint;
+        /** The announced name for {@code add_player}, or null (none, or longer than the role allows). */
+        public final String name;
+        public final String groupId;
+
+        Change(ChangeKind kind, String playerId, Endpoint endpoint, String name, String groupId) {
+            this.kind = kind;
+            this.playerId = playerId;
+            this.endpoint = endpoint;
+            this.name = name;
+            this.groupId = groupId;
+        }
+    }
+
+    /**
+     * What the ticks ask for, compared with the lines: a ticked player that is not on the server is added to {@code groupId}, a ticked player of
+     * another group is moved to it, an unticked player of the group (or a pending one) is removed. Lines the server offers nothing for are left alone.
+     *
+     * @param ticked the {@link LinkRow#key()}s of the ticked lines
+     */
+    public static List<Change> changes(List<LinkRow> rows, java.util.Set<String> ticked, String groupId) {
+        List<Change> out = new ArrayList<>();
+        for (LinkRow row : rows) {
+            if (!row.canChange) {
+                continue;
+            }
+            boolean now = ticked.contains(row.key());
+            switch (row.status) {
+                case AVAILABLE:
+                    if (now) {
+                        String name = row.name.isEmpty() || row.name.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 64 ? null : row.name;
+                        out.add(new Change(ChangeKind.ADD, null, row.endpoint, name, groupId));
+                    }
+                    break;
+                case IN_OTHER_GROUP:
+                    if (now && groupId != null) {
+                        out.add(new Change(ChangeKind.MOVE, row.playerId, null, null, groupId));
+                    }
+                    break;
+                default: // in the group, connecting or failed: unticking takes it out
+                    if (!now) {
+                        out.add(new Change(ChangeKind.REMOVE, row.playerId, null, null, null));
+                    }
+                    break;
+            }
+        }
+        return out;
     }
 }

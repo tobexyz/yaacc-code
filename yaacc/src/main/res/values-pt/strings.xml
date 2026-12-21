@@ -778,24 +778,16 @@
     <string name="snapcast_server_notification_title">Servidor Snapcast</string>
     <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
     <string name="snapcast_server_stop">Desativar</string>
-    <string name="sendspin_group_players">Players…</string>
     <string name="sendspin_group_title">Players de %1$s</string>
-    <string name="sendspin_group_gone">O servidor não gerencia mais os players aqui.</string>
-    <string name="sendspin_group_empty">O servidor ainda não toca em nenhum player.</string>
     <string name="sendspin_group_unnamed">Grupo</string>
-    <string name="sendspin_group_pending">Conectando</string>
     <string name="sendspin_group_connecting">conectando…</string>
     <string name="sendspin_group_failed">falhou: %1$s</string>
-    <string name="sendspin_group_remove">Remover</string>
-    <string name="sendspin_group_move">Mover…</string>
-    <string name="sendspin_group_move_title">Mover %1$s para</string>
-    <string name="sendspin_group_new_group">Um grupo próprio</string>
     <string name="sendspin_group_rename">Renomear grupo…</string>
     <string name="sendspin_group_rename_title">Renomear grupo</string>
     <string name="sendspin_group_add">Adicionar player…</string>
     <string name="sendspin_group_add_title">Adicionar um player</string>
     <string name="sendspin_group_add_button">Adicionar</string>
-    <string name="sendspin_group_found">Encontrados na rede</string>
     <string name="sendspin_group_address_hint">Endereço, p. ex. 192.168.1.20 ou nome:8928</string>
     <string name="sendspin_group_bad_address">Isso não é um endereço.</string>
+    <string name="sendspin_group_message">Marque os players nos quais o servidor toca juntos. Marcar adiciona um player ao servidor, desmarcar o remove.</string>
 </resources>

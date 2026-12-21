@@ -778,24 +778,16 @@
     <string name="snapcast_server_notification_title">Servidor Snapcast</string>
     <string name="snapcast_server_notification_text">Clientes conectados: %1$d</string>
     <string name="snapcast_server_stop">Desactivar</string>
-    <string name="sendspin_group_players">Reproductores…</string>
     <string name="sendspin_group_title">Reproductores de %1$s</string>
-    <string name="sendspin_group_gone">El servidor ya no gestiona aquí sus reproductores.</string>
-    <string name="sendspin_group_empty">El servidor aún no reproduce en ningún reproductor.</string>
     <string name="sendspin_group_unnamed">Grupo</string>
-    <string name="sendspin_group_pending">Conectándose</string>
     <string name="sendspin_group_connecting">conectando…</string>
     <string name="sendspin_group_failed">error: %1$s</string>
-    <string name="sendspin_group_remove">Quitar</string>
-    <string name="sendspin_group_move">Mover…</string>
-    <string name="sendspin_group_move_title">Mover %1$s a</string>
-    <string name="sendspin_group_new_group">Un grupo propio</string>
     <string name="sendspin_group_rename">Renombrar grupo…</string>
     <string name="sendspin_group_rename_title">Renombrar grupo</string>
     <string name="sendspin_group_add">Añadir reproductor…</string>
     <string name="sendspin_group_add_title">Añadir un reproductor</string>
     <string name="sendspin_group_add_button">Añadir</string>
-    <string name="sendspin_group_found">Encontrados en la red</string>
     <string name="sendspin_group_address_hint">Dirección, p. ej. 192.168.1.20 o nombre:8928</string>
     <string name="sendspin_group_bad_address">Eso no es una dirección.</string>
+    <string name="sendspin_group_message">Marca los reproductores en los que el servidor reproduce a la vez. Marcar añade un reproductor al servidor, desmarcar lo quita.</string>
 </resources>
