@@ -96,7 +96,7 @@ final class SendspinServerLinkSheet {
                 @Override
                 public void onItemSelected(AdapterView<?> parent, android.view.View view, int position, long id) {
                     groupId[0] = state.groups.get(position).groupId;
-                    fillRows(context, list, boxes, session, state, groupId[0]);
+                    fillRows(context, list, boxes, session, device, state, groupId[0]);
                 }
 
                 @Override
@@ -107,7 +107,7 @@ final class SendspinServerLinkSheet {
         }
         root.addView(list);
         if (state.groups.size() <= 1) {
-            fillRows(context, list, boxes, session, state, groupId[0]);
+            fillRows(context, list, boxes, session, device, state, groupId[0]);
         }
         LinearLayout buttons = new LinearLayout(context);
         buttons.setOrientation(LinearLayout.HORIZONTAL);
@@ -130,14 +130,15 @@ final class SendspinServerLinkSheet {
                 .show();
     }
 
-    private static void fillRows(Context context, LinearLayout list, Map<CheckBox, SendspinGroupRules.LinkRow> boxes, ServerControl session,
+    private static void fillRows(Context context, LinearLayout list, Map<CheckBox, SendspinGroupRules.LinkRow> boxes, ServerControl session, SendspinReceiverDevice device,
                                  GroupMessages.State state, String groupId) {
         list.removeAllViews();
         boxes.clear();
-        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(SendspinHub.getShared(context).discoveredPlayers(), state, groupId);
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(SendspinHub.getShared(context).discoveredPlayers(), state, groupId,
+                device.getEndpoint(), session.serverName());
         for (SendspinGroupRules.LinkRow row : rows) {
             CheckBox box = new CheckBox(context);
-            box.setText(textOf(context, row));
+            box.setText(textOf(context, row, device));
             box.setChecked(row.ticked);
             box.setEnabled(row.canChange);
             list.addView(box);
@@ -148,9 +149,12 @@ final class SendspinServerLinkSheet {
         }
     }
 
-    private static String textOf(Context context, SendspinGroupRules.LinkRow row) {
+    private static String textOf(Context context, SendspinGroupRules.LinkRow row, SendspinReceiverDevice device) {
         String name = SendspinRowText.clean(row.name);
         String text = name.isEmpty() ? SendspinRowText.clean(row.playerId != null ? row.playerId : row.endpoint.host()) : name;
+        if (row.playerId == null && row.endpoint != null && row.endpoint.host().equals(device.getEndpoint().host())) {
+            text += "  (" + context.getString(R.string.sendspin_group_this_device) + ")"; // the speaker of the server itself
+        }
         switch (row.status) {
             case IN_OTHER_GROUP:
                 return text + "  " + context.getString(R.string.sendspin_link_in_other_group, SendspinRowText.clean(row.otherGroupName));

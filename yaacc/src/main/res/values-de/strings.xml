@@ -786,4 +786,5 @@
     <string name="sendspin_group_address_hint">Adresse, z. B. 192.168.1.20 oder name:8928</string>
     <string name="sendspin_group_bad_address">Das ist keine Adresse.</string>
     <string name="sendspin_group_message">Setze einen Haken bei den Playern, auf denen der Server gemeinsam spielt. Ein Haken fügt einen Player dem Server hinzu, ohne Haken wird er entfernt.</string>
+    <string name="sendspin_group_this_device">dieses Gerät</string>
 </resources>

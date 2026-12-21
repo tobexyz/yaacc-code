@@ -782,4 +782,5 @@
     <string name="sendspin_group_address_hint">地址，例如 192.168.1.20 或 名称:8928</string>
     <string name="sendspin_group_bad_address">这不是有效的地址。</string>
     <string name="sendspin_group_message">勾选服务器同时播放的播放器。勾选会把播放器添加到服务器，取消勾选则移除。</string>
+    <string name="sendspin_group_this_device">此设备</string>
 </resources>

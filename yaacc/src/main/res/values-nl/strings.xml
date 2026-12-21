@@ -786,4 +786,5 @@
     <string name="sendspin_group_address_hint">Adres, bijv. 192.168.1.20 of naam:8928</string>
     <string name="sendspin_group_bad_address">Dat is geen adres.</string>
     <string name="sendspin_group_message">Vink de spelers aan waarop de server samen afspeelt. Aanvinken voegt een speler toe aan de server, uitvinken haalt hem eraan.</string>
+    <string name="sendspin_group_this_device">dit apparaat</string>
 </resources>

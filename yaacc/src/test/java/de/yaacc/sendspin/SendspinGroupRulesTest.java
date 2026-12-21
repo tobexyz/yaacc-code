@@ -236,4 +236,44 @@ public class SendspinGroupRulesTest {
         assertEquals(1, changes.size());
         assertNull(changes.get(0).groupId);
     }
+
+    // ------------------------------------------------------------------ the speaker of the server itself (the player id "local")
+
+    @Test
+    public void theServerOffersItsOwnSpeakerWhenItIsSwitchedOff() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("kitchen", "Kitchen", true)) + "]", "[]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A,
+                new Endpoint("192.168.0.159", 8927, null), "ESP Multiroom Server");
+        SendspinGroupRules.LinkRow own = rowOf(rows, "192.168.0.159");
+        assertEquals(SendspinGroupRules.LinkStatus.AVAILABLE, own.status);
+        assertFalse(own.ticked);
+        assertTrue(own.canChange);
+        assertEquals("the player port, not the port of the server", 8928, own.endpoint.port());
+        // ticking it adds the address of the server itself: the server switches its own speaker on
+        List<SendspinGroupRules.Change> changes = SendspinGroupRules.changes(rows, new java.util.HashSet<>(Arrays.asList("kitchen", "192.168.0.159")), GROUP_A);
+        assertEquals(1, changes.size());
+        assertEquals(SendspinGroupRules.ChangeKind.ADD, changes.get(0).kind);
+        assertEquals("192.168.0.159", changes.get(0).endpoint.host());
+    }
+
+    @Test
+    public void whenTheOwnSpeakerPlaysItIsAPlayerOfTheServerAndNoSecondLineIsOffered() throws Exception {
+        GroupMessages.State s = state("[\"add_player\",\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("local", "ESP (this device)", true)) + "]", "[]");
+        List<SendspinGroupRules.LinkRow> rows = SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A,
+                new Endpoint("192.168.0.159", 8927, null), "ESP");
+        assertEquals(1, rows.size());
+        assertTrue(rows.get(0).ticked);
+        assertTrue("it can be taken out", rows.get(0).canChange);
+        List<SendspinGroupRules.Change> changes = SendspinGroupRules.changes(rows, new java.util.HashSet<String>(), GROUP_A);
+        assertEquals(1, changes.size());
+        assertEquals(SendspinGroupRules.ChangeKind.REMOVE, changes.get(0).kind);
+        assertEquals("local", changes.get(0).playerId);
+    }
+
+    @Test
+    public void theOwnSpeakerIsNotOfferedWhenTheServerDoesNotTakeNewPlayers() throws Exception {
+        GroupMessages.State s = state("[\"remove_player\"]", 1, "[" + group(GROUP_A, "Home", player("kitchen", "Kitchen", true)) + "]", "[]");
+        assertEquals(1, SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A, new Endpoint("192.168.0.159", 8927, null), "ESP").size());
+        assertEquals(1, SendspinGroupRules.linkRows(new ArrayList<SendspinDirectory.Entry>(), s, GROUP_A, null, "ESP").size());
+    }
 }

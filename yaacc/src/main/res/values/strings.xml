@@ -791,4 +791,5 @@
     <string name="sendspin_group_address_hint">Address, e.g. 192.168.1.20 or name:8928</string>
     <string name="sendspin_group_bad_address">That is not an address.</string>
     <string name="sendspin_group_message">Tick the players that the server plays to together. Ticking adds a player to the server, unticking takes it out.</string>
+    <string name="sendspin_group_this_device">this device</string>
 </resources>
