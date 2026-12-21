@@ -779,4 +779,24 @@
     <string name="snapcast_server_notification_title">Snapcast server</string>
     <string name="snapcast_server_notification_text">Clients connected: %1$d</string>
     <string name="snapcast_server_stop">Disable</string>
+    <string name="sendspin_group_players">Players…</string>
+    <string name="sendspin_group_title">Players of %1$s</string>
+    <string name="sendspin_group_gone">The server no longer manages its players here.</string>
+    <string name="sendspin_group_empty">The server plays to no player yet.</string>
+    <string name="sendspin_group_unnamed">Group</string>
+    <string name="sendspin_group_pending">Being connected</string>
+    <string name="sendspin_group_connecting">connecting…</string>
+    <string name="sendspin_group_failed">failed: %1$s</string>
+    <string name="sendspin_group_remove">Remove</string>
+    <string name="sendspin_group_move">Move…</string>
+    <string name="sendspin_group_move_title">Move %1$s to</string>
+    <string name="sendspin_group_new_group">A group of its own</string>
+    <string name="sendspin_group_rename">Rename group…</string>
+    <string name="sendspin_group_rename_title">Rename group</string>
+    <string name="sendspin_group_add">Add player…</string>
+    <string name="sendspin_group_add_title">Add a player</string>
+    <string name="sendspin_group_add_button">Add</string>
+    <string name="sendspin_group_found">Found on the network</string>
+    <string name="sendspin_group_address_hint">Address, e.g. 192.168.1.20 or name:8928</string>
+    <string name="sendspin_group_bad_address">That is not an address.</string>
 </resources>

@@ -778,4 +778,24 @@
     <string name="snapcast_server_notification_title">Serveur Snapcast</string>
     <string name="snapcast_server_notification_text">Clients connectés : %1$d</string>
     <string name="snapcast_server_stop">Désactiver</string>
+    <string name="sendspin_group_players">Lecteurs…</string>
+    <string name="sendspin_group_title">Lecteurs de %1$s</string>
+    <string name="sendspin_group_gone">Le serveur ne gère plus ses lecteurs ici.</string>
+    <string name="sendspin_group_empty">Le serveur ne diffuse encore sur aucun lecteur.</string>
+    <string name="sendspin_group_unnamed">Groupe</string>
+    <string name="sendspin_group_pending">Connexion en cours</string>
+    <string name="sendspin_group_connecting">connexion…</string>
+    <string name="sendspin_group_failed">échec : %1$s</string>
+    <string name="sendspin_group_remove">Retirer</string>
+    <string name="sendspin_group_move">Déplacer…</string>
+    <string name="sendspin_group_move_title">Déplacer %1$s vers</string>
+    <string name="sendspin_group_new_group">Un groupe à part</string>
+    <string name="sendspin_group_rename">Renommer le groupe…</string>
+    <string name="sendspin_group_rename_title">Renommer le groupe</string>
+    <string name="sendspin_group_add">Ajouter un lecteur…</string>
+    <string name="sendspin_group_add_title">Ajouter un lecteur</string>
+    <string name="sendspin_group_add_button">Ajouter</string>
+    <string name="sendspin_group_found">Trouvés sur le réseau</string>
+    <string name="sendspin_group_address_hint">Adresse, p. ex. 192.168.1.20 ou nom:8928</string>
+    <string name="sendspin_group_bad_address">Ce n\'est pas une adresse.</string>
 </resources>

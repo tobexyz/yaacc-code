@@ -103,7 +103,8 @@ final class SendspinServerSheet {
         return (metadata == null ? "" : metadata.title + "|" + metadata.artist + "|" + metadata.album + "|"
                 + (metadata.progress == null ? 0 : metadata.progress.trackDurationMs))
                 + "#" + session.artworkVersion()
-                + "#" + (controller == null ? "" : controller.supportedCommands + "|" + controller.shuffle + "|" + controller.repeat);
+                + "#" + (controller == null ? "" : controller.supportedCommands + "|" + controller.shuffle + "|" + controller.repeat)
+                + "#" + (session.groupState() != null);
     }
 
     private static String positionText(ServerControl session) {
@@ -173,6 +174,11 @@ final class SendspinServerSheet {
                 () -> session.switchGroup()));
         group.addView(button(context, R.string.sendspin_server_pairing, true, () -> SendspinClientPairDialog.show(context, device)));
         root.addView(group);
+        if (session.groupState() != null) { // the server offers the group manager role: its players are managed in a sheet of their own
+            LinearLayout players = row(context);
+            players.addView(button(context, R.string.sendspin_group_players, true, () -> SendspinGroupSheet.show(context, device)));
+            root.addView(players);
+        }
         return positionView;
     }
 
