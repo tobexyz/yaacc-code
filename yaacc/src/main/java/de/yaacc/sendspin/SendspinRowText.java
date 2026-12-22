@@ -87,6 +87,17 @@ public final class SendspinRowText {
     }
 
     /**
+     * Whether the sheet of a player card shows the colours of the music. They are one setting of this phone's Sendspin server (it makes the colours for every
+     * display it plays to), so they are shown on the card of a device that is such a display: one that lists {@code color@v1}. A speaker has no use for them,
+     * and nothing is known about a device that is not connected.
+     *
+     * @param hello the {@code client/hello} of the device, null if it is not connected
+     */
+    public static boolean offersColorTuning(de.yaacc.sendspin.session.SendspinMessages.ClientHello hello) {
+        return hello != null && hello.supportsColor();
+    }
+
+    /**
      * @param failure why the last pairing did not complete
      * @param paired  true if the connection is under the long-term PSK of a paired player
      */

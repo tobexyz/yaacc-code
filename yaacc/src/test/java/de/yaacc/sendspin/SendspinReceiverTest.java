@@ -27,6 +27,12 @@ import static org.junit.Assert.assertTrue;
 import de.yaacc.sendspin.hub.Endpoint;
 import de.yaacc.sendspin.hub.HubConnection;
 
+import de.yaacc.sendspin.session.Envelope;
+import de.yaacc.sendspin.session.PlayerMessages;
+import de.yaacc.sendspin.session.SendspinMessages;
+
+import java.util.Arrays;
+
 import org.junit.Test;
 
 /** The device of the lists, the text of its card and the reconnect rules of the hub. */
@@ -283,6 +289,21 @@ public class SendspinReceiverTest {
         assertFalse("already paired", SendspinRowText.offersTokenEntry(ready, true, true));
         assertFalse("not connected, the id of the player is not known", SendspinRowText.offersTokenEntry(ready, false, false));
         assertTrue("the card asks for it", SendspinRowText.offersTokenEntry(SendspinRowText.State.PAIRING_REQUIRED, false, false));
+    }
+
+    private static SendspinMessages.ClientHello helloWithRoles(String... roles) throws Exception {
+        String hello = PlayerMessages.clientHello("Device", "Product", false, Arrays.asList(new PlayerMessages.Offer("pcm", 48000, 2, 16)), 1_000_000L,
+                Arrays.asList(roles));
+        return SendspinMessages.parseClientHello(Envelope.parse(hello.getBytes("UTF-8")).payload());
+    }
+
+    @Test
+    public void theSheetOffersTheColoursOfTheMusicOnlyForADeviceThatListsTheColourRole() throws Exception {
+        assertFalse("a speaker has no colours to show", SendspinRowText.offersColorTuning(helloWithRoles("player@v1")));
+        assertFalse("a visualizer takes the analysis of the audio, not these colours", SendspinRowText.offersColorTuning(helloWithRoles("player@v1", "visualizer@v1")));
+        assertTrue(SendspinRowText.offersColorTuning(helloWithRoles("color@v1")));
+        assertTrue(SendspinRowText.offersColorTuning(helloWithRoles("player@v1", "metadata@v1", "color@v1")));
+        assertFalse("not connected: nothing is known about the device", SendspinRowText.offersColorTuning(null));
     }
 
     @Test
