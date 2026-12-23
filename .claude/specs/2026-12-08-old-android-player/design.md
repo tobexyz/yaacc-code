@@ -25,9 +25,29 @@ Reading them, and checking every imported platform class against the SDK's API d
 | Opus (`MediaCodec`, API 21) | no | yes |
 | Vorbis (`MediaCodec`, Snapcast) | yes (since 4.1) | yes |
 | FLAC (`MediaCodec`, believed from API 27) | no | no |
+| FLAC (own software decoder, D8) | yes | yes |
 
-The player offers only what the device can decode (`SendspinSettings.playerCodecs`, `SendspinCodecs.order`). A pure-Java FLAC decoder would be extra work and
-is not planned: PCM on a local network is about 1.5 Mbit/s. For Snapcast the server must send `codec=pcm` (or Vorbis, Opus on 6) for that stream.
+The player offers only what the device can decode (`SendspinSettings.playerCodecs`, `SendspinCodecs.order`). Where the platform has no FLAC decoder the
+player uses its own: see "Software FLAC decoder" below. For Snapcast the server must send `codec=pcm` (or Vorbis, Opus on 6, or FLAC with the software
+decoder) for that stream.
+
+## Software FLAC decoder (D8)
+
+- **Where it plugs in.** `multiroom/codec` already has the seam: `FrameDecoder` / `DecoderFactory` (`DefaultDecoderFactory`, `AndroidDecoderFactory`,
+  `MediaCodecDecoder`). The software decoder is one more `FrameDecoder` that the factory returns when `MediaCodec` has no FLAC decoder (or always, if the
+  platform one turns out to be unreliable). `FlacStreamInfo` and `FlacFrameHeader` (header parse, frame number) exist already and are reused.
+- **Scope.** The FLAC format (RFC 9639): STREAMINFO, frame header, CRC-8 and CRC-16, constant, verbatim, fixed and LPC subframes, Rice residual coding
+  (both partition types), stereo decorrelation (left/side, side/right, mid/side), 16 and 24 bit, up to 8 channels. Output as PCM through the existing
+  `PcmConverter`. A malformed or cut frame is dropped and counted, never an exception out of the decode loop (the same rule as for the other decoders).
+- **Pure Java, not NDK** (recommended, D8): no ABI matrix for old devices, nothing to cross-build for F-Droid, JVM tests run on the build machine. The
+  encoder of the hub (`FlacEncoder`, Java) and the C++ encoder of the ESP core give two independent producers for tests. The C++ decoder of the ESP core is
+  the reference for the algorithm (it decodes what the speakers receive), not a code base to bind to.
+- **Cost.** FLAC decoding is cheap compared with encoding: one pass over the samples, integer arithmetic only. On a slow Dalvik device without JIT (4.4) it
+  has to be measured (O7); if it does not keep up, the player falls back to PCM (the codec order), so the worst case is the traffic of PCM.
+- **Tests (first, before the decoder).** (1) Round trip: the Java `FlacEncoder` output decodes to the exact input, for mono and stereo, 16 and 24 bit, silence,
+  full-scale noise, and sine waves, with all block sizes the encoder produces. (2) Fixtures made by the C++ encoder of the ESP core and, if reachable, by
+  libFLAC (`flac` command line), stored as small binary files: the decoder must reproduce the source samples exactly. (3) CRC errors, truncated frames, wrong
+  sizes and random bytes (fuzz, bounded) are refused without an exception and without an endless loop. Mutation checks on the Rice, LPC and stereo paths.
 
 ## Things that may hurt on old devices
 
@@ -41,11 +61,11 @@ is not planned: PCM on a local network is about 1.5 Mbit/s. For Snapcast the ser
 ## The repositories
 
 ```
-yaacc-libs                 (new, GPL 3, multi-module Gradle, minSdk 19, Java 11 source with core library desugaring)
+yaacc-libs                 (created, empty; GPL 3, multi-module Gradle, minSdk 19, Java 11 source with core library desugaring)
   multiroom/               engine, codecs, feed, discovery            (needed by both protocols)
   sendspin/                protocol, crypto, pairing, client, hub, player host
   snapcast/                (later) client, protocol, discovery, server parts
-sendspin-player-android    (new, the app: service, settings, display screen)  references yaacc-libs as a git submodule
+yaasp                      (created, empty; the app: service, settings, display screen; "yet another Android Sendspin player")  references yaacc-libs as a git submodule
 yaacc-code                 (existing) keeps its own copy until the migration (D2), then depends on yaacc-libs as well
 ```
 
