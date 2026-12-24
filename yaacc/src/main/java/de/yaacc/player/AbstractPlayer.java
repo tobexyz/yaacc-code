@@ -109,7 +109,9 @@ public abstract class AbstractPlayer implements Player, ServiceConnection {
     public AbstractPlayer(UpnpClient upnpClient) {
         super();
         this.upnpClient = upnpClient;
-        startService();
+        if (!startsServiceLate()) {
+            startService();
+        }
         // Initialize MediaSession on main thread
         new Handler(Looper.getMainLooper()).post(this::initMediaSession);
     }
@@ -206,6 +208,17 @@ public abstract class AbstractPlayer implements Player, ServiceConnection {
      */
     public UpnpClient getUpnpClient() {
         return upnpClient;
+    }
+
+    /**
+     * Whether a subclass starts the service itself, as the last step of its constructor. The connection of the service is
+     * reported on the main thread, and a player that is made on another thread can be connected before the constructor of a subclass has
+     * assigned its fields; a factory that reads such a field ({@code createExoPlayer}) then sees its default. Answer {@code true}
+     * (a constant: this is asked from inside the constructor of this class, before any field of the subclass is set) and call
+     * {@link #startService()} at the end of the constructor.
+     */
+    protected boolean startsServiceLate() {
+        return false;
     }
 
     public void startService() {
