@@ -98,6 +98,13 @@ public class SendspinSourcePlayer extends LocalMediaSessionPlayer {
         this.deviceId = device.getReceiverId();
         this.endpoint = device.getEndpoint();
         this.hub = SendspinHub.getShared(upnpClient.getContext());
+        startService();
+    }
+
+    /** The service is started at the end of the constructor: the factory of ExoPlayer reads fields that are assigned there, see {@link AbstractPlayer#startsServiceLate()}. */
+    @Override
+    protected boolean startsServiceLate() {
+        return true;
     }
 
     /** The controller session of the server, or, for a server that keeps one connection per client, the connection of this phone's player. */

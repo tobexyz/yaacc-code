@@ -125,6 +125,13 @@ public class SnapcastPlayer extends LocalMediaSessionPlayer {
         super(upnpClient, name, shortName);
         this.deviceId = device.getIdentity().getUdn().getIdentifierString();
         this.controller = controllerFactory.apply(feedListener);
+        startService();
+    }
+
+    /** The service is started at the end of the constructor: the factory of ExoPlayer reads fields that are assigned there, see {@link AbstractPlayer#startsServiceLate()}. */
+    @Override
+    protected boolean startsServiceLate() {
+        return true;
     }
 
     // ---- ExoPlayer with the tap
