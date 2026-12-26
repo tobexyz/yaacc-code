@@ -24,3 +24,9 @@ Taken in the analysis of 2026-12-17 (the owner was not asked yet; each can be ch
 10. **The server decides what is possible**, as for the kind: disabled boxes for properties it does not list; a choice that leaves nothing falls back to what the server can search; a choice that is everything the server can search is the short position id and is not listed in the title.
 11. **Retry levels unchanged**: level 1 is the first of the chosen properties, level 2 that one in every spelling. With one chosen property level 1 is skipped (as it is for a server with one property).
 12. **Not done here (open for the owner):** a minimum word length, fewer automatic retries and a short `Filter` list instead of `*`; they would cut the load further and are separate changes.
+
+## Defaults and boxes (2026-12-26, owner)
+
+13. **Kinds are boxes, all three = no limit.** The alternative (all three = the union of the three classes) would exclude folders and other objects and add an `or` of three class tests to every query; "no limit" is cheaper for the server and is what the owner's earlier *Everything* meant. Decision 2 (four radio choices) is replaced.
+14. **Defaults: Music and Title** (owner's wish: the cheapest search first). This changes what a first search finds compared with #336 (it used to look in six properties of everything): documented in the CHANGELOG; the user ticks more boxes when needed. Decision 8 (default all four) is replaced.
+15. **The stored kind is the same preference** (`search_media_type`) with a list of codes; the old single codes (`music`, `video`, `image`, `all`) are valid lists, so nothing is migrated.

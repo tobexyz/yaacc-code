@@ -18,14 +18,12 @@
 package de.yaacc.upnp.search;
 
 /**
- * The kind of content a search is limited to (issue #365), pure Java. It is the UPnP class of the objects
+ * A kind of content a search can be limited to (issue #365), pure Java. It is the UPnP class of the objects
  * ({@code upnp:class derivedfrom "object.item.audioItem"}), which a ContentDirectory can evaluate cheaply, and not the MIME type of the
- * files ({@code res@protocolInfo}), which servers hardly ever list as searchable. The code is what is stored in the preferences and
- * in the id of a search position.
+ * files ({@code res@protocolInfo}), which servers hardly ever list as searchable. The choice of several kinds is {@link SearchMediaTypes}.
+ * The code is what is stored in the preferences and in the id of a search position.
  */
 public enum SearchMediaType {
-    /** No limit: the search is what it was before the filter existed. */
-    ALL("all", null),
     MUSIC("music", "object.item.audioItem"),
     VIDEO("video", "object.item.videoItem"),
     IMAGE("image", "object.item.imageItem");
@@ -43,31 +41,18 @@ public enum SearchMediaType {
         return code;
     }
 
-    /** @return the class that matches this kind and its subclasses, null for {@link #ALL} */
+    /** @return the class that matches this kind and its subclasses */
     public String upnpClass() {
         return upnpClass;
     }
 
-    /**
-     * @param filterSupported whether the server lists {@code upnp:class} as searchable; null while that is not known yet
-     * @return true if the user can choose this kind: {@link #ALL} always, the others only where the server can limit a search
-     */
-    public boolean selectableWhen(Boolean filterSupported) {
-        return this == ALL || Boolean.TRUE.equals(filterSupported);
-    }
-
-    /** @return this kind if the server can limit a search to it, else {@link #ALL}: a limit the server can not apply is never sent or shown */
-    public SearchMediaType usedWhen(Boolean filterSupported) {
-        return selectableWhen(filterSupported) ? this : ALL;
-    }
-
-    /** @return the kind with the code; {@link #ALL} for a missing or unknown code, so that a stale preference can not break a search */
+    /** @return the kind with the code, null for a missing or unknown code */
     public static SearchMediaType fromCode(String code) {
         for (SearchMediaType type : values()) {
             if (type.code.equals(code)) {
                 return type;
             }
         }
-        return ALL;
+        return null;
     }
 }

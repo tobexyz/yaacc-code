@@ -24,3 +24,9 @@ Not tried on a device: the dialog (radio group, large font, D-pad), a server tha
 - [x] 11. `ContentListFragment` boxes, ScrollView, title, remembered choice; guard tests; strings in 7 locales.
 - [x] 12. Docs (`docs/index.md`, `docs/tech.md`), CHANGELOG.
 - [ ] 13. (owner, device) The dialog with the boxes (large font, D-pad); a search against the large server with *Title* only; a server that lists only the title.
+
+## Defaults and kinds as boxes (2026-12-26)
+
+- [x] 14. Tests first: `SearchMediaTypesTest`, `SearchMediaTypeTest` (single kinds), `SearchCriteriaTest`/`SearchPositionTest`/`SearchSqlTest`/`SearchFieldsTest` additions; then `SearchMediaTypes`, criteria, position, client.
+- [x] 15. Dialog: kind boxes, defaults Music/Title, strings (`search_types_label` new, `search_type_all` removed) in 7 locales, guards; docs, CHANGELOG.
+- [ ] 16. (owner, device) The dialog with two groups of boxes (large font, D-pad); a search with Music + Title on the large server; a server without `upnp:class`.

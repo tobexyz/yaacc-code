@@ -775,12 +775,12 @@
     <string name="search_not_supported">Ce serveur ne prend pas en charge la recherche.</string>
     <string name="search_no_results">Rien trouvé.</string>
     <string name="search_content">Rechercher sur ce serveur</string>
-    <string name="search_type_all">Tout</string>
     <string name="search_type_music">Musique</string>
     <string name="search_type_video">Vidéos</string>
     <string name="search_type_image">Images</string>
     <string name="search_type_not_supported">Ce serveur ne peut pas limiter une recherche à un type de contenu.</string>
     <string name="search_results_title_typed">Recherche : %1$s (%2$s)</string>
+    <string name="search_types_label">Rechercher</string>
     <string name="search_fields_label">Rechercher dans</string>
     <string name="search_field_title">Titre</string>
     <string name="search_field_artist">Artiste</string>

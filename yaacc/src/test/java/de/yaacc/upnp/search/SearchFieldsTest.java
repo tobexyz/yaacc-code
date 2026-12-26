@@ -158,7 +158,7 @@ public class SearchFieldsTest {
         assertEquals("(dc:title contains \"westen\" or upnp:artist contains \"westen\")", SearchCriteria.build("westen", chosen));
         assertEquals("dc:title contains \"westen\"", SearchCriteria.build("westen", SearchFields.of(SearchField.TITLE).restrict(FULL)));
         assertEquals("upnp:class derivedfrom \"object.item.audioItem\" and (upnp:artist contains \"a\" or upnp:album contains \"a\")",
-                SearchCriteria.build("a", SearchFields.of(SearchField.ARTIST, SearchField.ALBUM).restrict(FULL), SearchMediaType.MUSIC));
+                SearchCriteria.build("a", SearchFields.of(SearchField.ARTIST, SearchField.ALBUM).restrict(FULL), SearchMediaTypes.MUSIC));
     }
 
     @Test
@@ -166,5 +166,19 @@ public class SearchFieldsTest {
         assertNotEquals(SearchFields.of(SearchField.TITLE), SearchFields.of(SearchField.ARTIST));
         assertNotEquals(SearchFields.of(SearchField.TITLE), SearchFields.ALL);
         assertEquals(SearchFields.of(SearchField.TITLE, SearchField.ARTIST).hashCode(), SearchFields.of(SearchField.ARTIST, SearchField.TITLE).hashCode());
+    }
+
+    @Test
+    public void theNewSearchStartsWithTheTitleOnly() {
+        assertEquals(SearchFields.of(SearchField.TITLE), SearchFields.DEFAULT);
+    }
+
+    @Test
+    public void nothingStoredOrNothingUsableIsTheDefaultOfTheDialogButAStoredChoiceIsKept() {
+        assertEquals(SearchFields.DEFAULT, SearchFields.fromPreference(null));
+        assertEquals(SearchFields.DEFAULT, SearchFields.fromPreference(""));
+        assertEquals(SearchFields.DEFAULT, SearchFields.fromPreference("nothing,at,all"));
+        assertEquals(SearchFields.ALL, SearchFields.fromPreference(SearchFields.ALL.code()));
+        assertEquals(SearchFields.of(SearchField.ARTIST, SearchField.ALBUM), SearchFields.fromPreference("album,artist"));
     }
 }

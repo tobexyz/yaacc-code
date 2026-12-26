@@ -203,15 +203,13 @@ any folder; the back arrow returns to where you started. Not every server can se
 action, or lists no property to search, answers with the message that it does not support searching. If a search finds nothing, the app asks the server again in
 simpler or wider forms (the title alone, then the title in every spelling of your words) before it says that nothing was found.
 
-**Limiting the search to a kind of content (issue #365).** Below the words the search window offers *Everything*, *Music*, *Videos* and *Pictures*. The kind is sent to the server together with
-the words (as a condition on the class of the objects, `upnp:class derivedfrom "object.item.audioItem"` for music), so the server looks only at that kind of files and answers faster on a large
-library; every form of the search above and every page of the results keeps it, and the title of the results says what was searched (*Search: beatles (Music)*). Your last choice is remembered.
-
-**Choosing where to look.** Below the kind the window has boxes for *Title*, *Artist*, *Album* and *Other* (creator, genre and description). Only the ticked properties are searched: on a large library the server
-has much less to scan when you look in the title alone. At least one box stays ticked; a box for a property that the server cannot search is greyed out. With all boxes ticked (the first time) the search is what it
-was before. The title of the results lists what limited the search (*Search: beatles (Music, Title)*), and your last choice is remembered.
-A server can be limited only if it lists `upnp:class` among the properties it can search; for a server that does not, only *Everything* can be chosen and the window says why. Your own YAACC
-server (the music, videos and pictures of the media store, not the files of added folders) answers searches, and it can be limited like any other server.
+**What to look for and where (issue #365).** Below the words the search window has two groups of boxes. *Search for*: *Music*, *Videos*, *Pictures*; *Search in*: *Title*, *Artist*, *Album* and *Other* (creator, genre
+and description). Only what is ticked is sent to the server together with the words: the kinds as a condition on the class of the objects (`upnp:class derivedfrom "object.item.audioItem"` for music; several
+kinds are alternatives), the properties as the only ones the words are looked for in. On a large library the server then scans much less, most of all when you look in the title alone. A new search starts with
+*Music* and *Title* ticked. At least one box of each group stays ticked; all three kinds ticked means no limit (folders and other objects are found too). Every form of the search above and every page of the
+results keeps the choice, and the title of the results lists what limited the search (*Search: beatles (Music, Title)*). Your last choice is remembered.
+A server can be limited to kinds only if it lists `upnp:class` among the properties it can search; for a server that does not, the *Search for* boxes are greyed out and the window says why. A box for a property that the server
+cannot search is greyed out too. Your own YAACC server (the music, videos and pictures of the media store, not the files of added folders) answers searches and can be limited like any other server.
 
 ![browse_music_folder](./screenshots/6.1.x/browse_music_folder.png){:height="30%" width="30%"}
 

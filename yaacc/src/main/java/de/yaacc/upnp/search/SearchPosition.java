@@ -38,29 +38,29 @@ public final class SearchPosition {
 
     /** @param normalizedText the text, see {@link SearchCriteria#normalized}; the search is not limited to a kind of content */
     public static String objectId(String normalizedText) {
-        return objectId(normalizedText, SearchMediaType.ALL, SearchFields.ALL);
+        return objectId(normalizedText, SearchMediaTypes.ALL, SearchFields.ALL);
     }
 
     /**
      * @param normalizedText the text, see {@link SearchCriteria#normalized}
-     * @param type           the kind of content (issue #365); {@link SearchMediaType#ALL} gives the id of the form without a kind
+     * @param types          the kinds of content (issue #365); {@link SearchMediaTypes#ALL} gives the id of the form without a kind
      */
-    public static String objectId(String normalizedText, SearchMediaType type) {
-        return objectId(normalizedText, type, SearchFields.ALL);
+    public static String objectId(String normalizedText, SearchMediaTypes types) {
+        return objectId(normalizedText, types, SearchFields.ALL);
     }
 
     /**
      * @param normalizedText the text, see {@link SearchCriteria#normalized}
-     * @param type           the kind of content; {@link SearchMediaType#ALL} (or null) says none
+     * @param types          the kinds of content; {@link SearchMediaTypes#ALL} (or null) says none
      * @param fields         the fields to look in (issue #365); {@link SearchFields#ALL} (or null) gives the forms that existed before the fields
      */
-    public static String objectId(String normalizedText, SearchMediaType type, SearchFields fields) {
-        boolean noType = type == null || type == SearchMediaType.ALL;
+    public static String objectId(String normalizedText, SearchMediaTypes types, SearchFields fields) {
+        boolean noType = types == null || types.isAll();
         boolean noFields = fields == null || fields.isAll();
         if (noType && noFields) {
             return PREFIX + normalizedText;
         }
-        String codes = (noType ? SearchMediaType.ALL : type).code() + (noFields ? "" : String.valueOf(FIELDS_START) + fields.code());
+        String codes = (noType ? SearchMediaTypes.ALL : types).code() + (noFields ? "" : String.valueOf(FIELDS_START) + fields.code());
         return PREFIX + codes + TYPE_END + normalizedText;
     }
 
@@ -88,14 +88,14 @@ public final class SearchPosition {
         return end < 0 ? null : rest.substring(0, end);
     }
 
-    /** @return the kind of content of a search position; {@link SearchMediaType#ALL} for an id without a kind and for any other id */
-    public static SearchMediaType type(String objectId) {
+    /** @return the kinds of content of a search position; {@link SearchMediaTypes#ALL} for an id without a kind and for any other id */
+    public static SearchMediaTypes types(String objectId) {
         String codes = codes(objectId);
         if (codes == null) {
-            return SearchMediaType.ALL;
+            return SearchMediaTypes.ALL;
         }
         int fields = codes.indexOf(FIELDS_START);
-        return SearchMediaType.fromCode(fields < 0 ? codes : codes.substring(0, fields));
+        return SearchMediaTypes.fromCode(fields < 0 ? codes : codes.substring(0, fields));
     }
 
     /** @return the fields of a search position; {@link SearchFields#ALL} for an id without fields and for any other id */

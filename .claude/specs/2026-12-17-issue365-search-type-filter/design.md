@@ -72,3 +72,10 @@ Nothing to change: `ContentSearch.capabilities()` lists `upnp:class` and `Search
   `searchLevels` has the fields code. `UpnpClient.searchableProperties(device)` (blocking, cached with the capabilities) feeds the dialog and `startSearch`.
 - `ContentListFragment`: boxes below the kind (inside a `ScrollView`: more rows), the last box can not be cleared, the choice is remembered by taps only (`search_fields`), disabled boxes after the worker has asked the server,
   the title lists the limits.
+
+## Kinds as boxes (2026-12-26)
+
+- `SearchMediaType` loses `ALL` (it is the single kinds now); `SearchMediaTypes` (pure, immutable) is the choice: `MUSIC`, `VIDEO`, `IMAGE`, `ALL`, `DEFAULT = MUSIC`, `of`, `fromCode` (missing/unknown means `ALL`, old `all` valid), `fromPreference` (missing/unknown means `DEFAULT`),
+  `classes()`, `usedWhen(Boolean)`. `SearchFields` gets `DEFAULT = {TITLE}` and `fromPreference` the same way.
+- `SearchCriteria` takes `SearchMediaTypes`: no condition for `ALL`/null, one class, or the classes in brackets joined by `or`, then ` and ` and the words. `SearchPosition.types(id)` (the old `type`); the id is `<kinds>[:<fields>]\n<text>`, `all` stands for every kind when fields follow.
+- `ContentListFragment`: the kinds are `CheckBox`es in the order *Search for* (kinds), *Search in* (fields); `noneChecked` keeps the last box; for a server that can not filter the kind boxes are cleared and disabled (the stored choice is kept).

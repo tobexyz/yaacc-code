@@ -22,55 +22,33 @@ import static org.junit.Assert.assertNull;
 
 import org.junit.Test;
 
-/** The kinds of content a search can be limited to (issue #365). */
+/** The single kinds of content a search can be limited to (issue #365). */
 public class SearchMediaTypeTest {
 
     @Test
     public void everyKindHasItsUpnpClass() {
-        assertNull(SearchMediaType.ALL.upnpClass());
         assertEquals("object.item.audioItem", SearchMediaType.MUSIC.upnpClass());
         assertEquals("object.item.videoItem", SearchMediaType.VIDEO.upnpClass());
         assertEquals("object.item.imageItem", SearchMediaType.IMAGE.upnpClass());
-    }
-
-    @Test
-    public void theCodeComesBackAsTheSameKind() {
-        for (SearchMediaType type : SearchMediaType.values()) {
-            assertEquals(type, SearchMediaType.fromCode(type.code()));
-        }
-    }
-
-    @Test
-    public void anUnknownOrMissingCodeMeansEverything() {
-        assertEquals(SearchMediaType.ALL, SearchMediaType.fromCode(null));
-        assertEquals(SearchMediaType.ALL, SearchMediaType.fromCode(""));
-        assertEquals(SearchMediaType.ALL, SearchMediaType.fromCode("podcast"));
-        assertEquals(SearchMediaType.ALL, SearchMediaType.fromCode("MUSIC "));
+        assertEquals(3, SearchMediaType.values().length);
     }
 
     @Test
     public void theCodesAreStableBecauseTheyAreStored() {
-        assertEquals("all", SearchMediaType.ALL.code());
         assertEquals("music", SearchMediaType.MUSIC.code());
         assertEquals("video", SearchMediaType.VIDEO.code());
         assertEquals("image", SearchMediaType.IMAGE.code());
     }
 
     @Test
-    public void everythingCanAlwaysBeChosenTheOthersOnlyWhereTheServerFilters() {
+    public void theCodeComesBackAsTheSameKindAndAnUnknownCodeIsNone() {
         for (SearchMediaType type : SearchMediaType.values()) {
-            boolean limited = type != SearchMediaType.ALL;
-            assertEquals(type.name(), true, type.selectableWhen(Boolean.TRUE));
-            assertEquals(type.name(), !limited, type.selectableWhen(Boolean.FALSE));
-            assertEquals(type.name() + " while the server is still asked", !limited, type.selectableWhen(null));
+            assertEquals(type, SearchMediaType.fromCode(type.code()));
         }
-    }
-
-    @Test
-    public void aKindThatTheServerCanNotFilterIsNotUsed() {
-        assertEquals(SearchMediaType.MUSIC, SearchMediaType.MUSIC.usedWhen(Boolean.TRUE));
-        assertEquals(SearchMediaType.ALL, SearchMediaType.MUSIC.usedWhen(Boolean.FALSE));
-        assertEquals(SearchMediaType.ALL, SearchMediaType.VIDEO.usedWhen(null));
-        assertEquals(SearchMediaType.ALL, SearchMediaType.ALL.usedWhen(Boolean.TRUE));
+        assertNull(SearchMediaType.fromCode(null));
+        assertNull(SearchMediaType.fromCode(""));
+        assertNull(SearchMediaType.fromCode("podcast"));
+        assertNull(SearchMediaType.fromCode("MUSIC "));
+        assertNull(SearchMediaType.fromCode("all"));
     }
 }

@@ -39,7 +39,7 @@ public class SearchTypeDialogGuardTest {
 
     private static final String[] LOCALES = {"values", "values-de", "values-es", "values-fr", "values-nl", "values-pt", "values-zh"};
 
-    private static final String[] KEYS = {"search_type_all", "search_type_music", "search_type_video", "search_type_image",
+    private static final String[] KEYS = {"search_types_label", "search_type_music", "search_type_video", "search_type_image",
             "search_type_not_supported", "search_results_title_typed",
             "search_fields_label", "search_field_title", "search_field_artist", "search_field_album", "search_field_other", "search_field_other_detail"};
 
@@ -57,13 +57,18 @@ public class SearchTypeDialogGuardTest {
     }
 
     @Test
-    public void theDialogOffersTheKindsOfContentAsASingleChoice() throws Exception {
+    public void theDialogOffersTheKindsOfContentAsBoxesThatAreNeverAllCleared() throws Exception {
         String code = code();
-        assertTrue("a single choice group in the dialog", code.contains("RadioGroup"));
-        for (String key : new String[]{"search_type_all", "search_type_music", "search_type_video", "search_type_image"}) {
+        assertTrue("a box for each kind", code.contains("typeBoxes"));
+        for (String key : new String[]{"search_types_label", "search_type_music", "search_type_video", "search_type_image"}) {
             assertTrue(key, code.contains("R.string." + key));
         }
         assertTrue("the explanation for a server that can not filter", code.contains("R.string.search_type_not_supported"));
+        int listener = code.indexOf("box.setOnClickListener(", code.indexOf("SearchMediaType.values()"));
+        int end = code.indexOf("typeBoxes.put(", listener);
+        assertTrue(listener > 0 && end > listener);
+        assertTrue("the last kind stays checked (in the tap of a box)", code.substring(listener, end).contains("noneChecked(typeBoxes)"));
+        assertTrue("and what is remembered is the tap", code.substring(listener, end).contains("PREF_SEARCH_MEDIA_TYPE"));
     }
 
     @Test
@@ -80,7 +85,7 @@ public class SearchTypeDialogGuardTest {
     @Test
     public void theChoiceIsRememberedOnlyWhenTheUserTapsAndTheKindGoesIntoThePosition() throws Exception {
         String code = code();
-        assertTrue(code.contains("SearchMediaType.fromCode("));
+        assertTrue("nothing stored means music", code.contains("SearchMediaTypes.fromPreference("));
         assertTrue("the position carries the kind", code.contains("SearchPosition.objectId(text, "));
         assertTrue("the title says what was searched", code.contains("R.string.search_results_title_typed"));
         assertTrue("a kind the server can not filter is not used", code.contains(".usedWhen("));
@@ -107,13 +112,13 @@ public class SearchTypeDialogGuardTest {
                 "search_field_other_detail"}) {
             assertTrue(key, code.contains("R.string." + key));
         }
-        int listener = code.indexOf("box.setOnClickListener(");
+        int listener = code.indexOf("box.setOnClickListener(", code.indexOf("SearchField.values()"));
         int end = code.indexOf("fieldBoxes.put(", listener);
         assertTrue(listener > 0 && end > listener);
-        assertTrue("the last field stays checked (in the tap of a box)", code.substring(listener, end).contains("noFieldChecked("));
+        assertTrue("the last field stays checked (in the tap of a box)", code.substring(listener, end).contains("noneChecked(fieldBoxes)"));
         assertTrue("and what is remembered is the tap", code.substring(listener, end).contains("PREF_SEARCH_FIELDS"));
         assertTrue("remembered only when the user taps", code.contains("PREF_SEARCH_FIELDS"));
-        assertTrue(code.contains("SearchFields.fromCode("));
+        assertTrue("nothing stored means the title", code.contains("SearchFields.fromPreference("));
     }
 
     @Test
@@ -127,7 +132,7 @@ public class SearchTypeDialogGuardTest {
         assertTrue("a field the server can not search can not be chosen", code.contains(".searchableOn("));
         assertTrue("the choice is reduced to what the server can search (asked of the server, not guessed)",
                 code.contains("selectedFields.resolve(supported ? client.searchableProperties(device)"));
-        assertTrue("the position carries the fields", code.contains("SearchPosition.objectId(text, type, fields)"));
+        assertTrue("the position carries the fields", code.contains("SearchPosition.objectId(text, types, fields)"));
         assertTrue("the dialog scrolls on a small screen", code.contains("android.widget.ScrollView"));
     }
 
@@ -153,8 +158,8 @@ public class SearchTypeDialogGuardTest {
         String code = upnpClientCode();
         assertTrue("the fields are resolved against the server's properties", code.contains(".resolve(properties)"));
         assertTrue("the chosen properties", code.contains("fields.restrict(properties)"));
-        assertTrue("in every form of the search", code.contains("SearchCriteria.form(level, freeText, chosen, type)"));
-        assertTrue("a remembered form of one choice is not taken for another", code.contains("type.code() + \"\\n\" + fields.code()"));
+        assertTrue("in every form of the search", code.contains("SearchCriteria.form(level, freeText, chosen, types)"));
+        assertTrue("a remembered form of one choice is not taken for another", code.contains("types.code() + \"\\n\" + fields.code()"));
         assertTrue("the fields of a position reach the search", code.contains("SearchPosition.fields(pos.getObjectId())"));
     }
 }

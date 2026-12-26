@@ -776,12 +776,12 @@
     <string name="search_not_supported">This server does not support searching.</string>
     <string name="search_no_results">Nothing found.</string>
     <string name="search_content">Search on this server</string>
-    <string name="search_type_all">Everything</string>
     <string name="search_type_music">Music</string>
     <string name="search_type_video">Videos</string>
     <string name="search_type_image">Pictures</string>
     <string name="search_type_not_supported">This server cannot limit a search to a kind of content.</string>
     <string name="search_results_title_typed">Search: %1$s (%2$s)</string>
+    <string name="search_types_label">Search for</string>
     <string name="search_fields_label">Search in</string>
     <string name="search_field_title">Title</string>
     <string name="search_field_artist">Artist</string>

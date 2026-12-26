@@ -28,27 +28,27 @@ import org.junit.Test;
 public class SearchPositionTest {
 
     @Test
-    public void aTypedPositionKeepsItsTextAndItsType() {
-        for (SearchMediaType type : SearchMediaType.values()) {
+    public void aTypedPositionKeepsItsTextAndItsKinds() {
+        for (SearchMediaTypes type : new SearchMediaTypes[]{SearchMediaTypes.ALL, SearchMediaTypes.MUSIC, SearchMediaTypes.VIDEO, SearchMediaTypes.IMAGE, SearchMediaTypes.of(SearchMediaType.MUSIC, SearchMediaType.VIDEO)}) {
             String id = SearchPosition.objectId("beatles help", type);
             assertTrue(SearchPosition.isSearch(id));
             assertEquals("beatles help", SearchPosition.text(id));
-            assertEquals(type, SearchPosition.type(id));
+            assertEquals(type, SearchPosition.types(id));
         }
     }
 
     @Test
     public void anIdWithoutATypeMeansEverythingAndIsTheOldForm() {
         assertEquals(SearchPosition.PREFIX + "a b", SearchPosition.objectId("a b"));
-        assertEquals(SearchPosition.objectId("a b"), SearchPosition.objectId("a b", SearchMediaType.ALL));
-        assertEquals(SearchMediaType.ALL, SearchPosition.type(SearchPosition.objectId("a b")));
+        assertEquals(SearchPosition.objectId("a b"), SearchPosition.objectId("a b", SearchMediaTypes.ALL));
+        assertEquals(SearchMediaTypes.ALL, SearchPosition.types(SearchPosition.objectId("a b")));
         assertEquals("a b", SearchPosition.text(SearchPosition.objectId("a b")));
     }
 
     @Test
     public void differentKindsAreDifferentPositions() {
-        assertFalse(SearchPosition.objectId("x", SearchMediaType.MUSIC).equals(SearchPosition.objectId("x", SearchMediaType.VIDEO)));
-        assertFalse(SearchPosition.objectId("x", SearchMediaType.MUSIC).equals(SearchPosition.objectId("x")));
+        assertFalse(SearchPosition.objectId("x", SearchMediaTypes.MUSIC).equals(SearchPosition.objectId("x", SearchMediaTypes.VIDEO)));
+        assertFalse(SearchPosition.objectId("x", SearchMediaTypes.MUSIC).equals(SearchPosition.objectId("x")));
     }
 
     @Test
@@ -56,8 +56,8 @@ public class SearchPositionTest {
         // the words never contain a line break, so the text "music\nx" can not be read as the kind music
         String typed = SearchCriteria.normalized("music\nx");
         assertEquals("music x", typed);
-        String id = SearchPosition.objectId(typed, SearchMediaType.ALL);
-        assertEquals(SearchMediaType.ALL, SearchPosition.type(id));
+        String id = SearchPosition.objectId(typed, SearchMediaTypes.ALL);
+        assertEquals(SearchMediaTypes.ALL, SearchPosition.types(id));
         assertEquals("music x", SearchPosition.text(id));
     }
 
@@ -66,57 +66,57 @@ public class SearchPositionTest {
         assertFalse(SearchPosition.isSearch("0"));
         assertFalse(SearchPosition.isSearch(null));
         assertNull(SearchPosition.text("42"));
-        assertEquals(SearchMediaType.ALL, SearchPosition.type("42"));
-        assertEquals(SearchMediaType.ALL, SearchPosition.type(null));
+        assertEquals(SearchMediaTypes.ALL, SearchPosition.types("42"));
+        assertEquals(SearchMediaTypes.ALL, SearchPosition.types(null));
     }
 
     @Test
     public void thePositionKeepsTheChosenFields() {
-        for (SearchMediaType type : SearchMediaType.values()) {
+        for (SearchMediaTypes type : new SearchMediaTypes[]{SearchMediaTypes.ALL, SearchMediaTypes.MUSIC, SearchMediaTypes.VIDEO, SearchMediaTypes.IMAGE, SearchMediaTypes.of(SearchMediaType.MUSIC, SearchMediaType.VIDEO)}) {
             SearchFields fields = SearchFields.of(SearchField.TITLE, SearchField.ALBUM);
             String id = SearchPosition.objectId("beatles help", type, fields);
             assertTrue(SearchPosition.isSearch(id));
             assertEquals("beatles help", SearchPosition.text(id));
-            assertEquals(type, SearchPosition.type(id));
+            assertEquals(type, SearchPosition.types(id));
             assertEquals(fields, SearchPosition.fields(id));
         }
     }
 
     @Test
     public void everyFieldIsTheOldFormAndNeedsNoCode() {
-        assertEquals(SearchPosition.objectId("a b"), SearchPosition.objectId("a b", SearchMediaType.ALL, SearchFields.ALL));
-        assertEquals(SearchPosition.objectId("a b", SearchMediaType.MUSIC), SearchPosition.objectId("a b", SearchMediaType.MUSIC, SearchFields.ALL));
-        assertEquals(SearchPosition.objectId("a b"), SearchPosition.objectId("a b", SearchMediaType.ALL, null));
+        assertEquals(SearchPosition.objectId("a b"), SearchPosition.objectId("a b", SearchMediaTypes.ALL, SearchFields.ALL));
+        assertEquals(SearchPosition.objectId("a b", SearchMediaTypes.MUSIC), SearchPosition.objectId("a b", SearchMediaTypes.MUSIC, SearchFields.ALL));
+        assertEquals(SearchPosition.objectId("a b"), SearchPosition.objectId("a b", SearchMediaTypes.ALL, null));
         assertEquals(SearchFields.ALL, SearchPosition.fields(SearchPosition.objectId("a b")));
-        assertEquals(SearchFields.ALL, SearchPosition.fields(SearchPosition.objectId("a b", SearchMediaType.VIDEO)));
+        assertEquals(SearchFields.ALL, SearchPosition.fields(SearchPosition.objectId("a b", SearchMediaTypes.VIDEO)));
     }
 
     @Test
     public void differentFieldsAreDifferentPositions() {
-        String title = SearchPosition.objectId("x", SearchMediaType.ALL, SearchFields.of(SearchField.TITLE));
-        String artist = SearchPosition.objectId("x", SearchMediaType.ALL, SearchFields.of(SearchField.ARTIST));
+        String title = SearchPosition.objectId("x", SearchMediaTypes.ALL, SearchFields.of(SearchField.TITLE));
+        String artist = SearchPosition.objectId("x", SearchMediaTypes.ALL, SearchFields.of(SearchField.ARTIST));
         assertFalse(title.equals(artist));
         assertFalse(title.equals(SearchPosition.objectId("x")));
-        assertFalse(SearchPosition.objectId("x", SearchMediaType.MUSIC, SearchFields.of(SearchField.TITLE)).equals(
-                SearchPosition.objectId("x", SearchMediaType.MUSIC)));
+        assertFalse(SearchPosition.objectId("x", SearchMediaTypes.MUSIC, SearchFields.of(SearchField.TITLE)).equals(
+                SearchPosition.objectId("x", SearchMediaTypes.MUSIC)));
     }
 
     @Test
     public void fieldsWithoutAKindAreReadBack() {
-        String id = SearchPosition.objectId("a b", SearchMediaType.ALL, SearchFields.of(SearchField.ARTIST));
-        assertEquals(SearchMediaType.ALL, SearchPosition.type(id));
+        String id = SearchPosition.objectId("a b", SearchMediaTypes.ALL, SearchFields.of(SearchField.ARTIST));
+        assertEquals(SearchMediaTypes.ALL, SearchPosition.types(id));
         assertEquals(SearchFields.of(SearchField.ARTIST), SearchPosition.fields(id));
         assertEquals("a b", SearchPosition.text(id));
     }
 
     @Test
     public void aColonInTheTextIsText() {
-        String plain = SearchPosition.objectId("title:artist", SearchMediaType.ALL);
+        String plain = SearchPosition.objectId("title:artist", SearchMediaTypes.ALL);
         assertEquals("title:artist", SearchPosition.text(plain));
         assertEquals(SearchFields.ALL, SearchPosition.fields(plain));
-        String typed = SearchPosition.objectId("music:title", SearchMediaType.VIDEO, SearchFields.of(SearchField.ALBUM));
+        String typed = SearchPosition.objectId("music:title", SearchMediaTypes.VIDEO, SearchFields.of(SearchField.ALBUM));
         assertEquals("music:title", SearchPosition.text(typed));
-        assertEquals(SearchMediaType.VIDEO, SearchPosition.type(typed));
+        assertEquals(SearchMediaTypes.VIDEO, SearchPosition.types(typed));
         assertEquals(SearchFields.of(SearchField.ALBUM), SearchPosition.fields(typed));
     }
 
@@ -124,12 +124,32 @@ public class SearchPositionTest {
     public void anOldIdOfAKindStillMeansAllFields() {
         // the form that the version before the fields wrote
         assertEquals(SearchFields.ALL, SearchPosition.fields(SearchPosition.PREFIX + "music\nbeatles"));
-        assertEquals(SearchMediaType.MUSIC, SearchPosition.type(SearchPosition.PREFIX + "music\nbeatles"));
+        assertEquals(SearchMediaTypes.MUSIC, SearchPosition.types(SearchPosition.PREFIX + "music\nbeatles"));
     }
 
     @Test
     public void anIdThatIsNoSearchHasAllFields() {
         assertEquals(SearchFields.ALL, SearchPosition.fields("42"));
         assertEquals(SearchFields.ALL, SearchPosition.fields(null));
+    }
+
+    @Test
+    public void severalKindsAreOnePositionAndOtherChoicesAreOtherPositions() {
+        SearchMediaTypes two = SearchMediaTypes.of(SearchMediaType.MUSIC, SearchMediaType.VIDEO);
+        String id = SearchPosition.objectId("x", two);
+        assertEquals(SearchPosition.PREFIX + "music,video\nx", id);
+        assertEquals(two, SearchPosition.types(id));
+        assertEquals("x", SearchPosition.text(id));
+        assertFalse(id.equals(SearchPosition.objectId("x", SearchMediaTypes.MUSIC)));
+        assertFalse(id.equals(SearchPosition.objectId("x", SearchMediaTypes.VIDEO)));
+        assertEquals(two, SearchPosition.types(SearchPosition.objectId("x", two, SearchFields.of(SearchField.TITLE))));
+    }
+
+    @Test
+    public void everyKindWithFieldsNeedsTheCodeAllAndTheOldIdOfAKindStillMeansThatKind() {
+        String id = SearchPosition.objectId("x", SearchMediaTypes.ALL, SearchFields.of(SearchField.TITLE));
+        assertEquals(SearchPosition.PREFIX + "all:title\nx", id);
+        assertEquals(SearchMediaTypes.ALL, SearchPosition.types(id));
+        assertEquals(SearchMediaTypes.VIDEO, SearchPosition.types(SearchPosition.PREFIX + "video\nbeatles"));
     }
 }

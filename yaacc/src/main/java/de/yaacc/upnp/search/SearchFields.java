@@ -32,6 +32,9 @@ public final class SearchFields {
     /** Every field: no limit, the form that needs no code in a position id. */
     public static final SearchFields ALL = new SearchFields(EnumSet.allOf(SearchField.class));
 
+    /** What the dialog offers when the user has not chosen yet: the title alone is the cheapest search for a server. */
+    public static final SearchFields DEFAULT = new SearchFields(EnumSet.of(SearchField.TITLE));
+
     private final Set<SearchField> fields;
 
     private SearchFields(Set<SearchField> fields) {
@@ -62,6 +65,21 @@ public final class SearchFields {
             }
         }
         return set.isEmpty() ? ALL : new SearchFields(set);
+    }
+
+    /** @return the stored choice of the dialog: {@link #DEFAULT} if nothing usable is stored, else {@link #fromCode} */
+    public static SearchFields fromPreference(String code) {
+        if (code == null || code.isEmpty()) {
+            return DEFAULT;
+        }
+        for (SearchField field : SearchField.values()) {
+            for (String part : code.split(",")) {
+                if (field.code().equals(part)) {
+                    return fromCode(code);
+                }
+            }
+        }
+        return DEFAULT;
     }
 
     /** @return the fields the server can search; every field if it can search none (nothing to compare with) */

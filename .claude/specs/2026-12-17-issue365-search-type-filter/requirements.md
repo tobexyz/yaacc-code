@@ -73,3 +73,13 @@ genre, description) and the server counts all hits. A smaller page does not help
 - **A9.** Title only: the criteria are `dc:title contains "x"` (no `or`, no other property); title and album: `(dc:title contains "x" or upnp:album contains "x")`; all: byte for byte as before.
 - **A10.** Old position ids (`yaacc-search:<text>` and `yaacc-search:<kind>\n<text>`) still parse and mean all fields.
 
+## Addendum 2026-12-26 (2): defaults and kinds as boxes (owner)
+
+The owner asked: "default only title and media types also should be selected by checkboxes with music selected".
+
+- **G11.** The kind of content is a **choice of several** (boxes *Music*, *Videos*, *Pictures*) instead of one radio choice. *Everything* is gone as a choice: all three ticked means no limit and sends no class condition (the search is then what it was before #365, which also finds folders and other objects).
+  At least one box stays ticked.
+- **G12.** Defaults when nothing is stored: kinds **Music**, fields **Title** (G7 said all four). A stored choice is kept (a stored `all` still means every kind / every field).
+- **A11.** Several kinds: `(upnp:class derivedfrom "object.item.audioItem" or upnp:class derivedfrom "object.item.videoItem") and <the text>`; one kind as before; all three: the old criteria byte for byte.
+- **A12.** A server that can not filter by class: the kind boxes are cleared and disabled with the hint, the search is not limited, the stored choice is not overwritten.
+- **A13.** On YAACC's own server two kinds leave exactly the two sources of those kinds (pinned on the SQL builder).

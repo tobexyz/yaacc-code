@@ -578,18 +578,19 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
 - The magnifier of the content list asks for words and pushes a position whose object id is `yaacc-search:` followed by the normalized words (`SearchPosition`); `UpnpClient.browseSync` recognises it and runs
   `searchSync` from the root of the server (`ContainerID 0`), so paging, sorting and the back arrow are those of a folder. Criteria are built by `SearchCriteria` (pure Java): every word in at least one of the
   properties the server lists in `GetSearchCapabilities`, text escaped, at most five words; a search that finds nothing is asked again in up to three forms (`SearchCriteria.form`).
-- **Kind of content (#365).** `SearchMediaType` (`ALL`, `MUSIC`, `VIDEO`, `IMAGE`) is the UPnP class of the objects, not the MIME type: `res@protocolInfo` is hardly ever searchable, `upnp:class` is standard and cheap.
-  The criteria become `upnp:class derivedfrom "object.item.audioItem" and <the text>`: the class first, `and` with the whole text (a word with several properties is already in brackets), so no precedence of a
-  server's parser loosens it, and `ALL` gives exactly the old string. The kind is in every retry form, in the key of the remembered form (`searchLevels`: device, text, kind) and in the position id
-  (`yaacc-search:<code>\n<text>`; the line break cannot occur in the normalized words, an id without a code means `ALL`, so ids of the old form still parse).
-- `UpnpClient.supportsMediaTypeFilter` reads `GetSearchCapabilities` once per device (the same call and cache as the properties) and says whether `upnp:class` (or `*`) is listed; `searchSync` uses a kind only if it is.
-  The dialog asks on a worker thread when it opens: until the answer is there only *Everything* is selectable; for a server that can not filter, the choice falls back to *Everything* with a hint, and the remembered
-  choice (`search_media_type`) is written only by a tap, never by that fallback.
+- **Kinds of content (#365).** `SearchMediaType` (`MUSIC`, `VIDEO`, `IMAGE`) is the UPnP class of the objects, not the MIME type: `res@protocolInfo` is hardly ever searchable, `upnp:class` is standard and cheap.
+  `SearchMediaTypes` (pure, immutable) is the choice of one or more of them; all three (`ALL`) is no limit and sends no class condition. The criteria become `upnp:class derivedfrom "object.item.audioItem" and <the text>`,
+  with several kinds `(upnp:class derivedfrom "a" or upnp:class derivedfrom "b") and <the text>`: the classes first, `and` with the whole text (a word with several properties is already in brackets), so no precedence of a
+  server's parser loosens it. The kinds are in every retry form, in the key of the remembered form (`searchLevels`: device, text, kinds, fields) and in the position id (`yaacc-search:<kinds>[:<fields>]\n<text>`; the line break
+  cannot occur in the normalized words; an id without codes means all, so ids of the old forms still parse, `all` is the code of every kind). `fromPreference` gives the default of the dialog (*Music*) when nothing usable is stored.
+- `UpnpClient.supportsMediaTypeFilter` reads `GetSearchCapabilities` once per device (the same call and cache as the properties) and says whether `upnp:class` (or `*`) is listed; `searchSync` uses the kinds only if it is
+  (`SearchMediaTypes.usedWhen`). The dialog asks on a worker thread when it opens; for a server that can not filter the kind boxes are cleared and disabled with a hint, and the remembered choice
+  (`search_media_type`) is written only by a tap, never by that fallback.
 - **Fields to look in (#365).** `SearchField` (`TITLE`, `ARTIST`, `ALBUM`, `OTHER` = creator, genre, description; together exactly `SearchCriteria.PROPERTIES`) and `SearchFields` (a non-empty choice, pure Java) decide which of
   the properties the server lists go into the criteria: `SearchFields.restrict(usable)`. The position id is `yaacc-search:<kind>[:<fields>]\n<text>` (no kind and all fields is still the short old form),
   `UpnpClient.searchSync(..., fields, ...)` resolves the choice against the server's properties (`SearchFields.resolve`: unusable fields dropped, nothing left means what the server can search, everything it can search
   is `ALL`) and the key of the remembered retry form has the fields. `UpnpClient.searchableProperties` feeds the dialog (boxes of unsearchable fields are disabled; the choice is remembered by taps only, `search_fields`).
-  The retry forms are unchanged and work on the chosen properties.
+  The default of the dialog is *Title* only (`SearchFields.fromPreference`). The retry forms are unchanged and work on the chosen properties.
 - YAACC's own server (`ContentSearch`, `SearchSql`) evaluates `upnp:class` as a constant of each source (music, video, image), so a typed search switches the other sources off before a query runs.
 
 ### Browse resilience (network drops)

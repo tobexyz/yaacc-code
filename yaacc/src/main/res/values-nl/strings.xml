@@ -771,12 +771,12 @@
     <string name="search_not_supported">Deze server ondersteunt zoeken niet.</string>
     <string name="search_no_results">Niets gevonden.</string>
     <string name="search_content">Zoeken op deze server</string>
-    <string name="search_type_all">Alles</string>
     <string name="search_type_music">Muziek</string>
     <string name="search_type_video">Video\'s</string>
     <string name="search_type_image">Afbeeldingen</string>
     <string name="search_type_not_supported">Deze server kan een zoekopdracht niet beperken tot een soort inhoud.</string>
     <string name="search_results_title_typed">Zoeken: %1$s (%2$s)</string>
+    <string name="search_types_label">Zoeken naar</string>
     <string name="search_fields_label">Zoeken in</string>
     <string name="search_field_title">Titel</string>
     <string name="search_field_artist">Artiest</string>
