@@ -782,6 +782,12 @@
     <string name="search_type_image">Pictures</string>
     <string name="search_type_not_supported">This server cannot limit a search to a kind of content.</string>
     <string name="search_results_title_typed">Search: %1$s (%2$s)</string>
+    <string name="search_fields_label">Search in</string>
+    <string name="search_field_title">Title</string>
+    <string name="search_field_artist">Artist</string>
+    <string name="search_field_album">Album</string>
+    <string name="search_field_other">Other</string>
+    <string name="search_field_other_detail">Other: creator, genre, description</string>
     <string name="snapcast_server_notification_title">Snapcast server</string>
     <string name="snapcast_server_notification_text">Clients connected: %1$d</string>
     <string name="snapcast_server_stop">Disable</string>

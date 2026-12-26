@@ -367,6 +367,33 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     /** The preference that remembers the last kind of content chosen in the search dialog (issue #365). */
     static final String PREF_SEARCH_MEDIA_TYPE = "search_media_type";
 
+    /** The preference that remembers the fields chosen in the search dialog (issue #365): the codes of {@code SearchFields}. */
+    static final String PREF_SEARCH_FIELDS = "search_fields";
+
+    private String searchFieldLabel(de.yaacc.upnp.search.SearchField field) {
+        switch (field) {
+            case TITLE:
+                return getString(R.string.search_field_title);
+            case ARTIST:
+                return getString(R.string.search_field_artist);
+            case ALBUM:
+                return getString(R.string.search_field_album);
+            default:
+                return getString(R.string.search_field_other);
+        }
+    }
+
+    /** The checked boxes of the "search in" choice as the choice of the search; every field if none is checked. */
+    private static de.yaacc.upnp.search.SearchFields selectedSearchFields(java.util.Map<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> boxes) {
+        java.util.List<de.yaacc.upnp.search.SearchField> chosen = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> entry : boxes.entrySet()) {
+            if (entry.getValue().isChecked() && entry.getValue().isEnabled()) {
+                chosen.add(entry.getKey());
+            }
+        }
+        return de.yaacc.upnp.search.SearchFields.of(chosen.toArray(new de.yaacc.upnp.search.SearchField[0]));
+    }
+
     private String searchTypeLabel(de.yaacc.upnp.search.SearchMediaType type) {
         switch (type) {
             case MUSIC:
@@ -429,16 +456,47 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         typeHint.setVisibility(View.GONE);
         content.addView(typeHint, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        // the fields to look in (issue #365): the fewer properties, the less the server has to scan. The last box can not be cleared; a field
+        // that the server can not search is disabled once the server has been asked (a worker thread).
+        final android.widget.TextView fieldsLabel = new android.widget.TextView(requireContext());
+        fieldsLabel.setText(R.string.search_fields_label);
+        fieldsLabel.setTextAppearance(requireContext(), android.R.style.TextAppearance_Medium);
+        final android.widget.LinearLayout.LayoutParams fieldsLabelParams = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        fieldsLabelParams.topMargin = (int) (12 * density);
+        content.addView(fieldsLabel, fieldsLabelParams);
+        final java.util.Map<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> fieldBoxes = new java.util.EnumMap<>(de.yaacc.upnp.search.SearchField.class);
+        final de.yaacc.upnp.search.SearchFields rememberedFields = de.yaacc.upnp.search.SearchFields.fromCode(
+                preferences.getString(PREF_SEARCH_FIELDS, null));
+        for (de.yaacc.upnp.search.SearchField field : de.yaacc.upnp.search.SearchField.values()) {
+            android.widget.CheckBox box = new android.widget.CheckBox(requireContext());
+            box.setText(field == de.yaacc.upnp.search.SearchField.OTHER ? getString(R.string.search_field_other_detail) : searchFieldLabel(field));
+            box.setChecked(rememberedFields.contains(field));
+            box.setOnClickListener(v -> {
+                if (noFieldChecked(fieldBoxes)) {
+                    box.setChecked(true); // a search looks somewhere: the last field stays
+                }
+                // only a tap of the user is remembered, not what the server could not do
+                preferences.edit().putString(PREF_SEARCH_FIELDS, selectedSearchFields(fieldBoxes).code()).apply();
+            });
+            fieldBoxes.put(field, box);
+            content.addView(box, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        // a small screen or a large font: the dialog scrolls
+        final android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
+        scroll.addView(content, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         final androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.search_content)
-                .setView(content)
-                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString(), selectedSearchType(types)))
+                .setView(scroll)
+                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString(), selectedSearchType(types), selectedSearchFields(fieldBoxes)))
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         input.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
                 dialog.dismiss();
-                startSearch(input.getText().toString(), selectedSearchType(types));
+                startSearch(input.getText().toString(), selectedSearchType(types), selectedSearchFields(fieldBoxes));
                 return true;
             }
             return false;
@@ -450,6 +508,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         }
         Thread typeSupport = new Thread(() -> {
             final boolean filter = client.supportsMediaTypeFilter(device); // asks the server once: not on the main thread
+            final java.util.List<String> usable = client.searchableProperties(device);
             if (getActivity() == null) {
                 return;
             }
@@ -464,10 +523,34 @@ public class ContentListFragment extends Fragment implements OnClickListener,
                     types.check(typeButtons.get(de.yaacc.upnp.search.SearchMediaType.ALL).getId());
                     typeHint.setVisibility(View.VISIBLE);
                 }
+                if (!usable.isEmpty()) {
+                    // a field that the server can not search can not be chosen; if that leaves none, the server's own fields are used
+                    for (java.util.Map.Entry<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> entry : fieldBoxes.entrySet()) {
+                        boolean searchable = entry.getKey().searchableOn(usable);
+                        entry.getValue().setEnabled(searchable);
+                        if (!searchable) {
+                            entry.getValue().setChecked(false);
+                        }
+                    }
+                    if (noFieldChecked(fieldBoxes)) {
+                        for (java.util.Map.Entry<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> entry : fieldBoxes.entrySet()) {
+                            entry.getValue().setChecked(entry.getValue().isEnabled());
+                        }
+                    }
+                }
             });
         }, "search-type-support");
         typeSupport.setDaemon(true);
         typeSupport.start();
+    }
+
+    private static boolean noFieldChecked(java.util.Map<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> boxes) {
+        for (android.widget.CheckBox box : boxes.values()) {
+            if (box.isChecked()) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static de.yaacc.upnp.search.SearchMediaType selectedSearchType(android.widget.RadioGroup types) {
@@ -481,7 +564,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * server); the results are shown like a folder, the back arrow leads back to where the search started. A server that can not
      * search is told so and nothing changes.
      */
-    private void startSearch(String typed, de.yaacc.upnp.search.SearchMediaType selectedType) {
+    private void startSearch(String typed, de.yaacc.upnp.search.SearchMediaType selectedType, de.yaacc.upnp.search.SearchFields selectedFields) {
         final String text = de.yaacc.upnp.search.SearchCriteria.normalized(typed);
         final UpnpClient client = upnpClient;
         if (text.isEmpty() || client == null || client.getProviderDevice() == null) {
@@ -493,6 +576,8 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             final boolean supported = client.supportsSearch(device); // asks the server once: not on the main thread
             // a kind of content that the server can not apply is not used (and not shown in the title of the results)
             final de.yaacc.upnp.search.SearchMediaType type = selectedType.usedWhen(supported && client.supportsMediaTypeFilter(device));
+            // the fields as the server can search them: the short form when that is everything it can search (and so the title lists none)
+            final de.yaacc.upnp.search.SearchFields fields = selectedFields.resolve(supported ? client.searchableProperties(device) : java.util.Collections.<String>emptyList());
             if (getActivity() == null) {
                 return;
             }
@@ -512,10 +597,20 @@ public class ContentListFragment extends Fragment implements OnClickListener,
                 if (current != null && de.yaacc.upnp.search.SearchPosition.isSearch(current.getObjectId())) {
                     navigator.popPosition(); // a new search replaces the old one: back goes to where the first one started
                 }
-                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text, type), client.getProviderDeviceId(),
-                        type == de.yaacc.upnp.search.SearchMediaType.ALL
+                // what limits the search is in the title of the results, so that a short list is understood
+                java.util.List<String> limits = new java.util.ArrayList<>();
+                if (type != de.yaacc.upnp.search.SearchMediaType.ALL) {
+                    limits.add(searchTypeLabel(type));
+                }
+                if (!fields.isAll()) {
+                    for (de.yaacc.upnp.search.SearchField field : fields.fields()) {
+                        limits.add(searchFieldLabel(field));
+                    }
+                }
+                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text, type, fields), client.getProviderDeviceId(),
+                        limits.isEmpty()
                                 ? getString(R.string.search_results_title, text)
-                                : getString(R.string.search_results_title_typed, text, searchTypeLabel(type))));
+                                : getString(R.string.search_results_title_typed, text, android.text.TextUtils.join(", ", limits))));
                 populateItemList(true);
             });
         }, "search-support");

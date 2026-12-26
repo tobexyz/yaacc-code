@@ -777,6 +777,12 @@
     <string name="search_type_image">Afbeeldingen</string>
     <string name="search_type_not_supported">Deze server kan een zoekopdracht niet beperken tot een soort inhoud.</string>
     <string name="search_results_title_typed">Zoeken: %1$s (%2$s)</string>
+    <string name="search_fields_label">Zoeken in</string>
+    <string name="search_field_title">Titel</string>
+    <string name="search_field_artist">Artiest</string>
+    <string name="search_field_album">Album</string>
+    <string name="search_field_other">Overig</string>
+    <string name="search_field_other_detail">Overig: maker, genre, beschrijving</string>
     <string name="snapcast_server_notification_title">Snapcast-server</string>
     <string name="snapcast_server_notification_text">Verbonden clients: %1$d</string>
     <string name="snapcast_server_stop">Deactiveren</string>

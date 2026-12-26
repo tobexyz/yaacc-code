@@ -58,3 +58,18 @@ A **media type** here is the UPnP **class** of the object (`upnp:class derivedfr
 - **A6.** The back arrow from a typed search leads to where the search started, as for an untyped one; starting a new search while a result is open replaces it (as today), also when the type differs.
 - **A7.** The dialog works with the D-pad / keyboard (the type choice is focusable, the order is words, type, buttons) and with a large font; all new strings exist in the 7 locales.
 - **A8.** Existing tests stay green; new tests pin the criteria builder, the position id, the capabilities rule, the dialog wiring and the strings.
+
+## Addendum 2026-12-26: choose the fields to look in (owner's idea after a first try on a large server)
+
+The kind of content did not make the search cheap enough on the owner's server: a whole word still has to be looked for in **six** properties of every row (`LIKE '%word%'` on title, artist, album, creator,
+genre, description) and the server counts all hits. A smaller page does not help (the count is the cost); fewer properties do. So the owner asked to select **title, artist or album, or some of them**.
+
+- **G7.** The search dialog offers the fields to look in as boxes: *Title* (`dc:title`), *Artist* (`upnp:artist`), *Album* (`upnp:album`), *Other* (`dc:creator`, `upnp:genre`, `dc:description`). Several can be ticked;
+  the last one can not be cleared. Default (nothing stored): all four, i.e. exactly the search of #336 and #365 (no behaviour change until the user unticks something).
+- **G8.** Only the ticked properties go into the criteria, in every retry form and every page; the choice is part of the position id and of the key of the remembered form, so a result of one choice is never taken for another.
+- **G9.** A field whose properties the server does not list as searchable is disabled and unticked once the server has been asked (as the kinds are); if the stored choice leaves nothing for a server, the search looks in what the
+  server can search, never in nothing, never with an error.
+- **G10.** The title of the results lists what limits the search (*Search: beatles (Music, Title, Artist)*); nothing is listed when all the fields the server can search are used. The last choice is remembered (tap only).
+- **A9.** Title only: the criteria are `dc:title contains "x"` (no `or`, no other property); title and album: `(dc:title contains "x" or upnp:album contains "x")`; all: byte for byte as before.
+- **A10.** Old position ids (`yaacc-search:<text>` and `yaacc-search:<kind>\n<text>`) still parse and mean all fields.
+

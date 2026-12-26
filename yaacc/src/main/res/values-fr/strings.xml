@@ -781,6 +781,12 @@
     <string name="search_type_image">Images</string>
     <string name="search_type_not_supported">Ce serveur ne peut pas limiter une recherche à un type de contenu.</string>
     <string name="search_results_title_typed">Recherche : %1$s (%2$s)</string>
+    <string name="search_fields_label">Rechercher dans</string>
+    <string name="search_field_title">Titre</string>
+    <string name="search_field_artist">Artiste</string>
+    <string name="search_field_album">Album</string>
+    <string name="search_field_other">Autres</string>
+    <string name="search_field_other_detail">Autres : créateur, genre, description</string>
     <string name="snapcast_server_notification_title">Serveur Snapcast</string>
     <string name="snapcast_server_notification_text">Clients connectés : %1$d</string>
     <string name="snapcast_server_stop">Désactiver</string>

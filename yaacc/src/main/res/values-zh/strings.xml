@@ -773,6 +773,12 @@
     <string name="search_type_image">图片</string>
     <string name="search_type_not_supported">此服务器无法将搜索限制在某类内容。</string>
     <string name="search_results_title_typed">搜索：%1$s（%2$s）</string>
+    <string name="search_fields_label">搜索范围</string>
+    <string name="search_field_title">标题</string>
+    <string name="search_field_artist">艺术家</string>
+    <string name="search_field_album">专辑</string>
+    <string name="search_field_other">其他</string>
+    <string name="search_field_other_detail">其他：创作者、流派、描述</string>
     <string name="snapcast_server_notification_title">Snapcast 服务器</string>
     <string name="snapcast_server_notification_text">已连接的客户端：%1$d</string>
     <string name="snapcast_server_stop">停用</string>

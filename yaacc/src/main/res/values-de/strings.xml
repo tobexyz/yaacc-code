@@ -777,6 +777,12 @@
     <string name="search_type_image">Bilder</string>
     <string name="search_type_not_supported">Dieser Server kann eine Suche nicht auf eine Art von Inhalt beschränken.</string>
     <string name="search_results_title_typed">Suche: %1$s (%2$s)</string>
+    <string name="search_fields_label">Suchen in</string>
+    <string name="search_field_title">Titel</string>
+    <string name="search_field_artist">Interpret</string>
+    <string name="search_field_album">Album</string>
+    <string name="search_field_other">Sonstiges</string>
+    <string name="search_field_other_detail">Sonstiges: Urheber, Genre, Beschreibung</string>
     <string name="snapcast_server_notification_title">Snapcast-Server</string>
     <string name="snapcast_server_notification_text">Verbundene Clients: %1$d</string>
     <string name="snapcast_server_stop">Deaktivieren</string>

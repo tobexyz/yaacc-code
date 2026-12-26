@@ -3,6 +3,8 @@
 ## [Unreleased]
 
 ### Added
+- **Search: choose where to look** (#365): the search window has boxes *Title*, *Artist*, *Album* and *Other* (creator, genre, description). Only the ticked properties are sent to the server, so it scans less on a large library
+  (the default is all, as before). The last box stays ticked, boxes for properties the server cannot search are greyed out, the title of the results lists the limits, the choice is remembered. In the seven languages.
 - **Search: limit it to music, videos or pictures** (#365): the search window has a choice below the words, *Everything*, *Music*, *Videos*, *Pictures*. The kind goes to the server inside the search
   (a condition on `upnp:class`), so the server does not look at the other files, which shortens the query on a large library. Every form and every page of the search keeps it, the title of the results
   says what was searched, and the last choice is remembered. A server that does not list `upnp:class` as searchable can only be asked for *Everything* (the window says why). In the seven languages.

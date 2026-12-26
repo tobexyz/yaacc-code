@@ -16,3 +16,11 @@ Taken in the analysis of 2026-12-17 (the owner was not asked yet; each can be ch
 2. Should the choice also be a *default in the settings* (so that a user can say "search music only" for good)? The remembered last choice covers it; a setting would be one more switch.
 3. Servers that list `upnp:class` but refuse `derivedfrom`: report the server (name, model) and the error; a per-server fallback (`upnp:class = "object.item.audioItem.musicTrack"`) is possible when we know one.
 4. Should the retry (three queries when nothing is found) be limited to **one** query when a type is chosen? The filter makes each cheaper; the owner's #336 rule stays unless asked.
+
+## Fields to look in (2026-12-26)
+
+8. **Four boxes, not six.** Title, artist and album are what a user means; creator, genre and description are one box *Other*, because three more boxes would make the dialog a form and each of them is rarely wanted. The default stays all four (no change of behaviour on its own; the owner can ask for a narrower default).
+9. **A multiple choice, never empty.** The last box stays ticked; an empty stored value or an unknown code means all fields.
+10. **The server decides what is possible**, as for the kind: disabled boxes for properties it does not list; a choice that leaves nothing falls back to what the server can search; a choice that is everything the server can search is the short position id and is not listed in the title.
+11. **Retry levels unchanged**: level 1 is the first of the chosen properties, level 2 that one in every spelling. With one chosen property level 1 is skipped (as it is for a server with one property).
+12. **Not done here (open for the owner):** a minimum word length, fewer automatic retries and a short `Filter` list instead of `*`; they would cut the load further and are separate changes.

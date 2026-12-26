@@ -61,3 +61,14 @@ Nothing to change: `ContentSearch.capabilities()` lists `upnp:class` and `Search
   There is no guess per server: the existing failure message is shown and the user chooses *Everything*. A report of such a server decides about a per-server rule (open point 3 of `decisions.md`).
 - The remembered choice makes a later search look "short" (a user who forgot that *Music* is set). Mitigations: the type is in the title of the results folder (G3), and the dialog opens with the choice visible.
 - The retry levels are keyed by device and text; the type in the key prevents a "Music" form from being reused for an "Everything" search of the same words.
+
+## Fields to look in (2026-12-26)
+
+- `SearchField` (pure enum): `TITLE`, `ARTIST`, `ALBUM`, `OTHER`, each with a stable code and its properties; together exactly `SearchCriteria.PROPERTIES` (a test pins it). `SearchFields` (pure, immutable): a non-empty set,
+  `ALL`, `fromCode`/`code` (fixed order, unknown parts left out, nothing usable means `ALL`), `restrict(usable)` (the chosen properties in the order of the server's list), `searchableOn(usable)`, `resolve(usable)`
+  (the choice as it is really searched; `ALL` when that is everything the server can search).
+- Position id: `yaacc-search:<kind>[:<fields>]\n<text>`; no kind and all fields is still `yaacc-search:<text>`, a kind alone is still `yaacc-search:<kind>\n<text>`. `SearchPosition.fields(id)`.
+- `UpnpClient.searchSync(device, text, kind, fields, first, max)` resolves the fields against the server's properties and passes only the chosen ones to `SearchCriteria.form` (the form code is unchanged); the key of
+  `searchLevels` has the fields code. `UpnpClient.searchableProperties(device)` (blocking, cached with the capabilities) feeds the dialog and `startSearch`.
+- `ContentListFragment`: boxes below the kind (inside a `ScrollView`: more rows), the last box can not be cleared, the choice is remembered by taps only (`search_fields`), disabled boxes after the worker has asked the server,
+  the title lists the limits.

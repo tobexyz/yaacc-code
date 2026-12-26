@@ -585,6 +585,11 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
 - `UpnpClient.supportsMediaTypeFilter` reads `GetSearchCapabilities` once per device (the same call and cache as the properties) and says whether `upnp:class` (or `*`) is listed; `searchSync` uses a kind only if it is.
   The dialog asks on a worker thread when it opens: until the answer is there only *Everything* is selectable; for a server that can not filter, the choice falls back to *Everything* with a hint, and the remembered
   choice (`search_media_type`) is written only by a tap, never by that fallback.
+- **Fields to look in (#365).** `SearchField` (`TITLE`, `ARTIST`, `ALBUM`, `OTHER` = creator, genre, description; together exactly `SearchCriteria.PROPERTIES`) and `SearchFields` (a non-empty choice, pure Java) decide which of
+  the properties the server lists go into the criteria: `SearchFields.restrict(usable)`. The position id is `yaacc-search:<kind>[:<fields>]\n<text>` (no kind and all fields is still the short old form),
+  `UpnpClient.searchSync(..., fields, ...)` resolves the choice against the server's properties (`SearchFields.resolve`: unusable fields dropped, nothing left means what the server can search, everything it can search
+  is `ALL`) and the key of the remembered retry form has the fields. `UpnpClient.searchableProperties` feeds the dialog (boxes of unsearchable fields are disabled; the choice is remembered by taps only, `search_fields`).
+  The retry forms are unchanged and work on the chosen properties.
 - YAACC's own server (`ContentSearch`, `SearchSql`) evaluates `upnp:class` as a constant of each source (music, video, image), so a typed search switches the other sources off before a query runs.
 
 ### Browse resilience (network drops)

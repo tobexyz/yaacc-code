@@ -129,6 +129,7 @@ import de.yaacc.upnp.callback.contentdirectory.Browse.Status;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectorySearchActionCallback;
 import de.yaacc.upnp.callback.contentdirectory.SearchCapabilitiesActionCallback;
 import de.yaacc.upnp.search.SearchCriteria;
+import de.yaacc.upnp.search.SearchFields;
 import de.yaacc.upnp.search.SearchMediaType;
 import de.yaacc.upnp.search.SearchPosition;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectoryBrowseActionCallback;
@@ -748,7 +749,7 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         if (pos != null && SearchPosition.isSearch(pos.getObjectId())) {
             // the results of a search from the root of the server (issue #336) are loaded and paged like a folder
             return searchSync(getProviderDevice(), SearchPosition.text(pos.getObjectId()), SearchPosition.type(pos.getObjectId()),
-                    firstResult == null ? 0L : firstResult, maxResult);
+                    SearchPosition.fields(pos.getObjectId()), firstResult == null ? 0L : firstResult, maxResult);
         }
         if (pos == null || pos.getDeviceId() == null) {
             if (getProviderDevice() != null) {
@@ -861,6 +862,21 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         return Boolean.TRUE.equals(classFilterByDevice.get(device.getIdentity().getUdn().getIdentifierString()));
     }
 
+    /**
+     * The properties the server can search (issue #365: the fields of the dialog that it can do). Asks the server once per device (blocking: worker
+     * thread only); empty if it can not search.
+     */
+    public List<String> searchableProperties(Device<?, ?, ?> device) {
+        if (device == null) {
+            return Collections.emptyList();
+        }
+        Service<?, ?> service = device.findService(new UDAServiceId("ContentDirectory"));
+        if (service == null || service.getAction("Search") == null) {
+            return Collections.emptyList();
+        }
+        return searchProperties(device, service);
+    }
+
     private List<String> searchProperties(Device<?, ?, ?> device, Service<?, ?> service) {
         String key = device.getIdentity().getUdn().getIdentifierString();
         List<String> known = searchPropertiesByDevice.get(key);
@@ -914,6 +930,16 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
      */
     public ContentDirectoryBrowseResult searchSync(Device<?, ?, ?> device, String freeText, SearchMediaType requestedType, long firstResult,
                                                    Long maxResults) {
+        return searchSync(device, freeText, requestedType, SearchFields.ALL, firstResult, maxResults);
+    }
+
+    /**
+     * The same, looking only in the chosen fields (issue #365: title, artist, album, other), so that the server scans fewer properties. A field
+     * that the server can not search is left out; if none of the chosen is left, the search looks in what the server can search, see
+     * {@link SearchFields#resolve}.
+     */
+    public ContentDirectoryBrowseResult searchSync(Device<?, ?, ?> device, String freeText, SearchMediaType requestedType,
+                                                   SearchFields requestedFields, long firstResult, Long maxResults) {
         ContentDirectoryBrowseResult result = new ContentDirectoryBrowseResult();
         if (device == null) {
             result.setUpnpFailure(new UpnpFailure(null, null, "Device not available", true));
@@ -934,17 +960,19 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
             result.setUpnpFailure(new UpnpFailure(null, null, SEARCH_UNSUPPORTED, false));
             return result;
         }
+        final SearchFields fields = (requestedFields == null ? SearchFields.ALL : requestedFields).resolve(properties);
+        final List<String> chosen = fields.restrict(properties);
         final SearchMediaType type = requestedType != null && requestedType != SearchMediaType.ALL && supportsMediaTypeFilter(device)
                 ? requestedType : SearchMediaType.ALL;
         // Servers differ in what "contains" means and in what they accept, and an answer without a result is not a refusal. So
         // when nothing came back the search is tried again in simpler or wider forms (first page only): all the properties; the
         // first one (the title) alone; the title in every spelling of the words (a server that compares case sensitive).
         // The form that found something is remembered, so that the next pages ask the same.
-        final String searchKey = device.getIdentity().getUdn().getIdentifierString() + "\n" + SearchCriteria.normalized(freeText) + "\n" + type.code();
+        final String searchKey = device.getIdentity().getUdn().getIdentifierString() + "\n" + SearchCriteria.normalized(freeText) + "\n" + type.code() + "\n" + fields.code();
         int level = firstResult == 0 ? 0 : searchLevels.getOrDefault(searchKey, 0);
         ContentDirectoryBrowseResult answer = null;
         for (; level < SEARCH_LEVELS; level++) {
-            String criteria = SearchCriteria.form(level, freeText, properties, type);
+            String criteria = SearchCriteria.form(level, freeText, chosen, type);
             if (criteria == null) {
                 continue;
             }

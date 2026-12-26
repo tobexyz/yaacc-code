@@ -206,6 +206,10 @@ simpler or wider forms (the title alone, then the title in every spelling of you
 **Limiting the search to a kind of content (issue #365).** Below the words the search window offers *Everything*, *Music*, *Videos* and *Pictures*. The kind is sent to the server together with
 the words (as a condition on the class of the objects, `upnp:class derivedfrom "object.item.audioItem"` for music), so the server looks only at that kind of files and answers faster on a large
 library; every form of the search above and every page of the results keeps it, and the title of the results says what was searched (*Search: beatles (Music)*). Your last choice is remembered.
+
+**Choosing where to look.** Below the kind the window has boxes for *Title*, *Artist*, *Album* and *Other* (creator, genre and description). Only the ticked properties are searched: on a large library the server
+has much less to scan when you look in the title alone. At least one box stays ticked; a box for a property that the server cannot search is greyed out. With all boxes ticked (the first time) the search is what it
+was before. The title of the results lists what limited the search (*Search: beatles (Music, Title)*), and your last choice is remembered.
 A server can be limited only if it lists `upnp:class` among the properties it can search; for a server that does not, only *Everything* can be chosen and the window says why. Your own YAACC
 server (the music, videos and pictures of the media store, not the files of added folders) answers searches, and it can be limited like any other server.
 

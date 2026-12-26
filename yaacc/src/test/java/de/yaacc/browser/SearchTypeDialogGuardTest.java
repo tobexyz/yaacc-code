@@ -40,7 +40,8 @@ public class SearchTypeDialogGuardTest {
     private static final String[] LOCALES = {"values", "values-de", "values-es", "values-fr", "values-nl", "values-pt", "values-zh"};
 
     private static final String[] KEYS = {"search_type_all", "search_type_music", "search_type_video", "search_type_image",
-            "search_type_not_supported", "search_results_title_typed"};
+            "search_type_not_supported", "search_results_title_typed",
+            "search_fields_label", "search_field_title", "search_field_artist", "search_field_album", "search_field_other", "search_field_other_detail"};
 
     private static String code() throws Exception {
         File file = new File("src/main/java/de/yaacc/browser/ContentListFragment.java");
@@ -95,5 +96,65 @@ public class SearchTypeDialogGuardTest {
             }
             assertEquals(locale, 2, stringOf(locale, "search_results_title_typed").split("%\\d\\$s", -1).length - 1);
         }
+    }
+
+    @Test
+    public void theDialogOffersTheFieldsToLookInAsBoxesThatAreNeverAllCleared() throws Exception {
+        String code = code();
+        assertTrue("a box for each field", code.contains("android.widget.CheckBox"));
+        assertTrue(code.contains("SearchField.values()"));
+        for (String key : new String[]{"search_fields_label", "search_field_title", "search_field_artist", "search_field_album", "search_field_other",
+                "search_field_other_detail"}) {
+            assertTrue(key, code.contains("R.string." + key));
+        }
+        int listener = code.indexOf("box.setOnClickListener(");
+        int end = code.indexOf("fieldBoxes.put(", listener);
+        assertTrue(listener > 0 && end > listener);
+        assertTrue("the last field stays checked (in the tap of a box)", code.substring(listener, end).contains("noFieldChecked("));
+        assertTrue("and what is remembered is the tap", code.substring(listener, end).contains("PREF_SEARCH_FIELDS"));
+        assertTrue("remembered only when the user taps", code.contains("PREF_SEARCH_FIELDS"));
+        assertTrue(code.contains("SearchFields.fromCode("));
+    }
+
+    @Test
+    public void theServerIsAskedOffTheMainThreadWhichFieldsItCanSearchAndTheChoiceGoesIntoThePosition() throws Exception {
+        String code = code();
+        int dialog = code.indexOf("private void showSearchDialog()");
+        int ask = code.indexOf("searchableProperties(", dialog);
+        assertTrue(ask > dialog);
+        assertTrue("on a worker thread (the capabilities are read from the network)",
+                code.substring(Math.max(dialog, ask - 600), ask).contains("new Thread("));
+        assertTrue("a field the server can not search can not be chosen", code.contains(".searchableOn("));
+        assertTrue("the choice is reduced to what the server can search (asked of the server, not guessed)",
+                code.contains("selectedFields.resolve(supported ? client.searchableProperties(device)"));
+        assertTrue("the position carries the fields", code.contains("SearchPosition.objectId(text, type, fields)"));
+        assertTrue("the dialog scrolls on a small screen", code.contains("android.widget.ScrollView"));
+    }
+
+    @Test
+    public void everyLocaleHasTheFieldStringsAndTheOtherFieldIsAShortWordForTheTitle() throws Exception {
+        for (String locale : LOCALES) {
+            String shortWord = stringOf(locale, "search_field_other");
+            String detail = stringOf(locale, "search_field_other_detail");
+            assertNotNull(locale, shortWord);
+            assertNotNull(locale, detail);
+            assertTrue(locale + " the box says more than the title", detail.length() > shortWord.length());
+        }
+    }
+
+    private static String upnpClientCode() throws Exception {
+        File file = new File("src/main/java/de/yaacc/upnp/UpnpClient.java");
+        String text = new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+        return text.replaceAll("(?s)/\\*.*?\\*/", "").replaceAll("//[^\\n]*", "");
+    }
+
+    @Test
+    public void theSearchOfTheClientUsesOnlyTheChosenPropertiesInEveryFormAndKeepsThemInTheKeyAndThePosition() throws Exception {
+        String code = upnpClientCode();
+        assertTrue("the fields are resolved against the server's properties", code.contains(".resolve(properties)"));
+        assertTrue("the chosen properties", code.contains("fields.restrict(properties)"));
+        assertTrue("in every form of the search", code.contains("SearchCriteria.form(level, freeText, chosen, type)"));
+        assertTrue("a remembered form of one choice is not taken for another", code.contains("type.code() + \"\\n\" + fields.code()"));
+        assertTrue("the fields of a position reach the search", code.contains("SearchPosition.fields(pos.getObjectId())"));
     }
 }

@@ -30,12 +30,15 @@ public final class SearchPosition {
     private SearchPosition() {
     }
 
-    /** Ends the code of the kind of content in the id; the words of a search never contain a line break, so no text can imitate a kind. */
+    /** Ends the codes of the kind of content and the fields in the id; the words of a search never contain a line break, so no text can imitate a code. */
     private static final char TYPE_END = '\n';
+
+    /** Separates the kind of content from the fields in the codes before the text; the text itself is after {@link #TYPE_END} and may hold it. */
+    private static final char FIELDS_START = ':';
 
     /** @param normalizedText the text, see {@link SearchCriteria#normalized}; the search is not limited to a kind of content */
     public static String objectId(String normalizedText) {
-        return objectId(normalizedText, SearchMediaType.ALL);
+        return objectId(normalizedText, SearchMediaType.ALL, SearchFields.ALL);
     }
 
     /**
@@ -43,10 +46,22 @@ public final class SearchPosition {
      * @param type           the kind of content (issue #365); {@link SearchMediaType#ALL} gives the id of the form without a kind
      */
     public static String objectId(String normalizedText, SearchMediaType type) {
-        if (type == null || type == SearchMediaType.ALL) {
+        return objectId(normalizedText, type, SearchFields.ALL);
+    }
+
+    /**
+     * @param normalizedText the text, see {@link SearchCriteria#normalized}
+     * @param type           the kind of content; {@link SearchMediaType#ALL} (or null) says none
+     * @param fields         the fields to look in (issue #365); {@link SearchFields#ALL} (or null) gives the forms that existed before the fields
+     */
+    public static String objectId(String normalizedText, SearchMediaType type, SearchFields fields) {
+        boolean noType = type == null || type == SearchMediaType.ALL;
+        boolean noFields = fields == null || fields.isAll();
+        if (noType && noFields) {
             return PREFIX + normalizedText;
         }
-        return PREFIX + type.code() + TYPE_END + normalizedText;
+        String codes = (noType ? SearchMediaType.ALL : type).code() + (noFields ? "" : String.valueOf(FIELDS_START) + fields.code());
+        return PREFIX + codes + TYPE_END + normalizedText;
     }
 
     public static boolean isSearch(String objectId) {
@@ -63,13 +78,30 @@ public final class SearchPosition {
         return end < 0 ? rest : rest.substring(end + 1);
     }
 
-    /** @return the kind of content of a search position; {@link SearchMediaType#ALL} for an id without a kind and for any other id */
-    public static SearchMediaType type(String objectId) {
+    /** @return the codes in front of the text (the kind, perhaps with the fields), null for an id without them or one that is no search */
+    private static String codes(String objectId) {
         if (!isSearch(objectId)) {
-            return SearchMediaType.ALL;
+            return null;
         }
         String rest = objectId.substring(PREFIX.length());
         int end = rest.indexOf(TYPE_END);
-        return end < 0 ? SearchMediaType.ALL : SearchMediaType.fromCode(rest.substring(0, end));
+        return end < 0 ? null : rest.substring(0, end);
+    }
+
+    /** @return the kind of content of a search position; {@link SearchMediaType#ALL} for an id without a kind and for any other id */
+    public static SearchMediaType type(String objectId) {
+        String codes = codes(objectId);
+        if (codes == null) {
+            return SearchMediaType.ALL;
+        }
+        int fields = codes.indexOf(FIELDS_START);
+        return SearchMediaType.fromCode(fields < 0 ? codes : codes.substring(0, fields));
+    }
+
+    /** @return the fields of a search position; {@link SearchFields#ALL} for an id without fields and for any other id */
+    public static SearchFields fields(String objectId) {
+        String codes = codes(objectId);
+        int fields = codes == null ? -1 : codes.indexOf(FIELDS_START);
+        return fields < 0 ? SearchFields.ALL : SearchFields.fromCode(codes.substring(fields + 1));
     }
 }
