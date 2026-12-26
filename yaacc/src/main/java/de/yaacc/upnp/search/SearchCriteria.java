@@ -113,7 +113,16 @@ public final class SearchCriteria {
      * @return the {@code SearchCriteria} argument, or null if there are no words or no property
      */
     public static String build(String freeText, List<String> properties) {
-        return build(freeText, properties, false);
+        return build(freeText, properties, false, SearchMediaTypes.ALL);
+    }
+
+    /**
+     * The same, limited to a kind of content (issue #365): {@code upnp:class derivedfrom "object.item.audioItem" and <the text>}. Several kinds are alternatives in brackets, {@code (upnp:class derivedfrom "a" or upnp:class derivedfrom "b")}. The class
+     * condition comes first and is joined by {@code and} with the whole text, whose words are already grouped where they hold an {@code or}, so that
+     * no precedence can loosen it. {@link SearchMediaTypes#ALL} (or null) gives exactly the criteria without a kind.
+     */
+    public static String build(String freeText, List<String> properties, SearchMediaTypes types) {
+        return build(freeText, properties, false, types);
     }
 
     /**
@@ -122,15 +131,73 @@ public final class SearchCriteria {
      * thing tried when a search found nothing.
      */
     public static String buildAnyCase(String freeText, List<String> properties) {
-        return build(freeText, properties, true);
+        return build(freeText, properties, true, SearchMediaTypes.ALL);
     }
 
-    private static String build(String freeText, List<String> properties, boolean anyCase) {
+    /**
+     * The form of the search at a level of the retry (a search that found nothing is asked again, simpler or wider, see
+     * {@code UpnpClient.searchSync}): 0 all the properties, 1 the first property alone, 2 the first property in every spelling of the
+     * words. The kind of content (issue #365) is in every form.
+     *
+     * @return the criteria, or null if the form would be the same as an earlier one or there is nothing to search
+     */
+    public static String form(int level, String freeText, List<String> properties, SearchMediaTypes types) {
+        if (properties == null) {
+            return null;
+        }
+        switch (level) {
+            case 0:
+                return build(freeText, properties, types);
+            case 1:
+                return properties.size() > 1 ? build(freeText, properties.subList(0, 1), types) : null;
+            default:
+                return properties.isEmpty() ? null : buildAnyCase(freeText, properties.subList(0, 1), types);
+        }
+    }
+
+    /** The form with every spelling, limited to a kind of content. */
+    public static String buildAnyCase(String freeText, List<String> properties, SearchMediaTypes types) {
+        return build(freeText, properties, true, types);
+    }
+
+    /**
+     * @param capabilities the answer of {@code GetSearchCapabilities}
+     * @return true if the server lists {@code upnp:class} (or {@code *}): only then can a search be limited to a kind of content
+     */
+    public static boolean supportsClassFilter(String capabilities) {
+        if (capabilities == null) {
+            return false;
+        }
+        for (String name : capabilities.split(",")) {
+            String property = name.trim().toLowerCase(Locale.ROOT);
+            if (property.equals("*") || property.equals("upnp:class")) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static String build(String freeText, List<String> properties, boolean anyCase, SearchMediaTypes types) {
         List<String> words = words(freeText);
         if (words.isEmpty() || properties == null || properties.isEmpty()) {
             return null;
         }
         StringBuilder criteria = new StringBuilder();
+        if (types != null && !types.isAll()) {
+            List<String> classes = types.classes();
+            if (classes.size() > 1) {
+                criteria.append('(');
+            }
+            for (int i = 0; i < classes.size(); i++) {
+                if (i > 0) {
+                    criteria.append(" or ");
+                }
+                criteria.append("upnp:class derivedfrom \"").append(classes.get(i)).append('"');
+            }
+            if (classes.size() > 1) {
+                criteria.append(')');
+            }
+        }
         for (String word : words) {
             if (criteria.length() > 0) {
                 criteria.append(" and ");

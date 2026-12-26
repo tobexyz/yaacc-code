@@ -430,7 +430,7 @@
     <string name="snapcast_client_notification_reconnecting">Connexion perdue, nouvel essai…</string>
     <string name="snapcast_client_warning_public">Cette adresse n\'est pas sur votre réseau local. L\'audio et le contrôle ne sont ni chiffrés ni authentifiés sur le trajet.</string>
     <string name="snapcast_client_busy">La session précédente est encore en cours d\'arrêt. Touchez de nouveau Démarrer dans un instant.</string>
-    <string name="snapcast_switch_label">Snapcast</string>
+    <string name="snapcast_switch_label">Services Snapcast</string>
     <string name="snapcast_client_switch_settings">Réglages du client Snapcast</string>
     <string name="snapcast_client_state_off">Désactivé</string>
     <string name="snapcast_client_state_stopped">Arrêté</string>
@@ -760,7 +760,7 @@
     <string name="sendspin_report_hint">Le rapport nomme les lecteurs mais pas les adresses. Copiez-le dans un rapport de bogue quand le son s\'arrête ou saute.</string>
     <string name="sendspin_report_copy">Copier</string>
     <string name="sendspin_report_copied">Rapport copié</string>
-    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_label">Services Sendspin</string>
     <string name="sendspin_switch_settings">Réglages de Sendspin</string>
     <string name="sendspin_remote_none">Aucun serveur d\'un autre téléphone YAACC à contrôler n\'a été trouvé. Sur ce téléphone, activez Services Sendspin, Serveur Sendspin et Le serveur Sendspin envoie des annonces. S\'il reste introuvable, ouvrez Réglages > Sendspin sur ce téléphone pour le rapport de recherche.</string>
     <string name="sendspin_remote_connecting">Connexion au serveur de ce téléphone. S\'il faut un appairage, ouvrez la roue dentée de cette carte. Réessayez dans un instant.</string>
@@ -775,6 +775,18 @@
     <string name="search_not_supported">Ce serveur ne prend pas en charge la recherche.</string>
     <string name="search_no_results">Rien trouvé.</string>
     <string name="search_content">Rechercher sur ce serveur</string>
+    <string name="search_type_music">Musique</string>
+    <string name="search_type_video">Vidéos</string>
+    <string name="search_type_image">Images</string>
+    <string name="search_type_not_supported">Ce serveur ne peut pas limiter une recherche à un type de contenu.</string>
+    <string name="search_results_title_typed">Recherche : %1$s (%2$s)</string>
+    <string name="search_types_label">Rechercher</string>
+    <string name="search_fields_label">Rechercher dans</string>
+    <string name="search_field_title">Titre</string>
+    <string name="search_field_artist">Artiste</string>
+    <string name="search_field_album">Album</string>
+    <string name="search_field_other">Autres</string>
+    <string name="search_field_other_detail">Autres : créateur, genre, description</string>
     <string name="snapcast_server_notification_title">Serveur Snapcast</string>
     <string name="snapcast_server_notification_text">Clients connectés : %1$d</string>
     <string name="snapcast_server_stop">Désactiver</string>

@@ -127,4 +127,37 @@ public class SearchSqlTest {
             // fine
         }
     }
+
+    // ---- the kind of content of the criteria of the app (issue #365): the server evaluates it with the class of its sources
+
+    private static SearchSql.Source image() {
+        return new SearchSql.Source("object.item.imageItem.photo").column("dc:title", "display_name");
+    }
+
+    @Test
+    public void aSearchOfOneKindLeavesOnlyTheSourceOfThatKind() throws Exception {
+        for (SearchMediaType type : SearchMediaType.values()) {
+            String criteria = SearchCriteria.build("west", Arrays.asList("dc:title", "upnp:artist"), SearchMediaTypes.of(type));
+            assertEquals(type == SearchMediaType.MUSIC, !build(criteria, music()).isFalse());
+            assertEquals(type == SearchMediaType.VIDEO, !build(criteria, video()).isFalse());
+            assertEquals(type == SearchMediaType.IMAGE, !build(criteria, image()).isFalse());
+        }
+    }
+
+    @Test
+    public void aSearchOfTwoKindsLeavesTheSourcesOfThoseKindsAndSwitchesTheThirdOff() throws Exception {
+        String criteria = SearchCriteria.build("west", Arrays.asList("dc:title", "upnp:artist"),
+                SearchMediaTypes.of(SearchMediaType.MUSIC, SearchMediaType.IMAGE));
+        assertFalse(build(criteria, music()).isFalse());
+        assertTrue(build(criteria, video()).isFalse());
+        assertFalse(build(criteria, image()).isFalse());
+    }
+
+    @Test
+    public void aSearchOfEverythingKeepsEverySource() throws Exception {
+        String criteria = SearchCriteria.build("west", Arrays.asList("dc:title"));
+        assertFalse(build(criteria, music()).isFalse());
+        assertFalse(build(criteria, video()).isFalse());
+        assertFalse(build(criteria, image()).isFalse());
+    }
 }

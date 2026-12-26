@@ -44,6 +44,8 @@ YAACC speaks several protocols. Each has a category in the settings; the table s
 | [Sendspin](#sendspin) | server (sender), controller and player | play to players in sync, control servers such as Music Assistant, play as a player | support on, services off |
 | [FCast](#fcast) | sender | play music, video and pictures on FCast receivers | on |
 
+**The rule behind the switches on the first page.** A protocol that is switched on in the settings (*support*, on by default) can be used for receiving: YAACC searches for its devices, lists them and plays to them or controls them. If YAACC can also act as a **server** for a protocol, the first page has a switch for the **services** of that protocol (*UPnP server*, *Snapcast services*, *Sendspin services*): they are off by default, the switch turns them on and off together, and which of them runs exactly (for example the Snapcast client or the Sendspin player) is set in the settings (for UPnP also in the server control screen, the gear next to the switch). The row of a protocol is shown while its support is on, also when its services are off. FCast has no row because YAACC is only an FCast sender.
+
 All of them work inside your local network and none of them is encrypted end to end except where the section says so (FCast version 4, Sendspin): use YAACC in a network you trust.
 
 ## UPnP/DLNA in YAACC
@@ -136,6 +138,25 @@ There are no tabs. The screen shows one level at a time:
   rows are visible; with more players the list scrolls inside the mini-player. The
   mini-player is hidden when no player is running.
 
+## Remote control (D-pad) and TV
+
+The browser can be used with a remote control or a keyboard (Android TV, a box, a phone with a D-pad). The layouts are the same as on a phone; what
+changes is where the focus goes:
+
+* **At the start** the focus is on the first server of the list.
+* **Opening a server or a folder** puts the focus on its first row, so you can go on with the arrow keys and *Enter* without moving it to the list first.
+  In landscape the left panel (back, servers, search, sort, view) is not where the focus starts.
+* **Back** (the back key of the remote) from a folder returns to the folder you came from with the focus on the row of the folder you left; back at the
+  top of a server shows the server list with the focus on the server you had open.
+* **Coming back to a list** from the left panel (down, or right from the last button) or from the bottom bar puts the focus on the row it had before, not
+  on whichever row is nearest.
+* **Landscape** keeps the height for the lists: on the server page the footer lines (Sendspin, Snapcast, the UPnP server) are one row, and the card *Play from this device* is one row; the content page has the same header as portrait (back, the path and the buttons in one row on top) and uses the whole width for the list or the cards.
+* **A touch screen** is not affected: the focus is only moved while the screen is used with keys.
+* The "Play on..." sheet starts on *OK* and is skipped when only one receiver is listed (see *Choosing receivers*).
+
+Not tried on a TV or with a remote control yet by the author of this change: if the focus still goes somewhere unexpected, the issue tracker (issue 350) is
+the place to say where.
+
 ## Content browsing
 
 The content browsing has a bread crumb on the top.
@@ -180,8 +201,15 @@ server lists them the artist, the album, the creator, the genre and the descript
 Beatles whose title has "help" in it. The results are shown as a folder of their own with the same sorting, paging and playing as
 any folder; the back arrow returns to where you started. Not every server can search: a server that does not have the search
 action, or lists no property to search, answers with the message that it does not support searching. If a search finds nothing, the app asks the server again in
-simpler or wider forms (the title alone, then the title in every spelling of your words) before it says that nothing was found. A search from your own
-YAACC server is not possible yet (it does not answer searches).
+simpler or wider forms (the title alone, then the title in every spelling of your words) before it says that nothing was found.
+
+**What to look for and where (issue #365).** Below the words the search window has two groups of boxes. *Search for*: *Music*, *Videos*, *Pictures*; *Search in*: *Title*, *Artist*, *Album* and *Other* (creator, genre
+and description). Only what is ticked is sent to the server together with the words: the kinds as a condition on the class of the objects (`upnp:class derivedfrom "object.item.audioItem"` for music; several
+kinds are alternatives), the properties as the only ones the words are looked for in. On a large library the server then scans much less, most of all when you look in the title alone. A new search starts with
+*Music* and *Title* ticked. At least one box of each group stays ticked; all three kinds ticked means no limit (folders and other objects are found too). Every form of the search above and every page of the
+results keeps the choice, and the title of the results lists what limited the search (*Search: beatles (Music, Title)*). Your last choice is remembered.
+A server can be limited to kinds only if it lists `upnp:class` among the properties it can search; for a server that does not, the *Search for* boxes are greyed out and the window says why. A box for a property that the server
+cannot search is greyed out too. Your own YAACC server (the music, videos and pictures of the media store, not the files of added folders) answers searches and can be limited like any other server.
 
 ![browse_music_folder](./screenshots/6.1.x/browse_music_folder.png){:height="30%" width="30%"}
 
@@ -601,7 +629,7 @@ With the option *Snapcast client* checked (*Settings* > *Snapcast*, off by defau
 
 **One switch, one state.** Whether the client is *switched on* is one stored choice that survives the end of the app. It is set from four places, and all of them show the same state:
 
-* **The switch on the first page** is the **Snapcast services** switch. In the bottom bar, above the *UPnP server* switch, there is a row *Snapcast* with a switch and a settings gear (in the classic layout the row is on the first tab, above the shutdown timer and the *UPnP server* line), built like the *UPnP server* row and like the *Sendspin* row: the label, no line of text under it. It is shown only while *Snapcast support* is on, and it is the same setting as *Settings* > *Snapcast* > *Snapcast services*. With it on, the Snapcast server of this phone runs (if *Snapcast server (this phone)* is checked) and the Snapcast client may connect (if *Snapcast client* is checked); with it off, both end. The gear opens the settings at the Snapcast section. After an app restart the allowed services come back on their own, and after a reboot if *start on boot* is on.
+* **The switch on the first page** is the **Snapcast services** switch. In the bottom bar, above the *UPnP server* switch, there is a row *Snapcast services* with a switch and a settings gear (in the classic layout the row is on the first tab, above the shutdown timer and the *UPnP server* line), built like the *UPnP server* row and like the *Sendspin services* row: the label, no line of text under it. It is shown only while *Snapcast support* is on, and it is the same setting as *Settings* > *Snapcast* > *Snapcast services*. With it on, the Snapcast server of this phone runs (if *Snapcast server (this phone)* is checked) and the Snapcast client may connect (if *Snapcast client* is checked); with it off, both end. The gear opens the settings at the Snapcast section. After an app restart the allowed services come back on their own, and after a reboot if *start on boot* is on.
 * **Connect and disconnect the client with the power button of its card.** The state in words (*Off*, *Connecting…*, *Playing*, *Connection lost, trying again…*, or *Stopped: reason*) is shown in the *Snapcast client details*; a start that is refused is a message when you tap. The card appears while *Snapcast support*, *Snapcast services* and *Snapcast client* are on and a server is known (see *Which server the client uses* below). What the card is set to is kept: the client connects again when the services come back on.
 * **The power button on the card of the phone** (a Snapcast group card whose first member is the phone's own client, and the own row in the group sheet; see *Snapcast groups*): a tap switches the client on or off. Off ends the session, which is the disconnect.
 * **The Snapcast client details** (the entry in *Settings* > *Snapcast*, a sheet for troubleshooting): *Start* switches the client on with the address in its field (that address is the server from then on), *Stop* switches it off; it shows the same state line as the first page.

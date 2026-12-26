@@ -132,6 +132,7 @@ public class BrowseItemLoadTask extends AsyncTask<Long, Integer, ContentDirector
         itemAdapter.removeTask(this);
         itemAdapter.setLoading(false);
         itemAdapter.scrollToPositionId(scrollToPositionId);
+        itemAdapter.applyPendingFocus(); // a remote control user keeps the focus in the list (issue 350)
         if (content != null && itemAdapter.getItemCount() == 0
                 && de.yaacc.upnp.search.SearchPosition.isSearch(currentObjectId())) {
             // a search that found nothing: an empty list alone would look like an empty folder

@@ -427,11 +427,15 @@ shipping; git history has it. What a maintainer needs:
 - The header has an `ImageButton` `contentListViewModeToggle` next to the sort toggle, in the portrait and the landscape
   layout. `ContentListFragment#applyLayoutManagerForViewMode` sets a `LinearLayoutManager` (list) or a `GridLayoutManager`
   (cards), also for a persisted mode when a layout has no button. While in card mode a layout-change listener re-applies the
-  span count with `setSpanCount` on every width change (rotation, multi-window), never recreating the layout manager
+  span count with `setSpanCount` on every width or height change (rotation, multi-window), never recreating the layout manager
   (facts 1-3 above). `scrollToPositionId` needs no change because `GridLayoutManager` is a `LinearLayoutManager`.
 - Span count: `CardGridSpanCount.computeSpanCount(availableWidthPx, targetCardWidthPx) = max(2, availableWidthPx /
-  targetCardWidthPx)` (pure JDK, unit-tested), with `ContentListFragment.TARGET_CARD_WIDTH_DP = 160` scaled by the display
-  density: two columns on a normal phone in portrait, more on a landscape phone or a tablet.
+  targetCardWidthPx)` (pure JDK, unit-tested). The target width is `CardGridSpanCount.targetCardWidthPx(listHeight, density, fontScale)`
+  (issue 350): at most 160 dp (two columns on a normal phone in portrait, more on a tablet), and smaller when the list is not tall enough for a
+  whole card: the card is a square image of that width plus a part that does not depend on it (the title margins, the row of buttons, the padding: 76 dp, and
+  two lines of title: 42 sp), so the width is the height of the list minus that, but not below 96 dp. In landscape on a phone (about 230 dp of list) the
+  cards are about 112 dp wide, so the row of buttons is in view; the font scale is part of the sum. `CardGridFitsHeightGuardTest` pins that the fragment
+  passes the height and recomputes when only the height changes.
 - Thumbnails: the card image is a `SquareImageView` (height equals width) and `CARD_ICON_SIZE_DP = 320` is requested for it
   (`LIST_ICON_SIZE_DP = 48` for the list), through the four-argument `IconDownloadTask` constructor (fact 4). The first
   design said a 96dp icon; the square view replaced it.
@@ -486,7 +490,7 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
 - The toolbar has one timer symbol; the remaining time is the toolbar subtitle because narrow screens drop an action item's text. A stored
   duration of 0 never starts the timer.
 - The receivers tab of the classic layout follows the three kinds of live receivers (Snapcast groups, FCast receivers, Sendspin players) through `ReceiverTabLiveSources`, started in `onResume` and stopped in `onPause`: that starts the search of the hubs (the discovery gate counts the tab as a receivers page) and rebuilds the list when a directory changes (#355). `ReceiverRowsLiveSourcesGuardTest` fails when a fragment with receiver rows does not start all three kinds.
-- The first tab of the classic layout has the same Sendspin and Snapcast switch rows as the first page of the new layout (`fragment_server_list.xml`, above its three lines, the same ids; `SendspinSwitchBar` and `SnapcastSwitchBar` bind them in both layouts; `FirstPageSwitchRowsTest` fails when a layout of the first page lacks a view that a bar looks up). In landscape the footer is not yet reduced: that is the task of the layout issue for landscape and the D-pad.
+- The first tab of the classic layout has the same Sendspin and Snapcast switch rows as the first page of the new layout (`fragment_server_list.xml`, above its three lines, the same ids; `SendspinSwitchBar` and `SnapcastSwitchBar` bind them in both layouts; `FirstPageSwitchRowsTest` fails when a layout of the first page lacks a view that a bar looks up). In landscape (`layout-land/fragment_server_list.xml`, issue 350) the classic footer is two rows: the first is the footer row of the new layout in landscape (Sendspin, Snapcast and the UPnP server side by side by weight 1, 1 and 1.25 (proportional to what the labels need: the switches are called *Sendspin services* and *Snapcast services* since #354, so each needs about 268 dp with its switch and gear, the UPnP server line about 330 dp); a hidden row leaves its share to the others), the second is the shutdown timer and the refresh button. Five parts in one row would leave the labels of the two switches about 20 dp on a phone of 700 dp. `ServerListLandscapeLayoutTest` pins the structure and that the weights are those of the new layout.
 - Android backup is off, because it copied settings, stored share links and the receiver selection off the device.
 
 ### Sharing files and links (as built: "Sharing local files")
@@ -568,6 +572,26 @@ decisions in more detail while the share-code consolidation (Phase 4) is open; t
   object, `NumberReturned` = `TotalMatches` = 1. Now `getSize` is called for BrowseDirectChildren only (before `browseChildren`, as before); BrowseMetadata answers 1/1, and an object that does not exist still gives 701 (`browseMeta` is asked first, `getSize` is not
   called for it). Unchanged: DirectChildren counts, the test-content branch (it answers `TotalMatches` 1 for its folders, found on the way), an unknown BrowseFlag (handled like DirectChildren). There is no Search action, so `browse` is the only place with these counts.
   Test: `YaaccContentDirectoryBrowseCountTest` (a fake `ContentBrowser` through the package-private `findBrowserFor`).
+
+### Search on a server (issues #336, #365)
+
+- The magnifier of the content list asks for words and pushes a position whose object id is `yaacc-search:` followed by the normalized words (`SearchPosition`); `UpnpClient.browseSync` recognises it and runs
+  `searchSync` from the root of the server (`ContainerID 0`), so paging, sorting and the back arrow are those of a folder. Criteria are built by `SearchCriteria` (pure Java): every word in at least one of the
+  properties the server lists in `GetSearchCapabilities`, text escaped, at most five words; a search that finds nothing is asked again in up to three forms (`SearchCriteria.form`).
+- **Kinds of content (#365).** `SearchMediaType` (`MUSIC`, `VIDEO`, `IMAGE`) is the UPnP class of the objects, not the MIME type: `res@protocolInfo` is hardly ever searchable, `upnp:class` is standard and cheap.
+  `SearchMediaTypes` (pure, immutable) is the choice of one or more of them; all three (`ALL`) is no limit and sends no class condition. The criteria become `upnp:class derivedfrom "object.item.audioItem" and <the text>`,
+  with several kinds `(upnp:class derivedfrom "a" or upnp:class derivedfrom "b") and <the text>`: the classes first, `and` with the whole text (a word with several properties is already in brackets), so no precedence of a
+  server's parser loosens it. The kinds are in every retry form, in the key of the remembered form (`searchLevels`: device, text, kinds, fields) and in the position id (`yaacc-search:<kinds>[:<fields>]\n<text>`; the line break
+  cannot occur in the normalized words; an id without codes means all, so ids of the old forms still parse, `all` is the code of every kind). `fromPreference` gives the default of the dialog (*Music*) when nothing usable is stored.
+- `UpnpClient.supportsMediaTypeFilter` reads `GetSearchCapabilities` once per device (the same call and cache as the properties) and says whether `upnp:class` (or `*`) is listed; `searchSync` uses the kinds only if it is
+  (`SearchMediaTypes.usedWhen`). The dialog asks on a worker thread when it opens; for a server that can not filter the kind boxes are cleared and disabled with a hint, and the remembered choice
+  (`search_media_type`) is written only by a tap, never by that fallback.
+- **Fields to look in (#365).** `SearchField` (`TITLE`, `ARTIST`, `ALBUM`, `OTHER` = creator, genre, description; together exactly `SearchCriteria.PROPERTIES`) and `SearchFields` (a non-empty choice, pure Java) decide which of
+  the properties the server lists go into the criteria: `SearchFields.restrict(usable)`. The position id is `yaacc-search:<kind>[:<fields>]\n<text>` (no kind and all fields is still the short old form),
+  `UpnpClient.searchSync(..., fields, ...)` resolves the choice against the server's properties (`SearchFields.resolve`: unusable fields dropped, nothing left means what the server can search, everything it can search
+  is `ALL`) and the key of the remembered retry form has the fields. `UpnpClient.searchableProperties` feeds the dialog (boxes of unsearchable fields are disabled; the choice is remembered by taps only, `search_fields`).
+  The default of the dialog is *Title* only (`SearchFields.fromPreference`). The retry forms are unchanged and work on the chosen properties.
+- YAACC's own server (`ContentSearch`, `SearchSql`) evaluates `upnp:class` as a constant of each source (music, video, image), so a typed search switches the other sources off before a query runs.
 
 ### Browse resilience (network drops)
 - `BrowseItemLoadTask` repeats a failed Browse on its worker thread via `BrowseRetryPolicy`: 3 tries in total, waits of 500 ms and 1500 ms, only

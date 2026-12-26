@@ -129,6 +129,8 @@ import de.yaacc.upnp.callback.contentdirectory.Browse.Status;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectorySearchActionCallback;
 import de.yaacc.upnp.callback.contentdirectory.SearchCapabilitiesActionCallback;
 import de.yaacc.upnp.search.SearchCriteria;
+import de.yaacc.upnp.search.SearchFields;
+import de.yaacc.upnp.search.SearchMediaTypes;
 import de.yaacc.upnp.search.SearchPosition;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectoryBrowseActionCallback;
 import de.yaacc.upnp.callback.contentdirectory.ContentDirectoryBrowseResult;
@@ -746,7 +748,8 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         }
         if (pos != null && SearchPosition.isSearch(pos.getObjectId())) {
             // the results of a search from the root of the server (issue #336) are loaded and paged like a folder
-            return searchSync(getProviderDevice(), SearchPosition.text(pos.getObjectId()), firstResult == null ? 0L : firstResult, maxResult);
+            return searchSync(getProviderDevice(), SearchPosition.text(pos.getObjectId()), SearchPosition.types(pos.getObjectId()),
+                    SearchPosition.fields(pos.getObjectId()), firstResult == null ? 0L : firstResult, maxResult);
         }
         if (pos == null || pos.getDeviceId() == null) {
             if (getProviderDevice() != null) {
@@ -831,6 +834,9 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     /** The properties a server can search, by device id, from {@code GetSearchCapabilities}; filled when a search or a check asked. */
     private final Map<String, List<String>> searchPropertiesByDevice = new ConcurrentHashMap<>();
 
+    /** Whether a server lists {@code upnp:class} as searchable (a search can be limited to a kind of content, issue #365), by device id; filled with {@link #searchPropertiesByDevice}. */
+    private final Map<String, Boolean> classFilterByDevice = new ConcurrentHashMap<>();
+
     /** @return true if the failure of a search says that the server can not search */
     public static boolean isSearchUnsupported(ContentDirectoryBrowseResult result) {
         return result != null && result.getUpnpFailure() != null && SEARCH_UNSUPPORTED.equals(result.getUpnpFailure().getDefaultMsg());
@@ -843,6 +849,32 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     public boolean supportsSearch(Device<?, ?, ?> device) {
         Service<?, ?> service = device == null ? null : device.findService(new UDAServiceId("ContentDirectory"));
         return service != null && service.getAction("Search") != null && !searchProperties(device, service).isEmpty();
+    }
+
+    /**
+     * Whether a search on the server can be limited to a kind of content (issue #365): it can search, and it lists {@code upnp:class}
+     * (or {@code *}) in its search capabilities. Asks the server once per device (blocking: worker thread only).
+     */
+    public boolean supportsMediaTypeFilter(Device<?, ?, ?> device) {
+        if (!supportsSearch(device)) {
+            return false;
+        }
+        return Boolean.TRUE.equals(classFilterByDevice.get(device.getIdentity().getUdn().getIdentifierString()));
+    }
+
+    /**
+     * The properties the server can search (issue #365: the fields of the dialog that it can do). Asks the server once per device (blocking: worker
+     * thread only); empty if it can not search.
+     */
+    public List<String> searchableProperties(Device<?, ?, ?> device) {
+        if (device == null) {
+            return Collections.emptyList();
+        }
+        Service<?, ?> service = device.findService(new UDAServiceId("ContentDirectory"));
+        if (service == null || service.getAction("Search") == null) {
+            return Collections.emptyList();
+        }
+        return searchProperties(device, service);
     }
 
     private List<String> searchProperties(Device<?, ?, ?> device, Service<?, ?> service) {
@@ -876,6 +908,7 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
             return Collections.emptyList(); // nothing arrived or it failed: not remembered, the next search asks again
         }
         List<String> properties = SearchCriteria.usableProperties(callback.getCapabilities());
+        classFilterByDevice.put(key, SearchCriteria.supportsClassFilter(callback.getCapabilities()));
         searchPropertiesByDevice.put(key, properties);
         return properties;
     }
@@ -887,6 +920,26 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
      * properties, the first property alone is tried once.
      */
     public ContentDirectoryBrowseResult searchSync(Device<?, ?, ?> device, String freeText, long firstResult, Long maxResults) {
+        return searchSync(device, freeText, SearchMediaTypes.ALL, firstResult, maxResults);
+    }
+
+    /**
+     * The same, limited to a kind of content (issue #365): the class condition is part of the criteria of every form of the search and
+     * of every page, so the server narrows its own query. A server that does not list {@code upnp:class} as searchable can not do it;
+     * then the search runs without the kind (the dialog tells the user before, see {@link #supportsMediaTypeFilter}).
+     */
+    public ContentDirectoryBrowseResult searchSync(Device<?, ?, ?> device, String freeText, SearchMediaTypes requestedTypes, long firstResult,
+                                                   Long maxResults) {
+        return searchSync(device, freeText, requestedTypes, SearchFields.ALL, firstResult, maxResults);
+    }
+
+    /**
+     * The same, looking only in the chosen fields (issue #365: title, artist, album, other), so that the server scans fewer properties. A field
+     * that the server can not search is left out; if none of the chosen is left, the search looks in what the server can search, see
+     * {@link SearchFields#resolve}.
+     */
+    public ContentDirectoryBrowseResult searchSync(Device<?, ?, ?> device, String freeText, SearchMediaTypes requestedTypes,
+                                                   SearchFields requestedFields, long firstResult, Long maxResults) {
         ContentDirectoryBrowseResult result = new ContentDirectoryBrowseResult();
         if (device == null) {
             result.setUpnpFailure(new UpnpFailure(null, null, "Device not available", true));
@@ -907,15 +960,18 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
             result.setUpnpFailure(new UpnpFailure(null, null, SEARCH_UNSUPPORTED, false));
             return result;
         }
+        final SearchFields fields = (requestedFields == null ? SearchFields.ALL : requestedFields).resolve(properties);
+        final List<String> chosen = fields.restrict(properties);
+        final SearchMediaTypes types = (requestedTypes == null ? SearchMediaTypes.ALL : requestedTypes).usedWhen(supportsMediaTypeFilter(device));
         // Servers differ in what "contains" means and in what they accept, and an answer without a result is not a refusal. So
         // when nothing came back the search is tried again in simpler or wider forms (first page only): all the properties; the
         // first one (the title) alone; the title in every spelling of the words (a server that compares case sensitive).
         // The form that found something is remembered, so that the next pages ask the same.
-        final String searchKey = device.getIdentity().getUdn().getIdentifierString() + "\n" + SearchCriteria.normalized(freeText);
+        final String searchKey = device.getIdentity().getUdn().getIdentifierString() + "\n" + SearchCriteria.normalized(freeText) + "\n" + types.code() + "\n" + fields.code();
         int level = firstResult == 0 ? 0 : searchLevels.getOrDefault(searchKey, 0);
         ContentDirectoryBrowseResult answer = null;
         for (; level < SEARCH_LEVELS; level++) {
-            String criteria = criteriaFor(level, freeText, properties);
+            String criteria = SearchCriteria.form(level, freeText, chosen, types);
             if (criteria == null) {
                 continue;
             }
@@ -950,18 +1006,6 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
 
     /** The form of the search that found something, by device and text, for the next pages. */
     private final Map<String, Integer> searchLevels = new ConcurrentHashMap<>();
-
-    /** @return the criteria of a form of the search, or null if the form is the same as an earlier one */
-    private static String criteriaFor(int level, String freeText, List<String> properties) {
-        switch (level) {
-            case 0:
-                return SearchCriteria.build(freeText, properties);
-            case 1:
-                return properties.size() > 1 ? SearchCriteria.build(freeText, properties.subList(0, 1)) : null;
-            default:
-                return SearchCriteria.buildAnyCase(freeText, properties.subList(0, 1));
-        }
-    }
 
     private static boolean isEmpty(ContentDirectoryBrowseResult result) {
         return result.getResult() == null

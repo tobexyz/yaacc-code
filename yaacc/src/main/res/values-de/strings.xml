@@ -426,7 +426,7 @@
     <string name="snapcast_client_notification_reconnecting">Verbindung verloren, neuer Versuch …</string>
     <string name="snapcast_client_warning_public">Diese Adresse liegt nicht in Ihrem lokalen Netzwerk. Audio und Steuerung sind auf dem Weg dorthin weder verschlüsselt noch authentifiziert.</string>
     <string name="snapcast_client_busy">Die vorherige Sitzung wird noch beendet. Tippen Sie gleich noch einmal auf Start.</string>
-    <string name="snapcast_switch_label">Snapcast</string>
+    <string name="snapcast_switch_label">Snapcast-Dienste</string>
     <string name="snapcast_client_switch_settings">Einstellungen des Snapcast-Clients</string>
     <string name="snapcast_client_state_off">Aus</string>
     <string name="snapcast_client_state_stopped">Beendet</string>
@@ -756,7 +756,7 @@
     <string name="sendspin_report_hint">Der Bericht nennt die Player, aber keine Adressen. Kopieren Sie ihn in eine Fehlermeldung, wenn der Ton aussetzt oder springt.</string>
     <string name="sendspin_report_copy">Kopieren</string>
     <string name="sendspin_report_copied">Bericht kopiert</string>
-    <string name="sendspin_switch_label">Sendspin</string>
+    <string name="sendspin_switch_label">Sendspin-Dienste</string>
     <string name="sendspin_switch_settings">Einstellungen von Sendspin</string>
     <string name="sendspin_remote_none">Es wurde kein Server eines anderen YAACC-Telefons zum Steuern gefunden. Schalte auf diesem Telefon Sendspin-Dienste, „Sendspin-Server“ und „Sendspin-Server sendet Ankündigungen“ ein. Wird er trotzdem nicht gefunden, öffne auf diesem Telefon Einstellungen > Sendspin für den Suchbericht.</string>
     <string name="sendspin_remote_connecting">Verbindung zum Server dieses Telefons wird hergestellt. Falls eine Kopplung nötig ist, öffne das Zahnrad dieser Karte. Versuche es gleich noch einmal.</string>
@@ -771,6 +771,18 @@
     <string name="search_not_supported">Dieser Server unterstützt keine Suche.</string>
     <string name="search_no_results">Nichts gefunden.</string>
     <string name="search_content">Auf diesem Server suchen</string>
+    <string name="search_type_music">Musik</string>
+    <string name="search_type_video">Videos</string>
+    <string name="search_type_image">Bilder</string>
+    <string name="search_type_not_supported">Dieser Server kann eine Suche nicht auf eine Art von Inhalt beschränken.</string>
+    <string name="search_results_title_typed">Suche: %1$s (%2$s)</string>
+    <string name="search_types_label">Suchen nach</string>
+    <string name="search_fields_label">Suchen in</string>
+    <string name="search_field_title">Titel</string>
+    <string name="search_field_artist">Interpret</string>
+    <string name="search_field_album">Album</string>
+    <string name="search_field_other">Sonstiges</string>
+    <string name="search_field_other_detail">Sonstiges: Urheber, Genre, Beschreibung</string>
     <string name="snapcast_server_notification_title">Snapcast-Server</string>
     <string name="snapcast_server_notification_text">Verbundene Clients: %1$d</string>
     <string name="snapcast_server_stop">Deaktivieren</string>

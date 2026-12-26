@@ -67,6 +67,14 @@ public class ServerListFragment extends Fragment implements
         UpnpClientListener, OnBackPressedListener {
     private UpnpClient upnpClient = null;
     private RecyclerView contentList;
+    /**
+     * The remote control (D-pad) focus belongs on a server when the list is shown (issue 350): the first one at the start of the app, the one that was
+     * open after back. Set when the view is created and used up the first time the servers have rows, so a server that is found later does not
+     * pull the focus away from where the user is.
+     */
+    private boolean pendingInitialFocus;
+    /** The adapters behind the list in order (to know how many rows come before the servers). */
+    private List<RecyclerView.Adapter<? extends RecyclerView.ViewHolder>> listParts;
     private BrowseDeviceAdapter bDeviceAdapter;
     private StreamingPermissionHelper streamingPermissionHelper;
     private LocalPickController localPick;
@@ -245,6 +253,7 @@ public class ServerListFragment extends Fragment implements
                         parts.add(playersHeader);
                         parts.add(playersBar.adapter());
                     }
+                    listParts = parts;
                     deviceList.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(parts));
                     refreshReceivers();
                 } else {
@@ -253,8 +262,61 @@ public class ServerListFragment extends Fragment implements
                         receiverRefresh.trigger();
                     }
                 }
+                focusServerOnce();
             });
 
+        }
+    }
+
+    /**
+     * Puts the focus of a remote control on the server that was open, else the first one (issue 350). Once per creation of the view, when the
+     * servers have rows; never in the touch mode and never when the focus is in the list already.
+     */
+    private void focusServerOnce() {
+        if (!pendingInitialFocus || contentList == null || bDeviceAdapter == null || !isAdded()) {
+            return;
+        }
+        if (contentList.isInTouchMode() || contentList.hasFocus()) {
+            pendingInitialFocus = false;
+            return;
+        }
+        int servers = bDeviceAdapter.getItemCount();
+        if (servers == 0) {
+            return; // wait for the first server
+        }
+        List<String> ids = new ArrayList<>(servers);
+        for (int i = 0; i < servers; i++) {
+            Device<?, ?, ?> device = bDeviceAdapter.getItem(i);
+            ids.add(device == null || device.getIdentity() == null ? null : device.getIdentity().getUdn().getIdentifierString());
+        }
+        int server = FocusTarget.server(ids, ServerFocusMemory.get());
+        int before = 0; // the rows that come before the servers (the header of the top-level page)
+        if (listParts != null) {
+            for (RecyclerView.Adapter<? extends RecyclerView.ViewHolder> part : listParts) {
+                if (part == bDeviceAdapter) {
+                    break;
+                }
+                before += part.getItemCount();
+            }
+        }
+        pendingInitialFocus = false;
+        if (server >= 0) {
+            focusRow(before + server, 10);
+        }
+    }
+
+    private void focusRow(final int position, final int attemptsLeft) {
+        RecyclerView list = contentList;
+        if (list == null || !isAdded() || !list.isAttachedToWindow() || list.hasFocus()) {
+            return; // the user moved the focus into the list meanwhile, or the screen is gone
+        }
+        RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(position);
+        if (holder != null) {
+            holder.itemView.requestFocus();
+            return;
+        }
+        if (attemptsLeft > 0) {
+            list.postDelayed(() -> focusRow(position, attemptsLeft - 1), 60); // the rows are laid out a frame or more later
         }
     }
 
@@ -367,6 +429,7 @@ public class ServerListFragment extends Fragment implements
         contentList.setFocusable(true);
         contentList.setFocusableInTouchMode(false); // Good for D-Pad primary interaction
         contentList.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+        pendingInitialFocus = true;
         ImageButton refresh = view.findViewById(R.id.serverListRefreshButton); // classic layout; the top-level layout has it in its headers
         if (refresh != null) {
             Drawable refreshIcon = ThemeHelper.tintDrawable(ResourcesCompat.getDrawable(getResources(), R.drawable.ic_baseline_refresh_32, getContext().getTheme()), getContext().getTheme());

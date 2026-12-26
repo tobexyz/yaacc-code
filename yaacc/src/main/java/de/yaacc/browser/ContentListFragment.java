@@ -78,6 +78,9 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     // true in the classic layout: this fragment shows the original static footer (current
     // provider, selected receivers). False when the host owns the receiver bar (new layout).
     private boolean showsStaticFooter;
+    /** The focus for the folder that loads next (issue 350), see {@link #requestFocusAfterLoad}. */
+    private FocusTarget.Reason pendingFocusReason;
+    private int pendingFocusPosition = -1;
     private UpnpClient upnpClient = null;
     private BrowseContentItemAdapter bItemAdapter;
     private Navigator navigator = null;
@@ -98,7 +101,6 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * Converted to px via the context's {@code DisplayMetrics}, not
      * hardcoded, so it scales correctly with device density.
      */
-    private static final int TARGET_CARD_WIDTH_DP = 160;
 
     private final NetworkRecoveryReloadGate networkRecoveryReloadGate = new NetworkRecoveryReloadGate();
     // A field: the client holds its listeners weakly, a lambda only the client knows would be collected.
@@ -362,10 +364,54 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         }
     }
 
+    /** The preference that remembers the kinds of content chosen in the search dialog (issue #365): the codes of {@code SearchMediaTypes}. */
+    static final String PREF_SEARCH_MEDIA_TYPE = "search_media_type";
+
+    /** The preference that remembers the fields chosen in the search dialog (issue #365): the codes of {@code SearchFields}. */
+    static final String PREF_SEARCH_FIELDS = "search_fields";
+
+    private String searchFieldLabel(de.yaacc.upnp.search.SearchField field) {
+        switch (field) {
+            case TITLE:
+                return getString(R.string.search_field_title);
+            case ARTIST:
+                return getString(R.string.search_field_artist);
+            case ALBUM:
+                return getString(R.string.search_field_album);
+            default:
+                return getString(R.string.search_field_other);
+        }
+    }
+
+    /** The checked boxes of the "search in" choice as the choice of the search; every field if none is checked. */
+    private static de.yaacc.upnp.search.SearchFields selectedSearchFields(java.util.Map<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> boxes) {
+        java.util.List<de.yaacc.upnp.search.SearchField> chosen = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> entry : boxes.entrySet()) {
+            if (entry.getValue().isChecked() && entry.getValue().isEnabled()) {
+                chosen.add(entry.getKey());
+            }
+        }
+        return de.yaacc.upnp.search.SearchFields.of(chosen.toArray(new de.yaacc.upnp.search.SearchField[0]));
+    }
+
+    private String searchTypeLabel(de.yaacc.upnp.search.SearchMediaType type) {
+        switch (type) {
+            case MUSIC:
+                return getString(R.string.search_type_music);
+            case VIDEO:
+                return getString(R.string.search_type_video);
+            default:
+                return getString(R.string.search_type_image);
+        }
+    }
+
     private void showSearchDialog() {
         if (getContext() == null || upnpClient == null || upnpClient.getProviderDevice() == null) {
             return;
         }
+        final UpnpClient client = upnpClient;
+        final org.fourthline.cling.model.meta.Device<?, ?, ?> device = client.getProviderDevice();
+        final android.content.SharedPreferences preferences = PreferenceManager.getDefaultSharedPreferences(requireContext());
         final android.widget.EditText input = new android.widget.EditText(requireContext());
         input.setSingleLine(true);
         input.setHint(R.string.search_hint);
@@ -379,16 +425,79 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         content.setPadding(pad, (int) (8 * density), pad, 0);
         content.addView(input, new android.widget.LinearLayout.LayoutParams(
                 android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        // the kinds of content (issue #365): the server limits its query to them. They can be chosen when the server says it can filter by class;
+        // until it is asked (a worker thread) the boxes can be used, and the search uses a kind only if the server can apply it.
+        final android.widget.TextView typesLabel = new android.widget.TextView(requireContext());
+        typesLabel.setText(R.string.search_types_label);
+        typesLabel.setTextAppearance(requireContext(), android.R.style.TextAppearance_Medium);
+        final android.widget.LinearLayout.LayoutParams typesLabelParams = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        typesLabelParams.topMargin = (int) (12 * density);
+        content.addView(typesLabel, typesLabelParams);
+        final java.util.Map<de.yaacc.upnp.search.SearchMediaType, android.widget.CheckBox> typeBoxes = new java.util.EnumMap<>(de.yaacc.upnp.search.SearchMediaType.class);
+        final de.yaacc.upnp.search.SearchMediaTypes rememberedTypes = de.yaacc.upnp.search.SearchMediaTypes.fromPreference(
+                preferences.getString(PREF_SEARCH_MEDIA_TYPE, null));
+        for (de.yaacc.upnp.search.SearchMediaType type : de.yaacc.upnp.search.SearchMediaType.values()) {
+            android.widget.CheckBox box = new android.widget.CheckBox(requireContext());
+            box.setText(searchTypeLabel(type));
+            box.setChecked(rememberedTypes.contains(type));
+            box.setOnClickListener(v -> {
+                if (noneChecked(typeBoxes)) {
+                    box.setChecked(true); // a search looks for something: the last kind stays
+                }
+                // only a tap of the user is remembered, not what the server could not do
+                preferences.edit().putString(PREF_SEARCH_MEDIA_TYPE, selectedSearchTypes(typeBoxes).code()).apply();
+            });
+            typeBoxes.put(type, box);
+            content.addView(box, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        final android.widget.TextView typeHint = new android.widget.TextView(requireContext());
+        typeHint.setText(R.string.search_type_not_supported);
+        typeHint.setVisibility(View.GONE);
+        content.addView(typeHint, new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        // the fields to look in (issue #365): the fewer properties, the less the server has to scan. The last box can not be cleared; a field
+        // that the server can not search is disabled once the server has been asked (a worker thread).
+        final android.widget.TextView fieldsLabel = new android.widget.TextView(requireContext());
+        fieldsLabel.setText(R.string.search_fields_label);
+        fieldsLabel.setTextAppearance(requireContext(), android.R.style.TextAppearance_Medium);
+        final android.widget.LinearLayout.LayoutParams fieldsLabelParams = new android.widget.LinearLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+        fieldsLabelParams.topMargin = (int) (12 * density);
+        content.addView(fieldsLabel, fieldsLabelParams);
+        final java.util.Map<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> fieldBoxes = new java.util.EnumMap<>(de.yaacc.upnp.search.SearchField.class);
+        final de.yaacc.upnp.search.SearchFields rememberedFields = de.yaacc.upnp.search.SearchFields.fromPreference(
+                preferences.getString(PREF_SEARCH_FIELDS, null));
+        for (de.yaacc.upnp.search.SearchField field : de.yaacc.upnp.search.SearchField.values()) {
+            android.widget.CheckBox box = new android.widget.CheckBox(requireContext());
+            box.setText(field == de.yaacc.upnp.search.SearchField.OTHER ? getString(R.string.search_field_other_detail) : searchFieldLabel(field));
+            box.setChecked(rememberedFields.contains(field));
+            box.setOnClickListener(v -> {
+                if (noneChecked(fieldBoxes)) {
+                    box.setChecked(true); // a search looks somewhere: the last field stays
+                }
+                // only a tap of the user is remembered, not what the server could not do
+                preferences.edit().putString(PREF_SEARCH_FIELDS, selectedSearchFields(fieldBoxes).code()).apply();
+            });
+            fieldBoxes.put(field, box);
+            content.addView(box, new android.widget.LinearLayout.LayoutParams(
+                    android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
+        }
+        // a small screen or a large font: the dialog scrolls
+        final android.widget.ScrollView scroll = new android.widget.ScrollView(requireContext());
+        scroll.addView(content, new android.view.ViewGroup.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT));
         final androidx.appcompat.app.AlertDialog dialog = new com.google.android.material.dialog.MaterialAlertDialogBuilder(requireContext())
                 .setTitle(R.string.search_content)
-                .setView(content)
-                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString()))
+                .setView(scroll)
+                .setPositiveButton(R.string.search_action, (d, which) -> startSearch(input.getText().toString(), selectedSearchTypes(typeBoxes), selectedSearchFields(fieldBoxes)))
                 .setNegativeButton(android.R.string.cancel, null)
                 .create();
         input.setOnEditorActionListener((v, actionId, event) -> {
             if (actionId == android.view.inputmethod.EditorInfo.IME_ACTION_SEARCH) {
                 dialog.dismiss();
-                startSearch(input.getText().toString());
+                startSearch(input.getText().toString(), selectedSearchTypes(typeBoxes), selectedSearchFields(fieldBoxes));
                 return true;
             }
             return false;
@@ -398,6 +507,63 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         if (dialog.getWindow() != null) {
             dialog.getWindow().setSoftInputMode(android.view.WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE);
         }
+        Thread typeSupport = new Thread(() -> {
+            final boolean filter = client.supportsMediaTypeFilter(device); // asks the server once: not on the main thread
+            final java.util.List<String> usable = client.searchableProperties(device);
+            if (getActivity() == null) {
+                return;
+            }
+            getActivity().runOnUiThread(() -> {
+                if (!isAdded() || !dialog.isShowing()) {
+                    return;
+                }
+                if (!filter) {
+                    // the server can not limit a search to kinds: the boxes are cleared and disabled (the stored choice is kept), the search is not limited
+                    for (android.widget.CheckBox box : typeBoxes.values()) {
+                        box.setChecked(false);
+                        box.setEnabled(false);
+                    }
+                    typeHint.setVisibility(View.VISIBLE);
+                }
+                if (!usable.isEmpty()) {
+                    // a field that the server can not search can not be chosen; if that leaves none, the server's own fields are used
+                    for (java.util.Map.Entry<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> entry : fieldBoxes.entrySet()) {
+                        boolean searchable = entry.getKey().searchableOn(usable);
+                        entry.getValue().setEnabled(searchable);
+                        if (!searchable) {
+                            entry.getValue().setChecked(false);
+                        }
+                    }
+                    if (noneChecked(fieldBoxes)) {
+                        for (java.util.Map.Entry<de.yaacc.upnp.search.SearchField, android.widget.CheckBox> entry : fieldBoxes.entrySet()) {
+                            entry.getValue().setChecked(entry.getValue().isEnabled());
+                        }
+                    }
+                }
+            });
+        }, "search-type-support");
+        typeSupport.setDaemon(true);
+        typeSupport.start();
+    }
+
+    private static boolean noneChecked(java.util.Map<?, android.widget.CheckBox> boxes) {
+        for (android.widget.CheckBox box : boxes.values()) {
+            if (box.isChecked()) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** The checked boxes of the "search for" choice as the choice of the search; every kind (no limit) if none is checked. */
+    private static de.yaacc.upnp.search.SearchMediaTypes selectedSearchTypes(java.util.Map<de.yaacc.upnp.search.SearchMediaType, android.widget.CheckBox> boxes) {
+        java.util.List<de.yaacc.upnp.search.SearchMediaType> chosen = new java.util.ArrayList<>();
+        for (java.util.Map.Entry<de.yaacc.upnp.search.SearchMediaType, android.widget.CheckBox> entry : boxes.entrySet()) {
+            if (entry.getValue().isChecked() && entry.getValue().isEnabled()) {
+                chosen.add(entry.getKey());
+            }
+        }
+        return de.yaacc.upnp.search.SearchMediaTypes.of(chosen.toArray(new de.yaacc.upnp.search.SearchMediaType[0]));
     }
 
     /**
@@ -405,7 +571,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
      * server); the results are shown like a folder, the back arrow leads back to where the search started. A server that can not
      * search is told so and nothing changes.
      */
-    private void startSearch(String typed) {
+    private void startSearch(String typed, de.yaacc.upnp.search.SearchMediaTypes selectedTypes, de.yaacc.upnp.search.SearchFields selectedFields) {
         final String text = de.yaacc.upnp.search.SearchCriteria.normalized(typed);
         final UpnpClient client = upnpClient;
         if (text.isEmpty() || client == null || client.getProviderDevice() == null) {
@@ -415,6 +581,10 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         final android.content.Context appContext = requireContext().getApplicationContext();
         Thread worker = new Thread(() -> {
             final boolean supported = client.supportsSearch(device); // asks the server once: not on the main thread
+            // a kind of content that the server can not apply is not used (and not shown in the title of the results)
+            final de.yaacc.upnp.search.SearchMediaTypes types = selectedTypes.usedWhen(supported && client.supportsMediaTypeFilter(device));
+            // the fields as the server can search them: the short form when that is everything it can search (and so the title lists none)
+            final de.yaacc.upnp.search.SearchFields fields = selectedFields.resolve(supported ? client.searchableProperties(device) : java.util.Collections.<String>emptyList());
             if (getActivity() == null) {
                 return;
             }
@@ -434,8 +604,22 @@ public class ContentListFragment extends Fragment implements OnClickListener,
                 if (current != null && de.yaacc.upnp.search.SearchPosition.isSearch(current.getObjectId())) {
                     navigator.popPosition(); // a new search replaces the old one: back goes to where the first one started
                 }
-                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text), client.getProviderDeviceId(),
-                        getString(R.string.search_results_title, text)));
+                // what limits the search is in the title of the results, so that a short list is understood
+                java.util.List<String> limits = new java.util.ArrayList<>();
+                if (!types.isAll()) {
+                    for (de.yaacc.upnp.search.SearchMediaType type : types.types()) {
+                        limits.add(searchTypeLabel(type));
+                    }
+                }
+                if (!fields.isAll()) {
+                    for (de.yaacc.upnp.search.SearchField field : fields.fields()) {
+                        limits.add(searchFieldLabel(field));
+                    }
+                }
+                navigator.pushPosition(new Position(0, de.yaacc.upnp.search.SearchPosition.objectId(text, types, fields), client.getProviderDeviceId(),
+                        limits.isEmpty()
+                                ? getString(R.string.search_results_title, text)
+                                : getString(R.string.search_results_title_typed, text, android.text.TextUtils.join(", ", limits))));
                 populateItemList(true);
             });
         }, "search-support");
@@ -534,12 +718,19 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             }
             int newWidth = right - left;
             int oldWidth = oldRight - oldLeft;
-            if (newWidth <= 0 || newWidth == oldWidth) {
+            int newHeight = bottom - top;
+            int oldHeight = oldBottom - oldTop;
+            // the width of a card depends on the height of the list as well (a whole card must fit it): react to either
+            if (newWidth <= 0 || (newWidth == oldWidth && newHeight == oldHeight)) {
                 return;
             }
             RecyclerView.LayoutManager layoutManager = contentList.getLayoutManager();
             if (layoutManager instanceof GridLayoutManager) {
-                ((GridLayoutManager) layoutManager).setSpanCount(CardGridSpanCount.computeSpanCount(newWidth, targetCardWidthPx()));
+                GridLayoutManager grid = (GridLayoutManager) layoutManager;
+                int spanCount = CardGridSpanCount.computeSpanCount(newWidth, targetCardWidthPx());
+                if (grid.getSpanCount() != spanCount) {
+                    grid.setSpanCount(spanCount);
+                }
             }
         });
     }
@@ -583,12 +774,13 @@ public class ContentListFragment extends Fragment implements OnClickListener,
     }
 
     /**
-     * ~160dp target card width (docs/tech.md, "Browse card-grid view"), converted to px via
-     * the context's {@code DisplayMetrics} rather than a hardcoded pixel
-     * value, so it scales correctly with device density.
+     * The target card width: 160dp at most (docs/tech.md, "Browse card-grid view"), smaller when the list is not tall enough for a whole card with its
+     * title and its row of buttons (landscape, split screen; {@link CardGridSpanCount#targetCardWidthPx}), converted with the density and the font scale of
+     * the device. Before the first layout the list has no height: the full width.
      */
     private int targetCardWidthPx() {
-        return (int) (TARGET_CARD_WIDTH_DP * getResources().getDisplayMetrics().density);
+        return CardGridSpanCount.targetCardWidthPx(contentList == null ? 0 : contentList.getHeight(), getResources().getDisplayMetrics().density,
+                getResources().getConfiguration().fontScale);
     }
 
     /**
@@ -778,6 +970,7 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         navigator = new Navigator();
         Position pos = new Position(0, Navigator.ITEM_ROOT_OBJECT_ID, upnpClient.getProviderDevice().getIdentity().getUdn().getIdentifierString(), "");
         navigator.pushPosition(pos);
+        requestFocusAfterLoad(FocusTarget.Reason.ENTER_FOLDER, -1); // a server was opened: its first row gets the focus
         populateItemList(true);
     }
 
@@ -825,10 +1018,9 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         // visible view to a GONE sibling was unreliable across Android
         // skins (observed: the label jumping to the right at root on a real
         // device). Always set explicitly (never "restored" from XML, which
-        // isn't possible once mutated) via resources that differ by
-        // orientation: portrait places the label beside the button (needs
-        // to clear its width), landscape places it below (doesn't) -- see
-        // values/dimens.xml and values-land/dimens.xml.
+        // isn't possible once mutated): the label sits beside the back button in both
+        // orientations (issue 350: the landscape layout has the same header row as portrait),
+        // so it needs to clear the button's width -- see values/dimens.xml.
         applyFolderNameMargin(showBack);
     }
 
@@ -911,6 +1103,9 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             // currentPosition
             initBrowsItemAdapter(itemList);
             bItemAdapter.clear();
+            requestFocusAfterLoad(FocusTarget.Reason.BACK_TO_FOLDER, lastPosition.getPositionId()); // the folder that was left keeps the focus
+            forgetListFocus();
+            handOverPendingFocus();
             int chunkSize = Integer.parseInt(PreferenceManager.getDefaultSharedPreferences(getContext()).getString(getContext().getString(R.string.settings_browse_chunk_size_key), "50"));
             bItemAdapter.loadMore((long) (lastPosition.getPositionId() + chunkSize), lastPosition.getPositionId());
 
@@ -919,6 +1114,30 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         return true;
     }
 
+
+    /**
+     * The folder that is shown next gets the focus of the remote control (issue 350): its first row, or after back the row of the folder that was left.
+     * Handed to the adapter when the folder is loaded, so it can only be used up by that load.
+     */
+    void requestFocusAfterLoad(FocusTarget.Reason reason, int restorePosition) {
+        pendingFocusReason = reason;
+        pendingFocusPosition = restorePosition;
+    }
+
+    /** Another folder is shown: the row that had the focus in the one before means nothing here. */
+    private void forgetListFocus() {
+        if (contentList instanceof FocusMemoryRecyclerView) {
+            ((FocusMemoryRecyclerView) contentList).forgetFocus();
+        }
+    }
+
+    private void handOverPendingFocus() {
+        if (bItemAdapter != null && pendingFocusReason != null) {
+            bItemAdapter.requestFocusAfterLoad(pendingFocusReason, pendingFocusPosition);
+        }
+        pendingFocusReason = null;
+        pendingFocusPosition = -1;
+    }
 
     private void initBrowsItemAdapter(RecyclerView itemList) {
         if (bItemAdapter == null) {
@@ -979,6 +1198,8 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             }
             initBrowsItemAdapter(contentList);
             if (clear) bItemAdapter.clear();
+            forgetListFocus();
+            handOverPendingFocus();
             bItemAdapter.loadMore();
         });
     }
