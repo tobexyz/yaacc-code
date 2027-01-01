@@ -1,0 +1,16 @@
+# The media server for the D-pad test of YAACC on Waydroid (or any device on the network). See ../README.md.
+services:
+  media-server:
+    build: .
+    network_mode: host            # the server must be found by SSDP/multicast on the network the device is on
+    restart: unless-stopped       # the interface waydroid0 exists only while the Waydroid session runs
+    environment:
+      IFACE: ${IFACE:-waydroid0}  # IFACE=eth0 (the interface of your LAN) for a phone or tablet instead of Waydroid
+      PORT: "49152"
+      SERVER_NAME: "YAACC D-pad test server"
+    volumes:
+      - media:/media
+      - home:/var/lib/gerbera
+volumes:
+  media:
+  home:
