@@ -120,6 +120,15 @@ the project root:
 
 The debug apk is then in ```./yaacc/build/outputs/apk/debug/yaacc-debug.apk```
 
+## Tools
+
+Scripts in `tools/` (Python 3 and `adb`; each has its own README with the options):
+
+- `tools/dpad-test/`: drives the app on a device or emulator (also Waydroid) and checks the remote control (D-pad) focus rules of issue 350 with key events (`all`, `local`, `portrait`, `classic`), and with a touching finger (`touch`, `touch-portrait`: taps and swipes only). `python3 selftest.py` tests the test itself without a device.
+- `tools/screenshots/`: makes the screenshots of a release (`docs/screenshots/<version>/` and the fastlane images) on a device, from the example media.
+- `tools/example-media/`: makes the music (with covers) and pictures that the two scripts above use.
+- `tools/fcast-rig/`, `tools/sendspin-rig/`, `tools/snapcast-rig/`: test rigs (reference receivers, players and servers) to try the FCast, Sendspin and Snapcast features against.
+
 ## Documentation
 
 <https://tobexyz.github.io/yaacc-code>
