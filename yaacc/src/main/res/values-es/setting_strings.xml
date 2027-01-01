@@ -222,4 +222,14 @@
         <item>PCM (sin comprimir, el más fiable)</item>
         <item>Opus (menos tráfico, con pérdida)</item>
     </string-array>
+
+    <!-- one line under each row of the first page of the settings (issue 377) -->
+    <string name="settings_screen_appearance_summary">Diseño, tema, nivel de registro, inicio automático, interfaz de red</string>
+    <string name="settings_screen_browsing_summary">Deslizar, miniaturas, hilos de carga y límites de resultados</string>
+    <string name="settings_screen_playing_summary">Duraciones, repetir, aleatorio y presentación de imágenes</string>
+    <string name="settings_screen_fcast_summary">Compatibilidad con FCast y receptores conocidos</string>
+    <string name="settings_screen_sendspin_summary">Compatibilidad con Sendspin, este teléfono como reproductor, códecs</string>
+    <string name="settings_screen_snapcast_summary">Compatibilidad con Snapcast, servidor, cliente, códecs y servidores</string>
+    <string name="settings_screen_upnp_server_summary">Servidor multimedia, receptor, proxy y filtro de red</string>
+    <string name="settings_screen_renderer_summary">Opciones de los renderizadores UPnP encontrados en la red</string>
 </resources>

@@ -20,7 +20,10 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
 
-    <PreferenceCategory android:title="@string/settings_category_appearance">
+    <PreferenceScreen
+        android:key="screen_appearance"
+        android:title="@string/settings_category_appearance"
+        android:summary="@string/settings_screen_appearance_summary">
         <ListPreference
             android:defaultValue="new"
             android:entries="@array/browser_layout_entries"
@@ -56,9 +59,12 @@
         <EditTextPreference
             android:key="@string/settings_local_server_name_key"
             android:title="@string/settings_local_server_name" />
-    </PreferenceCategory>
+    </PreferenceScreen>
 
-    <PreferenceCategory android:title="@string/settings_category_browsing">
+    <PreferenceScreen
+        android:key="screen_browsing"
+        android:title="@string/settings_category_browsing"
+        android:summary="@string/settings_screen_browsing_summary">
         <CheckBoxPreference
             android:defaultValue="true"
             android:key="@string/settings_swipe_chkbx"
@@ -99,8 +105,11 @@
             android:key="@string/settings_browse_max_results_key"
             android:summary="@string/settings_browse_max_results_summ"
             android:title="@string/settings_browse_max_results_title" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="@string/settings_category_playing">
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="screen_playing"
+        android:title="@string/settings_category_playing"
+        android:summary="@string/settings_screen_playing_summary">
         <ListPreference
             android:defaultValue="2000"
             android:entries="@array/duration_entries_with_never"
@@ -133,8 +142,11 @@
             android:entryValues="@array/duration_values_with_never"
             android:key="@string/image_viewer_settings_duration_key"
             android:title="@string/image_viewer_settings_duration" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="@string/settings_fcast_category">
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="screen_fcast"
+        android:title="@string/settings_fcast_category"
+        android:summary="@string/settings_screen_fcast_summary">
         <Preference
             android:selectable="false"
             android:summary="@string/settings_fcast_about_summary"
@@ -155,8 +167,11 @@
             android:key="@string/settings_fcast_receivers"
             android:summary="@string/settings_fcast_receivers_summary"
             android:title="@string/settings_fcast_receivers_title" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="@string/settings_sendspin_category">
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="screen_sendspin"
+        android:title="@string/settings_sendspin_category"
+        android:summary="@string/settings_screen_sendspin_summary">
         <Preference
             android:selectable="false"
             android:summary="@string/settings_sendspin_about_summary"
@@ -259,8 +274,11 @@
             android:key="@string/settings_sendspin_servers"
             android:summary="@string/settings_sendspin_servers_summary"
             android:title="@string/settings_sendspin_servers_title" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="@string/settings_snapcast_category">
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="screen_snapcast"
+        android:title="@string/settings_snapcast_category"
+        android:summary="@string/settings_screen_snapcast_summary">
         <Preference
             android:selectable="false"
             android:summary="@string/settings_snapcast_about_summary"
@@ -314,8 +332,11 @@
             android:key="@string/settings_snapcast_servers"
             android:summary="@string/settings_snapcast_servers_summary"
             android:title="@string/settings_snapcast_servers_title" />
-    </PreferenceCategory>
-    <PreferenceCategory android:title="@string/settings_upnp_server_title">
+    </PreferenceScreen>
+    <PreferenceScreen
+        android:key="screen_upnp_server"
+        android:title="@string/settings_upnp_server_title"
+        android:summary="@string/settings_screen_upnp_server_summary">
         <CheckBoxPreference
             android:key="@string/settings_local_server_chkbx"
             android:title="@string/settings_local_server_activation_title"
@@ -407,13 +428,14 @@
             app:isPreferenceVisible="false"
             android:inputType="text"
             android:key="@string/settings_local_device_uuid_key" />
-    </PreferenceCategory>
+    </PreferenceScreen>
 
 
-    <PreferenceCategory
+    <PreferenceScreen
         android:key="renderer_settings_category"
-        android:title="@string/settings_category_renderer_settings">
-        <!-- Dynamic renderer preferences will be added here -->
-    </PreferenceCategory>
+        android:title="@string/settings_category_renderer_settings"
+        android:summary="@string/settings_screen_renderer_summary">
+        <!-- Dynamic renderer preferences are added here by SettingsFragment when the page opens -->
+    </PreferenceScreen>
 
 </PreferenceScreen>

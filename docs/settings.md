@@ -10,6 +10,10 @@ permalink: settings/
 
 # Settings
 
+The first page of the settings is a list of the features (*appearance*, *media browsing behavior*, *media playing behavior*, *FCast*, *Sendspin*, *Snapcast*, *UPnP server and networking*
+and *renderer settings*), each with a line that says what is on its page. A tap opens the page of the feature with its settings; the back button returns to the list. The tables below
+name the settings of each page. The gear of the Sendspin and Snapcast rows on the first page of the app opens the page of that feature directly.
+
 | setting                          | description                                                                                                                                                                                          |
 |----------------------------------|------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | **appearance**                   | category for appearance settings                                                                                                                                                                     |

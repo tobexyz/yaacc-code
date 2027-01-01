@@ -22,11 +22,13 @@ import android.content.Intent;
 import android.os.Bundle;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.preference.PreferenceFragmentCompat;
+import androidx.preference.PreferenceScreen;
 
 /**
  * @author Christoph Hähnel (eyeless)
  */
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends AppCompatActivity implements PreferenceFragmentCompat.OnPreferenceStartScreenCallback {
 
     // Set when the user leaves the settings, read once by the browser that resumes next, so that
     // changed server settings take effect. Lifecycle callbacks only, i.e. main thread.
@@ -45,14 +47,14 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     /**
-     * The intent that opens the settings scrolled to the section of the Snapcast client (the gear on the first page). The extra only
-     * names an entry; the fragment accepts the keys of {@link SnapcastSettingsTarget} and nothing else.
+     * The intent that opens the settings at the page of the Snapcast entries (the gear on the first page), scrolled to the switch. The extra
+     * only names an entry; the keys of {@link SnapcastSettingsTarget} are accepted and nothing else.
      */
     public static Intent snapcastIntent(Context context) {
         return new Intent(context, SettingsActivity.class).putExtra(SnapcastSettingsTarget.EXTRA_SCROLL_TO, SnapcastSettingsTarget.SNAPCAST);
     }
 
-    /** The intent that opens the settings scrolled to the Sendspin section (the gear of its row on the first page). */
+    /** The intent that opens the settings at the page of the Sendspin entries (the gear of its row on the first page). */
     public static Intent sendspinIntent(Context context) {
         return new Intent(context, SettingsActivity.class).putExtra(SnapcastSettingsTarget.EXTRA_SCROLL_TO, SnapcastSettingsTarget.SENDSPIN);
     }
@@ -61,8 +63,23 @@ public class SettingsActivity extends AppCompatActivity {
     public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
+        if (savedInstanceState == null) {
+            // a gear opens the page of its feature (back leaves the settings), else the list of the features; after a rotation the
+            // fragment manager brings back what was shown, with its back stack
+            String page = SnapcastSettingsTarget.screenKey(getIntent() == null ? null
+                    : getIntent().getStringExtra(SnapcastSettingsTarget.EXTRA_SCROLL_TO));
+            getSupportFragmentManager().beginTransaction()
+                    .replace(android.R.id.content, page == null ? new SettingsFragment() : SettingsFragment.forPage(page)).commit();
+        }
+    }
+
+    /** A row of the list was tapped: its page opens on top of the list, back returns to the list (#377). */
+    @Override
+    public boolean onPreferenceStartScreen(PreferenceFragmentCompat caller, PreferenceScreen screen) {
         getSupportFragmentManager().beginTransaction()
-                .replace(android.R.id.content, new SettingsFragment()).commit();
+                .replace(android.R.id.content, SettingsFragment.forPage(screen.getKey()))
+                .addToBackStack(screen.getKey()).commit();
+        return true;
     }
 
     @Override

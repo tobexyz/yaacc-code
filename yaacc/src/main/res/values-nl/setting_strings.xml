@@ -222,4 +222,14 @@
         <item>PCM (ongecomprimeerd, meest betrouwbaar)</item>
         <item>Opus (minste verkeer, met verlies)</item>
     </string-array>
+
+    <!-- one line under each row of the first page of the settings (issue 377) -->
+    <string name="settings_screen_appearance_summary">Indeling, thema, logniveau, automatisch starten, netwerkinterface</string>
+    <string name="settings_screen_browsing_summary">Vegen, miniaturen, laadthreads en resultaatlimieten</string>
+    <string name="settings_screen_playing_summary">Duur, herhalen, willekeurig en diashow</string>
+    <string name="settings_screen_fcast_summary">FCast-ondersteuning en bekende ontvangers</string>
+    <string name="settings_screen_sendspin_summary">Sendspin-ondersteuning, deze telefoon als speler, codecs</string>
+    <string name="settings_screen_snapcast_summary">Snapcast-ondersteuning, server, client, codecs en servers</string>
+    <string name="settings_screen_upnp_server_summary">Mediaserver, ontvanger, proxy en netwerkfilter</string>
+    <string name="settings_screen_renderer_summary">Opties voor de UPnP-renderers in het netwerk</string>
 </resources>
