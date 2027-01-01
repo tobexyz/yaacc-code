@@ -59,4 +59,24 @@ public class MiniPlayerRowLayoutTest {
                 Pattern.DOTALL).matcher(layout());
         assertTrue(exit.find());
     }
+
+    /** the attributes of the element with this id (the text between its tag start and the end of the tag) */
+    private static String element(String xml, String id) {
+        Matcher m = Pattern.compile("<[A-Za-z.]+[^<>]*@\\+id/" + id + "\"[^<>]*>", Pattern.DOTALL).matcher(xml);
+        assertTrue("no element " + id, m.find());
+        return m.group();
+    }
+
+    /**
+     * The row is as wide as the screen and its buttons lie inside it, so the focus search of the system does not find them to the right of
+     * the row: RIGHT from the row went to a view of the list above (issue 350, found by the D-pad test). The chain is set by hand: the row
+     * leads right to the first button, the first button leads left to the row, and the last button keeps the focus on its right.
+     */
+    @Test
+    public void theArrowKeysLeadFromTheRowIntoItsButtonsAndBack() throws Exception {
+        String xml = layout();
+        assertTrue(element(xml, "miniPlayerRow").contains("android:nextFocusRight=\"@id/miniPlayerPrevious\""));
+        assertTrue(element(xml, "miniPlayerPrevious").contains("android:nextFocusLeft=\"@id/miniPlayerRow\""));
+        assertTrue(element(xml, "miniPlayerExit").contains("android:nextFocusRight=\"@id/miniPlayerExit\""));
+    }
 }

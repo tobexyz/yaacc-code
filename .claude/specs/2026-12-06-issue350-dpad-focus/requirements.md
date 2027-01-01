@@ -1,6 +1,6 @@
 # Issue 350: D-pad (remote control) and TV friendly navigation
 
-Status: IMPLEMENTED (2026-12-06), JVM-tested, not tried on a device. Issue #350, "d-pad friendly navigation focus in the UI" (reporter: a TV user with a remote control; landscape).
+Status: IMPLEMENTED (2026-12-06), JVM-tested, and driven with key events and with taps on a Waydroid rig (landscape and portrait) by `tools/dpad-test` (2026-12-31); not tried on a real TV or with a hardware remote control. Issue #350, "d-pad friendly navigation focus in the UI" (reporter: a TV user with a remote control; landscape).
 Done earlier for 6.1.0 and not part of this work: the "Play on..." picker starts on OK when a receiver is ticked and is skipped when only one receiver
 exists (the choice of the last time was already remembered).
 
@@ -27,5 +27,6 @@ options of a row, the bottom status bar) hard to predict: some are vertical, som
 ## Acceptance
 - A. The rules that decide *which row* gets the focus are plain Java with JVM tests (first row, the row of the folder that was left, a position that is
   no longer there, the server that was open, the first server when none was open).
-- B. The behaviour in the app is described in `design.md` and was checked by reading the code paths; **it has not been tried on a TV or with a D-pad on a
-  device** (the sessions that wrote this have no device). The owner or the reporter tries it.
+- B. The behaviour in the app is described in `design.md` and was checked by reading the code paths and, since 2026-12-31, driven by `tools/dpad-test` on a
+  Waydroid rig (keys and taps, landscape and portrait); **it has not been tried on a real TV or with a hardware remote control**.
+  The reporter tries it.

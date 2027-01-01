@@ -155,6 +155,7 @@ public class Yaacc extends Application {
         sweepIncomingCopies();
         startShareSweeper();
         registerActivityLifecycleCallbacks(new UserStartCallbacks());
+        registerActivityLifecycleCallbacks(new ActionBarKeys()); // the arrow keys reach the action bar (issue 350)
         // A process that is created right after an explicit exit (the system brought something back) is not the user opening the app:
         // the server service and the client are not started until the user starts it (LauncherActivity or a browser activity).
         if (ExitRestartGuards.of(this).decide(ExitRestartGuard.StartReason.PROCESS_START) == ExitRestartGuard.Decision.STOP_SELF) {

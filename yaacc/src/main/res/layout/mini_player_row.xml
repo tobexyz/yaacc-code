@@ -20,7 +20,7 @@
      receiver name, and previous / play-pause / next / stop / exit. Tapping the card opens that player's
      screen. Every text here comes from LAN devices and is set with TextView#setText only: no
      autoLink, no HTML. Neutral card surface from the theme, no accent colors. The card is
-     focusable before its buttons, so D-pad reaches the row and then every button of it. Row
+     focusable before its buttons, so D-pad reaches the row and then every button of it (the row is as wide as the screen, so its focus chain is set by hand: nextFocusRight/Left). Row
      height 56dp + 2 x 2dp margin = 60dp; mini_player_list_max_height is three of them. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
@@ -36,6 +36,7 @@
     android:descendantFocusability="beforeDescendants"
     android:focusable="true"
     android:focusableInTouchMode="false"
+    android:nextFocusRight="@id/miniPlayerPrevious"
     app:cardUseCompatPadding="false">
 
     <LinearLayout
@@ -84,6 +85,7 @@
 
         <ImageButton
             android:id="@+id/miniPlayerPrevious"
+            android:nextFocusLeft="@id/miniPlayerRow"
             android:layout_width="40dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"
@@ -126,6 +128,7 @@
              stops the playback and leaves the row. -->
         <ImageButton
             android:id="@+id/miniPlayerExit"
+            android:nextFocusRight="@id/miniPlayerExit"
             android:layout_width="40dp"
             android:layout_height="48dp"
             android:background="?attr/selectableItemBackgroundBorderless"

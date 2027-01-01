@@ -1131,6 +1131,14 @@ public class ContentListFragment extends Fragment implements OnClickListener,
         }
     }
 
+    /**
+     * A load of the folder starts while the one before did not give its focus yet (the page is shown and resumed: two loads of the same folder): the
+     * focus that waits in the adapter is still wanted, unless the fragment has a newer request.
+     */
+    static boolean keepsAdapterFocus(FocusTarget.Reason fragmentRequest, boolean adapterHasPendingFocus) {
+        return fragmentRequest == null && adapterHasPendingFocus;
+    }
+
     private void handOverPendingFocus() {
         if (bItemAdapter != null && pendingFocusReason != null) {
             bItemAdapter.requestFocusAfterLoad(pendingFocusReason, pendingFocusPosition);
@@ -1194,6 +1202,11 @@ public class ContentListFragment extends Fragment implements OnClickListener,
             updateFolderNavigationUi();
 
             if (bItemAdapter != null) {
+                if (keepsAdapterFocus(pendingFocusReason, bItemAdapter.hasPendingFocus())) {
+                    // a second load of the same folder starts before the first gave the focus (the page is shown and resumed): the focus is still wanted
+                    pendingFocusReason = bItemAdapter.pendingFocusReason();
+                    pendingFocusPosition = bItemAdapter.pendingFocusRestorePosition();
+                }
                 bItemAdapter.cancelRunningTasks();
             }
             initBrowsItemAdapter(contentList);

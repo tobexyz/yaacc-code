@@ -276,7 +276,7 @@ public class ServerListFragment extends Fragment implements
         if (!pendingInitialFocus || contentList == null || bDeviceAdapter == null || !isAdded()) {
             return;
         }
-        if (contentList.isInTouchMode() || contentList.hasFocus()) {
+        if (contentList.isInTouchMode() || userMovedFocusInto(contentList)) {
             pendingInitialFocus = false;
             return;
         }
@@ -305,10 +305,26 @@ public class ServerListFragment extends Fragment implements
         }
     }
 
+    /**
+     * Whether the focus is in the list because the user put it there. The system puts it there itself when a screen comes up: on the list as a whole,
+     * or on the refresh button of the servers header (the first view that can take it), before the servers are in. That is not the user's choice.
+     */
+    static boolean userMovedFocusInto(RecyclerView list) {
+        View focused = list.findFocus();
+        return focused != null && focused != list && focused.getId() != R.id.sectionHeaderRefresh;
+    }
+
     private void focusRow(final int position, final int attemptsLeft) {
         RecyclerView list = contentList;
-        if (list == null || !isAdded() || !list.isAttachedToWindow() || list.hasFocus()) {
+        if (list == null || !isAdded() || userMovedFocusInto(list)) {
             return; // the user moved the focus into the list meanwhile, or the screen is gone
+        }
+        if (!list.isAttachedToWindow()) {
+            // the servers can be in before the window has the list (a slow start): wait for it like for the rows
+            if (attemptsLeft > 0) {
+                list.postDelayed(() -> focusRow(position, attemptsLeft - 1), 60);
+            }
+            return;
         }
         RecyclerView.ViewHolder holder = list.findViewHolderForAdapterPosition(position);
         if (holder != null) {

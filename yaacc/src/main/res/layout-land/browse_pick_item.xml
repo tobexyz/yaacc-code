@@ -31,7 +31,6 @@
         style="@style/Widget.App.CardView.List"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:focusable="true"
         app:cardUseCompatPadding="true"
         app:contentPadding="5dp">
 

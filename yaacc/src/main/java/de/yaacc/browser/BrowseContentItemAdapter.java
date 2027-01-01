@@ -887,6 +887,15 @@ public class BrowseContentItemAdapter extends RecyclerView.Adapter<BrowseContent
         return pendingFocus != null;
     }
 
+    /** The focus that waits for the load, to be asked for again if the load is restarted before it gave the focus (reload of the same folder). */
+    FocusTarget.Reason pendingFocusReason() {
+        return pendingFocus;
+    }
+
+    int pendingFocusRestorePosition() {
+        return pendingFocusPosition;
+    }
+
     /**
      * Moves the focus to the row that {@link FocusTarget} names, when the first chunk of a folder is in. Only in the non-touch mode (a touch screen user
      * sees no focus; a view that is not focusable in touch mode would refuse it anyway). A row that is not laid out yet is waited for a few frames.
