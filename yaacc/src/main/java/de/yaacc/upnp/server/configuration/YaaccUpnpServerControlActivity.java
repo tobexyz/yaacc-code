@@ -138,6 +138,7 @@ public class YaaccUpnpServerControlActivity extends AppCompatActivity {
 
         SwitchMaterial localServerEnabledSwitch = findViewById(R.id.serverOnOff);
         localServerEnabledSwitch.setChecked(preferences.getBoolean(getApplicationContext().getString(R.string.settings_local_server_chkbx), false));
+        localServerEnabledSwitch.requestFocus(); // issue 350: the keys of a remote control start on the first control (without it nothing has the focus); no effect in the touch mode
         localServerEnabledSwitch.setOnClickListener((v -> {
             SharedPreferences.Editor editor = preferences.edit();
             editor.putBoolean(v.getContext().getString(R.string.settings_local_server_chkbx), localServerEnabledSwitch.isChecked());

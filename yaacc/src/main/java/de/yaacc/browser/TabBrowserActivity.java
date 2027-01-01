@@ -335,8 +335,62 @@ public class TabBrowserActivity extends AppCompatActivity implements OnClickList
 
     }
 
+    /**
+     * The key up of a remote control (issue 350): from a page the focus search can jump over the short tab bar to the action bar, see {@link TabBarFocus}; then the selected tab
+     * takes the focus.
+     */
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (event.getKeyCode() == KeyEvent.KEYCODE_DPAD_UP && event.getAction() == KeyEvent.ACTION_DOWN && focusSelectedTabInsteadOfJumping()) {
+            return true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private boolean focusSelectedTabInsteadOfJumping() {
+        View focused = getCurrentFocus();
+        if (focused == null || viewPager == null || tabLayout == null) {
+            return false;
+        }
+        boolean inPage = isInside(viewPager, focused);
+        View next = inPage ? focused.focusSearch(View.FOCUS_UP) : null;
+        if (!TabBarFocus.redirectUp(inPage, next != null && isInside(viewPager, next), next != null && isInside(tabLayout, next))) {
+            return false;
+        }
+        android.view.ViewGroup tabs = tabLayout.getChildCount() > 0 && tabLayout.getChildAt(0) instanceof android.view.ViewGroup
+                ? (android.view.ViewGroup) tabLayout.getChildAt(0) : null;
+        int index = tabs == null ? -1 : TabBarFocus.tabIndex(tabLayout.getSelectedTabPosition(), tabs.getChildCount());
+        return index >= 0 && tabs.getChildAt(index).requestFocus();
+    }
+
+    /** the keys left and right: no view of the page was found for them. The window's own focus search is used, not the pager's, which is what scrolls. */
+    private boolean sideKeyStaysInPage(int keyCode) {
+        View focused = getCurrentFocus();
+        if (focused == null || viewPager == null || !(getWindow().getDecorView() instanceof android.view.ViewGroup)) {
+            return false;
+        }
+        boolean inPage = isInside(viewPager, focused);
+        View next = inPage ? android.view.FocusFinder.getInstance().findNextFocus((android.view.ViewGroup) getWindow().getDecorView(), focused,
+                keyCode == KeyEvent.KEYCODE_DPAD_LEFT ? View.FOCUS_LEFT : View.FOCUS_RIGHT) : null;
+        return TabBarFocus.keepSideKeyInPage(inPage, next != null && isInside(viewPager, next));
+    }
+
+    private static boolean isInside(View container, View view) {
+        Object node = view;
+        while (node != null) {
+            if (node == container) {
+                return true;
+            }
+            node = node instanceof View ? ((View) node).getParent() : null;
+        }
+        return false;
+    }
+
     @Override
     public boolean onKeyDown(int keyCode, KeyEvent event) {
+        if ((keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) && sideKeyStaysInPage(keyCode)) {
+            return true; // no view of the page takes it: the pager would scroll to another page and the focus would be lost (issue 350)
+        }
         // A Snapcast group on screen that has the focus or was touched last takes the volume keys (11.4); otherwise the system
         // handles them and shows its standard volume UI
         if (VolumeKeyHosts.onKeyDown(keyCode, this, upnpClient == null ? null : upnpClient.getCurrentPlayers())) {

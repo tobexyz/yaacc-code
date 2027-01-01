@@ -29,6 +29,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.IntConsumer;
 import java.util.function.Supplier;
 
 /**
@@ -147,6 +148,15 @@ final class VisualizerSession {
      */
     VisualizerSession(Out out, HubClock clock, long capacity, Supplier<GroupRef> group, BooleanSupplier playbackDeclared,
                       Consumer<Boolean> declarePlayback, boolean startThread) {
+        this(out, clock, capacity, group, playbackDeclared, declarePlayback, startThread, VisualizerSession::raiseThreadPriority);
+    }
+
+    /**
+     * @param threadPriority called by the sender thread when it starts, with the priority it should run with ({@code android.os.Process} scale); a test
+     *                       gives its own
+     */
+    VisualizerSession(Out out, HubClock clock, long capacity, Supplier<GroupRef> group, BooleanSupplier playbackDeclared,
+                      Consumer<Boolean> declarePlayback, boolean startThread, IntConsumer threadPriority) {
         this.out = out;
         this.clock = clock;
         this.capacity = capacity;
@@ -154,9 +164,23 @@ final class VisualizerSession {
         this.playbackDeclared = playbackDeclared;
         this.declarePlayback = declarePlayback;
         if (startThread) {
-            sender = new Thread(this::run, "sendspin-visualizer");
+            sender = new Thread(() -> {
+                // the frames are due at the time the audio is heard: when the phone is busy (a video is recorded) a thread with the default priority
+                // sends them late and the display drops them
+                threadPriority.accept(android.os.Process.THREAD_PRIORITY_AUDIO);
+                run();
+            }, "sendspin-visualizer");
             sender.setDaemon(true);
             sender.start();
+        }
+    }
+
+    /** Sets the priority of the calling thread; a failure (the thread cannot be raised) leaves it as it is, the frames then go as before. */
+    private static void raiseThreadPriority(int priority) {
+        try {
+            android.os.Process.setThreadPriority(priority);
+        } catch (RuntimeException e) {
+            YaaccLogger.d(VisualizerSession.class.getName(), "the visualizer thread keeps its priority: " + e);
         }
     }
 

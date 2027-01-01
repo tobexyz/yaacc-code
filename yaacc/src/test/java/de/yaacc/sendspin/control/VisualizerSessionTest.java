@@ -35,6 +35,10 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The stream of one visualizer client and the feed that gives it its frames (task 11.17): when the stream starts, ends and is updated, the clear
@@ -674,5 +678,50 @@ public class VisualizerSessionTest {
         rig.send();
         assertEquals(Arrays.asList("json:stream/start"), rig.out.events);
         assertNull(rig.session.frameKey());
+    }
+
+    /** The thread that writes the frames keeps up while the phone is busy (recording a video): it runs with the priority of audio, as the audio thread does. */
+    @Test
+    public void theSenderThreadRunsWithTheAudioPriority() throws Exception {
+        final CountDownLatch raised = new CountDownLatch(1);
+        final AtomicInteger priority = new AtomicInteger(Integer.MIN_VALUE);
+        final AtomicReference<String> thread = new AtomicReference<>();
+        VisualizerSession session = new VisualizerSession(new VisualizerSession.Out() {
+            @Override
+            public void json(String message) {
+            }
+
+            @Override
+            public void binary(int type, byte[] body) {
+            }
+        }, new ManualClock(), 1 << 20, () -> null, () -> false, null, true, p -> {
+            priority.set(p);
+            thread.set(Thread.currentThread().getName());
+            raised.countDown();
+        });
+        try {
+            assertTrue("the priority is raised by the sender thread itself", raised.await(5, TimeUnit.SECONDS));
+            assertEquals(android.os.Process.THREAD_PRIORITY_AUDIO, priority.get());
+            assertEquals("sendspin-visualizer", thread.get());
+        } finally {
+            session.close();
+        }
+    }
+
+    /** Tests pump by hand: no thread, so no priority is touched (the thread that calls the constructor must not be raised). */
+    @Test
+    public void withoutAThreadNoPriorityIsRaised() {
+        final AtomicInteger calls = new AtomicInteger();
+        VisualizerSession session = new VisualizerSession(new VisualizerSession.Out() {
+            @Override
+            public void json(String message) {
+            }
+
+            @Override
+            public void binary(int type, byte[] body) {
+            }
+        }, new ManualClock(), 1 << 20, () -> null, () -> false, null, false, p -> calls.incrementAndGet());
+        session.close();
+        assertEquals(0, calls.get());
     }
 }

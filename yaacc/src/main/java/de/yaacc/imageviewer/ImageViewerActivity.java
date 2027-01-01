@@ -25,6 +25,7 @@ import android.content.ServiceConnection;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.IBinder;
+import android.view.KeyEvent;
 import android.view.Menu;
 import android.view.MotionEvent;
 import android.view.View;
@@ -393,6 +394,23 @@ public class ImageViewerActivity extends AppCompatActivity implements SwipeRecei
     public void onServiceDisconnected(ComponentName name) {
         YaaccLogger.d(getClass().getName(), "PlayerService disconnected");
         playerService = null;
+    }
+
+    /** the keys of a remote control: left/right page through the pictures, every arrow key shows the controls (issue 350) */
+    @Override
+    public boolean onKeyDown(int keyCode, KeyEvent event) {
+        ImageViewerState state = viewModel.getState().getValue();
+        ImageViewerKeys.Action action = ImageViewerKeys.of(keyCode, state != null && state.hasMultipleImages());
+        if (action.showControls) {
+            viewModel.showControls();
+            resetControlHideTimer();
+        }
+        if (action.step > 0) {
+            viewModel.next();
+        } else if (action.step < 0) {
+            viewModel.previous();
+        }
+        return action.handled || super.onKeyDown(keyCode, event);
     }
 
     // SwipeReceiver

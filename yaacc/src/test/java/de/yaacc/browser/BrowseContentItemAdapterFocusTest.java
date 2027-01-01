@@ -168,4 +168,12 @@ public class BrowseContentItemAdapterFocusTest {
         verify(recyclerView).scrollToPosition(20);
         verify(recyclerView).post(any(Runnable.class));
     }
+
+    @Test
+    public void theWaitingRequestCanBeReadToAskForItAgain() {
+        rows(5);
+        adapter.requestFocusAfterLoad(FocusTarget.Reason.BACK_TO_FOLDER, 3);
+        org.junit.Assert.assertEquals(FocusTarget.Reason.BACK_TO_FOLDER, adapter.pendingFocusReason());
+        org.junit.Assert.assertEquals(3, adapter.pendingFocusRestorePosition());
+    }
 }
