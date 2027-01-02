@@ -57,7 +57,7 @@ public final class FakeCastReceiver implements Closeable {
 
     /** Reacts to a message of the sender; runs on the reading thread of the fake. */
     public interface Handler {
-        void onMessage(CastMessage message, FakeCastReceiver receiver) throws IOException;
+        void onMessage(CastMessage message, FakeCastReceiver receiver) throws Exception;
     }
 
     private final ServerSocket server;
@@ -227,7 +227,13 @@ public final class FakeCastReceiver implements Closeable {
                 }
                 Handler h = handler;
                 if (h != null) {
-                    h.onMessage(message, this);
+                    try {
+                        h.onMessage(message, this);
+                    } catch (IOException | RuntimeException e) {
+                        throw new IOException(e);
+                    } catch (Exception e) {
+                        throw new IOException(e);
+                    }
                 }
             }
         } catch (IOException | InterruptedException ignored) {

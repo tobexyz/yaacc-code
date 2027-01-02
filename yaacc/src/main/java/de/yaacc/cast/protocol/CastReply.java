@@ -75,7 +75,7 @@ public final class CastReply {
         return requestId;
     }
 
-    /** Only for {@link Type#RECEIVER_STATUS}; null otherwise. */
+    /** Only for {@link Type#RECEIVER_STATUS} whose {@code status} is an object (an idle device sends one without applications); null otherwise. */
     public CastReceiverStatus receiver() {
         return receiver;
     }
@@ -153,6 +153,9 @@ public final class CastReply {
     }
 
     private static CastReceiverStatus receiverStatus(Object statusValue) {
+        if (!(statusValue instanceof JSONObject)) {
+            return null;
+        }
         List<CastApplication> apps = new ArrayList<>();
         double level = Double.NaN;
         Boolean muted = null;

@@ -83,6 +83,14 @@ public class CastReplyTest {
     }
 
     @Test
+    public void aReceiverStatusWhoseStatusIsNotAnObjectHasNoReceiver() {
+        // an idle device sends a status without "applications"; a status that is not even an object is broken, and must not look like "the application is gone"
+        assertNull(reply(CastNamespaces.RECEIVER, "{\"type\":\"RECEIVER_STATUS\",\"status\":\"wrong type\"}").receiver());
+        assertNull(reply(CastNamespaces.RECEIVER, "{\"type\":\"RECEIVER_STATUS\"}").receiver());
+        assertNotNull(reply(CastNamespaces.RECEIVER, "{\"type\":\"RECEIVER_STATUS\",\"status\":{}}").receiver());
+    }
+
+    @Test
     public void aVolumeThatIsMissingIsUnknown() {
         CastReply r = reply(CastNamespaces.RECEIVER, "{\"type\":\"RECEIVER_STATUS\",\"status\":{\"applications\":[]}}");
         assertTrue(Double.isNaN(r.receiver().volumeLevel()));

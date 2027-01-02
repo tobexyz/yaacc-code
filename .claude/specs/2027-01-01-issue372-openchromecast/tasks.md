@@ -8,10 +8,10 @@ Plan: `requirements.md`, `design.md`. Nothing is started. Order follows the FCas
 - [x] 1.3 `tools/cast-rig/`: OpenChromecast desktop (`--player none`) in Docker with a compose file and a README. Done; the probe (`cast_probe.py`, tests `test_cast_probe.py`) was run against OpenChromecast 1.3.1 natively; the Docker image itself was not built (no daemon in the sandbox).
 
 ## Group 2: protocol layer `de.yaacc.cast.protocol` (tests first)
-- [ ] 2.1 `CastMessage` codec, framing, limits, malformed input.
-- [ ] 2.2 JSON messages (builders and parsers), string limits.
-- [ ] 2.3 `CastConnection` (TLS accept-any trust manager, reader, bounded writer, heartbeat, close), `FakeCastReceiver` with a test keystore.
-- [ ] 2.4 `CastSession` (requests and answers, status, launch, load, controls, position, failures).
+- [x] 2.1 `CastMessage` codec, framing, limits, malformed input.
+- [x] 2.2 JSON messages (builders and parsers), string limits.
+- [x] 2.3 `CastConnection` (TLS accept-any trust manager, reader, bounded writer, heartbeat, close), `FakeCastReceiver` with a test keystore.
+- [x] 2.4 `CastSession` (requests and answers, status, launch, load, controls, position, failures).
 
 ## Group 3: discovery and the directory
 - [ ] 3.1 `CastServiceTxt`, `CastEndpoint`, device id, manual entries.
