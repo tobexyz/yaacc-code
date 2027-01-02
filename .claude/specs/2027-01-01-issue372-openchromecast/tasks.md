@@ -3,9 +3,9 @@
 Plan: `requirements.md`, `design.md`. Nothing is started. Order follows the FCast plan; every group ends with its tests green and the targeted suite run (the owner runs the full one).
 
 ## Group 1: spike with real devices (before anything else)
-- [ ] 1.1 A small probe (a Python sender on pychromecast in `tools/cast-rig/`, or a throwaway Java main) run by the owner: discover, connect, launch the Default Media Receiver, `LOAD` an MP3, a FLAC, an H.264 MP4, a JPEG from YAACC's own server; log the answers, with and without CORS headers, with `http` and `https`.
+- [ ] 1.1 (the probe is `tools/cast-rig/cast_probe.py`; what is left is the run by the owner against real devices) A small probe run by the owner: discover, connect, launch the Default Media Receiver, `LOAD` an MP3, a FLAC, an H.264 MP4, a JPEG from YAACC's own server; log the answers, with and without CORS headers, with `http` and `https`.
 - [ ] 1.2 Record the result in `notes.md` (replace the **(unverified)** marks), decide Q3/Q4.
-- [ ] 1.3 `tools/cast-rig/`: OpenChromecast desktop (`--player none`) in Docker with a compose file and a README.
+- [x] 1.3 `tools/cast-rig/`: OpenChromecast desktop (`--player none`) in Docker with a compose file and a README. Done; the probe (`cast_probe.py`, tests `test_cast_probe.py`) was run against OpenChromecast 1.3.1 natively; the Docker image itself was not built (no daemon in the sandbox).
 
 ## Group 2: protocol layer `de.yaacc.cast.protocol` (tests first)
 - [ ] 2.1 `CastMessage` codec, framing, limits, malformed input.

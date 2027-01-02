@@ -128,6 +128,7 @@ Scripts in `tools/` (Python 3 and `adb`; each has its own README with the option
 - `tools/screenshots/`: makes the screenshots of a release (`docs/screenshots/<version>/` and the fastlane images) on a device, from the example media.
 - `tools/example-media/`: makes the music (with covers) and pictures that the two scripts above use.
 - `tools/fcast-rig/`, `tools/sendspin-rig/`, `tools/snapcast-rig/`: test rigs (reference receivers, players and servers) to try the FCast, Sendspin and Snapcast features against.
+- `tools/cast-rig/`: a Cast (Chromecast) sender probe and OpenChromecast as a test receiver, for the spec of issue 372 (YAACC itself does not speak Cast yet).
 
 ## Documentation
 

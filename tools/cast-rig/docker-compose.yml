@@ -1,0 +1,15 @@
+# OpenChromecast as a test receiver for the Cast sender of YAACC (issue #372). Linux only: it uses the host network, because the bridge network of
+# Docker does not carry mDNS multicast, so the phone would not find the receiver. On Windows and macOS use the release of OpenChromecast (README.md).
+#
+#   docker compose up --build
+#   RIG_NAME="Living room rig" docker compose up --build
+services:
+  cast-rig:
+    build: .
+    network_mode: host
+    init: true
+    read_only: true
+    tmpfs: ["/tmp"]       # its settings and keys (HOME=/tmp): new at every start of the container
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    command: ["--player", "none", "--no-tray", "--friendly-name", "${RIG_NAME:-YAACC cast rig}", "-v"]
