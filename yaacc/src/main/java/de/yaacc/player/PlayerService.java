@@ -50,6 +50,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.browser.BrowserLauncher;
+import de.yaacc.cast.discovery.CastReceiverDevice;
 import de.yaacc.fcast.discovery.FCastReceiverDevice;
 import de.yaacc.snapcast.SnapcastGroupDevice;
 import de.yaacc.snapcast.SnapcastHub;
@@ -1030,6 +1031,24 @@ public class PlayerService extends MediaSessionService {
         return newFCastPlayer(upnpClient, device);
     }
 
+    /** Makes the player of a Cast device (the seam of the tests); the name shows the device like the other remote players do. */
+    Player newCastPlayer(UpnpClient upnpClient, CastReceiverDevice device) {
+        String friendlyName = device.getDetails().getFriendlyName();
+        return new CastPlayer(upnpClient, device, upnpClient.getContext().getString(R.string.playerNameAvTransport)
+                + "-Cast@" + friendlyName, friendlyName);
+    }
+
+    /** One player per device: an earlier one for the same device ends first (it stops its item and closes its connection). */
+    Player createCastPlayer(UpnpClient upnpClient, CastReceiverDevice device) {
+        String receiverId = device.getReceiverId();
+        for (Player player : getCurrentPlayersOfType(CastPlayer.class)) {
+            if (receiverId.equals(player.getDeviceId())) {
+                shutdown(player);
+            }
+        }
+        return newCastPlayer(upnpClient, device);
+    }
+
     /**
      * Makes the player of a Sendspin player (the seam of the tests); {@code sampleRate} is the rate of its stream, which the audio
      * tap of the player converts to.
@@ -1176,6 +1195,10 @@ public class PlayerService extends MediaSessionService {
         if (receiverDevice instanceof FCastReceiverDevice) {
             // music, video and pictures all go to the receiver, which fetches the files itself
             return createFCastPlayer(upnpClient, (FCastReceiverDevice) receiverDevice);
+        }
+        if (receiverDevice instanceof CastReceiverDevice) {
+            // music, video and pictures all go to the device, which fetches the files itself
+            return createCastPlayer(upnpClient, (CastReceiverDevice) receiverDevice);
         }
         if (receiverDevice instanceof SendspinReceiverDevice) {
             return createSendspinPlayer(upnpClient, (SendspinReceiverDevice) receiverDevice, video, image, music);

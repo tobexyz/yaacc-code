@@ -19,8 +19,8 @@ Plan: `requirements.md`, `design.md`. Nothing is started. Order follows the FCas
 - [x] 3.3 `CastReceiverDevice`, `CastReceivers`, hook into `UpnpClient`.
 
 ## Group 4: the player
-- [ ] 4.1 `CastPlayer` (load per item, end of item, errors, volume, next/previous, picture slideshow).
-- [ ] 4.2 Content type and metadata mapping; CORS headers on the content server only if Group 1 shows they are needed.
+- [x] 4.1 `CastPlayer` (load per item, end of item, errors, volume, next/previous, picture slideshow).
+- [x] 4.2 Content type and metadata mapping (`CastPlayerLogic.mediaOf`); CORS headers on the content server only if Group 1 shows they are needed (not added: progressive audio, video and pictures do not need them, adaptive streams and text tracks would; the spike 1.1 decides).
 
 ## Group 5: UI and settings
 - [ ] 5.1 Card, state text, sheet, settings page (on the sub pages of #377), switch, manual list, strings in seven languages.

@@ -308,6 +308,8 @@
     <string name="snapcast_offline">sin conexión</string>
     <string name="fcast_offline">sin conexión</string>
     <string name="cast_offline">sin conexión</string>
+    <string name="cast_play_failed">El receptor Cast no pudo reproducir este elemento</string>
+    <string name="cast_unreachable">Receptor Cast no accesible</string>
     <string name="fcast_play_failed">El receptor FCast no pudo reproducir este elemento</string>
     <string name="fcast_unreachable">Receptor FCast no accesible</string>
     <string name="fcast_item_too_large">La dirección de este elemento es demasiado larga para FCast</string>

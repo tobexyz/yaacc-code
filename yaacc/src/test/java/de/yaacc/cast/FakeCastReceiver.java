@@ -70,6 +70,7 @@ public final class FakeCastReceiver implements Closeable {
     private volatile Handler handler;
     private volatile Socket client;
     private volatile int connections;
+    private final java.util.concurrent.atomic.AtomicInteger hungUp = new java.util.concurrent.atomic.AtomicInteger();
 
     private FakeCastReceiver(ServerSocket server) {
         this.server = server;
@@ -129,6 +130,11 @@ public final class FakeCastReceiver implements Closeable {
     /** Everything the sender sent so far, for counting. */
     public java.util.List<CastMessage> all() {
         return all;
+    }
+
+    /** How many connections the sender has closed (or that ended by an error) so far. */
+    public int closedConnections() {
+        return hungUp.get();
     }
 
     public int connections() {
@@ -239,6 +245,7 @@ public final class FakeCastReceiver implements Closeable {
         } catch (IOException | InterruptedException ignored) {
             // the sender went away
         } finally {
+            hungUp.incrementAndGet();
             try {
                 socket.close();
             } catch (IOException ignored) {

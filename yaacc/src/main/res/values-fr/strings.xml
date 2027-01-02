@@ -308,6 +308,8 @@
     <string name="snapcast_offline">hors ligne</string>
     <string name="fcast_offline">hors ligne</string>
     <string name="cast_offline">hors ligne</string>
+    <string name="cast_play_failed">Le récepteur Cast n’a pas pu lire cet élément</string>
+    <string name="cast_unreachable">Récepteur Cast injoignable</string>
     <string name="fcast_play_failed">Le récepteur FCast n’a pas pu lire cet élément</string>
     <string name="fcast_unreachable">Récepteur FCast injoignable</string>
     <string name="fcast_item_too_large">L’adresse de cet élément est trop longue pour FCast</string>
