@@ -565,6 +565,7 @@ def goto_server(name=None, max_steps=24):
     the keys up and down from the buttons at the right end of a row go to the small button above or below, not to the wide row (the focus search takes the
     nearest in line with the key): when a key leads to a view that was already visited, the next key is LEFT, which moves along the row."""
     path = []; visited = set(); sideways = 0
+    last = None; top_reached = False          # the view the focus was on before the last key, and whether an UP did not move it (the top of the list)
     def server_rows(r):
         return [n for n in nodes(r) if (n.get('resource-id') or '').endswith('browseDeviceItemName')
                 and server_matches(name, n.get('text'))]
@@ -574,9 +575,15 @@ def goto_server(name=None, max_steps=24):
         f = focused(r)
         if rows and any(any(c is rows[0] for c in x.iter('node')) for x in f):
             return path
-        here = (f[0].get('resource-id'), f[0].get('bounds')) if f else None
+        here = (f[0].get('resource-id'), f[0].get('bounds'), label(f[0])) if f else None     # the text too: a list that scrolls with the focus leaves the focused view at the same place
+        if path and path[-1] == 'UP' and here == last:
+            top_reached = True
+        last = here
         if not f:
             k = 'KEYCODE_DPAD_DOWN'                   # nothing has the focus: the first key puts it on the first view
+        elif not rows and not top_reached:
+            k = 'KEYCODE_DPAD_UP'                     # the server row is not on the screen (a list keeps no view outside its window, and the first key of the test can leave the focus on a
+                                                      # receiver far below, e.g. the card of this phone as a Sendspin player): the servers are at the top of the list, so the way is up
         elif here in visited:
             k = 'KEYCODE_DPAD_LEFT'; sideways += 1
         elif rows:
@@ -613,13 +620,14 @@ def installed_has_class(simple_name):
 
 
 # ---------------------------------------------------------------- the layout of the browser (new, or classic with tabs): chosen in the settings of the app, like a user does
-# No file access (run-as and root differ from device to device): the Settings screen of the app is opened from its menu and the Layout row is read and set by taps.
+# No file access (run-as and root differ from device to device): the Settings screen of the app is opened from its menu, its Appearance page (the first page lists the features, #377) is opened by a tap,
+# and the Layout row is read and set by taps.
 # The texts are the English ones of the app (res/values/strings.xml); DPAD_TEXT_<NAME> sets them for a device in another language.
 def _text(name, default):
     return os.environ.get('DPAD_TEXT_' + name, default)
 
 def layout_texts():
-    return {'menu': _text('MENU', 'More options'), 'settings': _text('SETTINGS', 'Settings'), 'title': _text('LAYOUT', 'Layout'),
+    return {'menu': _text('MENU', 'More options'), 'settings': _text('SETTINGS', 'Settings'), 'page': _text('APPEARANCE', 'Appearance'), 'title': _text('LAYOUT', 'Layout'),
             'classic': _text('CLASSIC', 'Classic (tabs)'), 'new': _text('NEW', 'New (single screen)')}
 
 def node_by_text(r, text):
@@ -657,15 +665,18 @@ def choose_layout(wanted):
     def step(find, what, seconds=None):
         got = wait_for(lambda r: find(r) is not None, STEP_SECONDS if seconds is None else seconds)
         if got is None:
-            raise RuntimeError('the settings: no %s on the screen (the texts are English; DPAD_TEXT_MENU, _SETTINGS, _LAYOUT, _CLASSIC, _NEW set others)' % what)
+            seen = [(n.get('text') or n.get('content-desc') or '').strip() for n in nodes(dump())]
+            raise RuntimeError('the settings: no %s on the screen [on the screen: %s] (the texts are English; DPAD_TEXT_MENU, DPAD_TEXT_SETTINGS, DPAD_TEXT_APPEARANCE, DPAD_TEXT_LAYOUT, DPAD_TEXT_CLASSIC, DPAD_TEXT_NEW set others)' % (what, ', '.join(t for t in seen if t)[:300]))
         return find(got)
     step(lambda r: node_by_desc(r, tx['menu']), 'menu button "%s"' % tx['menu'], float(os.environ.get('DPAD_START_TIMEOUT', '150')))
     dismiss_system_dialogs(dump())
     _tap(step(lambda r: node_by_desc(r, tx['menu']), 'menu button "%s"' % tx['menu']))
     _tap(step(lambda r: node_by_text(r, tx['settings']), 'menu entry "%s"' % tx['settings']))
+    # the first page of the settings lists the features, each a row that opens its page; the Layout row is on the Appearance page
+    _tap(step(lambda r: node_by_text(r, tx['page']), 'row "%s" of the list of the settings (its page has the Layout row)' % tx['page']))
     r = wait_for(lambda r: pref_summary(r, tx['title']) is not None, STEP_SECONDS)
     if r is None:
-        raise RuntimeError('the settings: no row "%s" (scrolled out of view, or another language: DPAD_TEXT_LAYOUT)' % tx['title'])
+        raise RuntimeError('the settings: no row "%s" on the page "%s" (scrolled out of view, or another language: DPAD_TEXT_LAYOUT)' % (tx['title'], tx['page']))
     before = layout_of_summary(pref_summary(r, tx['title']))
     if before != wanted:
         _tap(node_by_text(r, tx['title']))

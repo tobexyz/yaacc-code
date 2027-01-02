@@ -122,11 +122,11 @@ The same checks as `all` (R1-R6, the action bar, the players) on a portrait scre
 
 ## The classic layout (tabs): `python3 dpad_test.py classic`
 
-The browser has two layouts, a setting of the app (*Settings > Layout*: new, or classic with the tabs *Servers, Content, Receivers, Players*). The modes `req`, `bar`, `players`, `crawl` and `all`
-test the new one. Every mode chooses its layout itself **in the Settings screen of the app, with taps, like a user** (menu button, *Settings*, the *Layout* row, the choice), so it
+The browser has two layouts, a setting of the app (*Settings > Appearance > Layout*: new, or classic with the tabs *Servers, Content, Receivers, Players*). The modes `req`, `bar`, `players`, `crawl` and `all`
+test the new one. Every mode chooses its layout itself **in the Settings screen of the app, with taps, like a user** (menu button, *Settings*, the *Appearance* row of the list of the features, the *Layout* row, the choice), so it
 works the same on Waydroid, an emulator and a real device, with a debug or a release build, rooted or not (no `run-as`, no file access). It reads the layout the row showed before and
 puts it back at the end. The texts are the English ones of the app; for a device in another language set `DPAD_TEXT_MENU` (the content description of the menu button),
-`DPAD_TEXT_SETTINGS`, `DPAD_TEXT_LAYOUT`, `DPAD_TEXT_CLASSIC`, `DPAD_TEXT_NEW`. `DPAD_LAYOUT_BY_HAND=1` leaves the setting alone (then `classic` only checks, in C0, that the layout is the classic one).
+`DPAD_TEXT_SETTINGS`, `DPAD_TEXT_APPEARANCE`, `DPAD_TEXT_LAYOUT`, `DPAD_TEXT_CLASSIC`, `DPAD_TEXT_NEW`. `DPAD_LAYOUT_BY_HAND=1` leaves the setting alone (then `classic` only checks, in C0, that the layout is the classic one).
 The device: `ANDROID_SERIAL` if set, else the only device `adb devices` lists (a Waydroid needs `adb connect <ip>:5555` first). An unknown mode is an error.
 
 | id | what it checks |
