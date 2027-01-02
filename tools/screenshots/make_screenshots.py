@@ -60,7 +60,7 @@ def device_language(p):
             return re.split(r'[-_]', value)[0].lower()
     return 'en'
 
-USED_STRINGS = ('shutdown_timer', 'title_activity_music_player', 'title_activity_yaacc_upnp_server_control', 'playlist', 'sendspin_self_display_open',
+USED_STRINGS = ('shutdown_timer', 'settings_category_appearance', 'settings_sendspin_category', 'title_activity_music_player', 'title_activity_yaacc_upnp_server_control', 'playlist', 'sendspin_self_display_open',
                 'settings_sendspin_services_title', 'settings_sendspin_player_title', 'settings_sendspin_player_show_now_playing_title', 'settings_sendspin_player_show_cover_title', 'settings_sendspin_player_show_visualizer_title', 'settings_log_level', 'sendspin_display_waiting', 'sendspin_display_no_server', 'this_device', 'music', 'all', 'menu_settings', 'mini_player_art', 'sendspin_switch_label',
                 'title_activity_avtransport_player', 'bucket_names')
 
@@ -457,9 +457,26 @@ def s_remote_player(p, shot):
         raise StepError('the remote player does not open; on screen: %s' % p.listing())
     p.settle(4); shot('remote_music_player')
 
-def set_pref(p, title, want):
-    """a checkbox/switch row of the settings, found by its title (scrolled to), set to `want`; a row that is disabled (the switch it depends on is off) is an error"""
+def open_settings_page(p, page):
+    """the settings of the app opened at the page of a feature: the menu, Settings (the first page lists the features, one row each, since #377), then the row with this title (`page` is
+    the title of the feature as the first page shows it, e.g. S('settings_sendspin_category')); the row is scrolled to by swipes (a tap would open another page)"""
     p.tap(desc=menu_desc()); p.tap(text=S('menu_settings'))
+    for _ in range(10):
+        if p.find(p.dump(), rid='title', text=page) is not None:
+            break
+        p.sh('shell', 'input', 'swipe', '540', '1800', '540', '700', '300'); p.settle(0.8)
+    else:
+        raise StepError('no row %r on the first page of the settings; on screen: %s' % (page, p.listing()))
+    p.tap(rid='title', text=page); p.settle(1)
+
+def leave_settings(p):
+    """back from the page of a feature, back from the first page of the settings: the app is where it was"""
+    p.sh('shell', 'input', 'keyevent', 'KEYCODE_BACK'); p.settle(1)
+    p.sh('shell', 'input', 'keyevent', 'KEYCODE_BACK'); p.settle(1)
+
+def set_pref(p, title, want, page):
+    """a checkbox/switch row of the settings on the page of the feature `page`, found by its title (scrolled to), set to `want`; a row that is disabled (the switch it depends on is off) is an error"""
+    open_settings_page(p, page)
     for _ in range(25):
         r = p.dump()
         if pref_state(r, title) is not None:
@@ -474,7 +491,7 @@ def set_pref(p, title, want):
         p.tap(text=title); p.settle(1)
         if pref_state(p.dump(), title) != want:
             raise StepError('the settings row %r did not change by a tap' % title)
-    p.sh('shell', 'input', 'keyevent', 'KEYCODE_BACK'); p.settle(1)
+    leave_settings(p)
 
 def log_level_entry(index):
     """the text of the entry `index` of the list of the log levels of the app (Verbose, Debug, Info, Warning, Error, Fatal), as the dialog of the setting shows it"""
@@ -483,10 +500,10 @@ def log_level_entry(index):
     return items[index]
 
 def set_log_level(p, entry):
-    """the list setting "Log level" of the app set to the entry with this text (the dialog of the list is answered by a tap on the entry); a level that is set already is left; the app
+    """the list setting "Log level" (on the Appearance page) of the app set to the entry with this text (the dialog of the list is answered by a tap on the entry); a level that is set already is left; the app
     writes more to the log of the phone then, which the failure of a scene shows"""
     title = S('settings_log_level')
-    p.tap(desc=menu_desc()); p.tap(text=S('menu_settings'))
+    open_settings_page(p, S('settings_category_appearance'))
     for _ in range(25):
         r = p.dump()
         if p.find(r, rid='title', text=title) is not None:
@@ -498,14 +515,14 @@ def set_log_level(p, entry):
     if not summary:
         p.tap(rid='title', text=title)
         p.tap(rid='text1', text=entry)               # the dialog of the list: a row of the entries
-    p.sh('shell', 'input', 'keyevent', 'KEYCODE_BACK'); p.settle(1)
+    leave_settings(p)
 
 def sendspin_settings(p, cover, visualizer):
     """the Sendspin services and the player of this phone on (the display rows are disabled without them), the display role "now playing" (title, artist, album, progress) on,
     the cover and the visualizer as asked. The visualizer has the whole screen only without a cover (with one it is a strip under it), so each scene has one of them."""
     for key, want in (('settings_sendspin_services_title', True), ('settings_sendspin_player_title', True), ('settings_sendspin_player_show_now_playing_title', True),
                       ('settings_sendspin_player_show_cover_title', cover), ('settings_sendspin_player_show_visualizer_title', visualizer)):
-        set_pref(p, S(key), want)
+        set_pref(p, S(key), want, S('settings_sendspin_category'))
 
 def playback_states(dumpsys):
     """the PlaybackState ("state=3 position=...", 3 is playing) that follows each `package=de.yaacc` in the output of `dumpsys media_session`: the media session of the app tells whether the music

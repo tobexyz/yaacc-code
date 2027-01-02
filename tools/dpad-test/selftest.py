@@ -311,9 +311,10 @@ ui.key, ui.dump, ui.pause = real; ui.look = real_look
 
 # ---------------------------------------------------------------- the layout chosen in the Settings screen of the app, on a simulated app
 class SettingsApp:
-    """main (menu button) -> menu (Settings) -> settings (the Layout row with its summary) -> dialog (the two choices); taps are found by the bounds of the views"""
-    def __init__(self, layout='new', no_settings_entry=False, taps_ignored=False):
-        self.layout = layout; self.screen = 'off'; self.taps = []; self.no_settings_entry = no_settings_entry; self.taps_ignored = taps_ignored
+    """main (menu button) -> menu (Settings) -> list (the first page: one row per feature, #377) -> settings (the Appearance page with the Layout row and its summary) -> dialog (the two
+    choices); taps are found by the bounds of the views"""
+    def __init__(self, layout='new', no_settings_entry=False, taps_ignored=False, no_appearance=False):
+        self.layout = layout; self.screen = 'off'; self.taps = []; self.no_settings_entry = no_settings_entry; self.taps_ignored = taps_ignored; self.no_appearance = no_appearance
     ENTRY = {'classic': 'Classic (tabs)', 'new': 'New (single screen)'}
     def node(self, parent, **a):
         n = ET.SubElement(parent, 'node'); [n.set(k.replace('_', '-'), v) for k, v in a.items()]; return n
@@ -323,6 +324,12 @@ class SettingsApp:
             self.node(root, class_='android.widget.ImageView', content_desc='More options', bounds='[900,0][1000,50]')
         if s == 'menu' and not self.no_settings_entry:
             self.node(root, class_='android.widget.TextView', text='Settings', bounds='[800,60][1000,110]')
+        if s == 'list':
+            for i, (t, u) in enumerate((('Appearance', 'Layout, theme, language'), ('media browsing behavior', 'Folders and lists'), ('Sendspin', 'Players'))):
+                if t == 'Appearance' and self.no_appearance: continue
+                row = self.node(root, class_='android.widget.LinearLayout', bounds='[0,%d][1000,%d]' % (200 + i * 100, 300 + i * 100))
+                self.node(row, class_='android.widget.TextView', resource_id='android:id/title', text=t, bounds='[0,%d][1000,%d]' % (200 + i * 100, 250 + i * 100))
+                self.node(row, class_='android.widget.TextView', resource_id='android:id/summary', text=u, bounds='[0,%d][1000,%d]' % (250 + i * 100, 300 + i * 100))
         if s in ('settings', 'dialog'):
             row = self.node(root, class_='android.widget.LinearLayout', bounds='[0,200][1000,300]')
             self.node(row, class_='android.widget.TextView', resource_id='android:id/title', text='Layout', bounds='[0,200][1000,250]')
@@ -342,7 +349,8 @@ class SettingsApp:
             hit = [n for n in self.dump().iter('node') if n.get('bounds') and ui.bounds(n)[0] <= x <= ui.bounds(n)[2] and ui.bounds(n)[1] <= y <= ui.bounds(n)[3]]
             texts = [n.get('text') or n.get('content-desc') for n in hit]
             if self.screen == 'main' and 'More options' in texts: self.screen = 'menu'
-            elif self.screen == 'menu' and 'Settings' in texts: self.screen = 'settings'
+            elif self.screen == 'menu' and 'Settings' in texts: self.screen = 'list'
+            elif self.screen == 'list' and 'Appearance' in texts: self.screen = 'settings'
             elif self.screen == 'settings' and 'Layout' in texts: self.screen = 'dialog'
             elif self.screen == 'dialog':
                 for k, v in self.ENTRY.items():
@@ -362,7 +370,7 @@ def run_choose(app, wanted):
 app = SettingsApp('new'); before = run_choose(app, 'classic')
 ok('layout: classic is chosen in the settings and the old layout is returned', before == 'new' and app.layout == 'classic' and app.screen == 'off', 'before %s, now %s, screen %s' % (before, app.layout, app.screen))
 app = SettingsApp('classic'); before = run_choose(app, 'classic')
-ok('layout: already classic: only the menu and the settings are tapped, nothing is changed', before == 'classic' and app.layout == 'classic' and len(app.taps) == 2, 'taps %d' % len(app.taps))
+ok('layout: already classic: only the menu, the settings and the Appearance page are tapped, nothing is changed', before == 'classic' and app.layout == 'classic' and len(app.taps) == 3, 'taps %d' % len(app.taps))
 app = SettingsApp('classic'); before = run_choose(app, 'new')
 ok('layout: and back to new', before == 'classic' and app.layout == 'new')
 app = SettingsApp('new', no_settings_entry=True)
@@ -377,6 +385,16 @@ try:
 except RuntimeError as e:
     raised = str(e)
 ok('layout: a choice that does not take is told (the row still shows the old layout)', raised is not None and 'does not show' in raised, str(raised)[:90])
+app = SettingsApp('new', no_appearance=True)
+try:
+    run_choose(app, 'classic'); raised = None
+except RuntimeError as e:
+    raised = str(e)
+ok('layout: a list of features without the Appearance page is told, with the text it looked for', raised is not None and 'Appearance' in raised and 'DPAD_TEXT_APPEARANCE' in raised, str(raised)[:120])
+ok('layout: the error lists what was on the screen instead (the rows of the list)', raised is not None and 'on the screen:' in raised and 'media browsing behavior' in raised and 'Sendspin' in raised, str(raised)[:300])
+os.environ['DPAD_TEXT_APPEARANCE'] = 'Darstellung'
+ok('layout: the text of the page is set for another language', ui.layout_texts()['page'] == 'Darstellung')
+del os.environ['DPAD_TEXT_APPEARANCE']
 os.environ['DPAD_TEXT_LAYOUT'] = 'Layout'
 tree = SettingsApp('classic').__class__('classic'); tree.screen = 'settings'
 ok('layout: the summary of the Layout row, not of another row', ui.pref_summary(tree.dump(), 'Layout') == 'Classic (tabs)' and ui.pref_summary(tree.dump(), 'Theme') == 'Dark' and ui.pref_summary(tree.dump(), 'Nothing') is None)
@@ -384,6 +402,57 @@ ok('layout: the summary names the layout', ui.layout_of_summary('Classic (tabs)'
 os.environ['DPAD_TEXT_CLASSIC'] = 'Klassisch (Tabs)'
 ok('layout: the texts of another language can be set', ui.layout_of_summary('Klassisch (Tabs)') == 'classic' and ui.layout_of_summary('Classic (tabs)') is None)
 del os.environ['DPAD_TEXT_CLASSIC']
+
+# ---------------------------------------------------------------- goto_server: the keys from where the focus starts to the server row
+class ServerListApp:
+    """the server list of the new layout as a list of views, a window that shows VIEWS of them (the rest is not in the UI dump: a recycler list keeps no view outside the window); DOWN and UP move
+    the focus by one view and the window follows it. The first view is the refresh button, then the server row (the name in a view of its own, as in the app), then the views of the receivers.
+    The first key press that leaves the touch mode puts the focus on the view `start` (on a phone that has a Sendspin player card this is a receiver, far below the server row)."""
+    def __init__(self, start, receivers=6, views=4, names=('YAACC',), top=None):
+        self.items = [('sectionHeaderRefresh', None)] + [('server', n) for n in names] + [('receiver', 'receiver %d' % i) for i in range(receivers)]
+        self.focus = start; self.top = max(0, min(start, len(self.items) - views)) if top is None else top; self.views = views; self.keys = []
+    def key(self, code, n=1, wait=2.0):
+        for _ in range(n):
+            self.keys.append(code)
+            if code.endswith('DPAD_DOWN') and self.focus < len(self.items) - 1: self.focus += 1
+            elif code.endswith('DPAD_UP') and self.focus > 0: self.focus -= 1
+            self.top = min(self.top, self.focus); self.top = max(self.top, self.focus - self.views + 1)
+    def dump(self, retries=10):
+        root = ET.Element('hierarchy')
+        for i in range(self.top, min(len(self.items), self.top + self.views)):
+            kind, name = self.items[i]; y = (i - self.top) * 100
+            row = ET.SubElement(root, 'node', {'class': 'android.widget.LinearLayout', 'resource-id': 'de.yaacc:id/' + ('sectionHeaderRefresh' if kind == 'sectionHeaderRefresh' else 'row'),
+                                               'text': '', 'focused': 'true' if i == self.focus else 'false', 'bounds': '[0,%d][1000,%d]' % (y, y + 90)})
+            if kind != 'sectionHeaderRefresh':
+                ET.SubElement(row, 'node', {'class': 'android.widget.TextView', 'text': name, 'focused': 'false', 'bounds': '[10,%d][900,%d]' % (y, y + 80),
+                                            'resource-id': 'de.yaacc:id/' + ('browseDeviceItemName' if kind == 'server' else 'browseReceiverDeviceItemName')})
+        return root
+def run_goto(app, name='YAACC', max_steps=24):
+    real = (ui.dump, ui.key)
+    ui.dump, ui.key = app.dump, app.key
+    try:
+        return ui.goto_server(name, max_steps)
+    finally:
+        ui.dump, ui.key = real
+app = ServerListApp(start=1, receivers=6)
+ok('goto_server: the focus is on the server row already: no key', run_goto(app) == [] and app.keys == [], (app.keys,))
+app = ServerListApp(start=0, receivers=6)
+ok('goto_server: the focus is on the refresh button above the row: DOWN', run_goto(app) == ['DOWN'], app.keys)
+app = ServerListApp(start=3, receivers=6, views=5, top=0)
+ok('goto_server: the row is in the window, above the focus: UP until it has the focus', run_goto(app) == ['UP', 'UP'], app.keys)
+app = ServerListApp(start=4, receivers=6, views=3)
+got = run_goto(app)
+ok('goto_server: the focus starts on a receiver, the window has scrolled past the server row (it is not in the UI dump): UP, not DOWN', got == ['UP', 'UP', 'UP'], (got, app.keys))
+app = ServerListApp(start=7, receivers=6, views=3)
+got = run_goto(app)
+ok('goto_server: from the last view of the list the row is found by UP (the keys it took are reported)', got == ['UP'] * 6, (got, app.keys))
+app = ServerListApp(start=0, receivers=6, views=1)
+got = run_goto(app)
+ok('goto_server: a window that shows one view: the row is found by DOWN from the top (UP does not move there, then DOWN)', got is not None and got[-1] == 'DOWN', (got, app.keys))
+app = ServerListApp(start=7, receivers=30, views=3)
+ok('goto_server: a row that is too far is None (the limit), not an endless walk', run_goto(app, max_steps=5) is None and len(app.keys) == 5, (app.keys,))
+app = ServerListApp(start=4, receivers=6, views=3, names=('Other server',))
+ok('goto_server: no server of this name in the list: None after the limit', run_goto(app, 'YAACC', 10) is None, app.keys)
 
 # ---------------------------------------------------------------- which device
 ONE = 'List of devices attached\n192.168.240.112:5555\tdevice\n\n'

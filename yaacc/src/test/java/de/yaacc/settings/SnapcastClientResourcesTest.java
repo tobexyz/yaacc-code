@@ -123,7 +123,7 @@ public class SnapcastClientResourcesTest {
     public void theDetailsEntryIsInTheSnapcastCategory() throws Exception {
         String xml = read("src/main/res/xml/preference.xml");
         int category = xml.indexOf("@string/settings_snapcast_category");
-        String block = xml.substring(category, xml.indexOf("</PreferenceCategory>", category));
+        String block = xml.substring(category, xml.indexOf("</PreferenceScreen>", category));
         assertTrue(block.contains("@string/settings_snapcast_client\""));
         assertTrue(block.contains("@string/settings_snapcast_client_open\""));
     }

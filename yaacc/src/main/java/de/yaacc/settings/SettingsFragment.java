@@ -25,7 +25,7 @@ import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.CheckBoxPreference;
 import androidx.preference.EditTextPreference;
 import androidx.preference.ListPreference;
-import androidx.preference.PreferenceCategory;
+import androidx.preference.PreferenceGroup;
 import androidx.preference.PreferenceFragmentCompat;
 import androidx.preference.PreferenceManager;
 
@@ -54,6 +54,29 @@ import de.yaacc.util.YaaccLogger;
  */
 public class SettingsFragment extends PreferenceFragmentCompat {
     public static final String MANAGE_EXTERNAL_SEEKING = "manage_external_seeking_";
+
+    /** The fragment that shows one page of the settings: the key is that of a screen of {@code preference.xml} (#377). */
+    public static SettingsFragment forPage(String screenKey) {
+        SettingsFragment fragment = new SettingsFragment();
+        Bundle arguments = new Bundle();
+        arguments.putString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT, screenKey);
+        fragment.setArguments(arguments);
+        return fragment;
+    }
+
+    /** The key of the page this fragment shows, null for the list of the features. */
+    private String pageKey() {
+        return getArguments() == null ? null : getArguments().getString(PreferenceFragmentCompat.ARG_PREFERENCE_ROOT);
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        // the title bar names the page; it is set again when the list is shown after back
+        CharSequence pageTitle = getPreferenceScreen() == null ? null : getPreferenceScreen().getTitle();
+        requireActivity().setTitle(SettingsTitles.forPage(pageKey(), pageTitle == null ? null : pageTitle.toString(),
+                getString(R.string.title_activity_settings)));
+    }
 
     @Override
     public void onCreatePreferences(Bundle savedInstanceState, String rootKey) {
@@ -310,12 +333,12 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     }
 
     /**
-     * The gear on the first page opens the settings at the Snapcast client section: the intent names the entry, only the keys of
+     * The gear on the first page opens the page of its feature, scrolled to the entry: the intent names the entry, only the keys of
      * {@link SnapcastSettingsTarget} are accepted. The list is not laid out yet, the library scrolls when it is.
      */
     private void scrollToRequestedSection() {
-        if (getActivity() == null || getActivity().getIntent() == null) {
-            return;
+        if (pageKey() == null || getActivity() == null || getActivity().getIntent() == null) {
+            return; // the list of the features has nothing to scroll to: the entry is on its page
         }
         String key = SnapcastSettingsTarget.scrollKey(getActivity().getIntent().getStringExtra(SnapcastSettingsTarget.EXTRA_SCROLL_TO));
         if (key != null && findPreference(key) != null) {
@@ -413,7 +436,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
     }
 
     private void populateRendererSettings() {
-        PreferenceCategory rendererCategory = findPreference("renderer_settings_category");
+        PreferenceGroup rendererCategory = findPreference("renderer_settings_category");
         if (rendererCategory == null) return;
 
         // Clear existing preferences
@@ -444,7 +467,7 @@ public class SettingsFragment extends PreferenceFragmentCompat {
         }
     }
 
-    private void addRendererPreference(PreferenceCategory category, Device<?, ?, ?> device) {
+    private void addRendererPreference(PreferenceGroup category, Device<?, ?, ?> device) {
         String deviceId = device.getIdentity().getUdn().getIdentifierString();
         String deviceName = device.getDetails().getFriendlyName();
 

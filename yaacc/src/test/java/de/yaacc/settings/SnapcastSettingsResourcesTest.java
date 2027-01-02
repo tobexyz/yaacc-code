@@ -249,7 +249,7 @@ public class SnapcastSettingsResourcesTest {
     public void theServerListAndTheExplanationAreInTheSnapcastCategory() throws Exception {
         String xml = read("src/main/res/xml/preference.xml");
         int category = xml.indexOf("@string/settings_snapcast_category");
-        int end = xml.indexOf("</PreferenceCategory>", category);
+        int end = xml.indexOf("</PreferenceScreen>", category);
         String block = xml.substring(category, end);
 
         assertTrue(block.contains("@string/settings_snapcast_servers"));

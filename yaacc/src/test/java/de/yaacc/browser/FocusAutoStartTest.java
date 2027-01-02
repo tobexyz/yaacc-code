@@ -41,14 +41,14 @@ public class FocusAutoStartTest {
     public void noFocusInTheListIsNotTheUsersChoice() {
         RecyclerView list = mock(RecyclerView.class);
         when(list.findFocus()).thenReturn(null);
-        assertFalse(ServerListFragment.userMovedFocusInto(list));
+        assertFalse(ServerListFragment.userMovedFocusInto(list, true));
     }
 
     @Test
     public void theListHoldingTheFocusItselfIsTheSystemsDefault() {
         RecyclerView list = mock(RecyclerView.class);
         when(list.findFocus()).thenReturn(list); // the screen came up again after back
-        assertFalse(ServerListFragment.userMovedFocusInto(list));
+        assertFalse(ServerListFragment.userMovedFocusInto(list, true));
     }
 
     @Test
@@ -57,7 +57,7 @@ public class FocusAutoStartTest {
         View refresh = mock(View.class);
         when(refresh.getId()).thenReturn(R.id.sectionHeaderRefresh); // the first view that takes a focus when the window comes up
         when(list.findFocus()).thenReturn(refresh);
-        assertFalse(ServerListFragment.userMovedFocusInto(list));
+        assertFalse(ServerListFragment.userMovedFocusInto(list, true));
     }
 
     @Test
@@ -66,7 +66,25 @@ public class FocusAutoStartTest {
         View other = mock(View.class);
         when(other.getId()).thenReturn(R.id.browsePickFolder);
         when(list.findFocus()).thenReturn(other);
-        assertTrue(ServerListFragment.userMovedFocusInto(list));
+        assertTrue(ServerListFragment.userMovedFocusInto(list, true));
+    }
+
+    @Test
+    public void aFocusOnARowBeforeAnyKeyWasPressedIsTheSystemsDefault() {
+        // found by the D-pad test (R5): after back the system put the focus on a view of a receiver row before the servers had the focus; that is not a choice of the user
+        RecyclerView list = mock(RecyclerView.class);
+        View other = mock(View.class);
+        when(other.getId()).thenReturn(R.id.browsePickFolder);
+        when(list.findFocus()).thenReturn(other);
+        assertFalse(ServerListFragment.userMovedFocusInto(list, false));
+    }
+
+    @Test
+    public void onlyAKeyThatMovesTheFocusCounts() {
+        assertTrue(FocusMemoryRecyclerView.countsAsUsersKey(android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.ACTION_DOWN));
+        assertTrue(FocusMemoryRecyclerView.countsAsUsersKey(android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.ACTION_DOWN));
+        assertFalse("the key up of a key that was pressed before the list was there", FocusMemoryRecyclerView.countsAsUsersKey(android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.ACTION_UP));
+        assertFalse("back is what brought the list up", FocusMemoryRecyclerView.countsAsUsersKey(android.view.KeyEvent.KEYCODE_BACK, android.view.KeyEvent.ACTION_DOWN));
     }
 
     @Test

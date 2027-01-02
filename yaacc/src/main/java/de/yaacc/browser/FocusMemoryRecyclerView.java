@@ -21,6 +21,7 @@ package de.yaacc.browser;
 import android.content.Context;
 import android.graphics.Rect;
 import android.util.AttributeSet;
+import android.view.KeyEvent;
 import android.view.View;
 
 import androidx.annotation.NonNull;
@@ -65,6 +66,30 @@ public class FocusMemoryRecyclerView extends RecyclerView {
             }
         }
         return super.onRequestFocusInDescendants(direction, previouslyFocusedRect);
+    }
+
+    private boolean keyPressed;
+
+    /**
+     * A key that the user pressed while the focus was in this list (issue 350). The system sets a focus itself when a screen comes up, on any view it finds first, a view of a
+     * receiver row for example; only after a key the focus in the list is the user's choice. The key up of a key that was pressed before the list was there, and back, which brought
+     * the list up, do not count.
+     */
+    static boolean countsAsUsersKey(int keyCode, int action) {
+        return action == KeyEvent.ACTION_DOWN && keyCode != KeyEvent.KEYCODE_BACK;
+    }
+
+    @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (countsAsUsersKey(event.getKeyCode(), event.getAction())) {
+            keyPressed = true;
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    /** Whether the user pressed a key in this list since it was created. */
+    public boolean wasKeyPressed() {
+        return keyPressed;
     }
 
     /** Another folder is shown: the remembered row does not belong to it. */

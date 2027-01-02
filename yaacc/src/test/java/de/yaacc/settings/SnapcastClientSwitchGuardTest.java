@@ -202,7 +202,7 @@ public class SnapcastClientSwitchGuardTest {
     public void theEntriesAreInTheSnapcastCategoryInTheOrderOfTheStructure() throws Exception {
         String xml = text("res/xml/preference.xml");
         int category = xml.indexOf("@string/settings_snapcast_category");
-        String block = xml.substring(category, xml.indexOf("</PreferenceCategory>", category));
+        String block = xml.substring(category, xml.indexOf("</PreferenceScreen>", category));
 
         assertInOrder(block, "@string/settings_snapcast_enabled\"", "@string/settings_snapcast_services\"", "@string/settings_snapcast_server\"",
                 "@string/settings_snapcast_client\"", "@string/settings_snapcast_client_open\"");

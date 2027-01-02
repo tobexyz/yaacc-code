@@ -276,7 +276,7 @@ public class ServerListFragment extends Fragment implements
         if (!pendingInitialFocus || contentList == null || bDeviceAdapter == null || !isAdded()) {
             return;
         }
-        if (contentList.isInTouchMode() || userMovedFocusInto(contentList)) {
+        if (contentList.isInTouchMode() || userMovedFocusInto(contentList, keyWasPressed())) {
             pendingInitialFocus = false;
             return;
         }
@@ -307,16 +307,25 @@ public class ServerListFragment extends Fragment implements
 
     /**
      * Whether the focus is in the list because the user put it there. The system puts it there itself when a screen comes up: on the list as a whole,
-     * or on the refresh button of the servers header (the first view that can take it), before the servers are in. That is not the user's choice.
+     * or on the refresh button of the servers header (the first view that can take it), before the servers are in, or on any other view it finds first. That is not the user's choice:
+     * only a focus in the list after a key of the user is.
      */
-    static boolean userMovedFocusInto(RecyclerView list) {
+    static boolean userMovedFocusInto(RecyclerView list, boolean keyPressed) {
         View focused = list.findFocus();
-        return focused != null && focused != list && focused.getId() != R.id.sectionHeaderRefresh;
+        return keyPressed && focused != null && focused != list && focused.getId() != R.id.sectionHeaderRefresh;
+    }
+
+    /**
+     * Whether the user pressed a key in the list. The system puts a focus somewhere in a list that comes up, on any view it finds first (a view of a receiver row, as the D-pad test found
+     * after back from a server), and that focus must not keep the focus from the server. A list that does not tell counts as a yes: the focus in it is the user's.
+     */
+    private boolean keyWasPressed() {
+        return !(contentList instanceof FocusMemoryRecyclerView) || ((FocusMemoryRecyclerView) contentList).wasKeyPressed();
     }
 
     private void focusRow(final int position, final int attemptsLeft) {
         RecyclerView list = contentList;
-        if (list == null || !isAdded() || userMovedFocusInto(list)) {
+        if (list == null || !isAdded() || userMovedFocusInto(list, keyWasPressed())) {
             return; // the user moved the focus into the list meanwhile, or the screen is gone
         }
         if (!list.isAttachedToWindow()) {

@@ -303,4 +303,14 @@
         <item>PCM (uncompressed, most reliable)</item>
         <item>Opus (least traffic, lossy)</item>
     </string-array>
+
+    <!-- one line under each row of the first page of the settings (issue 377) -->
+    <string name="settings_screen_appearance_summary">Layout, theme, log level, autostart, network interface</string>
+    <string name="settings_screen_browsing_summary">Swipe, thumbnails, loading threads and result limits</string>
+    <string name="settings_screen_playing_summary">Durations, replay, shuffle and image slideshow</string>
+    <string name="settings_screen_fcast_summary">FCast support and the known receivers</string>
+    <string name="settings_screen_sendspin_summary">Sendspin support, this phone as a player, codecs, devices</string>
+    <string name="settings_screen_snapcast_summary">Snapcast support, server, client, codecs and servers</string>
+    <string name="settings_screen_upnp_server_summary">Media server, receiver, proxy and network filter</string>
+    <string name="settings_screen_renderer_summary">Options for the UPnP renderers found on the network</string>
 </resources>

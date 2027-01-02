@@ -222,4 +222,14 @@
         <item>PCM（未压缩，最可靠）</item>
         <item>Opus（流量最少，有损）</item>
     </string-array>
+
+    <!-- one line under each row of the first page of the settings (issue 377) -->
+    <string name="settings_screen_appearance_summary">布局、主题、日志级别、自动启动、网络接口</string>
+    <string name="settings_screen_browsing_summary">滑动、缩略图、加载线程和结果上限</string>
+    <string name="settings_screen_playing_summary">时长、重复、随机播放和图片幻灯片</string>
+    <string name="settings_screen_fcast_summary">FCast 支持和已知接收器</string>
+    <string name="settings_screen_sendspin_summary">Sendspin 支持、本机作为播放器、编解码器、设备</string>
+    <string name="settings_screen_snapcast_summary">Snapcast 支持、服务器、客户端、编解码器和服务器列表</string>
+    <string name="settings_screen_upnp_server_summary">媒体服务器、接收器、代理和网络过滤</string>
+    <string name="settings_screen_renderer_summary">网络中发现的 UPnP 渲染器的选项</string>
 </resources>

@@ -278,7 +278,13 @@ except ms.StepError as e: err = str(e)
 ok('local_server_on: a control the screen does not have is a StepError that names it', err is not None and 'receiverEnabled' in err, err)
 # --- set_pref: the settings page with rows below the screen, rows that depend on a switch, taps that flip
 class SettingsPhone(FakePhone):
-    """the list with the menu button, the menu, the settings page (three rows on the screen, a swipe scrolls by two); a row with a dependency is disabled while its parent is off"""
+    """the list with the menu button, the menu, the first page of the settings (one row per feature, #377), the page of the feature (three rows on the screen, a swipe scrolls by two); a row
+    with a dependency is disabled while its parent is off. A tap on the row of another feature opens an empty page."""
+    page_name = 'settings_sendspin_category'
+    @property
+    def PAGE(self): return ms.S(self.page_name)          # the texts of the language of the moment (a German phone has German rows)
+    @property
+    def FEATURES(self): return [ms.S('settings_category_appearance'), ms.S('settings_category_browsing'), ms.S('settings_sendspin_category')]
     ROWS = [(ms.S(k) if k else 'Layout', s, ms.S(d) if d else None) for k, s, d in [
         (None, None, None), ('settings_sendspin_services_title', False, None), ('settings_sendspin_player_title', False, 'settings_sendspin_services_title'),
         ('settings_sendspin_player_show_now_playing_title', False, 'settings_sendspin_player_title'),
@@ -287,7 +293,7 @@ class SettingsPhone(FakePhone):
         @staticmethod
         def layout_texts(): return {'menu': 'More options'}
     def __init__(self, stuck=False):
-        FakePhone.__init__(self); self.ui = self.U; self.screen = 'list'; self.top = 0; self.state = {t: s for t, s, d in self.ROWS}; self.stuck = stuck; self.backs = 0
+        FakePhone.__init__(self); self.ui = self.U; self.screen = 'list'; self.top = 0; self.state = {t: s for t, s, d in self.ROWS}; self.stuck = stuck; self.backs = 0; self.pages = []
     def enabled(self, title):
         dep = {t: d for t, s, d in self.ROWS}[title]
         return dep is None or self.state[dep]
@@ -296,6 +302,13 @@ class SettingsPhone(FakePhone):
             nodes = '<node class="android.widget.ImageView" resource-id="" text="" content-desc="More options" bounds="[1000,50][1084,150]"/>'
         elif self.screen == 'menu':
             nodes = '<node class="android.widget.TextView" resource-id="" text="%s" content-desc="" bounds="[600,150][1000,250]"/>' % ms.S('menu_settings')
+        elif self.screen == 'features':
+            nodes = ''.join(('<node class="android.widget.LinearLayout" resource-id="" text="" content-desc="" bounds="[0,%d][1084,%d]">'
+                '<node class="android.widget.TextView" resource-id="android:id/title" text="%s" content-desc="" bounds="[50,%d][600,%d]"/>'
+                '<node class="android.widget.TextView" resource-id="android:id/summary" text="about this" content-desc="" bounds="[50,%d][600,%d]"/></node>') % (
+                100 + i * 300, 300 + i * 300, t, 100 + i * 300, 160 + i * 300, 170 + i * 300, 230 + i * 300) for i, t in enumerate(self.FEATURES))
+        elif self.screen == 'other':
+            nodes = ''
         else:
             nodes = ''
             for i, (title, st, dep) in enumerate(self.ROWS[self.top:self.top + 3]):
@@ -308,10 +321,21 @@ class SettingsPhone(FakePhone):
                           '<node class="android.widget.TextView" resource-id="android:id/title" text="%s" content-desc="" bounds="[50,%d][600,%d]"/></node>%s</node>') % (
                           str(self.enabled(title)).lower(), y, y + 200, y, y + 200, title, y + 10, y + 60, widget)
         return ET.fromstring('<hierarchy><node bounds="[0,0][1084,2412]" resource-id="" text="" content-desc="" class="x">%s</node></hierarchy>' % nodes)
+    def navigate(self, x, y):
+        """the way in: the menu button, the entry Settings, the row of a feature on the first page; True when the tap was one of these"""
+        if self.screen == 'list' and x >= 1000 and y <= 150: self.screen = 'menu'; return True
+        if self.screen == 'menu': self.screen = 'features'; return True
+        if self.screen == 'features':
+            for i, t in enumerate(self.FEATURES):
+                if 100 + i * 300 <= y <= 300 + i * 300:
+                    self.screen = 'settings' if t == self.PAGE else 'other'; self.top = 0; self.pages.append(t)
+            return True
+        return False
+    def back(self):
+        self.screen = {'settings': 'features', 'other': 'features'}.get(self.screen, 'list'); self.backs += 1
     def tap_xy(self, x, y):
         FakePhone.tap_xy(self, x, y)
-        if self.screen == 'list' and x >= 1000 and y <= 150: self.screen = 'menu'; return
-        if self.screen == 'menu': self.screen = 'settings'; self.top = 0; return
+        if self.navigate(x, y): return
         if self.screen == 'settings':
             for i, (title, st, dep) in enumerate(self.ROWS[self.top:self.top + 3]):
                 if 100 + i * 300 <= y <= 100 + i * 300 + 200 and st is not None and self.enabled(title) and not self.stuck:
@@ -319,32 +343,34 @@ class SettingsPhone(FakePhone):
     def sh(self, *a):
         r = FakePhone.sh(self, *a)
         if 'swipe' in a: self.top = min(self.top + 2, len(self.ROWS) - 3)
-        if 'KEYCODE_BACK' in ' '.join(a): self.screen = 'list'; self.backs += 1
+        if 'KEYCODE_BACK' in ' '.join(a): self.back()
         return r
 for name in ('find', 'has', 'wait_for', 'tap', 'tap_any', 'listing', '_match'):
     setattr(SettingsPhone, name, ms.Phone.__dict__[name])
+SP = ms.S('settings_sendspin_category')
 SV, PL, VI = (ms.S(k) for k in ('settings_sendspin_services_title', 'settings_sendspin_player_title', 'settings_sendspin_player_show_visualizer_title'))
-sp2 = SettingsPhone(); ms.set_pref(sp2, SV, True)
-ok('set_pref: a row on the screen is switched by a tap, and the settings are left (BACK)', sp2.state[SV] is True and sp2.screen == 'list' and sp2.backs == 1, sp2.state)
-sp2 = SettingsPhone(); ms.set_pref(sp2, SV, True); ms.set_pref(sp2, PL, True); ms.set_pref(sp2, VI, True)
+sp2 = SettingsPhone(); ms.set_pref(sp2, SV, True, SP)
+ok('set_pref: a row on the screen is switched by a tap, and the settings are left (BACK from the page, BACK from the list of the features)', sp2.state[SV] is True and sp2.screen == 'list' and sp2.backs == 2, (sp2.state, sp2.screen, sp2.backs))
+ok('set_pref: the page of the feature is opened by its row on the first page (Sendspin for the Sendspin rows)', sp2.pages == [ms.S('settings_sendspin_category')], sp2.pages)
+sp2 = SettingsPhone(); ms.set_pref(sp2, SV, True, SP); ms.set_pref(sp2, PL, True, SP); ms.set_pref(sp2, VI, True, SP)
 ok('set_pref: a row below the screen is scrolled to, one after the other (each row depends on the one before)', sp2.state[VI] is True and sp2.state[PL] is True, sp2.state)
-sp2 = SettingsPhone(); sp2.state[SV] = True; n = len(sp2.taps); ms.set_pref(sp2, SV, True)
-ok('set_pref: a row that has the state is not tapped (the two taps of the way in only)', len(sp2.taps) - n == 2 and sp2.state[SV] is True, sp2.taps)
-sp2 = SettingsPhone(); ms.set_pref(sp2, SV, True); ms.set_pref(sp2, SV, False)
+sp2 = SettingsPhone(); sp2.state[SV] = True; n = len(sp2.taps); ms.set_pref(sp2, SV, True, SP)
+ok('set_pref: a row that has the state is not tapped (the three taps of the way in only: menu, Settings, the page)', len(sp2.taps) - n == 3 and sp2.state[SV] is True, sp2.taps)
+sp2 = SettingsPhone(); ms.set_pref(sp2, SV, True, SP); ms.set_pref(sp2, SV, False, SP)
 ok('set_pref: and it is switched off by want=False', sp2.state[SV] is False)
 sp2 = SettingsPhone()
-try: ms.set_pref(sp2, PL, True); err = None
+try: ms.set_pref(sp2, PL, True, SP); err = None
 except ms.StepError as e: err = str(e)
 ok('set_pref: a disabled row is a StepError that says why', err is not None and 'disabled' in err and PL in err and sp2.state[PL] is False, err)
 sp2 = SettingsPhone(stuck=True)
-try: ms.set_pref(sp2, SV, True); err = None
+try: ms.set_pref(sp2, SV, True, SP); err = None
 except ms.StepError as e: err = str(e)
 ok('set_pref: a tap that changes nothing is a StepError', err is not None and 'did not change' in err, err)
 sp2 = SettingsPhone()
-try: ms.set_pref(sp2, 'No such row', True); err = None
+try: ms.set_pref(sp2, 'No such row', True, SP); err = None
 except ms.StepError as e: err = str(e)
 ok('set_pref: no such row is a StepError that names it, after the scrolling', err is not None and 'No such row' in err and sum(1 for c in sp2.calls if 'swipe' in c) == 25, err)
-ok('set_pref: scrolling is by swipes only (a tap on a settings row would change it): the two taps of the way in are all', len(sp2.taps) == 2, sp2.taps)
+ok('set_pref: scrolling is by swipes only (a tap on a settings row would change it): the three taps of the way in are all', len(sp2.taps) == 3, sp2.taps)
 
 sp2 = SettingsPhone(); ms.sendspin_settings(sp2, cover=False, visualizer=True)
 ok('sendspin_settings: visualizer scene: services, player, metadata display and visualizer are on, the cover is off (the visualizer has the whole screen only without a cover)', all(sp2.state[ms.S(k)] for k in ('settings_sendspin_services_title', 'settings_sendspin_player_title', 'settings_sendspin_player_show_now_playing_title', 'settings_sendspin_player_show_visualizer_title')) and not sp2.state[ms.S('settings_sendspin_player_show_cover_title')], sp2.state)
@@ -457,6 +483,7 @@ ok('wait_track_shown: both hints and empty texts do not count', err is not None,
 class LogPhone(SettingsPhone):
     ENTRIES = ['Verbose', 'Debug', 'Info', 'Warning', 'Error', 'Fatal']
     ROWS2 = ['Layout', 'Sendspin services', 'Autostart', 'Network', ms.S('settings_log_level'), 'About']
+    page_name = 'settings_category_appearance'
     def __init__(self, level='Error'):
         SettingsPhone.__init__(self); self.level = level; self.dialog = False; self.opened = 0
     def dump(self):
@@ -475,8 +502,7 @@ class LogPhone(SettingsPhone):
         return ET.fromstring('<hierarchy><node bounds="[0,0][1084,2412]" resource-id="" text="" content-desc="" class="x">%s</node></hierarchy>' % nodes)
     def tap_xy(self, x, y):
         FakePhone.tap_xy(self, x, y)
-        if self.screen == 'list' and x >= 1000 and y <= 150: self.screen = 'menu'; return
-        if self.screen == 'menu': self.screen = 'settings'; self.top = 0; return
+        if self.navigate(x, y): return
         if self.screen == 'settings' and self.dialog:
             i = (y - 300) // 120
             if 0 <= i < len(self.ENTRIES): self.level = self.ENTRIES[i]; self.dialog = False
@@ -487,12 +513,12 @@ class LogPhone(SettingsPhone):
     def sh(self, *a):
         r = FakePhone.sh(self, *a)
         if 'swipe' in a: self.top = min(self.top + 2, len(self.ROWS2) - 3)
-        if 'KEYCODE_BACK' in ' '.join(a): self.screen = 'list'; self.backs += 1
+        if 'KEYCODE_BACK' in ' '.join(a): self.back()
         return r
 for name in ('find', 'has', 'wait_for', 'tap', 'tap_any', 'listing', '_match'):
     setattr(LogPhone, name, ms.Phone.__dict__[name])
 lp = LogPhone(); ms.set_log_level(lp, 'Debug')
-ok('set_log_level: the row at the end of the settings is scrolled to, its dialog is answered with the entry, the settings are left', lp.level == 'Debug' and lp.screen == 'list' and lp.opened == 1, (lp.level, lp.screen, lp.opened))
+ok('set_log_level: the row at the end of the settings is scrolled to, its dialog is answered with the entry, the settings are left', lp.level == 'Debug' and lp.screen == 'list' and lp.opened == 1 and lp.pages == [ms.S('settings_category_appearance')], (lp.level, lp.screen, lp.opened, lp.pages))
 lp = LogPhone(level='Debug'); ms.set_log_level(lp, 'Debug')
 ok('set_log_level: a level that is set already is not touched (no dialog)', lp.level == 'Debug' and lp.opened == 0 and lp.screen == 'list', (lp.level, lp.opened))
 lp = LogPhone(); ms.set_log_level(lp, 'Info')
@@ -541,7 +567,7 @@ class DeSettings(SettingsPhone):
         return r
 for name in ('find', 'has', 'wait_for', 'tap', 'tap_any', 'listing', '_match'):
     setattr(DeSettings, name, ms.Phone.__dict__[name])
-ms.use_language('de'); dsp = DeSettings(); ms.set_pref(dsp, SV, True); ms.use_language('en')
+ms.use_language('de'); dsp = DeSettings(); ms.set_pref(dsp, SV, True, ms.S('settings_sendspin_category')); ms.use_language('en')
 ok('set_pref: on a German device the overflow button is found by its German text', dsp.state[SV] is True, dsp.taps)
 seen_into = []; real_into, real_ols = ms.into, ms.open_local_server
 ms.into = lambda p, *names: seen_into.append(names); ms.open_local_server = lambda p: None
