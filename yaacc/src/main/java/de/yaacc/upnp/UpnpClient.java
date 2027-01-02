@@ -94,6 +94,10 @@ import de.yaacc.share.ShareLogRedactor;
 import de.yaacc.R;
 import de.yaacc.Yaacc;
 import de.yaacc.browser.Position;
+import de.yaacc.cast.discovery.CastHub;
+import de.yaacc.cast.discovery.CastReceiverDevice;
+import de.yaacc.cast.discovery.CastReceiverId;
+import de.yaacc.cast.discovery.CastReceiverSource;
 import de.yaacc.fcast.discovery.FCastHub;
 import de.yaacc.fcast.discovery.FCastReceiverDevice;
 import de.yaacc.fcast.discovery.FCastReceiverId;
@@ -191,6 +195,8 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     private SnapcastGroupSource snapcastGroups = SnapcastGroupSource.NONE;
     // The FCast receivers: receivers that are not in Cling's registry either (found by mDNS, typed in or remembered). NONE until attach().
     private FCastReceiverSource fcastReceivers = FCastReceiverSource.NONE;
+    // The Cast devices (Chromecast, Google TV, OpenChromecast): not in Cling's registry either. NONE until attach().
+    private CastReceiverSource castReceivers = CastReceiverSource.NONE;
     private SendspinReceiverSource sendspinReceivers = SendspinReceiverSource.NONE;
     private YaaccUpnpServerService yaaccUpnpServerService;
     private YaaccMediaRouteProvider mediaRouteProvider;
@@ -230,6 +236,7 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
             this.preferences = PreferenceManager.getDefaultSharedPreferences(context);
             this.snapcastGroups = SnapcastHub.getShared(context);
             this.fcastReceivers = FCastHub.getShared(context);
+            this.castReceivers = CastHub.getShared(context);
             this.sendspinReceivers = SendspinHub.getShared(context);
             addPlayerListChangeListener(shareLifetimeListener);
 
@@ -590,6 +597,10 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         for (FCastReceiverDevice receiver : fcastReceivers.receivers()) {
             result.add(receiver);
         }
+        // the Cast devices, sorted by name already
+        for (CastReceiverDevice receiver : castReceivers.receivers()) {
+            result.add(receiver);
+        }
         // the Sendspin players (none unless the user switched Sendspin on), sorted by name already
         for (SendspinReceiverDevice receiver : sendspinReceivers.receivers()) {
             result.add(receiver);
@@ -600,6 +611,11 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
     /** For tests: the source of the FCast receivers. */
     void setFCastReceivers(FCastReceiverSource receivers) {
         this.fcastReceivers = receivers == null ? FCastReceiverSource.NONE : receivers;
+    }
+
+    /** For tests: the source of the Cast devices. */
+    void setCastReceivers(CastReceiverSource receivers) {
+        this.castReceivers = receivers == null ? CastReceiverSource.NONE : receivers;
     }
 
     /** For tests: the source of the Sendspin players. */
@@ -658,6 +674,10 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         if (FCastReceiverId.isFCastId(identifier)) {
             // nor is an FCast receiver: null when it is not known (any more)
             return fcastReceivers.findReceiver(identifier);
+        }
+        if (CastReceiverId.isCastId(identifier)) {
+            // nor is a Cast device: null when it is not known (any more)
+            return castReceivers.findReceiver(identifier);
         }
         if (SendspinAddress.isSendspinId(identifier) || SendspinAddress.isServerId(identifier) || SendspinAddress.isSelfId(identifier)) {
             // nor is a Sendspin player: null when it is not known (any more) or Sendspin is switched off
@@ -1617,6 +1637,7 @@ public class UpnpClient implements RegistryListener, ServiceConnection {
         snapcastGroups.selectionChanged(receiverDeviceIds);
         // and so are the selected FCast receivers (found by mDNS they exist only while a scan runs)
         fcastReceivers.selectionChanged(receiverDeviceIds);
+        castReceivers.selectionChanged(receiverDeviceIds);
         sendspinReceivers.selectionChanged(receiverDeviceIds);
     }
 

@@ -307,6 +307,7 @@
     <string name="snapcast_group">Grupo de Snapcast</string>
     <string name="snapcast_offline">sin conexión</string>
     <string name="fcast_offline">sin conexión</string>
+    <string name="cast_offline">sin conexión</string>
     <string name="fcast_play_failed">El receptor FCast no pudo reproducir este elemento</string>
     <string name="fcast_unreachable">Receptor FCast no accesible</string>
     <string name="fcast_item_too_large">La dirección de este elemento es demasiado larga para FCast</string>

@@ -14,9 +14,9 @@ Plan: `requirements.md`, `design.md`. Nothing is started. Order follows the FCas
 - [x] 2.4 `CastSession` (requests and answers, status, launch, load, controls, position, failures).
 
 ## Group 3: discovery and the directory
-- [ ] 3.1 `CastServiceTxt`, `CastEndpoint`, device id, manual entries.
-- [ ] 3.2 `CastNsd` on the shared resolve queue, discovery report.
-- [ ] 3.3 `CastReceiverDevice`, `CastReceivers`, hook into `UpnpClient`.
+- [x] 3.1 `CastServiceTxt`, `CastEndpoint`, device id, manual entries.
+- [x] 3.2 `CastNsd` on the shared resolve queue, discovery report.
+- [x] 3.3 `CastReceiverDevice`, `CastReceivers`, hook into `UpnpClient`.
 
 ## Group 4: the player
 - [ ] 4.1 `CastPlayer` (load per item, end of item, errors, volume, next/previous, picture slideshow).

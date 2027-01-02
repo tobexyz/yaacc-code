@@ -18,6 +18,12 @@ Recommended: a Google speaker group is one device to YAACC.
 ### D5. YAACC keeps the queue, one `LOAD` per item
 Recommended: as FCast phase 1; the Cast queue messages are optional later.
 
+### D6. The receiver id is the endpoint, not the device id (implementation, 2027-01-02)
+`cast:<host>:<port>`, as `fcast:` and the Snapcast server key are. The design text said "keyed by device id"; it is not, because a device that is typed in by hand has no device id, and a hand-made entry and a found one must be one card. The device id (`id` of the TXT record) is kept as a hint only. A device whose address changed is a new card, the same as for FCast. The name shown is the one the owner gave (`fn`), then the instance name, then the address.
+
+### D7. Group detection by model only
+`md=Google Cast Group` marks a speaker group. The capability bit 32 is not used: a single Google Home announces `ca=199204`, which has it set.
+
 ## Questions for the owner
 - **Q1. Build it at all?** It is a new protocol (roughly FCast phase 1 in size). OpenChromecast is young; the value for YAACC users is mostly the **real Chromecasts and Google TV devices**, which many people have, not OpenChromecast. If the answer is "not now", this folder stays as the analysis and the issue can be answered with the short answers of `requirements.md`.
 - **Q2. Is there a real Chromecast / Google TV / Nest speaker to test with?** Without one the codec and session can be built and tested against OpenChromecast and a fake, but not released with confidence (notes.md, section 3 items 3 and 4).
